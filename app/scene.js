@@ -1343,11 +1343,17 @@ const PROPGEN = (() => { const PG = {};
     out.sort((a, b) => a.at - b.at); return out.slice(0, max); };
   // ---- loaders: real 3D with our toon + ink (p70 outline sees every mesh) ----
   const CACHE = {}; const toon = (m) => { const n = new THREE.MeshToonMaterial({ map: shareTex(m.map) || null, color: m.map ? qn('ptint', 0xcccccc) : (m.color || new THREE.Color(0xcccccc)), gradientMap: GR, vertexColors: !!m.vertexColors }); if (n.map) n.map.colorSpace = THREE.SRGBColorSpace; return n; };
-  PG.load = async (P) => { const url = P.kind === 'gltf' ? 'vendor/props/fantasy/' + P.ref + '.gltf' : P.kind === 'animal' ? 'vendor/animals/' + P.ref + '.glb' : 'vendor/vehicles/' + P.ref + '.glb';
+  const polyFile = (w) => String(w).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'prop';   /* poly 2026-12-12: download name — render/fetch_props.js saves with the same rule */
+  PG.load = async (P) => { const url = P.kind === 'gltf' ? 'vendor/props/fantasy/' + P.ref + '.gltf' : P.kind === 'poly' ? 'vendor/props/poly/' + polyFile(P.ref) + '.glb' : P.kind === 'animal' ? 'vendor/animals/' + P.ref + '.glb' : 'vendor/vehicles/' + P.ref + '.glb';
     if (P.kind === 'gltf' && ROOMP[P.ref]) return ROOMP[P.ref]; if (CACHE[url] !== undefined) return CACHE[url];
     try { const g = await new GLTFLoader().loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(toon) : toon(o.material); o.castShadow = o.receiveShadow = true; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); if (o.isSkinnedMesh) g.scene.userData.skinned = true; } }); CACHE[url] = g.scene; }
     catch (e) { if (P.ref.startsWith('carkit/')) { CACHE[url] = await PG.load(Object.assign({}, P, { ref: P.ref === 'carkit/police' ? 'police_car' : 'car' })); } else CACHE[url] = null; console.log('prop miss ' + url); }
     return CACHE[url]; };
+  // poly 2026-12-12: gap-filler from Poly Pizza (the cloud renderer downloads vendor/props/poly/<word>.glb, then re-realizes).
+  // Registers one TABLE entry so fromText matches the word like any kit prop; PG.load gives it the toon material, PG.inst scales it to fit.
+  PG.addPoly = (word) => { const w = String(word || '').toLowerCase().trim().replace(/\s+/g, ' '); if (!w || PG.TABLE.some((r) => r.kind === 'poly' && r.ref === w)) return false;
+    const body = w.split(' ').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+    PG.TABLE.unshift({ re: new RegExp('\\b(' + body + ')\\b'), kind: 'poly', ref: w, where: 'floor', h: 0.5 }); return true; };
   // sized clone with feet on y=0, centred
   PG.inst = (s0, h, byLen) => { const o = s0.userData.skinned ? s0 : s0.clone(); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), sz = bb.getSize(V3()); const k = byLen ? byLen / Math.max(sz.x, sz.z) : h / sz.y; o.scale.setScalar(k); o.position.set(-(bb.min.x + sz.x / 2) * k, -bb.min.y * k, -(bb.min.z + sz.z / 2) * k); const g = new THREE.Group(); g.add(o); return g; };
   // ---- FX billboards (Kenney particle PNGs, CC0): fire/smoke/sparkle/spark puffs that animate with FX.update(t)
@@ -1383,7 +1389,7 @@ PROPGEN.HERO3D = { phone: null, scroll: 'Scroll_2', ticket: null, book: 'Book_5'
 PROPGEN.HERO_SET = { shop: 'Coin_Pile', store: 'Coin_Pile', office: 'Book_Stack_1', bank: 'Coin_Pile_2', police: 'Book_Simplified_Single', classroom: 'BookGroup_Medium_1', school: 'BookGroup_Medium_1', kitchen: 'Pot_1', diner: 'Mug', restaurant: 'Table_Plate', bedroom: 'Vase_2', living: 'Vase_2', home: 'Vase_2', bar: 'Mug', pub: 'Mug', lab: 'Potion_2', hospital: 'Bucket_Metal', clinic: 'Bucket_Metal', jail: 'Chain_Coil', prison: 'Chain_Coil', library: 'BookGroup_Medium_2', workshop: 'Anvil', garage: 'Bucket_Metal', cabin: 'Lantern_Wall', castle: 'Chest_Wood',
   meadow: 'Bag', field: 'FarmCrate_Empty', village: 'Barrel_Apples', farm: 'FarmCrate_Apple', forest: 'Rope_1', desert: 'Pouch_Large', beach: 'Bucket_Wooden_1', lake: 'Bucket_Wooden_1', snow: 'Crate_Wooden', street: 'Bag' };
 PROPGEN.fallbackHero = (spec) => { const k = spec && (spec.room || spec.place); const ref = PROPGEN.HERO_SET[k] || 'Crate_Wooden'; return { word: ref.toLowerCase().replace(/_.*/, ''), kind: 'gltf', ref, where: 'floor', h: 0.5, fallback: true }; };
-PROPGEN.hero = (props, cast) => { for (const P of props) { if (P.kind === 'gltf') return P; if (P.kind === 'held' && PROPGEN.HERO3D[P.ref]) return { word: P.word, kind: 'gltf', ref: PROPGEN.HERO3D[P.ref] }; }
+PROPGEN.hero = (props, cast) => { for (const P of props) { if (P.kind === 'gltf' || P.kind === 'poly') return P; if (P.kind === 'held' && PROPGEN.HERO3D[P.ref]) return { word: P.word, kind: 'gltf', ref: PROPGEN.HERO3D[P.ref] }; }
   const h = cast && cast[0] && cast[0].held; return h && PROPGEN.HERO3D[h] ? { word: h, kind: 'gltf', ref: PROPGEN.HERO3D[h] } : null; };
 // place the hero on the camera ray through screen point (sx, sy) at distance d, scaled to frac of frame height; sits on the floor / counter top under that ray
 PROPGEN.placeHero = async (H, cur, o = {}) => { const s0 = await PROPGEN.load(H); if (!s0) return null; const fov = camera.fov * Math.PI / 180, d = o.d || 1.5, frac = o.frac || 0.26;
@@ -1625,7 +1631,7 @@ const ACT = (() => { const A = {};
     F.NG.get('nk').value = T.spec && T.spec.time === 'night' ? (T.spec.kind === 'exterior' ? qn('nightk', 0.78) : qn('nightk', 0.78) * 0.45) : 0; };
   // ---- story -> everything (set, cast, props, hero object, timeline). Same story = same result.
   A.load = async (story, opts = {}) => { if (!A.RM) { try { A.RM = await (await fetch('vendor/rickmoves.json')).json(); } catch (e) { console.log('error rickmoves ' + e); } } const spec = opts.spec || SETGEN.fromText(String(story).replace(/"[^"]*"|“[^”]*”/g, ' ')), cast = opts.cast || CASTGEN.fromText(story), props = opts.props || PROPGEN.fromText(story);
-    if (opts.hero !== false && !props.some((p) => p.kind === 'gltf') && !(PROPGEN.hero(props, cast))) props.push(PROPGEN.fallbackHero(spec));   /* polish 2026-12-08: hero object even when the story names none */
+    if (opts.hero !== false && !props.some((p) => p.kind === 'gltf' || p.kind === 'poly') && !(PROPGEN.hero(props, cast))) props.push(PROPGEN.fallbackHero(spec));   /* polish 2026-12-08: hero object even when the story names none */
     await SETGEN.build(spec); SETGEN.cur.key = JSON.stringify(spec); const pl = await PROPGEN.place(props, SETGEN.cur); CASTGEN.apply(cast); if (!cast[0].held && pl.held) cast[0].held = pl.held;
     const C = APP._cards, An = SETGEN.cur.anchors; C.lead.position.set(...An.lead); C.cust.position.set(...An.friend); C.cust.visible = !!cast[1] && cast[1] !== cast[0];
     APP._hero = opts.hero ? A.hero(SETGEN.cur) : null;   /* hero-prop rule handled elsewhere (coordinator 2026-12-08) */ const beats = opts.beats || A.fromText(story, { cast, props }); const T = A.build(beats, cast, props); T.spec = spec; A.cur = T; T.walks = A.planWalks(T, opts);

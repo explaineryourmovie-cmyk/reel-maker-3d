@@ -1,6 +1,7 @@
 // render.js — cloud renderer: story -> MP4 (same app, same look; runs in GitHub Actions or any Linux box with Chrome + ffmpeg)
 // usage: node render/render.js "<story>" out.mp4 [voice.mp3|''] [music.mp3|''] [quality best|good]
 const { chromium } = require('playwright-core'); const { spawn } = require('child_process'); const fs = require('fs'); const path = require('path');
+const fetchProps = require('./fetch_props');   // poly 2026-12-12: Poly Pizza gap-filler (never throws; skips quietly without POLY_KEY)
 const [story, out = 'reel.mp4', voice = '', music = '', q = 'best'] = process.argv.slice(2);
 const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 (async () => {
@@ -17,6 +18,17 @@ const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME 
   await p.evaluate(() => { window.__T0 = STUDIO.T; document.getElementById('planOff').click(); });
   await p.waitForFunction(() => STUDIO.T && STUDIO.T !== window.__T0 && !document.querySelector('button[data-busy][disabled]'), null, { timeout: 600000 });
   const dur = await p.evaluate(() => STUDIO.T.dur); console.log('planned', dur.toFixed(1), 's,', await p.evaluate(() => STUDIO.T.beats.length), 'shots');
+  // poly 2026-12-12: kit misses (STUDIO.missing = hero/object words PROPGEN has no ref for) -> fetch free Poly Pizza models,
+  // register them in the page with PROPGEN.addPoly(word), re-realize so they appear in their beats. Never fails the render.
+  let polyGot = [];
+  try { const missing = await p.evaluate(() => (STUDIO.missing || []).slice());
+    if (!missing.length) console.log('poly: no kit misses');
+    else if (!process.env.POLY_KEY) console.log('poly: POLY_KEY empty, skipping:', missing.join(', '));
+    else { console.log('poly: fetching', missing.join(', '));
+      polyGot = (await fetchProps(missing)).got || [];
+      const added = await p.evaluate((words) => words.filter((w) => window.PROPGEN && window.PROPGEN.addPoly && window.PROPGEN.addPoly(w)), polyGot.map((g) => g.word));
+      if (added.length) { console.log('poly props added:', added.join(', ')); await p.evaluate(() => STUDIO.realize(true)); console.log('re-realized with poly props'); } } }
+  catch (e) { console.log('poly props skipped:', e.message); }
   // sound: run the app's own Make-video mix (same args), capture it, stop before the in-browser encoder
   const wav = await p.evaluate(async () => { const orig = SOUND.mix; let got = null; SOUND.mix = async (o) => { got = await orig(o); throw new Error('captured'); };
     document.getElementById('make').click(); for (let i = 0; i < 1200 && !got; i++) await new Promise((r) => setTimeout(r, 100)); SOUND.mix = orig; if (!got) return null;
@@ -29,5 +41,11 @@ const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME 
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', ...(wav ? ['-i', wavPath] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(wav ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const N = Math.ceil(dur * FPS); for (let i = 0; i < N; i++) { const d = await p.evaluate((t) => { STUDIO.frame(t); return document.getElementById('out').toDataURL('image/jpeg', 0.95); }, i / FPS);
     if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(`frame ${i}/${N}`); }
-  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await b.close(); srv.kill(); console.log('done', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
+  ff.stdin.end(); await new Promise((r) => ff.on('close', r));
+  // poly 2026-12-12: credit file next to reel.mp4 for every CC-BY model used (CC0 needs no credit)
+  const ccb = polyGot.filter((g) => g.licence === 'CC-BY' && g.url);
+  if (ccb.length) { const cp = path.join(path.dirname(out), 'credits.txt');
+    fs.writeFileSync(cp, '3D models used in this reel (Poly Pizza, CC-BY - please credit):\n' + ccb.map((g) => `${g.title} by ${g.creator} - ${g.licence} - ${g.url}`).join('\n') + '\n');
+    console.log('credits written:', cp); }
+  await b.close(); srv.kill(); console.log('done', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
 })().catch((e) => { console.error('FAILED:', e.message); process.exit(1); });

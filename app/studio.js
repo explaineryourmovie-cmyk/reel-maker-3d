@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SAMPLE = 'A cashier sold a lottery ticket to an old man. The old man scratched it at the counter. He won a million dollars. "I want my ticket back," the cashier said. The old man just smiled and walked out.';
   const SIZE_H = { WS: 0.05, MS: 0.105, MCU: 0.15, CU: 0.27 };
-  let P = LS.get('st_plan', null), T = null, busy = false, VOICE = null, MUSIC = null, blob = null, lastUndo = null;
+  let P = LS.get('st_plan', null), T = null, busy = false, VOICE = null, MUSIC = null, blob = null, lastUndo = null, MISS = [];
   const out = $('out'), gl = $('c'), g2 = out.getContext('2d'); out.width = window.RW; out.height = window.RH;
   $('story').value = LS.get('st_story', SAMPLE); $('q').value = window.REEL_Q || 'good'; $('key').value = GEM.key() ? '••••••••' + GEM.key().slice(-4) : '';
   const setBusy = (b) => { busy = b; document.querySelectorAll('button[data-busy]').forEach((x) => (x.disabled = b)); };
@@ -31,9 +31,15 @@
       for (const k of ['size', 'headH', 'x', 'y', 'bear', 'elev', 'dir', 'orb', 'two', 'cut', 'entryD', 'slowK']) if (o[k] !== undefined && o[k] !== null) s[k] = o[k]; if (o.size && !o.headH && SIZE_H[o.size]) s.headH = SIZE_H[o.size]; delete s.found; s.cut = false; }); T._prep = false; T._tab = null; T._fg = false; }
   function applyLook() { const L = P.look || {}; try { if (SETGEN.BC) { SETGEN.BC.brightness = (SETGEN.cur.bri ?? SETGEN.bri0 ?? 0) + (+L.bright || 0); if (L.contrast) SETGEN.BC.contrast = (SETGEN.BC._c0 ??= SETGEN.BC.contrast) + (+L.contrast); }
       const HS = window.LOOKFX && LOOKFX.hsat; if (HS && L.sat) HS.saturation = (HS._s0 ??= HS.saturation) + (+L.sat); } catch (e) {} }
+  // poly 2026-12-12: hero/object words the prop kit has no model for (PROPGEN.fromText finds nothing). The cloud renderer
+  // fetches free Poly Pizza models for these (render/fetch_props.js), adds them with PROPGEN.addPoly(word) and re-realizes.
+  function missingWords() { const words = new Set();
+    (P.beats || []).forEach((b) => { const w = String(b.hero || '').toLowerCase().trim().replace(/\s+/g, ' '); if (w && w.split(' ').length <= 3) words.add(w); });
+    (P.objects || []).forEach((o) => { const w = String(o || '').toLowerCase().trim().replace(/\s+/g, ' '); if (w) words.add(w); });
+    const miss = []; for (const w of words) { try { if (!PROPGEN.fromText(w).length) miss.push(w); } catch (e) {} } return miss; }
   // full rebuild (set/cast/props changed) or timeline only
   async function realize(full = true) { if (!P) return; P.beats.forEach((b) => (b.text = String(b.text || '').trim())); P.beats = P.beats.filter((b) => b.text);
-    const beats = timeBeats(P.beats); msg('Building the set, cast and acting…');
+    const beats = timeBeats(P.beats); MISS = missingWords(); msg('Building the set, cast and acting…');
     if (full || !T) { const cast = castFrom(P), props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
       T = await ACT.load(P.story, { spec: specFrom(P), cast, props, beats, hero: P.hero !== false });
       if (P.solo && APP._cards.cust) APP._cards.cust.visible = false; }
@@ -217,7 +223,7 @@
     BOOT('boot: saved voice/music'); try { const v = await idbGet('voice'); if (v) { VOICE = await ac().decodeAudioData(v.slice(0)); $('voNote').textContent = `Voiceover kept from last time (${VOICE.duration.toFixed(1)} s).`; } const m = await idbGet('music'); if (m) { MUSIC = await ac().decodeAudioData(m.slice(0)); $('muNote').textContent = 'Music kept from last time.'; } } catch (e) {}
     document.querySelectorAll('button[data-busy]').forEach((x) => (x.disabled = false)); if (GEM.key()) $('keyNote').textContent = 'Gemini key saved on this phone.';
     BOOT(P ? 'boot: reopening last plan' : 'boot: done'); if (P) { try { await realize(true); } catch (e) { msg('Last plan failed to load: ' + e.message, 1); } } else msg('Ready. Write or paste a story, then tap Plan shots.'); }
-  window.STUDIO = { get P() { return P; }, set P(v) { P = v; }, get T() { return T; }, refImg: (f) => (RPIMG ? RPIMG(f) : null), realize, applyPatch, offlinePlan, cleanPlan, frame, review, fixShot, shotJpeg };
+  window.STUDIO = { get P() { return P; }, set P(v) { P = v; }, get T() { return T; }, get missing() { return MISS; }, refImg: (f) => (RPIMG ? RPIMG(f) : null), realize, applyPatch, offlinePlan, cleanPlan, frame, review, fixShot, shotJpeg };
   document.fonts && document.fonts.load('900 40px Mont').catch(() => {});
   const kitsReady = () => window.__appReady && window.ACT && window.SETGEN && window.CASTGEN && window.PROPGEN;
   (function wait() { if (kitsReady()) boot(); else setTimeout(wait, 150); })();

@@ -24,7 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack app
-        run: mkdir site && for z in app-part*.zip; do unzip -o -q "$z" -d site; done
+        run: |
+          mkdir site && for z in app-part*.zip; do unzip -o -q "$z" -d site; done
+          [ -f render.js ] && cp render.js site/render/render.js || true
       - name: Tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -35,6 +37,7 @@ jobs:
           VOICE: ${{ inputs.voice }}
           MUSIC: ${{ inputs.music }}
           QUALITY: ${{ inputs.quality }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
         run: |
           cd site
           V=""; [ -n "$VOICE" ] && V="$GITHUB_WORKSPACE/$VOICE"

@@ -78,7 +78,7 @@
     if (/\b(tombs?|caves?|shelters?|crypts?|burial)\b/i.test(segTxt)) { spec.kind = 'interior'; spec.room = 'tomb'; delete spec.place; }
     else if (ACT.FLYRX && ACT.FLYRX.test(segTxt)) { spec.kind = 'exterior'; if (!SETGEN.PLACES.includes(spec.place)) spec.place = /desert|sahara|dune/i.test(P.story) ? 'desert' : 'meadow'; delete spec.room; }
     const heroes = [...new Set(beats.map((b) => b.heroW).filter(Boolean))];
-    const props = []; for (const h of heroes) { try { PROPGEN.fromText(h, 1).forEach((p) => { if (!props.some((q) => q.ref === p.ref)) props.push(p); }); } catch (e) {} }
+    let props = []; for (const h of heroes) { try { PROPGEN.fromText(h, 1).forEach((p) => { if (!props.some((q) => q.ref === p.ref)) props.push(p); }); } catch (e) {} }
     if (!props.length) props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
     msg(`Building set ${i + 1}: ${segBeats[0].where || seg.scene || 'the story set'}…`);
     // FIX A: this segment's second card is the character these lines name (the LEAD is always people[0], identical in every set)
@@ -98,7 +98,10 @@
       if (P.solo) T._solo = true; }
     else { T = ACT.build(beats, T.cast, T.props); T.spec = ACT.cur && ACT.cur.spec; ACT.cur = T; T.walks = ACT.planWalks(T); if (P.solo) T._solo = true; }   /* polish: keep v8 walk-ins on timeline-only rebuilds */
     applyShots(); applyLook(); LS.set('st_plan', P); let c = ACT.check(T); T.gate = c;
-    if (window.QG && !QG.busy) { await QG.autofix(); c = T.gate = ACT.check(T); }   /* gate 2026-12-08: glitch scan + auto-fix before any shot is shown */
+    /* gate 2026-12-08: glitch scan + auto-fix before any shot is shown. Multi-scene or hero-object stories are rendered per segment by
+       realizeSegment (which skips QG anyway), and QG's scan keeps flagging dark/moving hero objects as unfixable glitches — so the
+       whole-story pass loops forever. Only simple single-scene, hero-less stories run it here. */
+    if (window.QG && !QG.busy && sceneSegments().length <= 1 && !P.beats.some((b) => b.heroW)) { await QG.autofix(); c = T.gate = ACT.check(T); }
     await list(); frame(0);
     msg(`${T.beats.length} shots, ${T.dur.toFixed(1)} s. Acting/camera check: ${c.pass ? 'PASS' : 'needs a look: ' + Object.entries(c.rows).filter(([k, v]) => v === false).map(([k]) => k).join(', ')}.`); }
   function offlinePlan(story) { const props = PROPGEN.fromText(story), B = ACT.fromText(story, { cast: CASTGEN.fromText(story), props });

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack app
         run: |
-          mkdir site && for z in app-part*.zip; do unzip -o -q "$z" -d site; done
+          mkdir site && cp -r app/. site/
           [ -f render.js ] && cp render.js site/render/render.js || true
       - name: Tools
         run: |
@@ -38,6 +38,7 @@ jobs:
           MUSIC: ${{ inputs.music }}
           QUALITY: ${{ inputs.quality }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          POLY_KEY: ${{ secrets.POLY_KEY }}
         run: |
           cd site
           V=""; [ -n "$VOICE" ] && V="$GITHUB_WORKSPACE/$VOICE"

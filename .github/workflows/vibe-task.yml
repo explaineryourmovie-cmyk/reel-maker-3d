@@ -37,6 +37,7 @@ jobs:
           git config user.email "vibe-task@users.noreply.github.com"
           B="vibe/run-${{ github.run_id }}"
           git checkout -b "$B"
+                    if ! git diff --quiet HEAD -- .github/workflows; then mkdir -p workflow-changes; for f in $(git diff --name-only HEAD -- .github/workflows); do cp "$f" "workflow-changes/$(basename "$f")"; done; git checkout HEAD -- .github/workflows; fi
           git add -A
           git reset -q .vibe 2>/dev/null || true
           if git diff --cached --quiet; then echo "Vibe made no changes."; exit 0; fi

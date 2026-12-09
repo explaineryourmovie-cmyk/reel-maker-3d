@@ -1,0 +1,33 @@
+// render.js — cloud renderer: story -> MP4 (same app, same look; runs in GitHub Actions or any Linux box with Chrome + ffmpeg)
+// usage: node render/render.js "<story>" out.mp4 [voice.mp3|''] [music.mp3|''] [quality best|good]
+const { chromium } = require('playwright-core'); const { spawn } = require('child_process'); const fs = require('fs'); const path = require('path');
+const [story, out = 'reel.mp4', voice = '', music = '', q = 'best'] = process.argv.slice(2);
+const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME || '/usr/bin/google-chrome';
+(async () => {
+  if (!story) throw new Error('no story');
+  const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: path.join(__dirname, '..'), stdio: 'ignore' }); await new Promise((r) => setTimeout(r, 1500));
+  const b = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const p = await b.newPage({ viewport: { width: 500, height: 900 } }); p.on('pageerror', (e) => console.log('page error:', e.message));
+  await p.addInitScript((q) => { localStorage.clear(); localStorage.setItem('reel_q', q); }, q);
+  await p.goto(`http://127.0.0.1:${PORT}/index.html`); await p.waitForFunction(() => window.STUDIO && localStorage.getItem('boot_done') === '1', null, { timeout: 600000 }); console.log('app ready');
+  const note = async (id) => p.evaluate((id) => document.getElementById(id).textContent, id);
+  if (voice && fs.existsSync(voice)) { const n0 = await note('voNote'); await p.setInputFiles('#voFile', voice); await p.waitForFunction(([id, n0]) => document.getElementById(id).textContent !== n0, ['voNote', n0], { timeout: 120000 }); console.log(await note('voNote')); }
+  if (music && fs.existsSync(music)) { const n0 = await note('muNote'); await p.setInputFiles('#muFile', music); await p.waitForFunction(([id, n0]) => document.getElementById(id).textContent !== n0, ['muNote', n0], { timeout: 120000 }); console.log(await note('muNote')); }
+  await p.evaluate((s) => { document.getElementById('story').value = s; }, story);
+  await p.evaluate(() => { window.__T0 = STUDIO.T; document.getElementById('planOff').click(); });
+  await p.waitForFunction(() => STUDIO.T && STUDIO.T !== window.__T0 && !document.querySelector('button[data-busy][disabled]'), null, { timeout: 600000 });
+  const dur = await p.evaluate(() => STUDIO.T.dur); console.log('planned', dur.toFixed(1), 's,', await p.evaluate(() => STUDIO.T.beats.length), 'shots');
+  // sound: run the app's own Make-video mix (same args), capture it, stop before the in-browser encoder
+  const wav = await p.evaluate(async () => { const orig = SOUND.mix; let got = null; SOUND.mix = async (o) => { got = await orig(o); throw new Error('captured'); };
+    document.getElementById('make').click(); for (let i = 0; i < 1200 && !got; i++) await new Promise((r) => setTimeout(r, 100)); SOUND.mix = orig; if (!got) return null;
+    const ch = got.numberOfChannels, n = got.length, sr = got.sampleRate, buf = new DataView(new ArrayBuffer(44 + n * ch * 2)); const W = (o, s) => { for (let i = 0; i < s.length; i++) buf.setUint8(o + i, s.charCodeAt(i)); };
+    W(0, 'RIFF'); buf.setUint32(4, 36 + n * ch * 2, true); W(8, 'WAVEfmt '); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, ch, true); buf.setUint32(24, sr, true); buf.setUint32(28, sr * ch * 2, true); buf.setUint16(32, ch * 2, true); buf.setUint16(34, 16, true); W(36, 'data'); buf.setUint32(40, n * ch * 2, true);
+    const C = [...Array(ch)].map((_, c) => got.getChannelData(c)); let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, C[c][i])); buf.setInt16(o, v * 32767, true); o += 2; }
+    let s = ''; const u = new Uint8Array(buf.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); });
+  const wavPath = out.replace(/\.mp4$/, '') + '_mix.wav'; if (wav) { fs.writeFileSync(wavPath, Buffer.from(wav, 'base64')); console.log('sound mixed'); } else console.log('no sound');
+  await p.waitForFunction(() => !document.querySelector('button[data-busy][disabled]'), null, { timeout: 60000 }).catch(() => {});
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', ...(wav ? ['-i', wavPath] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(wav ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const N = Math.ceil(dur * FPS); for (let i = 0; i < N; i++) { const d = await p.evaluate((t) => { STUDIO.frame(t); return document.getElementById('out').toDataURL('image/jpeg', 0.95); }, i / FPS);
+    if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(`frame ${i}/${N}`); }
+  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await b.close(); srv.kill(); console.log('done', out, (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
+})().catch((e) => { console.error('FAILED:', e.message); process.exit(1); });

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Maker</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16130f">
+<meta name="claude:search" content="A phone-friendly reel maker: type a short story, get a shot plan, preview an animated 3D vertical video with a cartoon lead in a painted sunny meadow, then render and save it as MP4. Each shot can get a thumbs up or down so the camera picks better moves next time. Also called a story-to-video tool or animated shorts generator.">
+<style>
+/* VOICE: a quiet editing bay; the picture is the star.
+   IDEA: a film monitor with a slate under it (story in, beats out).
+   PICTURE: the live 9:16 preview, as large as the screen allows.
+   COLOUR and TYPE: warm charcoal, paper white text, one sunset-orange accent (the lead's jacket); Montserrat (our caption face).
+   LAYOUT: one column on phones (preview, story, beats, export); preview left + controls right on wide screens. */
+@font-face{font-family:Mont;src:url(Montserrat.ttf);font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#f3efe8,#16130f);--panel:light-dark(#fffdf9,#211d18);--ink:light-dark(#1c1813,#f2ece3);--mute:light-dark(#6d655b,#a99f92);--line:light-dark(#e2d9cc,#3a332b);--acc:#f2651c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mont,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;gap:18px;padding:16px max(4vw,14px) 40px;max-width:1100px;margin:auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.mon{position:sticky;top:12px}}
+h1{font-size:26px;line-height:1.05;margin:4px 0 2px;font-weight:800}
+.sub{color:var(--mute);font-size:14px;margin:0 0 6px}
+.mon{display:grid;gap:10px}
+.screen{position:relative;aspect-ratio:9/16;width:100%;max-height:78vh;margin:auto;background:#000;border-radius:14px;overflow:hidden}
+.screen canvas,.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#c{visibility:hidden}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+h2{font-size:17px;margin:0;font-weight:700}
+textarea,select,input{font:16px/1.4 Mont,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:130px;resize:vertical}
+button{font:600 15px Mont,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em}
+.beats{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.beat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.beat .t{font-size:14px}.beat .m{font-size:13px;color:var(--mute)}
+.beat select{padding:6px;font-size:14px;width:auto}
+.beat .v{display:flex;gap:6px;align-self:start}.beat .v button{min-height:40px;padding:0 12px}
+.beat .v button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{font-size:13px;color:var(--mute)}
+a{color:var(--acc)}
+
+.beat{grid-template-columns:96px minmax(0,1fr);align-items:start}
+.beat .th{width:96px;border-radius:8px;display:block;cursor:pointer;background:#000}
+.beat .bd{display:grid;gap:6px}
+.fix{display:flex;gap:6px}.fix input{padding:8px;font-size:15px}.fix button{min-height:40px}
+.say{font-size:13px;color:var(--mute)}.say .ba{width:44px;vertical-align:middle;border-radius:4px}.say button{min-height:30px;padding:0 10px;font-size:13px}
+.msg[data-bad="1"]{color:#d9442a}
+#taste{margin:0;padding-left:18px;font-size:14px}#taste button{min-height:26px;padding:0 8px;font-size:12px}
+pre{white-space:pre-wrap;font:13px/1.4 Mont,system-ui;color:var(--mute);margin:0}
+.steps{margin:0;padding-left:20px;font-size:14px}
+  table.qg{border-collapse:collapse;font-size:12px;width:100%} table.qg td,table.qg th{padding:2px 3px;text-align:center} table.qg td.bad{color:#c0392b;font-weight:700} table.qg td.ok{color:#2e8b57} button.var{font-size:11px;padding:2px} button.var.on{outline:2px solid #2e8b57}
+</style>
+<script>(function(){var prev=null;try{if(localStorage.getItem('boot_done')!=='1')prev=localStorage.getItem('boot_last');localStorage.setItem('boot_done','0');}catch(e){}
+window.BOOT=function(st){try{var h=(localStorage.getItem('boot_hist')||'').split('>').slice(-6);h.push(st);localStorage.setItem('boot_hist',h.join('>'));localStorage.setItem('boot_last',st);if(st==='ready')localStorage.setItem('boot_done','1');}catch(e){}var b=document.getElementById('bootbar');if(!b&&document.body){b=document.createElement('div');b.id='bootbar';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00;color:#fff;font:15px sans-serif;padding:8px';document.body.appendChild(b);}if(b){b.textContent='Now loading: '+st+(prev?'  |  LAST TIME CLOSED AT: '+prev:'');}};
+window.BOOT_PREV=prev;document.addEventListener('DOMContentLoaded',function(){BOOT('page');});})();</script>
+<script>
+  (function () { let q = 'good'; try { q = localStorage.getItem('reel_q') || 'good'; } catch (e) {}
+    const Q = { fast: [540, 960, 1024, 1024, 1], good: [720, 1280, 2048, 1024, 1], best: [1080, 1920, 4096, 2048, 0] }[q] || [720, 1280, 2048, 1024, 1];
+    window.RW = Q[0]; window.RH = Q[1]; window.SHM = Q[2]; window.FACE_RES = Q[3]; window.LITE = !!Q[4]; window.REEL_Q = q; })();
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","postprocessing":"./vendor/pp/postprocessing.js","n8ao":"./vendor/pp/n8ao.js","three/examples/jsm/":"./vendor/three/examples/jsm/"}}</script>
+</head><body><script>BOOT('body')</script>
+<main>
+  <section class="mon">
+    <div class="screen"><canvas id="c"></canvas><canvas id="out"></canvas><video id="vid" playsinline controls hidden></video></div>
+    <div class="prog"><i id="pg"></i></div>
+    <div class="msg" id="msg" role="status">Loading the 3D kits (first time can take a minute)…</div>
+    <div class="bar"><button id="play" data-busy disabled>▶ Preview</button><button id="make" class="go" data-busy disabled>Make video</button></div>
+    <div class="bar" id="saveBar" hidden><button id="save" class="go">Save MP4</button><button id="share">Share</button><button id="back">Back</button></div>
+  </section>
+  <section style="display:grid;gap:14px">
+    <header><h1>Reel Maker</h1><p class="sub">Story in, animated 9:16 reel out. Runs on your phone with our kits and your free Gemini key.</p></header>
+    <div class="card">
+      <h2>1. Story</h2>
+      <textarea id="story" placeholder="Write the voiceover, one short sentence per idea. Put spoken lines in quotes."></textarea>
+      <div class="bar"><button id="planAi" class="go" data-busy disabled>Plan shots</button><button id="planOff" data-busy disabled>Plan offline</button><button id="newLook" data-busy disabled>New look</button></div>
+      <p class="note" id="planSrc">Plan shots uses Gemini when a key is saved; offline uses the kit rules.</p>
+    </div>
+    <div class="card" id="shotsCard" hidden>
+      <h2>2. Shots</h2>
+      <p class="note">Tap a picture to play that shot. 👍 keeps it. Type any change (e.g. "closer on his face", "she looks angry", "make it night") and tap Fix: only that shot re-renders.</p>
+      <ol class="beats" id="beats"></ol>
+      <details><summary>Self-review against Rick/Zack refs</summary><div style="display:grid;gap:8px;margin-top:8px">
+        <p class="note">Gemini compares each shot with the matching reference shots and fixes framing, face size, angle and light. Shots you 👍 are skipped.</p>
+        <label class="note" for="revN">Shots per round (free limit friendly)</label><select id="revN"><option>3</option><option selected>6</option><option>10</option><option>16</option></select>
+        <button id="review" data-busy disabled>Run self-review</button><pre id="revOut"></pre></div></details>
+      <details open><summary>Strict quality gate (pushes every shot toward 9-10 vs Rick/Zack)</summary><div style="display:grid;gap:8px;margin-top:8px">
+        <p class="note" id="qgGlitch">Glitch check runs by itself before shots are shown.</p>
+        <p class="note">Per shot: tries 3 versions, scores 7 areas (numbers vs the ref pack + Gemini's eye vs matching Rick/Zack frames), fixes the lowest area and re-renders until it reaches the target, stops improving, or the free Gemini limit is hit. 👍 shots are skipped. Load your private ref pack (Setup) for picture comparison.</p>
+        <label class="note" for="qgTarget">Target</label><select id="qgTarget"><option value="9" selected>9 / 10</option><option value="10">10 / 10</option></select>
+        <label class="note"><input type="checkbox" id="qgFrames"> Also scan every frame for flicker/black frames (slower)</label>
+        <button id="qgRun" data-busy disabled>Run strict gate</button><div id="qgOut"></div></div></details>
+    </div>
+    <div class="card">
+      <h2>3. Sound and video</h2>
+      <label for="voFile" style="font-weight:600">Your voiceover (ElevenLabs MP3)</label><input id="voFile" type="file" accept="audio/*"><p class="note" id="voNote">Shots stretch to fit it.</p>
+      <label for="muFile" style="font-weight:600">Background music (optional)</label><input id="muFile" type="file" accept="audio/*"><p class="note" id="muNote">Mixed like Rick: under the voice, never stops.</p>
+      <button id="voClear">Remove voiceover and music</button>
+      <label class="bar note"><input type="checkbox" id="sfx" checked style="width:auto"> Sound effects on actions (from our 133-sound kit)</label>
+      <label class="bar note"><input type="checkbox" id="caps" checked style="width:auto"> Captions (Rick style, one word at a time)</label>
+      <label class="note" for="q">Quality (page reloads)</label>
+      <select id="q"><option value="fast">Fast 540×960</option><option value="good">Good 720×1280</option><option value="best">Best 1080×1920 (slow)</option></select>
+    </div>
+    <div class="card">
+      <h2>Setup</h2>
+      <details><summary>Free Gemini key</summary><div style="display:grid;gap:8px;margin-top:8px">
+        <ol class="steps"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap Create API key, then copy it.</li><li>Paste it here and tap Save. It stays on this phone only.</li></ol>
+        <input id="key" type="password" autocomplete="off" placeholder="Paste key (starts with AIza…)" aria-label="Gemini API key"><div class="bar"><button id="keySave" class="go">Save key</button><button id="keyDel">Remove</button></div><p class="note" id="keyNote"></p></div></details>
+      <details><summary>Private ref pack (for self-review)</summary><div style="display:grid;gap:8px;margin-top:8px">
+        <p class="note">Pick the file refpack_private.bin from the project. It stays on this phone (never online). Without it, self-review still uses the measured numbers.</p>
+        <input id="packFile" type="file"><p class="note" id="packNote">No ref pack loaded.</p></div></details>
+      <details><summary>What the app has learned</summary><div style="display:grid;gap:8px;margin-top:8px">
+        <ul id="taste"></ul><div class="fix"><input id="tasteIn" placeholder="Add a rule for every video, e.g. no wide shots"><button id="tasteAdd">Add</button></div>
+        <button id="exportL">Copy learning (to give Claude later)</button></div></details>
+    </div>
+  </section>
+</main>
+<script>BOOT('camkit.js')</script><script src="camkit.js"></script>
+<script>BOOT('stagekit.js')</script><script src="stagekit.js"></script>
+<script>BOOT('refpack/refpack.js')</script><script src="refpack/refpack.js"></script>
+<script>BOOT('learnkit.js')</script><script src="learnkit.js"></script>
+<script>BOOT('gemini.js')</script><script src="gemini.js"></script>
+<script>BOOT('sound.js')</script><script src="sound.js"></script>
+<script>BOOT('scene.js start')</script>
+<script>BOOT('studio.js')</script>
+<script>BOOT('qgate.js')</script>
+<script>BOOT('extras.js')</script>
+</body></html>

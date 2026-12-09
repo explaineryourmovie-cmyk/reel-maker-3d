@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phone test</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","postprocessing":"./vendor/pp/postprocessing.js","three/examples/jsm/":"./vendor/three/examples/jsm/"}}</script>
+<style>body{font:18px sans-serif;margin:12px}button{font-size:20px;margin:6px 0;padding:12px;width:100%}canvas{width:45%;border:1px solid #999}#log{white-space:pre-wrap;background:#eee;padding:8px}</style></head><body>
+<b>Phone test: tap 1, then 2, then 3, then 4. Tell Claude the last number that showed OK.</b>
+<button onclick="go(1)">1. Small 3D cube</button><button onclick="go(2)">2. Full-size 3D (720x1280 + shadows)</button><button onclick="go(3)">3. Picture effects (postprocessing)</button><button onclick="go(4)">4. One shop prop with texture</button>
+<div id="log">Page OK (blank step passed).</div><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+const log = (s) => { document.getElementById('log').textContent += '\n' + s; try { localStorage.setItem('test_last', s); } catch (e) {} };
+let R, S = new THREE.Scene(), C = new THREE.PerspectiveCamera(50, 9 / 16, 0.1, 100), comp = null; C.position.set(0, 1, 4); S.background = new THREE.Color(0x88aacc);
+S.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2)); const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(3, 5, 2); S.add(sun);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshToonMaterial({ color: 0xe07040 })); S.add(cube);
+const draw = () => { cube.rotation.y += 0.02; comp ? comp.render() : R.render(S, C); requestAnimationFrame(draw); };
+window.go = async (n) => { try {
+  log('step ' + n + ' starting...');
+  if (n === 1) { R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false }); R.setSize(270, 480, false); draw(); }
+  if (n === 2) { R.setSize(720, 1280, false); R.setPixelRatio(1); R.shadowMap.enabled = true; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); cube.castShadow = true; const g = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshToonMaterial({ color: 0x77aa55 })); g.rotation.x = -Math.PI / 2; g.position.y = -0.5; g.receiveShadow = true; S.add(g); }
+  if (n === 3) { const P = await import('postprocessing'); comp = new P.EffectComposer(R, { frameBufferType: THREE.HalfFloatType }); comp.addPass(new P.RenderPass(S, C)); comp.addPass(new P.EffectPass(C, new P.BloomEffect(), new P.VignetteEffect())); }
+  if (n === 4) { const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); const g = await new GLTFLoader().loadAsync('vendor/props/fantasy/Bookcase_2.gltf'); g.scene.position.set(1.5, -0.5, 0); S.add(g.scene); }
+  log('step ' + n + ' OK'); } catch (e) { log('step ' + n + ' ERROR: ' + e.message); } };
+try { const t = localStorage.getItem('test_last'); if (t) log('(last time: ' + t + ')'); } catch (e) {}
+</script></body></html>

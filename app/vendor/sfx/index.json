@@ -1,0 +1,1211 @@
+{
+"mix": {
+"source": "Rick measured (memory rick-sound-captions)",
+"target_lufs": -14,
+"music_under_vo_db": -15,
+"music_duck_db": -3,
+"sfx_under_vo_db": -4,
+"ambience_db": -24,
+"sfx_per_min": 50,
+"rule": "voice on top; music never stops; short SFX (~0.1-0.35 s) on actions, about half in the gaps between words; ambience bed under all; camera whooshes only on real camera moves; mono-ish mix"
+},
+"sounds": [
+{
+"id": "belt",
+"file": "belt.mp3",
+"dur": 3.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "boat",
+"file": "boat.mp3",
+"dur": 12.04,
+"cat": "vehicle",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "bubbles",
+"file": "bubbles.mp3",
+"dur": 8.05,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "car_sink",
+"file": "car_sink.mp3",
+"dur": 15.05,
+"cat": "vehicle",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "door",
+"file": "door.mp3",
+"dur": 6.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "glass",
+"file": "glass.mp3",
+"dur": 3.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "keys",
+"file": "keys.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "lake_amb",
+"file": "lake_amb.mp3",
+"dur": 30.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "phone",
+"file": "phone.mp3",
+"dur": 6.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "rewind",
+"file": "rewind.mp3",
+"dur": 4.05,
+"cat": "camera",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "rush",
+"file": "rush.mp3",
+"dur": 12.04,
+"cat": "camera",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "swim",
+"file": "swim.mp3",
+"dur": 12.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "underwater",
+"file": "underwater.mp3",
+"dur": 20.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "wade",
+"file": "wade.mp3",
+"dur": 12.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "window",
+"file": "window.mp3",
+"dur": 3.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "breath_nervous",
+"file": "breath_nervous.mp3",
+"dur": 1.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "door_try",
+"file": "door_try.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "exert_breath",
+"file": "exert_breath.mp3",
+"dur": 1.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "gasp",
+"file": "gasp.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "hammer_taps",
+"file": "hammer_taps.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "phone_call",
+"file": "phone_call.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "swim_shore",
+"file": "swim_shore.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel sinking-car",
+"src": "own reels"
+},
+{
+"id": "boat_creak",
+"file": "boat_creak.mp3",
+"dur": 2.04,
+"cat": "vehicle",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "class_bed",
+"file": "class_bed.mp3",
+"dur": 9.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "class_snore",
+"file": "class_snore.mp3",
+"dur": 4.05,
+"cat": "human",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "crowd_beach",
+"file": "crowd_beach.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "crowd_bed",
+"file": "crowd_bed.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "crowd_run",
+"file": "crowd_run.mp3",
+"dur": 4.05,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "end_pop",
+"file": "end_pop.mp3",
+"dur": 0.84,
+"cat": "story",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "eye_whoosh",
+"file": "eye_whoosh.mp3",
+"dur": 2.04,
+"cat": "camera",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "fish_flop",
+"file": "fish_flop.mp3",
+"dur": 2.04,
+"cat": "animal",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "fish_slip",
+"file": "fish_slip.mp3",
+"dur": 1.04,
+"cat": "animal",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "flood_rush",
+"file": "flood_rush.mp3",
+"dur": 5.04,
+"cat": "camera",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "glasses",
+"file": "glasses.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "grab",
+"file": "grab.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "ocean_bed",
+"file": "ocean_bed.mp3",
+"dur": 12.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "pencil",
+"file": "pencil.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "proj_click",
+"file": "proj_click.mp3",
+"dur": 0.84,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "relief",
+"file": "relief.mp3",
+"dur": 2.51,
+"cat": "human",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "rumble",
+"file": "rumble.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "rumble_long",
+"file": "rumble_long.mp3",
+"dur": 4.05,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "sand_run",
+"file": "sand_run.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "sea_drain",
+"file": "sea_drain.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "snore_wake",
+"file": "snore_wake.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "timelapse",
+"file": "timelapse.mp3",
+"dur": 1.04,
+"cat": "camera",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "tray_drop",
+"file": "tray_drop.mp3",
+"dur": 3.03,
+"cat": "impact",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "wave_big",
+"file": "wave_big.mp3",
+"dur": 5.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "wave_crash",
+"file": "wave_crash.mp3",
+"dur": 1.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "whistle",
+"file": "whistle.mp3",
+"dur": 8.05,
+"cat": "story",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "whoosh",
+"file": "whoosh.mp3",
+"dur": 0.52,
+"cat": "camera",
+"loop": 0,
+"use": "from reel tsunami-girl",
+"src": "own reels"
+},
+{
+"id": "ambience",
+"file": "ambience.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "desk_fan",
+"file": "desk_fan.mp3",
+"dur": 3.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "gag",
+"file": "gag.mp3",
+"dur": 1.52,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "impact",
+"file": "impact.mp3",
+"dur": 0.84,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "machine",
+"file": "machine.mp3",
+"dur": 4.05,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "pour",
+"file": "pour.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "slap_burst",
+"file": "slap_burst.mp3",
+"dur": 1.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "slurp",
+"file": "slurp.mp3",
+"dur": 1.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "splat",
+"file": "splat.mp3",
+"dur": 0.73,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "zero_whoosh",
+"file": "zero_whoosh.mp3",
+"dur": 0.63,
+"cat": "camera",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "wobble",
+"file": "wobble.mp3",
+"dur": 2.04,
+"cat": "story",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "air_suck_vent",
+"file": "air_suck_vent.mp3",
+"dur": 4.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "angry_grunt",
+"file": "angry_grunt.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "bubble_wobble",
+"file": "bubble_wobble.mp3",
+"dur": 3.02,
+"cat": "story",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "cabin_vent_air",
+"file": "cabin_vent_air.mp3",
+"dur": 25.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "comedic_end_hit",
+"file": "comedic_end_hit.mp3",
+"dur": 2.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "counter_ticks",
+"file": "counter_ticks.mp3",
+"dur": 3.02,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "drip_tail",
+"file": "drip_tail.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "droplets_scatter",
+"file": "droplets_scatter.mp3",
+"dur": 4.03,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "fan_down",
+"file": "fan_down.mp3",
+"dur": 5.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "fan_suction",
+"file": "fan_suction.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "zero_gag",
+"file": "zero_gag.mp3",
+"dur": 3.02,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "hand_swat_splat",
+"file": "hand_swat_splat.mp3",
+"dur": 2.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "handheld_fan_blow",
+"file": "handheld_fan_blow.mp3",
+"dur": 5.04,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "liquid_split_pops",
+"file": "liquid_split_pops.mp3",
+"dur": 4.03,
+"cat": "story",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "machine_boil",
+"file": "machine_boil.mp3",
+"dur": 15.02,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "pouch_pour",
+"file": "pouch_pour.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "record_scratch",
+"file": "record_scratch.mp3",
+"dur": 1.03,
+"cat": "camera",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "reveal_sting",
+"file": "reveal_sting.mp3",
+"dur": 2.04,
+"cat": "story",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "zero_slurp",
+"file": "zero_slurp.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "snore",
+"file": "snore.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "space_station_hum",
+"file": "space_station_hum.mp3",
+"dur": 30.02,
+"cat": "ambience",
+"loop": 1,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "steam_hiss",
+"file": "steam_hiss.mp3",
+"dur": 4.03,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "towel_wipes",
+"file": "towel_wipes.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "wet_splat_face",
+"file": "wet_splat_face.mp3",
+"dur": 2.04,
+"cat": "impact",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "whoosh_deep",
+"file": "whoosh_deep.mp3",
+"dur": 4.03,
+"cat": "camera",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "whoosh_fast",
+"file": "whoosh_fast.mp3",
+"dur": 2.04,
+"cat": "camera",
+"loop": 0,
+"use": "from reel zero-g-pee",
+"src": "own reels"
+},
+{
+"id": "meadow_amb",
+"file": "new/meadow_amb.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "grass/meadow bed, birds+breeze",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "wind_desert",
+"file": "new/wind_desert.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "desert/sand bed",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "sandstorm_roar",
+"file": "new/sandstorm_roar.mp3",
+"dur": 6.03,
+"cat": "ambience",
+"loop": 1,
+"use": "storm beats",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "river_stream",
+"file": "new/river_stream.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "water near camera",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "village_amb",
+"file": "new/village_amb.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "village/houses",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "rain_loop",
+"file": "new/rain_loop.mp3",
+"dur": 10.03,
+"cat": "ambience",
+"loop": 1,
+"use": "rain mood",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "fire_crackle",
+"file": "new/fire_crackle.mp3",
+"dur": 8.05,
+"cat": "ambience",
+"loop": 1,
+"use": "campfire/night",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "steps_grass",
+"file": "new/steps_grass.mp3",
+"dur": 2.51,
+"cat": "foley",
+"loop": 0,
+"use": "walk on grass",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "steps_sand",
+"file": "new/steps_sand.mp3",
+"dur": 2.51,
+"cat": "foley",
+"loop": 0,
+"use": "walk on sand",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "steps_wood",
+"file": "new/steps_wood.mp3",
+"dur": 2.51,
+"cat": "foley",
+"loop": 0,
+"use": "walk indoors/bridge",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "cloth_rustle",
+"file": "new/cloth_rustle.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "body turn/crouch",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "paper_rustle",
+"file": "new/paper_rustle.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "letter/map",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "coins",
+"file": "new/coins.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "money",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "glass_clink",
+"file": "new/glass_clink.mp3",
+"dur": 1.04,
+"cat": "foley",
+"loop": 0,
+"use": "drink/cheers",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "rope_creak",
+"file": "new/rope_creak.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "rope/bridge tension",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "dig_shovel",
+"file": "new/dig_shovel.mp3",
+"dur": 2.04,
+"cat": "foley",
+"loop": 0,
+"use": "digging",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "door_knock",
+"file": "new/door_knock.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "arrival/door",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "phone_buzz",
+"file": "new/phone_buzz.mp3",
+"dur": 1.52,
+"cat": "foley",
+"loop": 0,
+"use": "phone",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "swallow_gulp",
+"file": "new/swallow_gulp.mp3",
+"dur": 1.04,
+"cat": "human",
+"loop": 0,
+"use": "nervous beat",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "sigh_relief",
+"file": "new/sigh_relief.mp3",
+"dur": 1.52,
+"cat": "human",
+"loop": 0,
+"use": "relief beat",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "breath_panic",
+"file": "new/breath_panic.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "panic beat",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "scream_short",
+"file": "new/scream_short.mp3",
+"dur": 1.52,
+"cat": "human",
+"loop": 0,
+"use": "fear peak",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "heartbeat",
+"file": "new/heartbeat.mp3",
+"dur": 3.03,
+"cat": "human",
+"loop": 1,
+"use": "tension build",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "crowd_gasp",
+"file": "new/crowd_gasp.mp3",
+"dur": 2.04,
+"cat": "human",
+"loop": 0,
+"use": "shock reveal",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "crowd_cheer",
+"file": "new/crowd_cheer.mp3",
+"dur": 3.03,
+"cat": "human",
+"loop": 0,
+"use": "win/ending",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "pop_soft",
+"file": "new/pop_soft.mp3",
+"dur": 0.52,
+"cat": "camera",
+"loop": 0,
+"use": "caption/object pop-in",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "swish_quick",
+"file": "new/swish_quick.mp3",
+"dur": 0.63,
+"cat": "camera",
+"loop": 0,
+"use": "quick pan/whip",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "whoosh_push",
+"file": "new/whoosh_push.mp3",
+"dur": 1.23,
+"cat": "camera",
+"loop": 0,
+"use": "camera push-in",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "whoosh_reverse",
+"file": "new/whoosh_reverse.mp3",
+"dur": 1.23,
+"cat": "camera",
+"loop": 0,
+"use": "pull-out/rewind",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "riser_suspense",
+"file": "new/riser_suspense.mp3",
+"dur": 3.03,
+"cat": "story",
+"loop": 0,
+"use": "build before reveal",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "sting_reveal",
+"file": "new/sting_reveal.mp3",
+"dur": 2.04,
+"cat": "story",
+"loop": 0,
+"use": "reveal hit",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "sparkle",
+"file": "new/sparkle.mp3",
+"dur": 1.52,
+"cat": "story",
+"loop": 0,
+"use": "idea/hope/magic",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "boing",
+"file": "new/boing.mp3",
+"dur": 1.04,
+"cat": "story",
+"loop": 0,
+"use": "comedy beat",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "punch_hit",
+"file": "new/punch_hit.mp3",
+"dur": 1.04,
+"cat": "impact",
+"loop": 0,
+"use": "hit",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "impact_heavy",
+"file": "new/impact_heavy.mp3",
+"dur": 1.52,
+"cat": "impact",
+"loop": 0,
+"use": "big drop/landing",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "body_fall",
+"file": "new/body_fall.mp3",
+"dur": 1.04,
+"cat": "impact",
+"loop": 0,
+"use": "person falls",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "explosion",
+"file": "new/explosion.mp3",
+"dur": 3.03,
+"cat": "impact",
+"loop": 0,
+"use": "blast",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "thunder",
+"file": "new/thunder.mp3",
+"dur": 4.05,
+"cat": "impact",
+"loop": 0,
+"use": "storm hit",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "splash",
+"file": "new/splash.mp3",
+"dur": 1.52,
+"cat": "impact",
+"loop": 0,
+"use": "fall in water",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "car_pass",
+"file": "new/car_pass.mp3",
+"dur": 4.05,
+"cat": "vehicle",
+"loop": 0,
+"use": "car drives by",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "car_start",
+"file": "new/car_start.mp3",
+"dur": 3.03,
+"cat": "vehicle",
+"loop": 0,
+"use": "engine start",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "helicopter_fly",
+"file": "new/helicopter_fly.mp3",
+"dur": 5.04,
+"cat": "vehicle",
+"loop": 0,
+"use": "helicopter pass",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "plane_fly",
+"file": "new/plane_fly.mp3",
+"dur": 5.04,
+"cat": "vehicle",
+"loop": 0,
+"use": "plane pass",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "dog_bark",
+"file": "new/dog_bark.mp3",
+"dur": 1.52,
+"cat": "animal",
+"loop": 0,
+"use": "dog",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "birds_flutter",
+"file": "new/birds_flutter.mp3",
+"dur": 1.52,
+"cat": "animal",
+"loop": 0,
+"use": "birds take off/startle",
+"src": "ElevenLabs SFX v2 (ours)"
+},
+{
+"id": "camel_grunt",
+"file": "new/camel_grunt.mp3",
+"dur": 2.04,
+"cat": "animal",
+"loop": 0,
+"use": "camel",
+"src": "ElevenLabs SFX v2 (ours)"
+}
+]
+}

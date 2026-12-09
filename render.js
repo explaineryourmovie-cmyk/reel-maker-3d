@@ -19,6 +19,9 @@ const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME 
   await p.evaluate(() => { window.__T0 = STUDIO.T; document.getElementById('planAi').click(); });
   await p.waitForFunction(() => STUDIO.T && STUDIO.T !== window.__T0 && !document.querySelector('button[data-busy][disabled]'), null, { timeout: 3600000 });
   const dur = await p.evaluate(() => STUDIO.T.dur); console.log(await p.evaluate(() => document.getElementById('planSrc').textContent + ' | ' + document.getElementById('msg').textContent)); console.log('planned', dur.toFixed(1), 's,', await p.evaluate(() => STUDIO.T.beats.length), 'shots');
+  const bl = await p.evaluate(() => (STUDIO.T ? STUDIO.T.beats : []).map((b, i) => { const pb = (STUDIO.P && STUDIO.P.beats || [])[i] || {};
+    return `beat ${i + 1}: ${b.t0.toFixed(1)}-${b.t1.toFixed(1)}s time=${pb.time || '-'} scene=${pb.scene || '-'} hero=${pb.hero || '-'} action=${pb.action || '-'} camTarget=${pb.camTarget || '-'}`; }));
+  bl.forEach((l) => console.log(l));
   // sound: run the app's own Make-video mix (same args), capture it, stop before the in-browser encoder
   const wav = await p.evaluate(async () => { const orig = SOUND.mix; let got = null; SOUND.mix = async (o) => { got = await orig(o); throw new Error('captured'); };
     document.getElementById('make').click(); for (let i = 0; i < 1200 && !got; i++) await new Promise((r) => setTimeout(r, 100)); SOUND.mix = orig; if (!got) return null;

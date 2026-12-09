@@ -1,0 +1,524 @@
+[
+{
+"id": "belt",
+"file": "belt.mp3",
+"dur": 3.03,
+"from": "sinking-car"
+},
+{
+"id": "boat",
+"file": "boat.mp3",
+"dur": 12.04,
+"from": "sinking-car"
+},
+{
+"id": "bubbles",
+"file": "bubbles.mp3",
+"dur": 8.05,
+"from": "sinking-car"
+},
+{
+"id": "car_sink",
+"file": "car_sink.mp3",
+"dur": 15.05,
+"from": "sinking-car"
+},
+{
+"id": "door",
+"file": "door.mp3",
+"dur": 6.03,
+"from": "sinking-car"
+},
+{
+"id": "glass",
+"file": "glass.mp3",
+"dur": 3.03,
+"from": "sinking-car"
+},
+{
+"id": "keys",
+"file": "keys.mp3",
+"dur": 2.04,
+"from": "sinking-car"
+},
+{
+"id": "lake_amb",
+"file": "lake_amb.mp3",
+"dur": 30.04,
+"from": "sinking-car"
+},
+{
+"id": "phone",
+"file": "phone.mp3",
+"dur": 6.03,
+"from": "sinking-car"
+},
+{
+"id": "rewind",
+"file": "rewind.mp3",
+"dur": 4.05,
+"from": "sinking-car"
+},
+{
+"id": "rush",
+"file": "rush.mp3",
+"dur": 12.04,
+"from": "sinking-car"
+},
+{
+"id": "swim",
+"file": "swim.mp3",
+"dur": 12.04,
+"from": "sinking-car"
+},
+{
+"id": "underwater",
+"file": "underwater.mp3",
+"dur": 20.04,
+"from": "sinking-car"
+},
+{
+"id": "wade",
+"file": "wade.mp3",
+"dur": 12.04,
+"from": "sinking-car"
+},
+{
+"id": "window",
+"file": "window.mp3",
+"dur": 3.03,
+"from": "sinking-car"
+},
+{
+"id": "breath_nervous",
+"file": "breath_nervous.mp3",
+"dur": 1.04,
+"from": "sinking-car"
+},
+{
+"id": "door_try",
+"file": "door_try.mp3",
+"dur": 2.04,
+"from": "sinking-car"
+},
+{
+"id": "exert_breath",
+"file": "exert_breath.mp3",
+"dur": 1.04,
+"from": "sinking-car"
+},
+{
+"id": "gasp",
+"file": "gasp.mp3",
+"dur": 2.04,
+"from": "sinking-car"
+},
+{
+"id": "hammer_taps",
+"file": "hammer_taps.mp3",
+"dur": 2.04,
+"from": "sinking-car"
+},
+{
+"id": "phone_call",
+"file": "phone_call.mp3",
+"dur": 2.04,
+"from": "sinking-car"
+},
+{
+"id": "swim_shore",
+"file": "swim_shore.mp3",
+"dur": 1.04,
+"from": "sinking-car"
+},
+{
+"id": "boat_creak",
+"file": "boat_creak.mp3",
+"dur": 2.04,
+"from": "tsunami-girl"
+},
+{
+"id": "class_bed",
+"file": "class_bed.mp3",
+"dur": 9.04,
+"from": "tsunami-girl"
+},
+{
+"id": "class_snore",
+"file": "class_snore.mp3",
+"dur": 4.05,
+"from": "tsunami-girl"
+},
+{
+"id": "crowd_beach",
+"file": "crowd_beach.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "crowd_bed",
+"file": "crowd_bed.mp3",
+"dur": 10.03,
+"from": "tsunami-girl"
+},
+{
+"id": "crowd_run",
+"file": "crowd_run.mp3",
+"dur": 4.05,
+"from": "tsunami-girl"
+},
+{
+"id": "end_pop",
+"file": "end_pop.mp3",
+"dur": 0.84,
+"from": "tsunami-girl"
+},
+{
+"id": "eye_whoosh",
+"file": "eye_whoosh.mp3",
+"dur": 2.04,
+"from": "tsunami-girl"
+},
+{
+"id": "fish_flop",
+"file": "fish_flop.mp3",
+"dur": 2.04,
+"from": "tsunami-girl"
+},
+{
+"id": "fish_slip",
+"file": "fish_slip.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "flood_rush",
+"file": "flood_rush.mp3",
+"dur": 5.04,
+"from": "tsunami-girl"
+},
+{
+"id": "glasses",
+"file": "glasses.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "grab",
+"file": "grab.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "ocean_bed",
+"file": "ocean_bed.mp3",
+"dur": 12.04,
+"from": "tsunami-girl"
+},
+{
+"id": "pencil",
+"file": "pencil.mp3",
+"dur": 1.52,
+"from": "tsunami-girl"
+},
+{
+"id": "proj_click",
+"file": "proj_click.mp3",
+"dur": 0.84,
+"from": "tsunami-girl"
+},
+{
+"id": "relief",
+"file": "relief.mp3",
+"dur": 2.51,
+"from": "tsunami-girl"
+},
+{
+"id": "rumble",
+"file": "rumble.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "rumble_long",
+"file": "rumble_long.mp3",
+"dur": 4.05,
+"from": "tsunami-girl"
+},
+{
+"id": "sand_run",
+"file": "sand_run.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "sea_drain",
+"file": "sea_drain.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "snore_wake",
+"file": "snore_wake.mp3",
+"dur": 2.04,
+"from": "tsunami-girl"
+},
+{
+"id": "timelapse",
+"file": "timelapse.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "tray_drop",
+"file": "tray_drop.mp3",
+"dur": 3.03,
+"from": "tsunami-girl"
+},
+{
+"id": "wave_big",
+"file": "wave_big.mp3",
+"dur": 5.04,
+"from": "tsunami-girl"
+},
+{
+"id": "wave_crash",
+"file": "wave_crash.mp3",
+"dur": 1.04,
+"from": "tsunami-girl"
+},
+{
+"id": "whistle",
+"file": "whistle.mp3",
+"dur": 8.05,
+"from": "tsunami-girl"
+},
+{
+"id": "whoosh",
+"file": "whoosh.mp3",
+"dur": 0.52,
+"from": "tsunami-girl"
+},
+{
+"id": "ambience",
+"file": "ambience.mp3",
+"dur": 10.03,
+"from": "zero-g-pee"
+},
+{
+"id": "desk_fan",
+"file": "desk_fan.mp3",
+"dur": 3.03,
+"from": "zero-g-pee"
+},
+{
+"id": "gag",
+"file": "gag.mp3",
+"dur": 1.52,
+"from": "zero-g-pee"
+},
+{
+"id": "impact",
+"file": "impact.mp3",
+"dur": 0.84,
+"from": "zero-g-pee"
+},
+{
+"id": "machine",
+"file": "machine.mp3",
+"dur": 4.05,
+"from": "zero-g-pee"
+},
+{
+"id": "pour",
+"file": "pour.mp3",
+"dur": 1.52,
+"from": "zero-g-pee"
+},
+{
+"id": "slap_burst",
+"file": "slap_burst.mp3",
+"dur": 1.04,
+"from": "zero-g-pee"
+},
+{
+"id": "slurp",
+"file": "slurp.mp3",
+"dur": 1.04,
+"from": "zero-g-pee"
+},
+{
+"id": "splat",
+"file": "splat.mp3",
+"dur": 0.73,
+"from": "zero-g-pee"
+},
+{
+"id": "zero_whoosh",
+"file": "zero_whoosh.mp3",
+"dur": 0.63,
+"from": "zero-g-pee"
+},
+{
+"id": "wobble",
+"file": "wobble.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "air_suck_vent",
+"file": "air_suck_vent.mp3",
+"dur": 4.03,
+"from": "zero-g-pee"
+},
+{
+"id": "angry_grunt",
+"file": "angry_grunt.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "bubble_wobble",
+"file": "bubble_wobble.mp3",
+"dur": 3.02,
+"from": "zero-g-pee"
+},
+{
+"id": "cabin_vent_air",
+"file": "cabin_vent_air.mp3",
+"dur": 25.03,
+"from": "zero-g-pee"
+},
+{
+"id": "comedic_end_hit",
+"file": "comedic_end_hit.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "counter_ticks",
+"file": "counter_ticks.mp3",
+"dur": 3.02,
+"from": "zero-g-pee"
+},
+{
+"id": "drip_tail",
+"file": "drip_tail.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "droplets_scatter",
+"file": "droplets_scatter.mp3",
+"dur": 4.03,
+"from": "zero-g-pee"
+},
+{
+"id": "fan_down",
+"file": "fan_down.mp3",
+"dur": 5.04,
+"from": "zero-g-pee"
+},
+{
+"id": "fan_suction",
+"file": "fan_suction.mp3",
+"dur": 10.03,
+"from": "zero-g-pee"
+},
+{
+"id": "zero_gag",
+"file": "zero_gag.mp3",
+"dur": 3.02,
+"from": "zero-g-pee"
+},
+{
+"id": "hand_swat_splat",
+"file": "hand_swat_splat.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "handheld_fan_blow",
+"file": "handheld_fan_blow.mp3",
+"dur": 5.04,
+"from": "zero-g-pee"
+},
+{
+"id": "liquid_split_pops",
+"file": "liquid_split_pops.mp3",
+"dur": 4.03,
+"from": "zero-g-pee"
+},
+{
+"id": "machine_boil",
+"file": "machine_boil.mp3",
+"dur": 15.02,
+"from": "zero-g-pee"
+},
+{
+"id": "pouch_pour",
+"file": "pouch_pour.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "record_scratch",
+"file": "record_scratch.mp3",
+"dur": 1.03,
+"from": "zero-g-pee"
+},
+{
+"id": "reveal_sting",
+"file": "reveal_sting.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "zero_slurp",
+"file": "zero_slurp.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "snore",
+"file": "snore.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "space_station_hum",
+"file": "space_station_hum.mp3",
+"dur": 30.02,
+"from": "zero-g-pee"
+},
+{
+"id": "steam_hiss",
+"file": "steam_hiss.mp3",
+"dur": 4.03,
+"from": "zero-g-pee"
+},
+{
+"id": "towel_wipes",
+"file": "towel_wipes.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "wet_splat_face",
+"file": "wet_splat_face.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+},
+{
+"id": "whoosh_deep",
+"file": "whoosh_deep.mp3",
+"dur": 4.03,
+"from": "zero-g-pee"
+},
+{
+"id": "whoosh_fast",
+"file": "whoosh_fast.mp3",
+"dur": 2.04,
+"from": "zero-g-pee"
+}
+]

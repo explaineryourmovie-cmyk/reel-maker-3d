@@ -17,14 +17,30 @@
     if (!P.set) return SETGEN.fromText(story); const w = String(s.where || '').toLowerCase().trim();
     const spec = SETGEN.fromText(`${s.describe || ''} in the ${w} ${s.time || ''}`); if (SETGEN.ROOMS.includes(w)) { spec.kind = 'interior'; spec.room = w; delete spec.place; } else if (SETGEN.PLACES.includes(w)) { spec.kind = 'exterior'; spec.place = w; delete spec.room; }
     if (GEM.V.times.includes(s.time)) spec.time = s.time; spec.signs = (s.signs || []).filter(Boolean).slice(0, 3).map((x) => String(x).slice(0, 28)); if (P.seed) spec.seed = 777 + P.seed; return spec; }
-  function castFrom(P) { let cast; if (!P.people || !P.people.length) cast = CASTGEN.fromText(P.story, { seed: P.seed || undefined });
-    else { const used = new Set(), seed = (P.seed || 0) + 4242; cast = P.people.slice(0, 2).map((p, i) => { if (p.role === 'lead') { used.add('orange'); return { role: 'lead', word: p.word, o: Object.assign({}, CASTGEN.LEAD), held: null }; }
+  function castFrom(P, people, fill = true) { const ppl = people || P.people; let cast; if (!ppl || !ppl.length) cast = CASTGEN.fromText(P.story, { seed: P.seed || undefined });
+    else { const used = new Set(), seed = (P.seed || 0) + 4242; cast = ppl.slice(0, 2).map((p, i) => { if (p.role === 'lead') { used.add('orange'); return { role: 'lead', word: p.word, o: Object.assign({}, CASTGEN.LEAD), held: null }; }
         const D = ROLE(p.role), o = CASTGEN.dress(D, seed + i * 977, used, i === 0); used.add(CASTGEN.famOf(o.top)); return { role: D.role, word: p.word || D.role, o, held: D.held || null }; });
-      if (cast.length < 2) cast.push({ role: 'friend', word: 'friend', o: CASTGEN.dress(ROLE('man'), seed + 5, used), held: null }); }
-    (P.people || []).forEach((p, i) => { if (!cast[i]) return; if (p.o) Object.assign(cast[i].o, p.o); for (const k in cast[i].o) if (cast[i].o[k] === 'none' || cast[i].o[k] === null) delete cast[i].o[k]; if (p.held !== undefined) cast[i].held = p.held === 'none' ? null : p.held; });
+      if (fill && cast.length < 2) cast.push({ role: 'friend', word: 'friend', o: CASTGEN.dress(ROLE('man'), seed + 5, used), held: null }); }
+    (ppl || []).forEach((p, i) => { if (!cast[i]) return; if (p.o) Object.assign(cast[i].o, p.o); for (const k in cast[i].o) if (cast[i].o[k] === 'none' || cast[i].o[k] === null) delete cast[i].o[k]; if (p.held !== undefined) cast[i].held = p.held === 'none' ? null : p.held; });
     return cast; }
+  // FIX A helper: which non-lead person do these beats name? (the segment's second card = that character; the LEAD is always people[0])
+  function peopleFor(beats, all) { if (!all || !all.length) return null; const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rxOf = (p) => { const w = String(p.word || '').trim(); if (!w) return null; const last = w.split(/\s+/).pop(); return new RegExp('\\b(' + esc(w) + 's?|' + esc(last.replace(/s$/, '')) + 's?)\\b', 'i'); };
+    const FEM = /^(girl|woman|wife|lady|mother|mom|mum|sister|daughter|grandma|granny|queen|princess|waitress|nurse|she|her)$/i;
+    const hit = (p, b) => { const r = rxOf(p); return (r && r.test(b.text)) || (FEM.test(String(p.word || '').split(/\s+/).pop()) && /\b(she|her|hers)\b/i.test(b.text)); };
+    const leadP = all.find((p) => p.role === 'lead') || all[0]; const others = all.filter((p) => p !== leadP);
+    const named = others.filter((p) => beats.some((b) => hit(p, b)));
+    if (!named.length) return [leadP];
+    const count = (p) => beats.filter((b) => hit(p, b)).length;
+    named.sort((a, b) => count(b) - count(a)); return [leadP, named[0]]; }
+  // FIX B helper: the one object a line names — the plan's hero field, else the LAST kit/poly word in the line (the named object, not an early adjective)
+  function heroOf(b, known) { const h = String(b.hero || '').toLowerCase().trim(); if (h && h.split(' ').length <= 3) return h;
+    const t = String(b.text || ''), cands = [];
+    (known || []).forEach((w) => { w = String(w || '').toLowerCase().trim(); if (!w) return; const m = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').exec(t); if (m) cands.push({ w, at: m.index }); });
+    try { PROPGEN.fromText(t).forEach((p) => { if (p.word && !cands.some((c) => c.w === p.word)) { const m = new RegExp('\\b' + p.word, 'i').exec(t); if (m) cands.push({ w: p.word, at: m.index }); } }); } catch (e) {}
+    cands.sort((a, c) => a.at - c.at); return cands.length ? cands[cands.length - 1].w : ''; }
   function timeBeats(beats) { let t = 0; const B = beats.map((b) => { const nw = String(b.text).split(/\s+/).filter(Boolean).length, d = Math.max(1.0, nw / 2.8 + 0.2), q = (String(b.text).match(/["“]([^"”]+)["”]/) || [])[1];
-      const o = Object.assign({}, b, { t0: +t.toFixed(3), t1: +(t + d).toFixed(3), spoken: b.talk && q ? q : b.text, arms: b.arms === 'none' ? null : b.arms || null, speaker: b.speaker ? 1 : 0, talk: !!b.talk }); t += d; return o; });
+      const o = Object.assign({}, b, { t0: +t.toFixed(3), t1: +(t + d).toFixed(3), spoken: b.talk && q ? q : b.text, arms: b.arms === 'none' ? null : b.arms || null, speaker: b.speaker ? 1 : 0, talk: !!b.talk, heroW: heroOf(b, P.objects || []) }); t += d; return o; });
     if (VOICE && B.length && !(window.CAPS && CAPS.fit(B, VOICE))) { const k = VOICE.duration / B[B.length - 1].t1; B.forEach((b) => { b.t0 *= k; b.t1 *= k; }); } return B; }
   function applyShots(B) { B = B || P.beats; /* polish 2026-12-08: v8 Rick camera is the default for EVERY story. The AI plan's per-beat size guess no longer overrides it; only an explicit per-shot fix (beat.shot) does, and never a hard cut (Rick never cuts between people). Then the camera is re-planned + re-baked so fixes really reach the video. */
     T.shots.forEach((s, i) => { const o = Object.assign({}, (B[i] || {}).shot || {}); if ((B[i] || {}).wide) o.size = o.size || 'WS'; delete o.cut;   /* camTarget 'place': widest size through the normal per-shot override */
@@ -56,10 +72,18 @@
     const spec = SETGEN.fromText(`${s.describe || ''} in the ${w} ${time}`); if (SETGEN.ROOMS.includes(w)) { spec.kind = 'interior'; spec.room = w; delete spec.place; } else if (SETGEN.PLACES.includes(w)) { spec.kind = 'exterior'; spec.place = w; delete spec.room; }
     if (GEM.V.times.includes(time)) spec.time = time; spec.signs = (s.signs || []).filter(Boolean).slice(0, 3).map((x) => String(x).slice(0, 28)); if (P.seed) spec.seed = 777 + P.seed;
     const beats = seg.beats.map((k) => { const b = Object.assign({}, glob[k]); b.t0 = +(glob[k].t0 - t0 + lead).toFixed(3); b.t1 = +(glob[k].t1 - t0 + lead).toFixed(3); return b; });
-    const heroes = [...new Set(segBeats.map((b) => String(b.hero || '').toLowerCase().trim()).filter((x) => x && x.split(' ').length <= 3))];
+    // FIX C: the set follows what the lines name — a tomb/cave/shelter line is a dark enclosed stone space; a flying object (plane,
+    // helicopter…) needs open outdoor sky, never a room. Different outdoor things never share one indoor set (scene strings split them).
+    const segTxt = beats.map((b) => (b.text || '') + ' ' + (b.heroW || '')).join(' ');
+    if (/\b(tombs?|caves?|shelters?|crypts?|burial)\b/i.test(segTxt)) { spec.kind = 'interior'; spec.room = 'tomb'; delete spec.place; }
+    else if (ACT.FLYRX && ACT.FLYRX.test(segTxt)) { spec.kind = 'exterior'; if (!SETGEN.PLACES.includes(spec.place)) spec.place = /desert|sahara|dune/i.test(P.story) ? 'desert' : 'meadow'; delete spec.room; }
+    const heroes = [...new Set(beats.map((b) => b.heroW).filter(Boolean))];
+    const props = []; for (const h of heroes) { try { PROPGEN.fromText(h, 1).forEach((p) => { if (!props.some((q) => q.ref === p.ref)) props.push(p); }); } catch (e) {} }
+    if (!props.length) props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
     msg(`Building set ${i + 1}: ${segBeats[0].where || seg.scene || 'the story set'}…`);
-    T = await ACT.load(P.story, { spec, cast: castFrom(P), props: PROPGEN.fromText((heroes.length ? heroes.join(', ') : (P.objects && P.objects.length ? P.objects.join(', ') : P.story)).replace(/"[^"]*"|“[^”]*”/g, ' ')), beats, hero: P.hero !== false });
-    if (P.solo && APP._cards.cust) APP._cards.cust.visible = false;
+    // FIX A: this segment's second card is the character these lines name (the LEAD is always people[0], identical in every set)
+    T = await ACT.load(P.story, { spec, cast: castFrom(P, peopleFor(segBeats, P.people), false), props, beats, hero: P.hero !== false, beatHero: true });
+    if (P.solo) T._solo = true;
     applyShots(segBeats); applyLook();
     if (T.shots[0] && !((segBeats[0].shot || {}).size)) { T.shots[0].size = 'WS'; T.shots[0].headH = SIZE_H.WS; }   /* every segment opens on the widest size */
     SEGOFF = t0 - lead; CAPB = glob; T.gate = ACT.check(T);
@@ -69,9 +93,10 @@
   async function realize(full = true) { if (!P) return; SEGOFF = 0; CAPB = null; P.beats.forEach((b) => (b.text = String(b.text || '').trim())); P.beats = P.beats.filter((b) => b.text);
     const beats = timeBeats(P.beats); MISS = missingWords(); msg('Building the set, cast and acting…');
     if (full || !T) { const cast = castFrom(P), props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
-      T = await ACT.load(P.story, { spec: specFrom(P), cast, props, beats, hero: P.hero !== false });
-      if (P.solo && APP._cards.cust) APP._cards.cust.visible = false; }
-    else { T = ACT.build(beats, T.cast, T.props); T.spec = ACT.cur && ACT.cur.spec; ACT.cur = T; T.walks = ACT.planWalks(T); }   /* polish: keep v8 walk-ins on timeline-only rebuilds */
+      for (const h of [...new Set(beats.map((b) => b.heroW).filter(Boolean))]) { try { PROPGEN.fromText(h, 1).forEach((p) => { if (!props.some((q) => q.ref === p.ref)) props.push(p); }); } catch (e) {} }
+      T = await ACT.load(P.story, { spec: specFrom(P), cast, props, beats, hero: P.hero !== false, beatHero: true });
+      if (P.solo) T._solo = true; }
+    else { T = ACT.build(beats, T.cast, T.props); T.spec = ACT.cur && ACT.cur.spec; ACT.cur = T; T.walks = ACT.planWalks(T); if (P.solo) T._solo = true; }   /* polish: keep v8 walk-ins on timeline-only rebuilds */
     applyShots(); applyLook(); LS.set('st_plan', P); let c = ACT.check(T); T.gate = c;
     if (window.QG && !QG.busy) { await QG.autofix(); c = T.gate = ACT.check(T); }   /* gate 2026-12-08: glitch scan + auto-fix before any shot is shown */
     await list(); frame(0);
@@ -82,7 +107,7 @@
     if (SETGEN.lastHit) { where = [sp0.place, sp0.room].find((w) => V.rooms.includes(w) || V.places.includes(w)) || ''; scene = where; }   /* the story's own place seeds the chain */
     const beats = B.map((b) => { const sp = SETGEN.fromText(b.text); if (SETGEN.lastHit) { const w = [sp.place, sp.room].find((x) => V.rooms.includes(x) || V.places.includes(x)); if (w) { where = w; scene = w; } }   /* this line names a place, else keep the previous beat's */
       if (/\b(night|midnight|dusk|sunset|evening|dawn|morning|storm|rain|thunder|golden|afternoon|day)\b/i.test(b.text) && V.times.includes(sp.time)) time = sp.time;   /* only a line that names a time moves it (fromText defaults to 'day') */
-      const hero = (props || []).map((p) => p.word).find((w) => w && new RegExp('\\b' + w, 'i').test(b.text)) || '';
+      const hero = (props || []).map((p) => p.word).filter((w) => w && new RegExp('\\b' + w, 'i').test(b.text)).pop() || '';
       return { text: b.text, type: b.type, mood: b.mood, focus: b.focus, talk: b.talk, speaker: b.speaker, arms: b.arms, propSub: b.propSub, size: 'auto', sfx: [], scene, where, time, hero, action: '',
         camTarget: b.focus === 'prop' ? 'hero' : b.focus === 'friend' ? 'friend' : b.focus === 'two' ? 'two' : 'lead' }; });
     return { story, set: null, people: null, objects: null, ambience: null, seed: 0, look: {}, beats, src: 'offline' }; }

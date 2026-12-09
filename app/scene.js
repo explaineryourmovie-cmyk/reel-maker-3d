@@ -998,6 +998,7 @@ const SETGEN = (() => {
     clinic: 'hospital', doctor: 'hospital', dentist: 'hospital',
     jail: { walls: [['#9aa0a0', '#6a6e6e']], wpat: ['concrete'], floor: [{ k: 'concrete', c: '#7a7e80' }], front: 'bars', top: [], back: [['cot', -1.2], ['toilet', 1.6], ['tally', 0.4]], side: [], signs: [], light: 'dim', view: 'fields', win: 'bars' },
     prison: 'jail', cell: 'jail',
+    tomb: { walls: [['#6e675c', '#332e28']], wpat: ['brick'], floor: [{ k: 'stone', c: '#4e4840' }], front: 'none', top: [], back: [['g:Chest_Wood', -1.7], ['g:Barrel', 1.9]], side: ['g:Barrel'], signs: [], light: 'dim', view: 'night', win: 'back', lead: [-0.9, 0.9] },   /* 2026-12-15: tomb/cave/shelter = dark enclosed stone space (dim light), never a brick store interior */
     library: { walls: [['#c9b48a', '#5a3a22']], wpat: ['plain'], floor: [{ k: 'plank' }, { k: 'carpet', c: '#7a3a32' }], front: 'desk', top: ['books', 'lampD'], back: [['shelf', -2.0, 'book', 1.4, 2.4], ['shelf', -0.6, 'book', 1.4, 2.4], ['shelf', 0.8, 'book', 1.4, 2.4], ['shelf', 2.2, 'book', 1.4, 2.4]], side: ['plant', 'shelf'], signs: ['QUIET PLEASE'], light: 'warm', view: 'fields', win: 'right' },
     workshop: { walls: [['#b8a888', '#5a4a3a']], wpat: ['logs', 'plain'], floor: [{ k: 'plank', l: 34 }, { k: 'concrete', c: '#8a8478' }], front: 'g:Workbench', top: ['g:Pot_1', 'g:Bucket_Metal'], back: [['g:Peg_Rack', -0.4, 1.0, 1.4], ['g:Anvil', 1.4], ['g:Barrel', -1.9], ['g:Crate_Wooden', 2.3]], side: ['boxes', 'barrel'], signs: ['NO REFUNDS'], light: 'warm', view: 'fields', win: 'right' },
     garage: 'workshop', farmhouse: { base: 'workshop', back: [['g:Barrel_Apples', -1.6], ['g:FarmCrate_Apple', 0.3], ['g:FarmCrate_Carrot', 1.1], ['g:Pickaxe_Bronze', 2.2]], signs: ['FARM FRESH'], view: 'farm' },
@@ -1020,10 +1021,10 @@ const SETGEN = (() => {
   const res = (T, k) => { let r = T[k]; let guard = 0; while (typeof r === 'string' && guard++ < 4) r = T[r]; if (r && r.base) { const b = res(T, r.base); r = Object.assign({}, b, r); delete r.base; } return r; };
   // ---------- text -> spec (offline; the free AI may give the spec directly) ----------
   const KEY = [
-    [/dentist|doctor|clinic|hospital|nurse|surgery|patient|\bward\b/, 'interior', 'hospital'], [/jail|prison|\bcell\b|inmate|locked up/, 'interior', 'jail'], [/police|sheriff|station|detective|\bcops?\b/, 'interior', 'police'],
+    [/dentist|doctor|clinic|hospital|nurse|surgery|patient|\bward\b/, 'interior', 'hospital'], [/jail|prison|\bcell\b|inmate|locked up/, 'interior', 'jail'], [/tomb|cave|shelter|crypt|burial/, 'interior', 'tomb'], [/police|sheriff|station|detective|\bcops?\b/, 'interior', 'police'],
     [/bank|teller|loan|vault/, 'interior', 'bank'], [/class|school|teacher|lesson|student|exam/, 'interior', 'classroom'], [/office|boss|cubicle|meeting|desk|company|interview|ceo/, 'interior', 'office'],
     [/kitchen|cook|fridge|breakfast|dinner at home/, 'interior', 'kitchen'], [/diner|restaurant|cafe|coffee shop|waiter|waitress/, 'interior', 'diner'], [/bakery|baker|bread/, 'interior', 'bakery'],
-    [/bedroom|\bbed\b|sleep|woke|wake up|night stand/, 'interior', 'bedroom'], [/living room|sofa|couch|\btv\b|television|apartment|at home/, 'interior', 'living'], [/tavern|\binn\b|medieval|knight|\bking\b|castle|throne/, 'interior', /castle|king|throne|knight/],
+    [/bedroom|\bbed\b|sleep|woke|wake up|night stand/, 'interior', 'bedroom'], [/living room|sofa|couch|\btv\b|television|apartment|at home|\bhome\b/, 'interior', 'living'], [/tavern|\binn\b|medieval|knight|\bking\b|castle|throne/, 'interior', /castle|king|throne|knight/],
     [/\bbar\b|pub|saloon|bartender|beer|drink/, 'interior', 'bar'], [/\blab\b|laboratory|scientist|experiment|chemist|invent/, 'interior', 'lab'], [/library|librarian|books?\b/, 'interior', 'library'],
     [/workshop|garage|mechanic|carpenter|blacksmith|tools/, 'interior', 'workshop'], [/\bbarn\b|farmhouse/, 'interior', 'farmhouse'], [/cabin|hut|lodge/, 'interior', 'cabin'],
     [/shop|store\b|cashier|lottery|ticket|pawn|grocery|market stall|counter/, 'interior', 'shop'],
@@ -1355,7 +1356,7 @@ const PROPGEN = (() => { const PG = {};
     const body = w.split(' ').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
     PG.TABLE.unshift({ re: new RegExp('\\b(' + body + ')\\b'), kind: 'poly', ref: w, where: 'floor', h: 0.5 }); return true; };
   // sized clone with feet on y=0, centred
-  PG.inst = (s0, h, byLen) => { const o = s0.userData.skinned ? s0 : s0.clone(); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), sz = bb.getSize(V3()); const k = byLen ? byLen / Math.max(sz.x, sz.z) : h / sz.y; o.scale.setScalar(k); o.position.set(-(bb.min.x + sz.x / 2) * k, -bb.min.y * k, -(bb.min.z + sz.z / 2) * k); const g = new THREE.Group(); g.add(o); return g; };
+  PG.inst = (s0, h, byLen) => { const o = s0.userData.skinned ? s0 : s0.clone(); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o, true), sz = bb.getSize(V3()); const k = byLen ? byLen / Math.max(sz.x, sz.z) : h / sz.y; if (!isFinite(k) || k <= 0 || k > 1e4) return new THREE.Group();   /* gate 2026-12-15: a degenerate fetched model (no size) becomes nothing, never a black blob */ o.scale.setScalar(k); o.position.set(-(bb.min.x + sz.x / 2) * k, -bb.min.y * k, -(bb.min.z + sz.z / 2) * k); const g = new THREE.Group(); g.add(o); return g; };
   // ---- FX billboards (Kenney particle PNGs, CC0): fire/smoke/sparkle/spark puffs that animate with FX.update(t)
   const TL = new THREE.TextureLoader(), FXT = {}; const tx = (n) => FXT[n] || (FXT[n] = TL.load('vendor/fx/particles/' + n + '.png'));
   const FXDEF = { fire: { tex: ['flame_01', 'flame_03', 'fire_01'], col: 0xffa040, add: true, n: 7, size: 0.5, rise: 0.5, life: 0.9 }, smoke: { tex: ['smoke_01', 'smoke_04', 'smoke_07'], col: 0xb8aa98, add: false, n: 9, size: 1.1, rise: 0.35, life: 2.4, op: 0.55 },
@@ -1462,6 +1463,17 @@ const ACT = (() => { const A = {};
     const res = []; for (const b of out) { const d = b.t1 - b.t0, n = d > 2.6 ? Math.round(d / 2.1) : 1; if (n < 2) { res.push(b); continue; } const W = String(b.spoken || b.text).split(/\s+/);
       for (let k = 0; k < n; k++) { const w0 = Math.floor(W.length * k / n), w1 = Math.floor(W.length * (k + 1) / n); res.push(Object.assign({}, b, { t0: +(b.t0 + d * k / n).toFixed(2), t1: +(b.t0 + d * (k + 1) / n).toFixed(2), spoken: W.slice(w0, w1).join(' '), part: k, type: k ? (b.type === 'place' ? 'cause' : b.type) : b.type, arms: k ? null : b.arms })); } }
     return res; };
+  // ---- FIX A (2026-12-15): a character appears ONLY from the line that first names them. The LEAD is in every beat; any other
+  // character (cast[1]) is hidden until the first beat whose text names their word (singular/plural) or, for a female character,
+  // uses her pronoun (she/her) — and stays visible only while the lines keep naming them. b.cast = which of T.cast is on screen.
+  A.beatCasts = (T) => { const cs = T.cast || [], B = T.beats; const w = cs[1] && cs[1].word ? String(cs[1].word).trim() : '';
+    const esc2 = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); const last = w.split(/\s+/).pop() || '';
+    const rx = w ? new RegExp('\\b(' + esc2(w) + 's?|' + esc2(last.replace(/s$/, '')) + 's?)\\b', 'i') : null;
+    const fem = w ? /^(girl|woman|wife|lady|mother|mom|mum|sister|daughter|grandma|granny|queen|princess|waitress|nurse|she|her)$/i.test(last) : false;
+    let vis = false, any = false;
+    B.forEach((b) => { if (rx && (rx.test(b.text) || (fem && /\b(she|her|hers)\b/i.test(b.text)))) { vis = true; any = true; } b.cast = vis && cs[1] ? [0, 1] : [0]; });
+    if (rx && !any) B.forEach((b) => (b.cast = cs[1] ? [0, 1] : [0]));   /* friend never named by word: old two-card behaviour (one-place stories) */
+    return T; };
   // ---- beats -> timeline keys per character (0 lead, 1 friend)
   A.build = (beats, cast = [], props = []) => { const R = rng(hash(beats.map((b) => b.text).join('|'))); const held = [cast[0] && cast[0].held, cast[1] && cast[1].held]; { const ins = beats.find((b) => b.focus === 'prop' && b.propSub != null); if (ins && !held[ins.propSub] && held[1 - ins.propSub]) { held[ins.propSub] = held[1 - ins.propSub]; held[1 - ins.propSub] = null; } }   /* gate: the one who acts on the object holds it */
     const chars = [0, 1].map((ci) => ({ keys: [], arms: [], blinks: [], talk: [], held: held[ci] || null }));
@@ -1486,7 +1498,12 @@ const ACT = (() => { const A = {};
           for (const w of words) { const v = (w.match(/[aeiouy]+/gi) || ['a']); for (let s = 0; s < syll(w); s++) { const vv = v[s % v.length].toLowerCase(); C.talk.push({ t: tt, d: per, amp: /a|o/.test(vv) ? 1 : /u/.test(vv) ? 0.55 : 0.7 }); tt += per; } tt += per * 0.35; } } } });
     // idle blinks every 2.6-4.4 s (seeded), never inside a shock ring
     for (const C of chars) { const end = beats[beats.length - 1].t1; for (let t = 1.2 + R() * 1.5; t < end; t += 2.6 + R() * 1.8) if (!C.blinks.some((x) => Math.abs(x - t) < 1.2)) C.blinks.push(t); C.blinks.sort((a, b) => a - b); }
-    const T = { beats, chars, dur: beats[beats.length - 1].t1, cast, props }; T.shots = A.shots(T); return T; };
+    const T = { beats, chars, dur: beats[beats.length - 1].t1, cast, props }; A.beatCasts(T);
+    const fi = T.beats.findIndex((b) => b.cast && b.cast.includes(1));
+    if (fi > 0 && !T.beats[fi].talk) T.beats[fi].focus = 'friend';   /* FIX A reveal: the camera moves lead -> the one who just entered */
+    if (fi > 0 && SETGEN.cur && SETGEN.cur.anchors) { const An = SETGEN.cur.anchors, yaw = POSE0.yaw, fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)]; const Lp = An.lead, Fp = An.friend || Lp;
+      T.spots = { 1: { from: fi, pos: A.inRoom([Lp[0] + rt[0] * 0.6 + fw[0] * 2.6, Fp[1], Lp[2] + rt[1] * 0.6 + fw[1] * 2.6], 0.7) } }; }   /* reveal: they stand ahead, at a distance, from that beat on */
+    T._bh = A.beatHero(T); T.shots = A.shots(T); return T; };
   // ---- v8 WALK-INS (person 2026-12-08 "walks need work"; Rick: 0-1 slow walk per reel, ~2 steps/s, camera follows, travel otherwise done by camera)
   // One walk per 10 s at most. A beat whose words say someone walks/comes in/enters/arrives -> that person walks INTO their place during the beat;
   // else, if there is a second person, they walk in to their place during the opening (place) beat. Path crosses the frame (side-on to the camera),
@@ -1494,18 +1511,22 @@ const ACT = (() => { const A = {};
   A.WALKRX = /\b(walk(s|ed|ing)?|came in|comes in|stepp?ed in|enter(s|ed)?|arriv(e|es|ed)|went up to|came up to|approach(ed|es)?|strolled|wandered in)\b/i;
   A.STEPS = 2; A.WSPD = 0.55;
   A.planWalks = (T, opts = {}) => { const C = APP._cards, B = T.beats, W = []; for (const m of [C.lead, C.cust]) m.userData.home = m.position.toArray(); if (opts.walks === false) return W; const max = Math.max(1, Math.floor(T.dur / 10));
-    const add = (ci, i) => { if (W.length >= max || W.some((w) => w.ci === ci)) return; const b = B[i], m = ci ? C.cust : C.lead; if (!m.visible) return; const to = [m.position.x, m.position.y, m.position.z], o = ci ? C.lead : C.cust;
+    const add = (ci, i) => { if (W.length >= max || W.some((w) => w.ci === ci)) return; const b = B[i], m = ci ? C.cust : C.lead; if (!m.visible) return; if (b.cast && !b.cast.includes(ci)) return; if (ci && T.spots && T.spots[1]) return;   /* FIX A: only a visible character walks; the revealed friend keeps her spot */ const to = [m.position.x, m.position.y, m.position.z], o = ci ? C.lead : C.cust;
       const d = Math.min(2.8, Math.max(1.3, b.t1 - b.t0 - 0.25)), len = d * A.WSPD * 0.8, yb = POSE0.yaw + (T.shots[i] ? T.shots[i].bear : 0) * Math.PI / 180, rt = [Math.cos(yb), -Math.sin(yb)];
       const sg = Math.sign((to[0] - o.position.x) * rt[0] + (to[2] - o.position.z) * rt[1]) || 1; let from = [to[0] + rt[0] * sg * len, to[1], to[2] + rt[1] * sg * len]; from = A.inRoom(from, 0.7);   /* gate 2026-12-08: walk-ins start INSIDE the room (old man walked in from outside the wall -> camera followed him into the black void) */
       W.push({ ci, beat: i, t0: b.t0, t1: b.t0 + d, to, from }); };
   A.inRoom = (p, m = 0.3) => { const C = SETGEN.cur; if (!C || !C.room) return p; const R = C.group, r = C.room; R.updateMatrixWorld(true); const l = R.worldToLocal(V3(...p)); l.x = Math.max(-r.hx + m, Math.min(r.hx - m, l.x)); l.z = Math.max(r.z0 + m, l.z); return R.localToWorld(l).toArray(); };
     B.forEach((b, i) => { if (A.WALKRX.test(b.text) && !b.talk) add(b.focus === 'friend' ? 1 : 0, i); });
-    if (!W.length && C.cust.visible && B.length > 1) add(1, 0);
+    if (!W.length && C.cust.visible && B.length > 1 && (!B[0].cast || B[0].cast.includes(1)) && !(T.spots && T.spots[1])) add(1, 0);
     W.forEach((w) => { const s = T.shots[w.beat]; s.follow = w.ci; s.why += ' + walk-in, camera follows'; }); return W; };
   const wOf = (T, ci, t) => (T.walks || []).find((w) => w.ci === ci && t < w.t1 + 1e-6 && (t >= w.t0 - 1e-6 || w === T.walks.find((x) => x.ci === ci)));
   // eased walk progress: 0.35 s speed-up and slow-down, constant pace between
   const wk = (w, t) => { const D = w.t1 - w.t0, a = Math.min(0.35, D / 3), u = Math.max(0, Math.min(D, t - w.t0)), vm = 1 / (D - a); return u < a ? vm * u * u / (2 * a) : u > D - a ? 1 - vm * (D - u) * (D - u) / (2 * a) : vm * (u - a / 2); };
-  A.posAt = (T, ci, t) => { const w = wOf(T, ci, t), m = ci ? APP._cards.cust : APP._cards.lead; if (!w) return m.userData.home ? m.userData.home.slice() : [m.position.x, m.position.y, m.position.z]; const k = Math.min(1, wk(w, t)); return w.from.map((v, j) => v + (w.to[j] - v) * k); };
+  A.beatIx = (T, t) => { const B = T.beats; let i = 0; while (i < B.length - 1 && t >= B[i + 1].t0) i++; return i; };
+  A.posAt = (T, ci, t) => { const w = wOf(T, ci, t), m = ci ? APP._cards.cust : APP._cards.lead;
+    if (!w) { const sp = T && T.spots && T.spots[ci]; if (sp && A.beatIx(T, t) >= sp.from) return sp.pos.slice();   /* FIX A: reveal spot (ahead, at a distance) from that beat on */
+      return m.userData.home ? m.userData.home.slice() : [m.position.x, m.position.y, m.position.z]; }
+    const k = Math.min(1, wk(w, t)); return w.from.map((v, j) => v + (w.to[j] - v) * k); };
   A.walkPh = (T, ci, t) => { const w = wOf(T, ci, t); if (!w || t >= w.t1) return null; const D = w.t1 - w.t0, dist = Math.hypot(w.to[0] - w.from[0], w.to[2] - w.from[2]); return wk(w, t) * dist / (A.WSPD / A.STEPS) / 2; };   /* cycles: 1 cycle = 2 steps */
   // ---- camera shots per beat (STAGE recipes) ; size by beat job, max one CU per 6 s, cut only when the subject swaps sides (max 3)
   A.shots = (T) => { let lastCU = -9, cuts = 0, prevSub = 0; return T.beats.map((b, i) => { const Hd = (T.chars || []).map((c) => !!c.held), sub = b.focus === 'friend' ? 1 : b.focus === 'prop' ? (Hd[1] && !Hd[0] ? 1 : Hd[0] ? 0 : b.propSub === 1 ? 1 : 0) : 0;   /* gate: an insert frames whoever holds the object */ let s;
@@ -1540,6 +1561,53 @@ const ACT = (() => { const A = {};
     const yaw = POSE0.yaw, fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)], L = cur.anchors.lead; G.updateMatrixWorld(true); const w = o.getWorldPosition(V3()); const onTop = w.y > L[1] + 0.3;
     const base = onTop && cur.anchors.top ? cur.anchors.top : L, r = onTop ? -0.45 : -0.7, f = onTop ? 0.25 : 0.95; const tgt = V3(base[0] + rt[0] * r + fw[0] * f, onTop ? w.y : L[1], base[2] + rt[1] * r + fw[1] * f);
     o.position.copy(G.worldToLocal(tgt)); o.scale.multiplyScalar(qn('herok', 1.5)); o.userData.hero = true; return o; };
+  // ---- FIX B/C (2026-12-15): each beat shows THE object its line names near the lead, with the matching action. Flying things
+  // (plane/helicopter/bird/jet) go HIGH in the SKY and cross the frame (their set is forced open outdoor by studio.js); a blindfold
+  // sits over the lead's eyes; bats flutter at his face; a footprint trail lies on the ground leading away. Kit/fetch misses are
+  // skipped silently (never a crash, never a black blob: fetched models without textures/normals are dropped by the loader already).
+  A.FLYRX = /\b(helicopters?|choppers?|planes?|airplanes?|aircraft|jets?|birds?)\b/i;
+  A.TRAILRX = /\bfoot ?prints?\b|\btracks?\b/i; A.BATRX = /\bbats?\b/i; A.BLINDRX = /\bblindfold(ed)?\b/i;
+  const escR = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  A.mkBats = (G) => { const mat = new THREE.MeshToonMaterial({ color: 0x2a241f, gradientMap: GR }); const g = new THREE.Group();
+    for (let i = 0; i < 6; i++) { const b = new THREE.Group(); b.userData.ph = i * 1.37; b.add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), mat));
+      for (const sgn of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.05), mat); w.position.x = sgn * 0.055; w.rotation.y = sgn * 0.7; w.rotation.z = sgn * 0.35; b.add(w); }
+      g.add(b); } G.add(g); return g; };
+  A.mkBlindfold = (G) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.075, 0.02), new THREE.MeshToonMaterial({ color: 0x4a3a32, gradientMap: GR })); G.add(m); return m; };
+  A.mkTrail = (G, T) => { const An = (SETGEN.cur && SETGEN.cur.anchors) || {}, L = An.lead || [0, 0, 0], sp = T && T.spots && T.spots[1] ? T.spots[1].pos : null;
+    const to = sp || [L[0] + Math.sin(POSE0.yaw) * 2.4, L[1], L[2] + Math.cos(POSE0.yaw) * 2.4]; const g = new THREE.Group(); const mat = new THREE.MeshBasicMaterial({ color: 0x6e5a40 });
+    for (let i = 0; i < 9; i++) { const u = (i + 1) / 10; for (const sgn of [-1, 1]) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), mat);
+      m.rotation.x = -Math.PI / 2; m.rotation.z = (i % 2 ? 0.4 : -0.4) + sgn * 0.2; m.scale.y = 1.5;
+      m.position.set(L[0] + (to[0] - L[0]) * u + sgn * 0.09, L[1] + 0.02, L[2] + (to[2] - L[2]) * u + (i % 2 ? 0.05 : -0.05)); g.add(m); } }
+    G.add(g); return g; };
+  A.beatHero = (T) => { const G = SETGEN.cur && SETGEN.cur.propGroup, B = T.beats; if (!G || !B || !B.length) return [];
+    const out = []; const find = (w) => G.children.filter((o) => o.userData.word && new RegExp('^' + escR(w) + 's?$', 'i').test(o.userData.word));
+    B.forEach((b, i) => { const txt = (b.text || '') + ' ' + (b.heroW || ''); let mode = null, objs = [];
+      if (A.FLYRX.test(txt)) mode = 'sky'; else if (A.BLINDRX.test(txt)) mode = 'blindfold'; else if (A.BATRX.test(txt)) mode = 'bats'; else if (A.TRAILRX.test(txt)) mode = 'trail'; else if (b.heroW) mode = 'near';
+      if (!mode) return; if (b.heroW) objs = find(b.heroW);
+      if (!objs.length && mode === 'bats') objs = [A.mkBats(G)]; else if (!objs.length && mode === 'blindfold') objs = [A.mkBlindfold(G)]; else if (!objs.length && mode === 'trail') objs = [A.mkTrail(G, T)];
+      if (!objs.length) return;   /* kit/fetch miss: that object is skipped silently */
+      const big = b.heroW && /soldier|person|people|villager|\bman\b|\bmen\b|woman|girl|boy/i.test(b.heroW);
+      objs.forEach((o) => { o.visible = false; o.userData.beatHero = true; const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3());
+        if (mode === 'sky') { if (sz.y > 0.01) o.scale.multiplyScalar(1.05 / sz.y); o.userData._bhH = 1.05; }
+        else if (mode === 'near') { o.userData._bhH = sz.y; if (sz.y > 0.01 && sz.y < (big ? 1.5 : 0.42)) { o.scale.multiplyScalar((big ? 1.55 : 0.42) / sz.y); o.userData._bhH = big ? 1.55 : 0.42; } } });
+      out.push({ from: i, to: mode === 'blindfold' || mode === 'trail' ? B.length - 1 : i, mode, objs }); });
+    for (let j = out.length - 2; j >= 0; j--) { const a = out[j], c = out[j + 1]; if (a.mode !== 'sky' || c.mode !== 'sky' || a.objs[0] !== c.objs[0] || a.to !== c.from - 1) continue; a.to = c.to; out.splice(j + 1, 1); }   /* one long crossing over consecutive sky beats */
+    return out; };
+  A.beatDraw = (T, t, bi, fr) => { const E = T._bh; if (!E || !E.length) return; const cam = fr ? fr.pos : camera.position.toArray(), Lp = A.posAt(T, 0, t);
+    const yaw = POSE0.yaw, fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];
+    E.forEach((e) => e.objs.forEach((o) => (o.visible = false)));
+    const u3 = (nx, ny, d) => { if (!fr) return null; pc.fov = fr.fov; pc.aspect = ASP(); pc.position.set(...fr.pos); pc.lookAt(...fr.look); pc.updateMatrixWorld(true); pc.updateProjectionMatrix(); const v = V3(nx * 2 - 1, 1 - ny * 2, 0.5).unproject(pc).sub(V3(...fr.pos)).normalize(); return V3(...fr.pos).addScaledVector(v, d); };
+    for (const e of E) { if (bi < e.from || bi > e.to) continue;
+      for (const o of e.objs) { o.visible = true;
+        if (e.mode === 'sky') { const B = T.beats, u = Math.max(-0.1, Math.min(1.1, (t - B[e.from].t0) / Math.max(0.4, B[e.to].t1 - B[e.from].t0))); const p = u3(-0.35 + 1.7 * u, 0.22, 7);
+          if (p) { o.position.copy(p); o.rotation.set(0.12, Math.atan2(rt[0], rt[1]), 0); } }   /* high in the sky, crossing the frame */
+        else if (e.mode === 'blindfold') { const h = headAt(0, t), dx = cam[0] - h[0], dy = cam[1] - h[1], dz = cam[2] - h[2], dl = Math.hypot(dx, dy, dz) || 1;
+          o.position.set(h[0] + dx / dl * 0.07, h[1] - 0.05, h[2] + dz / dl * 0.07); o.lookAt(V3(...cam)); }   /* cloth over the lead's eyes */
+        else if (e.mode === 'bats') { const h = headAt(0, t); o.position.set(h[0], h[1] - 0.05, h[2]);
+          o.children.forEach((c) => { const ph = c.userData.ph || 0; c.position.set(Math.cos(t * 2.2 + ph) * 0.4, Math.sin(t * 3.1 + ph * 2) * 0.1, Math.sin(t * 2.2 + ph) * 0.4); c.rotation.y = -t * 3 + ph; c.rotation.z = Math.sin(t * 13 + ph) * 0.5; }); }
+        else if (e.mode === 'trail') { /* static: prints on the sand leading away, placed at build time */ }
+        else { const hold = (o.userData._bhH || 0.5) < 0.7; const p = [Lp[0] + rt[0] * -0.72 + fw[0] * 0.95, Lp[1] + (hold ? 1.05 : 0), Lp[2] + rt[1] * -0.72 + fw[1] * 0.95];
+          o.position.set(p[0], p[1], p[2]); o.rotation.y = Math.atan2(cam[0] - p[0], cam[2] - p[2]) + 0.5; } } } };
   // ---- camera at t: eased 0.5 s move into the beat's framing (or a cut), then never parks: push in / pull out + orbit drift; two-shots fit both heads
   const pc = new THREE.PerspectiveCamera(45, 9 / 16, 0.05, 500);
   const proj = (fr, p) => { pc.fov = fr.fov; pc.aspect = renderer.domElement.width / renderer.domElement.height; pc.position.set(...fr.pos); pc.lookAt(...fr.look); pc.updateMatrixWorld(true); pc.updateProjectionMatrix(); const v = V3(...p).project(pc); return [(v.x + 1) / 2, (1 - v.y) / 2, v.z]; };
@@ -1575,16 +1643,16 @@ const ACT = (() => { const A = {};
       L.sort((p, q) => Math.abs(p.dur - d) - Math.abs(q.dur - d)); const pick = L[hash(b.text + i) % Math.min(5, L.length)], k = Math.max(0.6, Math.min(1.6, d / pick.dur));
       s.rk = pick.runs.map((r) => ({ k: r.k, t: r.t * k, d: Math.max(0.08, r.d * k), c: r.c, st: r.st, s: r.s })); const e = s.rk.find((r) => /PUSH|PULL|TRUCK|PAN/.test(r.k) && r.t < 0.6 * d);
       if (e) e.entry = true; s.entryD = e ? Math.max(0.3, e.d) : 0.45; s.entryC = e ? e.c : null; s.rickLine = pick.ref + ': ' + pick.line + ' [' + pick.runs.map((r) => r.k).join(' ') + ']'; s.orb = 0; s.punchT = null; }); };
-  A.prep = (T) => { if (T._prep) return; T._prep = true; A.cur = T;   /* gate: propOf/headAt must read THIS timeline (insert aimed at a stale one) */ A.pickRick(T); const C = APP._cards, B = T.beats, two = C.cust.visible; T.shots.forEach((s) => { if (s.prop) { const P = propOf(s); s.propK = P ? P.hh / HH() * (P.sizeK / 2.3) : 1; if (P) { s.x = 0.5; s.y = P.sizeK === 2.3 ? 0.27 : 0.5; s.headH = 0.42; } else s.prop = false;   /* gate: held object sits above the caption band */ } });
+  A.prep = (T) => { if (T._prep) return; T._prep = true; A.cur = T;   /* gate: propOf/headAt must read THIS timeline (insert aimed at a stale one) */ A.pickRick(T); const C = APP._cards, B = T.beats, twoAt = (i) => { const bc = B[i] && B[i].cast; return bc ? bc.includes(0) && bc.includes(1) : C.cust.visible; };   /* FIX A: fit both only when BOTH are in that beat's cast */ T.shots.forEach((s) => { if (s.prop) { const P = propOf(s); s.propK = P ? P.hh / HH() * (P.sizeK / 2.3) : 1; if (P) { s.x = 0.5; s.y = P.sizeK === 2.3 ? 0.27 : 0.5; s.headH = 0.42; } else s.prop = false;   /* gate: held object sits above the caption band */ } });
     T.shots.forEach((s, i) => { const b = B[i], dur = b.t1 - b.t0, tm = (b.t0 + b.t1) / 2, H = subjH(s, tm), other = headAt(s.sub ? 0 : 1, tm); s.adj = 0; s.fitK = 1;
       const at = (d, k, fk) => frameOf(H, { headH: s.headH * fk * (1 + gro(s) * k * dur), x: s.x, y: s.y, bear: s.bear + d + k * dur * s.orb, elev: s.elev });
       const bad = (q) => q[2] < 1 && ((q[0] > -0.2 && q[0] < 0.14) || (q[0] > 0.86 && q[0] < 1.2));
-      if (two && !s.two) { let found = false; for (const d of [0, 5, -5, 10, -10, 15, -15, 20, -20, 26, -26, 32, -32].concat(i === 0 ? [40, -40, 50, -50, 60, -60] : [])) { let ok = true;
+      if (twoAt(i) && !s.two) { let found = false; for (const d of [0, 5, -5, 10, -10, 15, -15, 20, -20, 26, -26, 32, -32].concat(i === 0 ? [40, -40, 50, -50, 60, -60] : [])) { let ok = true;
           for (const k of [0, 0.25, 0.5, 0.75, 1]) { const f = at(d, k, 1), qo = proj(f, other), qs = proj(f, H); if (bad(qo) || (qo[2] < qs[2] && Math.abs(qo[0] - qs[0]) < 0.24) || (i === 0 && qo[2] < qs[2] && Math.abs(qo[0] - 0.5) < 0.3)) { ok = false; break; } }   /* person 2026-12-08: opening must start on the one the line names, not on someone standing in front of them */
           if (ok) { s.adj = d; found = true; break; } } if (!found) { s.two = true; s.why += ' (fit both: no clean angle)'; } }
       // v8 (person 2026-12-08 "small characters"): two-shots never shrink both people side by side. Search the camera bearing (up to +-72 deg) for a
       // near-far depth angle (Rick two_MCU / two_MS): talker at its size, listener fully in frame, heads apart, listener head >= Rick two_MS p25 (0.083).
-      if (two && s.two) { const hs = (f, P) => { const a = proj(f, [P[0], P[1] + HH() / 2, P[2]]), c = proj(f, [P[0], P[1] - HH() / 2, P[2]]); return Math.abs(c[1] - a[1]); };
+      if (twoAt(i) && s.two) { const hs = (f, P) => { const a = proj(f, [P[0], P[1] + HH() / 2, P[2]]), c = proj(f, [P[0], P[1] - HH() / 2, P[2]]); return Math.abs(c[1] - a[1]); };
         let best = null; for (const fk of [1, 0.92, 0.85]) { for (let d = 0; d <= 72; d += 6) for (const sg of d ? [1, -1] : [1]) { const dd = d * sg; let ok = true, minH = 9;
             for (const k of [0, 0.5, 1]) { const f = at(dd, k, fk), qo = proj(f, other), qs = proj(f, H); if (!(qo[2] < 1 && qo[0] > 0.12 && qo[0] < 0.88 && qo[1] > 0.14 && qo[1] < 0.6 && Math.abs(qo[0] - qs[0]) > 0.2)) { ok = false; break; } minH = Math.min(minH, hs(f, other)); }
             if (!ok) continue; const cost = d / 40 + (1 - fk) * 6 + (minH < 0.083 ? (0.083 - minH) * 40 : 0); if (!best || cost < best.cost) best = { cost, d: dd, fk, minH }; } if (best && best.minH >= 0.083) break; }
@@ -1616,9 +1684,11 @@ const ACT = (() => { const A = {};
     fr.beat = i; fr.subj = [q[5], q[6], q[7]]; return fr; };
   // ---- draw + render one frame
   A.frame = (T, t) => { if (!T._fg) { T._fg = true; A.fgCheck(T); A.occCheck(T); } const C = APP._cards; LEAD.root.visible = false; if (FRIEND) FRIEND.root.visible = false; if (APP._cap) APP._cap.visible = false; if (APP.prop) APP.prop.visible = false; if (typeof STORM !== 'undefined' && STORM) STORM.visible = false;
+    const bi = A.beatIx(T, t); if (T.beats[bi] && T.beats[bi].cast && !T._solo) C.cust.visible = T.beats[bi].cast.includes(1) && !!T.cast[1];   /* FIX A: only the characters in THIS beat's cast are drawn */
     const wpos = [0, 1].map((ci) => A.posAt(T, ci, t)); const fr = A.cam(T, t); [0, 1].forEach((ci) => { const m = ci ? C.cust : C.lead, P = wpos[ci], ph = A.walkPh(T, ci, t), w = wOf(T, ci, t); m.position.set(P[0], P[1] + (ph == null ? 0 : Math.abs(Math.sin(2 * Math.PI * ph)) * 0.012), P[2]); let lean = 0;
       if (ph != null && w) { const a = A.proj(fr, w.from), b2 = A.proj(fr, w.to), sp = Math.min(1, (A.posAt(T, ci, t + 0.05).map((v, j) => v - P[j]).reduce((q, v) => q + v * v, 0) ** 0.5) / 0.05 / A.WSPD); lean = -Math.sign(b2[0] - a[0]) * 0.052 * sp; } m.rotation.set(0, Math.atan2(fr.pos[0] - m.position.x, fr.pos[2] - m.position.z), lean); });
     C.lead.userData.draw(A.pose(T, 0, t)); if (C.cust.visible) C.cust.userData.draw(A.pose(T, 1, t)); if (PROPGEN.live) PROPGEN.update(t);
+    A.beatDraw(T, t, bi, fr);
     window.DOFK = qn('dofk', 0.35); APP.cam = { at: () => ({ pos: fr.pos, look: fr.look, fov: fr.fov }) }; if (NBF) { let m = 99; for (const c of [C.lead, C.cust]) if (c && c.visible) { const w = c.getWorldPosition(V3()); w.y += 1.35; m = Math.min(m, w.distanceTo(V3(...fr.pos))); } NBF.value = m; }   /* polish: soft foreground = only things nearer than the nearest person (people stay sharp) */ APP.render(t); LEAD.root.visible = false; if (FRIEND) FRIEND.root.visible = false; if (APP.prop) APP.prop.visible = false; for (const X of [LEAD, FRIEND]) if (X && X.hand) for (const k in X.hand) X.hand[k].visible = false;   /* gate 2026-12-08: the hidden 3D lead's hand balls sit in the scene root = the 'black dots near feet' */
     A.camfx(T, t, fr); (comp ? comp.render() : renderer.render(scene, camera)); return fr; };
   // gate thread 2026-12-08: camera extras per frame. Focus = distance to the subject the line names (the baked, spring-smoothed subject point, so focus PULLS smoothly
@@ -1631,10 +1701,11 @@ const ACT = (() => { const A = {};
     F.NG.get('nk').value = T.spec && T.spec.time === 'night' ? (T.spec.kind === 'exterior' ? qn('nightk', 0.78) : qn('nightk', 0.78) * 0.45) : 0; };
   // ---- story -> everything (set, cast, props, hero object, timeline). Same story = same result.
   A.load = async (story, opts = {}) => { if (!A.RM) { try { A.RM = await (await fetch('vendor/rickmoves.json')).json(); } catch (e) { console.log('error rickmoves ' + e); } } const spec = opts.spec || SETGEN.fromText(String(story).replace(/"[^"]*"|“[^”]*”/g, ' ')), cast = opts.cast || CASTGEN.fromText(story), props = opts.props || PROPGEN.fromText(story);
-    if (opts.hero !== false && !props.some((p) => p.kind === 'gltf' || p.kind === 'poly') && !(PROPGEN.hero(props, cast))) props.push(PROPGEN.fallbackHero(spec));   /* polish 2026-12-08: hero object even when the story names none */
+    if (opts.beatHero !== true && opts.hero !== false && !props.some((p) => p.kind === 'gltf' || p.kind === 'poly') && !(PROPGEN.hero(props, cast))) props.push(PROPGEN.fallbackHero(spec));   /* polish 2026-12-08: hero object even when the story names none */
     await SETGEN.build(spec); SETGEN.cur.key = JSON.stringify(spec); const pl = await PROPGEN.place(props, SETGEN.cur); CASTGEN.apply(cast); if (!cast[0].held && pl.held) cast[0].held = pl.held;
     const C = APP._cards, An = SETGEN.cur.anchors; C.lead.position.set(...An.lead); C.cust.position.set(...An.friend); C.cust.visible = !!cast[1] && cast[1] !== cast[0];
-    APP._hero = opts.hero ? A.hero(SETGEN.cur) : null;   /* hero-prop rule handled elsewhere (coordinator 2026-12-08) */ const beats = opts.beats || A.fromText(story, { cast, props }); const T = A.build(beats, cast, props); T.spec = spec; A.cur = T; T.walks = A.planWalks(T, opts);
+    const beats = opts.beats || A.fromText(story, { cast, props }); const T = A.build(beats, cast, props); T.spec = spec; A.cur = T; T.walks = A.planWalks(T, opts);
+    APP._hero = opts.hero && !(T._bh && T._bh.length) ? A.hero(SETGEN.cur) : null;   /* per-beat story objects replace the one whole-video hero */
     if (opts.tune !== false) { A.frame(T, Math.min(1, T.dur / 2)); SETGEN.tune({}); } return T; };
   // ---- polish 2026-12-08: foreground pieces (SETGEN userData.fg) stay only where they NEVER cover a face/shoulders or fill > 40 % of the frame; decided once per video before rendering
   // gate 2026-12-08 (desert test: camera inside a rock = 5 s of black): walk the real camera path; any set piece that the lens is inside, or that blocks the line
@@ -1674,7 +1745,7 @@ const ACT = (() => { const A = {};
       const s = T.shots[fr.beat]; if (s.two && APP._cards.cust.visible) { two++; const p = proj(fr, headAt(s.sub ? 0 : 1, t)); if (!(p[0] > 0.08 && p[0] < 0.92)) out++; }
       const hp = proj(fr, s.follow != null ? subjH(s, t) : headAt(s.sub ? 1 : 0, t)); if (hp[1] < 0.36 || hp[1] > 0.56) lowHead++; }
     rows.camera_parked_pct = Math.round(100 * still / Math.max(1, n - 1)); { let mx = 0, pv = null; for (let t = 0; t < T.dur; t += 1 / 24) { const fr = A.cam(T, t); if (pv && !(fr.beat !== pv.beat && T.shots[fr.beat].cut)) { const a1 = Math.atan2(fr.look[0] - fr.pos[0], fr.look[2] - fr.pos[2]), a0 = Math.atan2(pv.look[0] - pv.pos[0], pv.look[2] - pv.pos[2]); let da = Math.abs(a1 - a0); if (da > Math.PI) da = 2 * Math.PI - da; mx = Math.max(mx, da * 180 / Math.PI * 24); } pv = fr; } rows.max_turn_deg_s = Math.round(mx); }
-    { const hf = 2 * Math.atan(Math.tan(22.5 * Math.PI / 180) * ASP()) * 180 / Math.PI; let pv = null, pw = null, maxDv = 0, maxZ = 0; for (let t = 0; t < T.dur; t += 1 / 24) { const fr = A.cam(T, t); if (pv && !(fr.beat !== pv.beat && T.shots[fr.beat].cut)) { const a1 = Math.atan2(fr.look[0] - fr.pos[0], fr.look[2] - fr.pos[2]), a0 = Math.atan2(pv.look[0] - pv.pos[0], pv.look[2] - pv.pos[2]); let da = Math.abs(a1 - a0); if (da > Math.PI) da = 2 * Math.PI - da; const w = da * 180 / Math.PI * 24 / hf; if (pw != null) maxDv = Math.max(maxDv, Math.abs(w - pw)); pw = w; maxZ = Math.max(maxZ, Math.abs(Math.log(fr.headH / pv.headH)) * 24); } else pw = null; pv = fr; } rows.max_turn_change_fw_s_per_frame = +maxDv.toFixed(3); rows.max_zoom_pct_s = Math.round(100 * (Math.exp(maxZ) - 1)); } let edge = 0, m2 = 0; for (let t = 0; t < T.dur; t += 1 / fps) { const fr = A.cam(T, t), s = T.shots[fr.beat]; if (!APP._cards.cust.visible) break; const q = proj(fr, headAt(s.sub ? 0 : 1, t)); m2++; if (q[2] < 1 && ((q[0] > -0.1 && q[0] < 0.08) || (q[0] > 0.92 && q[0] < 1.1))) edge++; } rows.half_person_at_edge_pct = m2 ? Math.round(100 * edge / m2) : 0; rows.second_person_cut_pct = two ? Math.round(100 * out / two) : 0; rows.head_off_band_pct = Math.round(100 * lowHead / n);
+    { const hf = 2 * Math.atan(Math.tan(22.5 * Math.PI / 180) * ASP()) * 180 / Math.PI; let pv = null, pw = null, maxDv = 0, maxZ = 0; for (let t = 0; t < T.dur; t += 1 / 24) { const fr = A.cam(T, t); if (pv && !(fr.beat !== pv.beat && T.shots[fr.beat].cut)) { const a1 = Math.atan2(fr.look[0] - fr.pos[0], fr.look[2] - fr.pos[2]), a0 = Math.atan2(pv.look[0] - pv.pos[0], pv.look[2] - pv.pos[2]); let da = Math.abs(a1 - a0); if (da > Math.PI) da = 2 * Math.PI - da; const w = da * 180 / Math.PI * 24 / hf; if (pw != null) maxDv = Math.max(maxDv, Math.abs(w - pw)); pw = w; maxZ = Math.max(maxZ, Math.abs(Math.log(fr.headH / pv.headH)) * 24); } else pw = null; pv = fr; } rows.max_turn_change_fw_s_per_frame = +maxDv.toFixed(3); rows.max_zoom_pct_s = Math.round(100 * (Math.exp(maxZ) - 1)); } let edge = 0, m2 = 0; for (let t = 0; t < T.dur; t += 1 / fps) { const fr = A.cam(T, t), s = T.shots[fr.beat]; if (T.beats[fr.beat] && T.beats[fr.beat].cast && !T.beats[fr.beat].cast.includes(1)) continue; if (!APP._cards.cust.visible) break; const q = proj(fr, headAt(s.sub ? 0 : 1, t)); m2++; if (q[2] < 1 && ((q[0] > -0.1 && q[0] < 0.08) || (q[0] > 0.92 && q[0] < 1.1))) edge++; } rows.half_person_at_edge_pct = m2 ? Math.round(100 * edge / m2) : 0; rows.second_person_cut_pct = two ? Math.round(100 * out / two) : 0; rows.head_off_band_pct = Math.round(100 * lowHead / n);
     { rows.walks = (T.walks || []).length; rows.walks_ok = rows.walks <= Math.max(1, Math.floor(T.dur / 10)); let inF = 0, nn = 0, sps = 0; for (const w of T.walks || []) { const D = w.t1 - w.t0; sps = Math.max(sps, A.walkPh(T, w.ci, w.t1 - 0.01) * 2 / D);
         for (let t = w.t0; t < w.t1; t += 0.1) { const fr = A.cam(T, t), q = proj(fr, headAt(w.ci, t)); nn++; if (q[2] < 1 && q[0] > 0.1 && q[0] < 0.9 && q[1] > 0.1 && q[1] < 0.8) inF++; } } rows.walk_steps_s = +sps.toFixed(2); rows.walker_in_frame_pct = nn ? Math.round(100 * inF / nn) : 100; }
     { const hs = (fr, P) => Math.abs(proj(fr, [P[0], P[1] - HH() / 2, P[2]])[1] - proj(fr, [P[0], P[1] + HH() / 2, P[2]])[1]); let mn = 9, L = []; for (let t = 0; t < T.dur; t += 0.1) { const fr = A.cam(T, t), s = T.shots[fr.beat]; if (!s.two || !fr.beat || !APP._cards.cust.visible) continue;   /* opening place shot is Rick's WS (head 0.054), not a two-shot */ const a = hs(fr, headAt(0, t)), b2 = hs(fr, headAt(1, t)); mn = Math.min(mn, a, b2); L.push(Math.max(a, b2)); }

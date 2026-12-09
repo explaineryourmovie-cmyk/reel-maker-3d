@@ -20,6 +20,7 @@ jobs:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
         with:
           gemini_api_key: ${{ secrets.GEMINI_KEY }}
+          gemini_model: gemini-3.5-flash-lite
           settings: |-
             {
               "model": { "maxSessionTurns": 120 },
@@ -48,4 +49,3 @@ jobs:
           git push -q origin "$B"
           T=$(head -c 300 GEMINI_SUMMARY.md 2>/dev/null || echo "See the diff.")
           gh pr create --title "Gemini task ${{ github.run_id }}" --body "$T" --head "$B" || echo "PR not created: open it from the branch $B"
-          

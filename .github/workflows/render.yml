@@ -1,0 +1,46 @@
+name: Make reel
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Story (one paragraph)
+        required: true
+      voice:
+        description: Voiceover file name you uploaded (optional, e.g. vo.mp3)
+        required: false
+        default: ''
+      music:
+        description: Music file name you uploaded (optional)
+        required: false
+        default: ''
+      quality:
+        description: best (1080p, slower) or good (720p, faster)
+        required: false
+        default: best
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack app
+        run: mkdir site && for z in app-part*.zip; do unzip -o -q "$z" -d site; done
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          cd site && npm init -y >/dev/null && npm i -s playwright-core@1.49.1
+      - name: Render
+        env:
+          STORY: ${{ inputs.story }}
+          VOICE: ${{ inputs.voice }}
+          MUSIC: ${{ inputs.music }}
+          QUALITY: ${{ inputs.quality }}
+        run: |
+          cd site
+          V=""; [ -n "$VOICE" ] && V="$GITHUB_WORKSPACE/$VOICE"
+          M=""; [ -n "$MUSIC" ] && M="$GITHUB_WORKSPACE/$MUSIC"
+          node render/render.js "$STORY" "$GITHUB_WORKSPACE/reel.mp4" "$V" "$M" "${QUALITY:-best}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: reel.mp4

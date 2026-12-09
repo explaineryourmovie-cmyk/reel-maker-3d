@@ -29,6 +29,10 @@ const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME 
       const added = await p.evaluate((words) => words.filter((w) => window.PROPGEN && window.PROPGEN.addPoly && window.PROPGEN.addPoly(w)), polyGot.map((g) => g.word));
       if (added.length) { console.log('poly props added:', added.join(', ')); await p.evaluate(() => STUDIO.realize(true)); console.log('re-realized with poly props'); } } }
   catch (e) { console.log('poly props skipped:', e.message); }
+  // sets 2026-12-14: one set per run of CONSECUTIVE beats with the same beat.scene (max 4, studio.js merges the shortest run away).
+  // One segment = the old single-set path below. Voice/music/captions stay on the GLOBAL timeline throughout.
+  const segs = await p.evaluate(() => (STUDIO.sceneSegments ? STUDIO.sceneSegments() : [])).catch(() => []);
+  if (segs.length > 1) console.log('multi-scene story:', segs.length, 'sets:', segs.map((s) => s.scene || '-').join(' | '));
   // sound: run the app's own Make-video mix (same args), capture it, stop before the in-browser encoder
   const wav = await p.evaluate(async () => { const orig = SOUND.mix; let got = null; SOUND.mix = async (o) => { got = await orig(o); throw new Error('captured'); };
     document.getElementById('make').click(); for (let i = 0; i < 1200 && !got; i++) await new Promise((r) => setTimeout(r, 100)); SOUND.mix = orig; if (!got) return null;
@@ -38,10 +42,35 @@ const PORT = +(process.env.PORT || 8790), FPS = 30, CHROME = process.env.CHROME 
     let s = ''; const u = new Uint8Array(buf.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); });
   const wavPath = out.replace(/\.mp4$/, '') + '_mix.wav'; if (wav) { fs.writeFileSync(wavPath, Buffer.from(wav, 'base64')); console.log('sound mixed'); } else console.log('no sound');
   await p.waitForFunction(() => !document.querySelector('button[data-busy][disabled]'), null, { timeout: 60000 }).catch(() => {});
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', ...(wav ? ['-i', wavPath] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(wav ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), out], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const N = Math.ceil(dur * FPS); for (let i = 0; i < N; i++) { const d = await p.evaluate((t) => { STUDIO.frame(t); return document.getElementById('out').toDataURL('image/jpeg', 0.95); }, i / FPS);
-    if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(`frame ${i}/${N}`); }
-  ff.stdin.end(); await new Promise((r) => ff.on('close', r));
+  // frame pump shared by both paths; STUDIO.frame burns captions with GLOBAL beat times (realizeSegment keeps the mapping), so the look never changes
+  const shoot = async (ff, n, tag) => { for (let i = 0; i < n; i++) { const d = await p.evaluate((t) => { STUDIO.frame(t); return document.getElementById('out').toDataURL('image/jpeg', 0.95); }, i / FPS);
+    if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(`frame ${i}/${n}` + (tag ? ' (' + tag + ')' : '')); } };
+  const ffDone = (ff, what) => new Promise((ok, no) => ff.on('close', (c) => (c ? no(new Error(what + ' failed (' + c + ')')) : ok())));
+  if (segs.length > 1) {
+    // one clip per segment: its own set (same cast, props from the segment's hero words, beats re-timed from 0, camera kit as usual,
+    // first shot the widest size). Clips join with 0.35 s crossfades (never a hard cut); each clip after the first is built with a
+    // 0.35 s lead-in so the fade region eats idle pre-roll, not story beats - the joined video stays exactly on the global clock.
+    const XFADE = 0.35, clips = [], durs = [];
+    for (let k = 0; k < segs.length; k++) {
+      const info = await p.evaluate(([i, lead]) => STUDIO.realizeSegment(i, lead), [k, k ? XFADE : 0]);
+      if (!info) throw new Error('realizeSegment ' + k + ' returned nothing');
+      const N = Math.ceil(info.dur * FPS), cp = out.replace(/\.mp4$/, '') + `_seg${k}.mp4`;
+      console.log(`set ${k + 1}/${segs.length}: ${info.beats} shots, ${info.dur.toFixed(1)} s, scene=${info.scene || '-'}`);
+      const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', cp], { stdio: ['pipe', 'inherit', 'inherit'] });
+      await shoot(ff, N, `set ${k + 1}`); ff.stdin.end(); await ffDone(ff, 'clip ' + (k + 1)); clips.push(cp); durs.push(N / FPS); }
+    const joined = out.replace(/\.mp4$/, '') + '_joined.mp4', fx = []; let last = '[0:v]', off = durs[0] - XFADE;
+    for (let j = 0; j < clips.length - 1; j++) { if (j) off += durs[j] - XFADE; const lbl = `[v${j + 1}]`;
+      fx.push(`${last}[${j + 1}:v]xfade=transition=fade:duration=${XFADE}:offset=${off.toFixed(3)}${lbl}`); last = lbl; }
+    fx.push(`${last}format=yuv420p[vout]`);
+    const fj = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...clips.flatMap((c) => ['-i', c]), '-filter_complex', fx.join(';'), '-map', '[vout]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', joined], { stdio: 'inherit' });
+    await ffDone(fj, 'xfade join');
+    // the captured global voice/music mix goes over the joined video; captions were already burned on the global clock
+    if (wav) { const fa = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', joined, '-i', wavPath, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' }); await ffDone(fa, 'mix over join'); }
+    else fs.copyFileSync(joined, out);
+    clips.forEach((c) => { try { fs.unlinkSync(c); } catch (e) {} }); try { fs.unlinkSync(joined); } catch (e) {} }
+  else {
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', ...(wav ? ['-i', wavPath] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(wav ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    await shoot(ff, Math.ceil(dur * FPS)); ff.stdin.end(); await new Promise((r) => ff.on('close', r)); }
   // poly 2026-12-12: credit file next to reel.mp4 for every CC-BY model used (CC0 needs no credit)
   const ccb = polyGot.filter((g) => g.licence === 'CC-BY' && g.url);
   if (ccb.length) { const cp = path.join(path.dirname(out), 'credits.txt');

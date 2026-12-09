@@ -26,8 +26,8 @@
   function timeBeats(beats) { let t = 0; const B = beats.map((b) => { const nw = String(b.text).split(/\s+/).filter(Boolean).length, d = Math.max(1.0, nw / 2.8 + 0.2), q = (String(b.text).match(/["“]([^"”]+)["”]/) || [])[1];
       const o = Object.assign({}, b, { t0: +t.toFixed(3), t1: +(t + d).toFixed(3), spoken: b.talk && q ? q : b.text, arms: b.arms === 'none' ? null : b.arms || null, speaker: b.speaker ? 1 : 0, talk: !!b.talk }); t += d; return o; });
     if (VOICE && B.length && !(window.CAPS && CAPS.fit(B, VOICE))) { const k = VOICE.duration / B[B.length - 1].t1; B.forEach((b) => { b.t0 *= k; b.t1 *= k; }); } return B; }
-  function applyShots() { /* polish 2026-12-08: v8 Rick camera is the default for EVERY story. The AI plan's per-beat size guess no longer overrides it; only an explicit per-shot fix (beat.shot) does, and never a hard cut (Rick never cuts between people). Then the camera is re-planned + re-baked so fixes really reach the video. */
-    T.shots.forEach((s, i) => { const o = Object.assign({}, (P.beats[i] || {}).shot || {}); if ((P.beats[i] || {}).wide) o.size = o.size || 'WS'; delete o.cut;   /* camTarget 'place': widest size through the normal per-shot override */
+  function applyShots(B) { B = B || P.beats; /* polish 2026-12-08: v8 Rick camera is the default for EVERY story. The AI plan's per-beat size guess no longer overrides it; only an explicit per-shot fix (beat.shot) does, and never a hard cut (Rick never cuts between people). Then the camera is re-planned + re-baked so fixes really reach the video. */
+    T.shots.forEach((s, i) => { const o = Object.assign({}, (B[i] || {}).shot || {}); if ((B[i] || {}).wide) o.size = o.size || 'WS'; delete o.cut;   /* camTarget 'place': widest size through the normal per-shot override */
       for (const k of ['size', 'headH', 'x', 'y', 'bear', 'elev', 'dir', 'orb', 'two', 'cut', 'entryD', 'slowK']) if (o[k] !== undefined && o[k] !== null) s[k] = o[k]; if (o.size && !o.headH && SIZE_H[o.size]) s.headH = SIZE_H[o.size]; delete s.found; s.cut = false; }); T._prep = false; T._tab = null; T._fg = false; }
   function applyLook() { const L = P.look || {}; try { if (SETGEN.BC) { SETGEN.BC.brightness = (SETGEN.cur.bri ?? SETGEN.bri0 ?? 0) + (+L.bright || 0); if (L.contrast) SETGEN.BC.contrast = (SETGEN.BC._c0 ??= SETGEN.BC.contrast) + (+L.contrast); }
       const HS = window.LOOKFX && LOOKFX.hsat; if (HS && L.sat) HS.saturation = (HS._s0 ??= HS.saturation) + (+L.sat); } catch (e) {} }
@@ -37,8 +37,36 @@
     (P.beats || []).forEach((b) => { const w = String(b.hero || '').toLowerCase().trim().replace(/\s+/g, ' '); if (w && w.split(' ').length <= 3) words.add(w); });
     (P.objects || []).forEach((o) => { const w = String(o || '').toLowerCase().trim().replace(/\s+/g, ' '); if (w) words.add(w); });
     const miss = []; for (const w of words) { try { if (!PROPGEN.fromText(w).length) miss.push(w); } catch (e) {} } return miss; }
+  // sets (2026-12-14): each run of CONSECUTIVE beats with the same beat.scene becomes its own set. Max 4 segments; if the plan makes more,
+  // the shortest run merges into its shorter neighbour. A single scene (or an all-empty scene chain) keeps the current single-set path.
+  function sceneSegments() { const segs = [];
+    (P.beats || []).forEach((b, i) => { const sc = String(b.scene || '').trim(); if (!segs.length || segs[segs.length - 1].scene !== sc) segs.push({ scene: sc, beats: [] }); segs[segs.length - 1].beats.push(i); });
+    while (segs.length > 4) { let k = 0; for (let j = 1; j < segs.length; j++) if (segs[j].beats.length < segs[k].beats.length) k = j;
+      const nb = k === 0 ? 1 : k === segs.length - 1 ? segs.length - 2 : (segs[k - 1].beats.length <= segs[k + 1].beats.length ? k - 1 : k + 1), a = Math.min(k, nb), m = Math.max(k, nb);
+      segs[a].beats = segs[a].beats.concat(segs[m].beats); segs.splice(m, 1); }
+    return segs; }
+  // cloud segmented render: build + show ONE segment as its own set. Same cast as the whole story (CASTGEN is seeded -> the lead looks
+  // identical everywhere), props from this segment's hero words, beats re-timed from 0 on the global (voice-stretched) clock shifted by
+  // `lead` (the crossfade half the clip spends fading in, so the mix stays in sync), camera kit as usual, first shot the widest size.
+  // Captions keep drawing on the GLOBAL timeline (SEGOFF/CAPB below) so the voice/music mix never drifts. Skips QG: its autofix would
+  // rebuild the whole-story timeline from P.beats and wipe the segment.
+  async function realizeSegment(i, lead = 0) { if (!P || !P.beats.length) return null; const seg = sceneSegments()[i]; if (!seg) return null;
+    const glob = timeBeats(P.beats), gi0 = seg.beats[0], t0 = glob[gi0].t0, segBeats = seg.beats.map((k) => P.beats[k]);
+    const s = P.set || {}, w = String(segBeats[0].where || s.where || '').toLowerCase().trim(), time = segBeats[0].time || s.time || 'day';
+    const spec = SETGEN.fromText(`${s.describe || ''} in the ${w} ${time}`); if (SETGEN.ROOMS.includes(w)) { spec.kind = 'interior'; spec.room = w; delete spec.place; } else if (SETGEN.PLACES.includes(w)) { spec.kind = 'exterior'; spec.place = w; delete spec.room; }
+    if (GEM.V.times.includes(time)) spec.time = time; spec.signs = (s.signs || []).filter(Boolean).slice(0, 3).map((x) => String(x).slice(0, 28)); if (P.seed) spec.seed = 777 + P.seed;
+    const beats = seg.beats.map((k) => { const b = Object.assign({}, glob[k]); b.t0 = +(glob[k].t0 - t0 + lead).toFixed(3); b.t1 = +(glob[k].t1 - t0 + lead).toFixed(3); return b; });
+    const heroes = [...new Set(segBeats.map((b) => String(b.hero || '').toLowerCase().trim()).filter((x) => x && x.split(' ').length <= 3))];
+    msg(`Building set ${i + 1}: ${segBeats[0].where || seg.scene || 'the story set'}…`);
+    T = await ACT.load(P.story, { spec, cast: castFrom(P), props: PROPGEN.fromText((heroes.length ? heroes.join(', ') : (P.objects && P.objects.length ? P.objects.join(', ') : P.story)).replace(/"[^"]*"|“[^”]*”/g, ' ')), beats, hero: P.hero !== false });
+    if (P.solo && APP._cards.cust) APP._cards.cust.visible = false;
+    applyShots(segBeats); applyLook();
+    if (T.shots[0] && !((segBeats[0].shot || {}).size)) { T.shots[0].size = 'WS'; T.shots[0].headH = SIZE_H.WS; }   /* every segment opens on the widest size */
+    SEGOFF = t0 - lead; CAPB = glob; T.gate = ACT.check(T);
+    frame(0);
+    return { i, scene: seg.scene, beats: seg.beats.length, dur: T.dur, t0, end: glob[seg.beats[seg.beats.length - 1]].t1 }; }
   // full rebuild (set/cast/props changed) or timeline only
-  async function realize(full = true) { if (!P) return; P.beats.forEach((b) => (b.text = String(b.text || '').trim())); P.beats = P.beats.filter((b) => b.text);
+  async function realize(full = true) { if (!P) return; SEGOFF = 0; CAPB = null; P.beats.forEach((b) => (b.text = String(b.text || '').trim())); P.beats = P.beats.filter((b) => b.text);
     const beats = timeBeats(P.beats); MISS = missingWords(); msg('Building the set, cast and acting…');
     if (full || !T) { const cast = castFrom(P), props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
       T = await ACT.load(P.story, { spec: specFrom(P), cast, props, beats, hero: P.hero !== false });
@@ -76,7 +104,8 @@
       objects: (j.objects || []).map(String).slice(0, 4), ambience: V.amb.includes(j.ambience) ? j.ambience : null, seed: 0, look: {}, beats, src: 'gemini' }; }
 
   // ---------------- frames + captions (Rick: one lowercase word, punctuation kept, white heavy rounded sans, thick black outline + small shadow, ~70 % height)
-  function wordAt(t) { const cw = VOICE && window.CAPS ? CAPS.at(t) : null; if (cw != null) return cw; /* extras.js: word times from the real voice */ const b = T && T.beats.find((x) => t >= x.t0 && t < x.t1); if (!b) return ''; const w = b.text.split(/\s+/).filter(Boolean); const i = Math.min(w.length - 1, Math.floor(((t - b.t0) / (b.t1 - b.t0)) * w.length)); return w[i].toLowerCase(); }
+  let SEGOFF = 0, CAPB = null;   /* segmented render: captions still follow the GLOBAL timeline (mix + voice), even while T holds one segment */
+  function wordAt(t) { const g = t + SEGOFF, B = CAPB || (T && T.beats); const cw = VOICE && window.CAPS ? CAPS.at(g) : null; if (cw != null) return cw; /* extras.js: word times from the real voice */ const b = B && B.find((x) => g >= x.t0 && g < x.t1); if (!b) return ''; const w = b.text.split(/\s+/).filter(Boolean); const i = Math.min(w.length - 1, Math.floor(((g - b.t0) / (b.t1 - b.t0)) * w.length)); return w[i].toLowerCase(); }
   function caption(g, W, H, w) { const s = W / 1080; let fs = 112 * s; g.font = `900 ${fs}px Mont, sans-serif`; while (g.measureText(w).width > W * 0.86 && fs > 40 * s) { fs -= 6 * s; g.font = `900 ${fs}px Mont, sans-serif`; }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const y = H * 0.7; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillText(w, W / 2, y + 7 * s); g.lineWidth = 22 * s; g.strokeStyle = '#000'; g.strokeText(w, W / 2, y); g.fillStyle = '#fff'; g.fillText(w, W / 2, y); }
   function frame(t, caps = true) { if (!T) return; ACT.frame(T, t); g2.drawImage(gl, 0, 0, out.width, out.height); if (caps && $('caps').checked) { const w = wordAt(t); if (w) caption(g2, out.width, out.height, w); } }
@@ -223,7 +252,7 @@
     BOOT('boot: saved voice/music'); try { const v = await idbGet('voice'); if (v) { VOICE = await ac().decodeAudioData(v.slice(0)); $('voNote').textContent = `Voiceover kept from last time (${VOICE.duration.toFixed(1)} s).`; } const m = await idbGet('music'); if (m) { MUSIC = await ac().decodeAudioData(m.slice(0)); $('muNote').textContent = 'Music kept from last time.'; } } catch (e) {}
     document.querySelectorAll('button[data-busy]').forEach((x) => (x.disabled = false)); if (GEM.key()) $('keyNote').textContent = 'Gemini key saved on this phone.';
     BOOT(P ? 'boot: reopening last plan' : 'boot: done'); if (P) { try { await realize(true); } catch (e) { msg('Last plan failed to load: ' + e.message, 1); } } else msg('Ready. Write or paste a story, then tap Plan shots.'); }
-  window.STUDIO = { get P() { return P; }, set P(v) { P = v; }, get T() { return T; }, get missing() { return MISS; }, refImg: (f) => (RPIMG ? RPIMG(f) : null), realize, applyPatch, offlinePlan, cleanPlan, frame, review, fixShot, shotJpeg };
+  window.STUDIO = { get P() { return P; }, set P(v) { P = v; }, get T() { return T; }, get missing() { return MISS; }, refImg: (f) => (RPIMG ? RPIMG(f) : null), realize, applyPatch, offlinePlan, cleanPlan, frame, review, fixShot, shotJpeg, sceneSegments, realizeSegment };
   document.fonts && document.fonts.load('900 40px Mont').catch(() => {});
   const kitsReady = () => window.__appReady && window.ACT && window.SETGEN && window.CASTGEN && window.PROPGEN;
   (function wait() { if (kitsReady()) boot(); else setTimeout(wait, 150); })();

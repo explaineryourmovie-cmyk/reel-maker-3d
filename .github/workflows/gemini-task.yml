@@ -1,0 +1,51 @@
+name: Gemini task
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Paste the task prompt
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini does the task
+        uses: google-github-actions/run-gemini-cli@v0
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_KEY }}
+          settings: |-
+            {
+              "model": { "maxSessionTurns": 120 },
+              "tools": { "allowed": ["run_shell_command", "write_file", "replace", "read_file", "read_many_files", "list_directory", "glob", "search_file_content", "web_fetch"] }
+            }
+          prompt: |-
+            You are working inside a checkout of this repository. Do the task below by editing files directly in the working folder.
+            Do NOT commit, push or open pull requests yourself; the workflow does that after you finish.
+            Do not run the 'Make reel' workflow; just make the code changes and, where possible, check JavaScript syntax with `node --check <file>`.
+            At the end, write a short summary of what you changed into GEMINI_SUMMARY.md in the repo root.
+
+            TASK:
+            ${{ inputs.task }}
+      - name: Open a pull request with the changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "gemini-task"
+          git config user.email "gemini-task@users.noreply.github.com"
+          B="gemini/run-${{ github.run_id }}"
+          git checkout -b "$B"
+          git add -A
+          git reset -q .gemini 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Gemini made no changes."; exit 0; fi
+          git commit -q -m "Gemini task (run ${{ github.run_id }})"
+          git push -q origin "$B"
+          T=$(head -c 300 GEMINI_SUMMARY.md 2>/dev/null || echo "See the diff.")
+          gh pr create --title "Gemini task ${{ github.run_id }}" --body "$T" --head "$B" || echo "PR not created: open it from the branch $B"
+          

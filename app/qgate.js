@@ -53,7 +53,8 @@
     jerk: (s) => ({ slowK: +Math.min(2.6, (s.slowK || 1) * 1.45).toFixed(2), orb: +((s.orb || 0) * 0.6).toFixed(2) }), zoom: (s) => ({ slowK: +Math.min(2.6, (s.slowK || 1) * 1.45).toFixed(2) }), cut: () => ({ cut: false }),
     clip: (s) => ({ bear: (s.bear || 0) + 14 }) };
   QG.autofix = async (rounds = 3) => { const st = S(); if (!st || QG.busy) return []; QG.busy = true; let I = [];
-    try { for (let r = 0; r < rounds; r++) { I = QG.scan(st.T, { frames: r === 0 && QG.FRAMES }); const fixable = I.filter((x) => x.i >= 0 && FIX[x.kind] && !x.fixed); if (!fixable.length) break;
+    const T0 = Date.now();   /* safety net: never loop past 12 rounds or 20 s total — some glitches (dark/moving hero objects) can never be fixed */
+    try { for (let r = 0; r < rounds && r < 12 && Date.now() - T0 < 20000; r++) { I = QG.scan(st.T, { frames: r === 0 && QG.FRAMES }); const fixable = I.filter((x) => x.i >= 0 && FIX[x.kind] && !x.fixed); if (!fixable.length) break;
         msg(`Glitch check: fixing ${fixable.length} (${[...new Set(fixable.map((x) => x.kind))].join(', ')})…`);
         for (const x of fixable) { const b = st.P.beats[x.i]; if (!b) continue; b.shot = Object.assign({}, b.shot, FIX[x.kind](Object.assign({}, st.T.shots[x.i], b.shot || {}))); }
         await st.realize(false); }

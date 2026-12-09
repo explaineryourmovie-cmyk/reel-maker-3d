@@ -14,6 +14,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Hide big files from Gemini
+        run: |
+          printf '%s\n' '*.zip' 'vendor/' '**/vendor/' 'scene.js' '**/scene.js' 'refpack*' '**/refpack*' '*.bin' '*.mp4' '*.mp3' '*.png' '*.jpg' '*.glb' '*.gltf' '*.ttf' 'node_modules/' 'out/' '**/out/' 'release/' '**/release/' 'backup/' '**/backup/' > .geminiignore
       - name: Gemini does the task
         uses: google-github-actions/run-gemini-cli@v0
         env:
@@ -24,12 +27,13 @@ jobs:
           settings: |-
             {
               "model": { "maxSessionTurns": 120 },
-              "tools": { "allowed": ["run_shell_command", "write_file", "replace", "read_file", "read_many_files", "list_directory", "glob", "search_file_content", "web_fetch"] }
+              "tools": { "allowed": ["run_shell_command", "write_file", "replace", "read_file", "list_directory", "glob", "search_file_content", "web_fetch"] }
             }
           prompt: |-
             You are working inside a checkout of this repository. Do the task below by editing files directly in the working folder.
             Do NOT commit, push or open pull requests yourself; the workflow does that after you finish.
             Do not run the 'Make reel' workflow; just make the code changes and, where possible, check JavaScript syntax with `node --check <file>`.
+            Your free quota is small: NEVER read a whole file over 200 lines. Use `grep -n` to find code and `sed -n 'A,Bp' file` to read at most 120 lines at a time. Never cat zips, scene.js, vendor files or minified files. Keep each step small.
             At the end, write a short summary of what you changed into GEMINI_SUMMARY.md in the repo root.
 
             TASK:

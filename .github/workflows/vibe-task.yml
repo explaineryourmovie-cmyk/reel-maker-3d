@@ -1,0 +1,46 @@
+name: Vibe task
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Paste the task prompt
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Mistral Vibe
+        run: pip install -q mistral-vibe
+      - name: Vibe does the task
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          TASK: ${{ inputs.task }}
+        run: |
+          RULES="You are working inside a checkout of this repository. Do the task below by editing files directly. Do NOT commit, push or open pull requests; the workflow does that. Do not run the 'Make reel' workflow. Never read whole huge files: skip *.zip contents you don't need, vendor/, scene.js, images, audio, minified files; use grep -n and sed -n to read small parts. Check JavaScript with node --check. At the end write a short summary of your changes into GEMINI_SUMMARY.md in the repo root."
+          vibe --prompt "$RULES
+
+          TASK:
+          $TASK" --auto-approve 2>&1 | tail -n 400
+      - name: Open a pull request with the changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "vibe-task"
+          git config user.email "vibe-task@users.noreply.github.com"
+          B="vibe/run-${{ github.run_id }}"
+          git checkout -b "$B"
+          git add -A
+          git reset -q .vibe 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Vibe made no changes."; exit 0; fi
+          git commit -q -m "Vibe task (run ${{ github.run_id }})"
+          git push -q origin "$B"
+          T=$(head -c 300 GEMINI_SUMMARY.md 2>/dev/null || echo "See the diff.")
+          gh pr create --title "Vibe task ${{ github.run_id }}" --body "$T" --head "$B" || echo "PR not created: open it from the branch $B"

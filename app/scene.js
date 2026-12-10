@@ -1475,6 +1475,7 @@ const ACT = (() => { const A = {};
     if (rx && !any) B.forEach((b) => (b.cast = cs[1] ? [0, 1] : [0]));   /* friend never named by word: old two-card behaviour (one-place stories) */
     return T; };
   // ---- beats -> timeline keys per character (0 lead, 1 friend)
+  A.inRoom = (p, m = 0.3) => { const C = SETGEN.cur; if (!C || !C.room) return p; const R = C.group, r = C.room; R.updateMatrixWorld(true); const l = R.worldToLocal(V3(...p)); l.x = Math.max(-r.hx + m, Math.min(r.hx - m, l.x)); l.z = Math.max(r.z0 + m, l.z); return R.localToWorld(l).toArray(); };
   A.build = (beats, cast = [], props = []) => { const R = rng(hash(beats.map((b) => b.text).join('|'))); const held = [cast[0] && cast[0].held, cast[1] && cast[1].held]; { const ins = beats.find((b) => b.focus === 'prop' && b.propSub != null); if (ins && !held[ins.propSub] && held[1 - ins.propSub]) { held[ins.propSub] = held[1 - ins.propSub]; held[1 - ins.propSub] = null; } }   /* gate: the one who acts on the object holds it */
     const chars = [0, 1].map((ci) => ({ keys: [], arms: [], blinks: [], talk: [], held: held[ci] || null }));
     let prevMood = ['calm', 'calm'];
@@ -1515,7 +1516,6 @@ const ACT = (() => { const A = {};
       const d = Math.min(2.8, Math.max(1.3, b.t1 - b.t0 - 0.25)), len = d * A.WSPD * 0.8, yb = POSE0.yaw + (T.shots[i] ? T.shots[i].bear : 0) * Math.PI / 180, rt = [Math.cos(yb), -Math.sin(yb)];
       const sg = Math.sign((to[0] - o.position.x) * rt[0] + (to[2] - o.position.z) * rt[1]) || 1; let from = [to[0] + rt[0] * sg * len, to[1], to[2] + rt[1] * sg * len]; from = A.inRoom(from, 0.7);   /* gate 2026-12-08: walk-ins start INSIDE the room (old man walked in from outside the wall -> camera followed him into the black void) */
       W.push({ ci, beat: i, t0: b.t0, t1: b.t0 + d, to, from }); };
-  A.inRoom = (p, m = 0.3) => { const C = SETGEN.cur; if (!C || !C.room) return p; const R = C.group, r = C.room; R.updateMatrixWorld(true); const l = R.worldToLocal(V3(...p)); l.x = Math.max(-r.hx + m, Math.min(r.hx - m, l.x)); l.z = Math.max(r.z0 + m, l.z); return R.localToWorld(l).toArray(); };
     B.forEach((b, i) => { if (A.WALKRX.test(b.text) && !b.talk) add(b.focus === 'friend' ? 1 : 0, i); });
     if (!W.length && C.cust.visible && B.length > 1 && (!B[0].cast || B[0].cast.includes(1)) && !(T.spots && T.spots[1])) add(1, 0);
     W.forEach((w) => { const s = T.shots[w.beat]; s.follow = w.ci; s.why += ' + walk-in, camera follows'; }); return W; };

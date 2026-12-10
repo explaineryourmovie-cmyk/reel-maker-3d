@@ -1344,10 +1344,11 @@ const PROPGEN = (() => { const PG = {};
     out.sort((a, b) => a.at - b.at); return out.slice(0, max); };
   // ---- loaders: real 3D with our toon + ink (p70 outline sees every mesh) ----
   const CACHE = {}; const toon = (m) => { const n = new THREE.MeshToonMaterial({ map: shareTex(m.map) || null, color: m.map ? qn('ptint', 0xcccccc) : (m.color || new THREE.Color(0xcccccc)), gradientMap: GR, vertexColors: !!m.vertexColors }); if (n.map) n.map.colorSpace = THREE.SRGBColorSpace; return n; };
+  const unBlob = (m) => (!m.map && m.color && m.color.isColor && m.color.r + m.color.g + m.color.b < 0.22) ? new THREE.MeshToonMaterial({ color: 0x8a8f94, gradientMap: GR }) : m;   /* a fetched mesh with no texture and a near-black base colour would render as a solid black blob -> mid-grey lit material */
   const polyFile = (w) => String(w).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'prop';   /* poly 2026-12-12: download name — render/fetch_props.js saves with the same rule */
   PG.load = async (P) => { const url = P.kind === 'gltf' ? 'vendor/props/fantasy/' + P.ref + '.gltf' : P.kind === 'poly' ? 'vendor/props/poly/' + polyFile(P.ref) + '.glb' : P.kind === 'animal' ? 'vendor/animals/' + P.ref + '.glb' : 'vendor/vehicles/' + P.ref + '.glb';
     if (P.kind === 'gltf' && ROOMP[P.ref]) return ROOMP[P.ref]; if (CACHE[url] !== undefined) return CACHE[url];
-    try { const g = await new GLTFLoader().loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(toon) : toon(o.material); o.castShadow = o.receiveShadow = true; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); if (o.isSkinnedMesh) g.scene.userData.skinned = true; } }); CACHE[url] = g.scene; }
+    try { const g = await new GLTFLoader().loadAsync(url); g.scene.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map((mm) => unBlob(toon(mm))) : unBlob(toon(o.material)); o.castShadow = o.receiveShadow = true; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); if (o.isSkinnedMesh) g.scene.userData.skinned = true; } }); CACHE[url] = g.scene; }
     catch (e) { if (P.ref.startsWith('carkit/')) { CACHE[url] = await PG.load(Object.assign({}, P, { ref: P.ref === 'carkit/police' ? 'police_car' : 'car' })); } else CACHE[url] = null; console.log('prop miss ' + url); }
     return CACHE[url]; };
   // poly 2026-12-12: gap-filler from Poly Pizza (the cloud renderer downloads vendor/props/poly/<word>.glb, then re-realizes).
@@ -1566,6 +1567,7 @@ const ACT = (() => { const A = {};
   // sits over the lead's eyes; bats flutter at his face; a footprint trail lies on the ground leading away. Kit/fetch misses are
   // skipped silently (never a crash, never a black blob: fetched models without textures/normals are dropped by the loader already).
   A.FLYRX = /\b(helicopters?|choppers?|planes?|airplanes?|aircraft|jets?|birds?)\b/i;
+  A.HOLDRX = /\b(bottles?|flasks?|canteens?)\b/i; A.DRINKRX = /\b(drink|drinks|drinking|drank|sip|sips|sipped|sipping|pees?|peeing|peed)\b/i;   /* bottle lines hold the prop IN the hand, not beside him */
   A.TRAILRX = /\bfoot ?prints?\b|\btracks?\b/i; A.BATRX = /\bbats?\b/i; A.BLINDRX = /\bblindfold(ed)?\b/i;
   const escR = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   A.mkBats = (G) => { const mat = new THREE.MeshToonMaterial({ color: 0x2a241f, gradientMap: GR }); const g = new THREE.Group();
@@ -1582,30 +1584,33 @@ const ACT = (() => { const A = {};
   A.beatHero = (T) => { const G = SETGEN.cur && SETGEN.cur.propGroup, B = T.beats; if (!G || !B || !B.length) return [];
     const out = []; const find = (w) => G.children.filter((o) => o.userData.word && new RegExp('^' + escR(w) + 's?$', 'i').test(o.userData.word));
     B.forEach((b, i) => { const txt = (b.text || '') + ' ' + (b.heroW || ''); let mode = null, objs = [];
-      if (A.FLYRX.test(txt)) mode = 'sky'; else if (A.BLINDRX.test(txt)) mode = 'blindfold'; else if (A.BATRX.test(txt)) mode = 'bats'; else if (A.TRAILRX.test(txt)) mode = 'trail'; else if (b.heroW) mode = 'near';
+      if (A.FLYRX.test(txt)) mode = 'sky'; else if (A.BLINDRX.test(txt)) mode = 'blindfold'; else if (A.BATRX.test(txt)) mode = 'bats'; else if (A.TRAILRX.test(txt)) mode = 'trail'; else if (A.HOLDRX.test(b.heroW || '') || A.DRINKRX.test(txt)) mode = 'held'; else if (b.heroW) mode = 'near';
       if (!mode) return; if (b.heroW) objs = find(b.heroW);
+      if (!objs.length && mode === 'held') { for (const w of ['bottle', 'flask', 'canteen']) { objs = find(w); if (objs.length) break; } }
       if (!objs.length && mode === 'bats') objs = [A.mkBats(G)]; else if (!objs.length && mode === 'blindfold') objs = [A.mkBlindfold(G)]; else if (!objs.length && mode === 'trail') objs = [A.mkTrail(G, T)];
       if (!objs.length) return;   /* kit/fetch miss: that object is skipped silently */
       const big = b.heroW && /soldier|person|people|villager|\bman\b|\bmen\b|woman|girl|boy/i.test(b.heroW);
       objs.forEach((o) => { o.visible = false; o.userData.beatHero = true; const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3());
         if (mode === 'sky') { if (sz.y > 0.01) o.scale.multiplyScalar(1.05 / sz.y); o.userData._bhH = 1.05; }
+        else if (mode === 'held') { if (sz.y > 0.01) o.scale.multiplyScalar(0.3 / sz.y); o.userData._bhH = 0.3; }
         else if (mode === 'near') { o.userData._bhH = sz.y; if (sz.y > 0.01 && sz.y < (big ? 1.5 : 0.42)) { o.scale.multiplyScalar((big ? 1.55 : 0.42) / sz.y); o.userData._bhH = big ? 1.55 : 0.42; } } });
+      if (mode === 'held' && T.chars && T.chars[0]) T.chars[0].arms.forEach((a) => { if (a.t >= b.t0 - 0.1 && a.t <= b.t1) a.R = 'holdUp'; });   /* the lead raises the bottle instead of letting it hang */
       out.push({ from: i, to: mode === 'blindfold' || mode === 'trail' ? B.length - 1 : i, mode, objs }); });
     for (let j = out.length - 2; j >= 0; j--) { const a = out[j], c = out[j + 1]; if (a.mode !== 'sky' || c.mode !== 'sky' || a.objs[0] !== c.objs[0] || a.to !== c.from - 1) continue; a.to = c.to; out.splice(j + 1, 1); }   /* one long crossing over consecutive sky beats */
     return out; };
   A.beatDraw = (T, t, bi, fr) => { const E = T._bh; if (!E || !E.length) return; const cam = fr ? fr.pos : camera.position.toArray(), Lp = A.posAt(T, 0, t);
     const yaw = POSE0.yaw, fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];
     E.forEach((e) => e.objs.forEach((o) => (o.visible = false)));
-    const u3 = (nx, ny, d) => { if (!fr) return null; pc.fov = fr.fov; pc.aspect = ASP(); pc.position.set(...fr.pos); pc.lookAt(...fr.look); pc.updateMatrixWorld(true); pc.updateProjectionMatrix(); const v = V3(nx * 2 - 1, 1 - ny * 2, 0.5).unproject(pc).sub(V3(...fr.pos)).normalize(); return V3(...fr.pos).addScaledVector(v, d); };
     for (const e of E) { if (bi < e.from || bi > e.to) continue;
       for (const o of e.objs) { o.visible = true;
-        if (e.mode === 'sky') { const B = T.beats, u = Math.max(-0.1, Math.min(1.1, (t - B[e.from].t0) / Math.max(0.4, B[e.to].t1 - B[e.from].t0))); const p = u3(-0.35 + 1.7 * u, 0.22, 7);
-          if (p) { o.position.copy(p); o.rotation.set(0.12, Math.atan2(rt[0], rt[1]), 0); } }   /* high in the sky, crossing the frame */
+        if (e.mode === 'sky') { const B = T.beats, u = Math.max(-0.1, Math.min(1.1, (t - B[e.from].t0) / Math.max(0.4, B[e.to].t1 - B[e.from].t0)));
+          o.position.set(Lp[0] + (u - 0.5) * 8, Lp[1] + 6, Lp[2] + 4); o.rotation.set(0.1, Math.PI / 2, 0); }   /* fixed high world Y well above the lead, crossing left->right, nose along travel (never unprojected onto the ground) */
         else if (e.mode === 'blindfold') { const h = headAt(0, t), dx = cam[0] - h[0], dy = cam[1] - h[1], dz = cam[2] - h[2], dl = Math.hypot(dx, dy, dz) || 1;
           o.position.set(h[0] + dx / dl * 0.07, h[1] - 0.05, h[2] + dz / dl * 0.07); o.lookAt(V3(...cam)); }   /* cloth over the lead's eyes */
         else if (e.mode === 'bats') { const h = headAt(0, t); o.position.set(h[0], h[1] - 0.05, h[2]);
           o.children.forEach((c) => { const ph = c.userData.ph || 0; c.position.set(Math.cos(t * 2.2 + ph) * 0.4, Math.sin(t * 3.1 + ph * 2) * 0.1, Math.sin(t * 2.2 + ph) * 0.4); c.rotation.y = -t * 3 + ph; c.rotation.z = Math.sin(t * 13 + ph) * 0.5; }); }
         else if (e.mode === 'trail') { /* static: prints on the sand leading away, placed at build time */ }
+        else if (e.mode === 'held') { const p = [Lp[0] + rt[0] * -0.25 + fw[0] * 0.35, Lp[1] + 1.0, Lp[2] + rt[1] * -0.25 + fw[1] * 0.35]; o.position.set(p[0], p[1], p[2]); o.rotation.y = yaw + 0.4; }   /* IN the lead's raised hand: just in front, hand height — never floating beside him */
         else { const hold = (o.userData._bhH || 0.5) < 0.7; const p = [Lp[0] + rt[0] * -0.72 + fw[0] * 0.95, Lp[1] + (hold ? 1.05 : 0), Lp[2] + rt[1] * -0.72 + fw[1] * 0.95];
           o.position.set(p[0], p[1], p[2]); o.rotation.y = Math.atan2(cam[0] - p[0], cam[2] - p[2]) + 0.5; } } } };
   // ---- camera at t: eased 0.5 s move into the beat's framing (or a cut), then never parks: push in / pull out + orbit drift; two-shots fit both heads

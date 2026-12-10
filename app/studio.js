@@ -79,7 +79,7 @@
     else if (ACT.FLYRX && ACT.FLYRX.test(segTxt)) { spec.kind = 'exterior'; if (!SETGEN.PLACES.includes(spec.place)) spec.place = /desert|sahara|dune/i.test(P.story) ? 'desert' : 'meadow'; delete spec.room; }
     const heroes = [...new Set(beats.map((b) => b.heroW).filter(Boolean))];
     let props = []; for (const h of heroes) { try { PROPGEN.fromText(h, 1).forEach((p) => { if (!props.some((q) => q.ref === p.ref)) props.push(p); }); } catch (e) {} }
-    if (!props.length) props = PROPGEN.fromText((P.objects && P.objects.length ? P.objects.join(', ') : P.story).replace(/"[^"]*"|“[^”]*”/g, ' '));
+    if (!props.length) props = PROPGEN.fromText(segBeats.map((b) => b.text).join(' ').replace(/"[^"]*"|“[^”]*”/g, ' '));   /* only THIS segment's lines: the meadow must not inherit the story's plane */
     msg(`Building set ${i + 1}: ${segBeats[0].where || seg.scene || 'the story set'}…`);
     // FIX A: this segment's second card is the character these lines name (the LEAD is always people[0], identical in every set)
     T = await ACT.load(P.story, { spec, cast: castFrom(P, peopleFor(segBeats, P.people), false), props, beats, hero: P.hero !== false, beatHero: true });
@@ -107,8 +107,12 @@
   function offlinePlan(story) { const props = PROPGEN.fromText(story), B = ACT.fromText(story, { cast: CASTGEN.fromText(story), props });
     const V = GEM.V, clean = (t) => String(t || '').replace(/"[^"]*"|“[^”]*”/g, ' ');
     const sp0 = SETGEN.fromText(clean(story)); let scene = '', where = '', time = V.times.includes(sp0.time) ? sp0.time : 'day';
-    if (SETGEN.lastHit) { where = [sp0.place, sp0.room].find((w) => V.rooms.includes(w) || V.places.includes(w)) || ''; scene = where; }   /* the story's own place seeds the chain */
-    const beats = B.map((b) => { const sp = SETGEN.fromText(b.text); if (SETGEN.lastHit) { const w = [sp.place, sp.room].find((x) => V.rooms.includes(x) || V.places.includes(x)); if (w) { where = w; scene = w; } }   /* this line names a place, else keep the previous beat's */
+    let lastExt = '';   /* the last open-air place the story named: flying/outdoor lines snap back to it instead of inheriting a room */
+    const OUTRX = /\b(helicopters?|choppers?|planes?|airplanes?|aircraft|jets?|fl(y|ies|ying)|overhead|in the sky|sos|footprints?|dunes?|sandstorms?|sahara|desert|lost in|outside|open sky|horizon)\b/i;
+    if (SETGEN.lastHit) { where = [sp0.place, sp0.room].find((w) => V.rooms.includes(w) || V.places.includes(w)) || ''; scene = where; if (V.places.includes(where)) lastExt = where; }   /* the story's own place seeds the chain */
+    const beats = B.map((b) => { const sp = SETGEN.fromText(b.text); let named = false;
+      if (SETGEN.lastHit) { const w = [sp.place, sp.room].find((x) => V.rooms.includes(x) || V.places.includes(x)); if (w) { where = w; scene = w; named = true; if (V.places.includes(w)) lastExt = w; } }   /* this line names a place, else keep the previous beat's */
+      if (!named && OUTRX.test(b.text) && lastExt && !V.places.includes(where)) { where = lastExt; scene = lastExt; }   /* helicopter / plane / footprints: back outdoors, never inside the tomb */
       if (/\b(night|midnight|dusk|sunset|evening|dawn|morning|storm|rain|thunder|golden|afternoon|day)\b/i.test(b.text) && V.times.includes(sp.time)) time = sp.time;   /* only a line that names a time moves it (fromText defaults to 'day') */
       const hero = (props || []).map((p) => p.word).filter((w) => w && new RegExp('\\b' + w, 'i').test(b.text)).pop() || '';
       return { text: b.text, type: b.type, mood: b.mood, focus: b.focus, talk: b.talk, speaker: b.speaker, arms: b.arms, propSub: b.propSub, size: 'auto', sfx: [], scene, where, time, hero, action: '',

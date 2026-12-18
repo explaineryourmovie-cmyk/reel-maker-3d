@@ -1,0 +1,41 @@
+# .github/workflows/cam3d-v2.yml - ONE tap: every video in refs/ is solved IN PARALLEL (all shots), results committed to cam3d/out/
+name: Rick camera ALL v2
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: {vids: "${{ steps.l.outputs.vids }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "vids=$(cd refs && ls *.mp4 | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin]))')" >> $GITHUB_OUTPUT
+  solve:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, matrix: {vid: "${{ fromJson(needs.list.outputs.vids) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q huggingface_hub einops safetensors pillow numpy
+          pip install -q --no-deps git+https://github.com/facebookresearch/vggt.git
+      - run: python cam3d/cam3d_v2.py "refs/${{ matrix.vid }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: "cam-${{ strategy.job-index }}", path: cam3d/out/}
+  save:
+    needs: solve
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl, pattern: "cam-*", merge-multiple: true}
+      - run: |
+          mkdir -p cam3d/out && cp dl/*.v2.json cam3d/out/ || true
+          git config user.name cam3d-bot && git config user.email cam3d-bot@users.noreply.github.com
+          git add cam3d/out && git commit -m "cam3d v2" && git push || echo nothing new

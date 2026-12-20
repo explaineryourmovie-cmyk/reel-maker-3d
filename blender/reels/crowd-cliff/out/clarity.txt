@@ -1,45 +1,45 @@
  window | hero h ours/ref | contrast ours/ref | clutter ours/ref | verdict
-   0.0s | 0.17/0.07 | 176/198 | 0.061/0.048 | FAIL low contrast
-   1.0s | 0.17/0.08 | 186/196 | 0.062/0.049 | FAIL low contrast
-   2.0s | 0.20/0.10 | 195/194 | 0.065/0.053 | ok
-   3.0s | 0.16/0.11 | 180/191 | 0.062/0.057 | FAIL low contrast
-   4.0s | 0.14/0.07 | 157/164 | 0.054/0.049 | FAIL low contrast
-   5.0s | 0.15/0.06 | 78/160 | 0.055/0.047 | FAIL low contrast
-   6.0s | 0.14/0.05 | 31/156 | 0.054/0.048 | FAIL low contrast
-   7.0s | 0.13/0.06 | 34/170 | 0.055/0.048 | FAIL low contrast
-   8.0s | 0.10/0.05 | 77/178 | 0.085/0.029 | FAIL low contrast, cluttered
-   9.0s | -/- | -/- | 0.189/0.023 | FAIL cluttered
-  10.0s | -/- | -/- | 0.122/0.027 | FAIL cluttered
-  11.0s | -/0.05 | -/165 | 0.046/0.021 | FAIL hero lost, cluttered
-  12.0s | 0.15/- | 151/- | 0.046/0.022 | FAIL cluttered
-  13.0s | 0.15/0.08 | 150/189 | 0.070/0.059 | FAIL low contrast
-  14.0s | 0.14/0.08 | 149/186 | 0.069/0.057 | FAIL low contrast
-  15.0s | 0.13/0.07 | 152/182 | 0.066/0.052 | FAIL low contrast
-  16.0s | 0.13/0.07 | 153/180 | 0.065/0.053 | FAIL low contrast
-  17.0s | 0.14/0.07 | 155/179 | 0.066/0.052 | FAIL low contrast
-  18.0s | 0.14/0.08 | 151/181 | 0.068/0.050 | FAIL low contrast, cluttered
-  19.0s | 0.29/0.17 | 131/187 | 0.094/0.053 | FAIL low contrast, cluttered
-  20.0s | 0.24/0.16 | 130/164 | 0.096/0.049 | FAIL low contrast, cluttered
-  21.0s | 0.26/0.12 | 146/162 | 0.094/0.047 | FAIL low contrast, cluttered
-  22.0s | 0.25/0.08 | 142/148 | 0.091/0.050 | FAIL low contrast, cluttered
-  23.0s | 0.19/0.05 | 144/156 | 0.083/0.053 | FAIL low contrast, cluttered
-  24.0s | 0.19/0.05 | 146/155 | 0.084/0.053 | FAIL low contrast, cluttered
-  25.0s | 0.18/0.10 | 150/156 | 0.082/0.053 | FAIL low contrast, cluttered
-  26.0s | 0.19/0.07 | 153/145 | 0.083/0.054 | FAIL cluttered
-  27.0s | 0.20/0.06 | 148/154 | 0.084/0.054 | FAIL low contrast, cluttered
-  28.0s | 0.19/0.10 | 143/167 | 0.085/0.057 | FAIL low contrast, cluttered
-  29.0s | 0.20/0.10 | 147/180 | 0.087/0.057 | FAIL low contrast, cluttered
-  30.0s | 0.21/0.10 | 144/178 | 0.087/0.058 | FAIL low contrast, cluttered
-  31.0s | 0.23/0.10 | 151/180 | 0.091/0.060 | FAIL low contrast, cluttered
-  32.0s | 0.22/0.10 | 148/181 | 0.089/0.059 | FAIL low contrast, cluttered
-  33.0s | 0.20/0.09 | 146/162 | 0.086/0.054 | FAIL low contrast, cluttered
-  34.0s | 0.18/0.09 | 155/160 | 0.082/0.054 | FAIL cluttered
-  35.0s | 0.14/0.08 | 160/153 | 0.079/0.051 | FAIL cluttered
-  36.0s | 0.12/0.06 | 165/151 | 0.147/0.042 | FAIL cluttered
-  37.0s | -/0.10 | -/158 | 0.181/0.049 | FAIL hero lost, cluttered
-  38.0s | 0.06/- | 144/- | 0.181/0.066 | FAIL cluttered
-  39.0s | -/- | -/- | 0.183/0.074 | FAIL cluttered
-  40.0s | -/- | -/- | 0.185/0.088 | FAIL cluttered
-  41.0s | -/- | -/- | 0.187/0.087 | FAIL cluttered
-  42.0s | -/- | -/- | 0.187/0.002 | FAIL cluttered
+   0.0s | 0.12/0.07 | 167/198 | 0.050/0.048 | FAIL low contrast
+   1.0s | 0.17/0.08 | 177/196 | 0.052/0.049 | FAIL low contrast
+   2.0s | 0.20/0.10 | 184/194 | 0.056/0.053 | FAIL low contrast
+   3.0s | 0.15/0.11 | 155/191 | 0.052/0.057 | FAIL low contrast
+   4.0s | 0.10/0.07 | 138/164 | 0.045/0.049 | FAIL low contrast
+   5.0s | 0.16/0.06 | 35/160 | 0.044/0.047 | FAIL low contrast
+   6.0s | 0.12/0.05 | 47/156 | 0.040/0.048 | FAIL low contrast
+   7.0s | 0.15/0.06 | 20/170 | 0.038/0.048 | FAIL low contrast
+   8.0s | 0.13/0.05 | 48/178 | 0.057/0.029 | FAIL low contrast, cluttered
+   9.0s | -/- | -/- | 0.176/0.023 | FAIL cluttered
+  10.0s | -/- | -/- | 0.107/0.027 | FAIL cluttered
+  11.0s | -/0.05 | -/165 | 0.032/0.021 | FAIL hero lost, cluttered
+  12.0s | 0.15/- | 132/- | 0.033/0.022 | FAIL cluttered
+  13.0s | 0.15/0.08 | 133/189 | 0.068/0.059 | FAIL low contrast
+  14.0s | 0.15/0.08 | 131/186 | 0.069/0.057 | FAIL low contrast
+  15.0s | 0.13/0.07 | 131/182 | 0.059/0.052 | FAIL low contrast
+  16.0s | 0.13/0.07 | 129/180 | 0.059/0.053 | FAIL low contrast
+  17.0s | 0.14/0.07 | 131/179 | 0.060/0.052 | FAIL low contrast
+  18.0s | 0.14/0.08 | 131/181 | 0.062/0.050 | FAIL low contrast
+  19.0s | 0.29/0.17 | 128/187 | 0.082/0.053 | FAIL low contrast, cluttered
+  20.0s | 0.24/0.16 | 131/164 | 0.081/0.049 | FAIL low contrast, cluttered
+  21.0s | 0.26/0.12 | 126/162 | 0.076/0.047 | FAIL low contrast, cluttered
+  22.0s | 0.25/0.08 | 120/148 | 0.074/0.050 | FAIL low contrast, cluttered
+  23.0s | 0.19/0.05 | 138/156 | 0.086/0.053 | FAIL low contrast, cluttered
+  24.0s | 0.19/0.05 | 141/155 | 0.086/0.053 | FAIL low contrast, cluttered
+  25.0s | 0.19/0.10 | 142/156 | 0.086/0.053 | FAIL low contrast, cluttered
+  26.0s | 0.20/0.07 | 132/145 | 0.086/0.054 | FAIL low contrast, cluttered
+  27.0s | 0.20/0.06 | 131/154 | 0.086/0.054 | FAIL low contrast, cluttered
+  28.0s | 0.19/0.10 | 124/167 | 0.085/0.057 | FAIL low contrast, cluttered
+  29.0s | 0.20/0.10 | 133/180 | 0.090/0.057 | FAIL low contrast, cluttered
+  30.0s | 0.21/0.10 | 144/178 | 0.090/0.058 | FAIL low contrast, cluttered
+  31.0s | 0.23/0.10 | 137/180 | 0.091/0.060 | FAIL low contrast, cluttered
+  32.0s | 0.22/0.10 | 137/181 | 0.090/0.059 | FAIL low contrast, cluttered
+  33.0s | 0.20/0.09 | 130/162 | 0.085/0.054 | FAIL low contrast, cluttered
+  34.0s | 0.19/0.09 | 133/160 | 0.085/0.054 | FAIL low contrast, cluttered
+  35.0s | 0.14/0.08 | 135/153 | 0.081/0.051 | FAIL low contrast, cluttered
+  36.0s | 0.13/0.06 | 155/151 | 0.152/0.042 | FAIL cluttered
+  37.0s | -/0.10 | -/158 | 0.136/0.049 | FAIL hero lost, cluttered
+  38.0s | -/- | -/- | 0.136/0.066 | FAIL cluttered
+  39.0s | -/- | -/- | 0.136/0.074 | FAIL cluttered
+  40.0s | -/- | -/- | 0.137/0.088 | FAIL cluttered
+  41.0s | -/- | -/- | 0.137/0.087 | FAIL cluttered
+  42.0s | -/- | -/- | 0.000/0.002 | ok
 FAIL (42 windows)

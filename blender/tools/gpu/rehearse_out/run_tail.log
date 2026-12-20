@@ -1,33 +1,14 @@
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:261 - Configuration file: configs/hunyuanvideo-foley-xl.yaml
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:262 - Model weights dir: /home/runner/gpuwork/foley_ckpt
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:263 - Target device: cpu
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:264 - Offload mode: disabled
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:274 - Auto-selected model file for xl: hunyuanvideo_foley_xl.pth
-2026-12-20 18:16:10.997 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:280 - Using model file: hunyuanvideo_foley_xl.pth
-2026-12-20 18:16:10.999 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:293 - Configuration loaded successfully
-2026-12-20 18:16:10.999 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:296 - Loading HunyuanVideoFoley main model...
-2026-12-20 18:16:24.626 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:237 - Loading model state dict from: /home/runner/gpuwork/foley_ckpt/hunyuanvideo_foley_xl.pth
-2026-12-20 18:16:27.263 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:247 - No missing keys found
-2026-12-20 18:16:27.263 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:254 - No unexpected keys found
-2026-12-20 18:16:27.263 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:256 - Model state dict loaded successfully
-2026-12-20 18:16:27.610 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:300 - HunyuanVideoFoley model loaded and set to evaluation mode
-2026-12-20 18:16:27.611 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:304 - Loading DAC VAE model from: /home/runner/gpuwork/foley_ckpt/vae_128d_48k.pth
-2026-12-20 18:16:35.149 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:309 - DAC VAE model loaded successfully
-2026-12-20 18:16:35.149 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:312 - Loading SigLIP2 visual encoder...
-2026-12-20 18:16:44.644 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:319 - SigLIP2 model and preprocessing pipeline loaded successfully
-2026-12-20 18:16:44.644 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:322 - Loading CLAP text encoder...
-2026-12-20 18:16:51.308 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:325 - CLAP tokenizer and model loaded successfully
-2026-12-20 18:16:51.308 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:329 - Loading Synchformer model from: /home/runner/gpuwork/foley_ckpt/synchformer_state_dict.pth
-2026-12-20 18:16:58.774 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:343 - Synchformer model and preprocessing pipeline loaded successfully
-2026-12-20 18:16:58.774 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:345 - Creating model dictionary with attribute access...
-2026-12-20 18:16:58.774 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:358 - All models loaded successfully!
-2026-12-20 18:16:58.774 +00:00 | INFO     | __main__:process_single_video:227 - Processing single video: /home/runner/gpuwork/in.mp4
-2026-12-20 18:16:58.774 +00:00 | INFO     | __main__:process_single_video:228 - Text prompt: crowd footsteps and murmur, wind on a cliff
-Denoising steps:   0%|          | 0/8 [00:00<?, ?it/s]Denoising steps:  12%|█▎        | 1/8 [00:04<00:33,  4.84s/it]Denoising steps:  25%|██▌       | 2/8 [00:09<00:28,  4.81s/it]Denoising steps:  38%|███▊      | 3/8 [00:14<00:23,  4.80s/it]Denoising steps:  50%|█████     | 4/8 [00:19<00:19,  4.80s/it]Denoising steps:  62%|██████▎   | 5/8 [00:24<00:14,  4.80s/it]Denoising steps:  75%|███████▌  | 6/8 [00:28<00:09,  4.79s/it]Denoising steps:  88%|████████▊ | 7/8 [00:33<00:04,  4.79s/it]Denoising steps: 100%|██████████| 8/8 [00:38<00:00,  4.79s/it]Denoising steps: 100%|██████████| 8/8 [00:38<00:00,  4.80s/it]
+Denoising steps:   0%|          | 0/8 [00:00<?, ?it/s]Denoising steps:  12%|█▎        | 1/8 [00:02<00:18,  2.60s/it]Denoising steps:  25%|██▌       | 2/8 [00:05<00:15,  2.58s/it]Denoising steps:  38%|███▊      | 3/8 [00:07<00:12,  2.58s/it]Denoising steps:  50%|█████     | 4/8 [00:10<00:10,  2.60s/it]Denoising steps:  62%|██████▎   | 5/8 [00:13<00:07,  2.61s/it]Denoising steps:  75%|███████▌  | 6/8 [00:15<00:05,  2.60s/it]Denoising steps:  88%|████████▊ | 7/8 [00:18<00:02,  2.59s/it]Denoising steps: 100%|██████████| 8/8 [00:20<00:00,  2.61s/it]Denoising steps: 100%|██████████| 8/8 [00:20<00:00,  2.60s/it]
 Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchaudio/_torchcodec.py", line 246, in save_with_torchcodec
-    from torchcodec.encoders import AudioEncoder
-ModuleNotFoundError: No module named 'torchcodec'
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/_ops.py", line 1733, in load_library
+    ctypes.CDLL(path)
+    ~~~~~~~~~~~^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ctypes/__init__.py", line 361, in __init__
+    self._handle = self._load_library(name, mode, handle, winmode)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ctypes/__init__.py", line 403, in _load_library
+    return _dlopen(name, mode)
+OSError: libnvrtc.so.13: cannot open shared object file: No such file or directory
 
 The above exception was the direct cause of the following exception:
 
@@ -53,8 +34,27 @@ Traceback (most recent call last):
     ...<8 lines>...
         compression=compression,
     )
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchaudio/_torchcodec.py", line 248, in save_with_torchcodec
-    raise ImportError(
-        "TorchCodec is required for save_with_torchcodec. " "Please install torchcodec to use this function."
-    ) from e
-ImportError: TorchCodec is required for save_with_torchcodec. Please install torchcodec to use this function.
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchaudio/_torchcodec.py", line 246, in save_with_torchcodec
+    from torchcodec.encoders import AudioEncoder
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/__init__.py", line 13, in <module>
+    from . import decoders, encoders, samplers, transforms  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+    ...<5 lines>...
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+    ...<3 lines>...
+    )
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/ops.py", line 35, in <module>
+    load_image_library()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_internally_replaced_utils.py", line 50, in load_image_library
+    torch.ops.load_library(image_library_path)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/_ops.py", line 1735, in load_library
+    raise OSError(f"Could not load this library: {path}") from e
+OSError: Could not load this library: /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/libtorchcodec_image.so

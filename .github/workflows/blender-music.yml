@@ -6,7 +6,8 @@ on:
   push:
     paths: ['blender/tools/music/request.json', '.github/workflows/blender-music.yml']
 permissions: {contents: write}
-concurrency: {group: blender-music-${{ github.ref }}, cancel-in-progress: false}
+concurrency:
+  group: blender-music-${{ github.ref }}
 jobs:
   music:
     runs-on: ubuntu-latest

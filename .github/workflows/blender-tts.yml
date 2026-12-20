@@ -6,7 +6,8 @@ on:
   push:
     paths: ['blender/tools/tts/request.json', '.github/workflows/blender-tts.yml']
 permissions: {contents: write}
-concurrency: {group: blender-tts-${{ github.ref }}, cancel-in-progress: false}
+concurrency:
+  group: blender-tts-${{ github.ref }}
 jobs:
   tts:
     runs-on: ubuntu-latest

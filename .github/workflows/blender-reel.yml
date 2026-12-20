@@ -1,0 +1,86 @@
+# ONE COMMAND: drop a ref reel (+ its song) into a reel folder, run "Blender reel" -> analysis, gates, chunked render, gates.
+# Phone: Actions -> "Blender reel" -> Run (reel folder, ref file, song file). Everything lands in <reel>/analysis + <reel>/out.
+# Rules baked in: copy the ref SHOT FOR SHOT (shot_map + ref_camplan drive the scene), music synced by waveform xcorr + speed
+# search (music_sync.py, never an envelope match), sound from frame 1 (trim the lead silence from audio AND video),
+# chunks split by measured frame times (out/frame_cost.json), master + <10 MB preview + ~20 MB 1080 post copy, RIFE on step 2.
+name: Blender reel
+on:
+  workflow_dispatch:
+    inputs:
+      reel: {description: 'reel folder, e.g. blender/reels/my-reel', required: true}
+      ref: {description: 'ref video path in the repo (with audio)', required: true}
+      song: {description: 'song file path in the repo (mp3/wav); empty = use the ref audio', required: false, default: ''}
+      template: {description: 'scene template folder copied when the reel has no scene.py', required: false, default: 'blender/reels/crowd-cliff'}
+      render: {description: 'render after analysis + gates (yes/no)', required: false, default: 'yes'}
+      step: {description: '1 = every frame, 2 = half the frames + RIFE in-betweens', required: false, default: '1'}
+      real_frames: {description: 'frames always rendered for real with step 2 (impacts, cuts), comma list', required: false, default: ''}
+      spp: {description: 'samples', required: false, default: '20'}
+      chunks: {description: 'parallel jobs (max 20)', required: false, default: '20'}
+      gemini: {description: 'blind Gemini window gate (yes/no)', required: false, default: 'yes'}
+permissions: {contents: write}
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    outputs: {frames: '${{ steps.a.outputs.frames }}', dump: '${{ steps.a.outputs.dump }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q numpy scipy librosa opencv-contrib-python-headless
+      - id: a
+        name: shot map, music sync, beat map, stickman track, camera solve
+        run: |
+          R=${{ inputs.reel }}; T=blender/tools; mkdir -p $R/analysis; A=$R/analysis
+          if [ ! -f $R/scene.py ]; then cp -rn ${{ inputs.template }}/. $R/ && rm -rf $R/out && echo "scene copied from template"; fi
+          REF=${{ inputs.ref }}; SONG='${{ inputs.song }}'
+          [ -z "$SONG" ] && { ffmpeg -v error -y -i $REF -vn -ac 2 -ar 44100 /tmp/song.wav; SONG=/tmp/song.wav; }
+          python3 -I $T/shot_map.py $REF $A/shots.json | tail -1 > $A/cuts.txt
+          python3 -I $T/music_sync.py $REF $SONG $R/audio.wav $A/sync.json
+          python3 -c "import json;s=json.load(open('$A/sync.json'));r={'trim':s['trim'],'sync_ok':s['ok']};json.dump(r,open('$R/reel.json','w'),indent=1);print(r)"
+          ffmpeg -v error -y -i $REF -an -vf scale=540:960 -r 30 $R/ref.mp4      # 540 copy (gates + stills), no audio
+          python3 -I $T/beat_map.py $R/audio.wav $A/beats.json $( [ -f $R/events.json ] && echo --events $R/events.json )
+          python3 -I $T/stick_track.py $R/ref.mp4 $A/ref_track.json --every 2 || echo "stick_track failed (non-stickman ref?)"
+          python3 -I $T/cam_solve.py $R/ref.mp4 $A/ref_cam.json --vfov 50 || echo "cam_solve failed"
+          [ -f $A/ref_cam.json ] && [ -f $A/ref_track.json ] && python3 -I $T/ref_camplan.py $A/ref_cam.json $A/ref_track.json "$(cat $A/cuts.txt)" $A/ref_camplan.json --lead 0.07 || true
+          echo "frames=$(python3 -c "import cv2;c=cv2.VideoCapture('$R/ref.mp4');print(int(c.get(7)))")" >> $GITHUB_OUTPUT
+          grep -q -- '--dump' $R/scene.py && echo "dump=yes" >> $GITHUB_OUTPUT || echo "dump=no" >> $GITHUB_OUTPUT
+          python3 - <<PY > $A/SUMMARY.md
+          import json; s=json.load(open('$A/sync.json')); sh=json.load(open('$A/shots.json'))
+          print('# Ref analysis\n- shots: %d, cuts: %s\n- music: speed %.5f offset %.3f s trim %.3f s ok=%s' % (len(sh['shots']), open('$A/cuts.txt').read().strip(), s['speed'], s['offset'], s['trim'], s['ok']))
+          PY
+          cat $A/SUMMARY.md
+      - run: |
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add ${{ inputs.reel }} && git commit -m "analysis ${{ inputs.reel }}" && git pull --rebase && git push
+  gates:
+    needs: analyze
+    if: needs.analyze.outputs.dump == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null && pip install -q bpy==5.3.1 numpy
+      - name: collisions, camera clearance, framing (must PASS before render)
+        run: |
+          R=${{ inputs.reel }}; mkdir -p $R/out; cd $R
+          python3 scene.py --dump out/dump.json && python3 $GITHUB_WORKSPACE/blender/tools/bl_gate.py out/dump.json | tee out/gate.txt
+          rm -f out/dump.json; ! grep -q FAIL out/gate.txt
+  render:
+    needs: [analyze, gates]
+    if: always() && inputs.render == 'yes' && needs.analyze.result == 'success' && needs.gates.result != 'failure'
+    uses: ./.github/workflows/blender-render.yml
+    secrets: inherit
+    with:
+      reel: '${{ inputs.reel }}'
+      frames: '${{ needs.analyze.outputs.frames }}'
+      chunks: '${{ inputs.chunks }}'
+      heavy: '0'
+      heavy_w: '1'
+      spp: '${{ inputs.spp }}'
+      gemini: '${{ inputs.gemini }}'
+      black_from: '99999'
+      step: '${{ inputs.step }}'
+      real_frames: '${{ inputs.real_frames }}'
+      trim: '0'

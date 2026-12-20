@@ -21,3 +21,11 @@ linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink li
 7. Gates on the render: `clarity_check.py ours.mp4 ref.mp4` (numbers: hero size, contrast, clutter per window) and
    `gem_windows.py ours.mp4 ref.mp4 --win 2` (BLIND Gemini A/B both orders; ours must win readability + overall in EVERY
    window). Gemini key: ~/.gemini_key locally, repo secret GEMINI_KEY on GitHub; never in files.
+
+## ONE COMMAND (2026-12-20): workflow "Blender reel" (.github/workflows/blender-reel.yml)
+Put the ref (with audio) + song in the repo, run it with reel folder, ref path, song path. It does:
+shot_map.py (cuts) -> music_sync.py (waveform xcorr + speed search, out audio.wav already trimmed, reel.json trim = sound
+from frame 1) -> beat_map.py -> stick_track.py -> cam_solve.py -> ref_camplan.py (analysis/ in the reel) -> copies the
+template scene if the reel has none -> bl_gate (only if scene.py supports --dump; FAIL stops the render) -> calls
+"Blender render" (measured frame-cost split from out/frame_cost.json, step 2 = RIFE fill, trim, master + <10 MB preview +
+~20 MB final_1080_post.mp4, clarity + blind Gemini gates). Copy the ref SHOT FOR SHOT: scene.py must read analysis/*.json.

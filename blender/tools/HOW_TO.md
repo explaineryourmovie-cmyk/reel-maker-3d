@@ -21,3 +21,24 @@ linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink li
 7. Gates on the render: `clarity_check.py ours.mp4 ref.mp4` (numbers: hero size, contrast, clutter per window) and
    `gem_windows.py ours.mp4 ref.mp4 --win 2` (BLIND Gemini A/B both orders; ours must win readability + overall in EVERY
    window). Gemini key: ~/.gemini_key locally, repo secret GEMINI_KEY on GitHub; never in files.
+
+## Free extra tools (2026-12-20, branch claude/project-thread-ywctfx until merged). All run on the person's repo, zero cost.
+Each workflow is triggered by pushing its request file (or Actions -> Run once merged to main); outputs are committed back.
+- MUSIC, ACE-Step 1.5 (MIT): edit `music/request.json` (tracks: name, caption, duration, bpm, seed) -> workflow
+  "Blender music (ACE-Step)" -> `music/out/<name>.mp3`. DiT turbo only, instrumental. 20 s track = 94 s CPU (+~8 min install).
+  Caption = instruments + mood + "no vocals". Same seed = same track.
+- VO BACKUP, Kokoro-82M (Apache-2.0): edit `tts/request.json` (lines: name, text, voice, speed) -> "Blender TTS (Kokoro)"
+  -> `tts/out/<name>.wav` (24 kHz). Faster than real time on CPU. US male voices: am_michael, am_puck, am_adam, am_fenrir.
+  Only when ElevenLabs credits run out; channel voice stays "Anurag 2".
+- BLENDER SKILLS (EL4CTEO, MIT, vendored v2.1.1 in `blender-skills/`): 45 headless tools (qa_check, review_shots contact
+  sheet, camera_frame, loop_check, retarget, rigify_build + bind_mesh = CPU auto-rig, scatter, etc.). Runs on pip bpy via
+  `bpyshim/blender` (fake Blender CLI, no Blender install). `sh blender-skills/bs.sh --list`; per-tool `-- --help`.
+  Needs libegl1 libgl1 for renders. On GitHub: lines in `blender-skills/run.txt` -> "Blender skills" -> `blender-skills/out/`.
+  Skill docs (how to approach each task): `blender-skills/skills/<name>/SKILL.md`; read the matching one before bpy work.
+- SFX FROM VIDEO, HunyuanVideo-Foley XL (Tencent community licence: commercial OK under 100M users, not EU/UK/KR): GPU only
+  -> one Colab cell `gpu/foley_colab.sh` (header has the cell). Rehearse any Colab script first on a CPU runner: edit
+  `gpu/rehearse.env` -> "Blender GPU rehearsal" (py3.13 + newest torch like Colab). Hand out COMMIT-SHA raw URLs only.
+- RULED OUT: GVHMR (licence bans commercial entertainment animation), UniRig (needs flash_attn = no T4 support; use
+  blender-skills rigify_build instead), MMAudio (CC-BY-NC).
+- BONES-SEED mocap (142k BVH): free for us (<$1M revenue), rendered animations OK, credit "Motion Data by Bones Studio".
+  NEVER commit raw BVH to the public repo (redistribution banned): download on the runner with secret HF_TOKEN, render, discard.

@@ -13,6 +13,7 @@ on:
       heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, default: '3.5'}
       spp: {description: 'samples', required: true, default: '16'}
       gemini: {description: 'run the Gemini window gate (yes/no)', required: true, default: 'yes'}
+      step: {description: 'render every Nth frame, RIFE fills the rest (1 = all; scene.py must honour FRAME_STEP)', required: false, default: '1'}
       black_from: {description: 'frames from this index are black (ref cut to black), 99999 = none', required: false, default: '99999'}
 permissions: {contents: write}
 jobs:
@@ -52,7 +53,7 @@ jobs:
       - name: render chunk
         run: |
           mkdir -p frames && cd ${{ inputs.reel }}
-          KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --motion $GITHUB_WORKSPACE/motion --frames $A $B --spp ${{ inputs.spp }} --rs 2 --out $GITHUB_WORKSPACE/frames
+          FRAME_STEP=${{ inputs.step }} KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --motion $GITHUB_WORKSPACE/motion --frames $A $B --spp ${{ inputs.spp }} --rs 2 --out $GITHUB_WORKSPACE/frames
       - uses: actions/upload-artifact@v4
         with: {name: 'frames-${{ matrix.chunk }}', path: frames/*.png, retention-days: 3}
   stitch:
@@ -68,6 +69,7 @@ jobs:
       - name: video + music
         run: |
           R=${{ inputs.reel }}; mkdir -p $R/out
+          bash blender/tools/post/rife_fill.sh frames ${{ inputs.frames }}  # RIFE in-betweens for skipped frames (step>1); no-op when all exist
           [ -f $R/hits.json ] && pip install -q pillow && python3 $R/post_hits.py frames $R/hits.json  # punch impact layer on the fight beats
           python3 -c "
           import glob; from PIL import Image

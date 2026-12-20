@@ -42,3 +42,9 @@ Each workflow is triggered by pushing its request file (or Actions -> Run once m
   blender-skills rigify_build instead), MMAudio (CC-BY-NC).
 - BONES-SEED mocap (142k BVH): free for us (<$1M revenue), rendered animations OK, credit "Motion Data by Bones Studio".
   NEVER commit raw BVH to the public repo (redistribution banned): download on the runner with secret HF_TOKEN, render, discard.
+- HALF-TIME RENDERS, RIFE v4.6 (rife-ncnn-vulkan, MIT, CPU via lavapipe): `post/rife_fill.sh FRAMES_DIR N` fills missing
+  fNNNNN.png. Render workflow input `step: 2` passes FRAME_STEP=2 to scene.py (add `if f % int(os.environ.get('FRAME_STEP','1')): continue`
+  in the frame loop) and stitch fills the gaps: ~14 s per in-between vs ~56 s per real 1080 frame. Dense-crowd test: 28 dB vs
+  real frame, no visible ghosting. Render impact/flash/cut frames for real (use step 1 on fight-heavy reels).
+- REAL-ESRGAN: tested, NOT for our renders (thickens ink lines, changes the locked look; our 2x render + downscale is better).
+  OK only for upscaling low-res refs/stock.

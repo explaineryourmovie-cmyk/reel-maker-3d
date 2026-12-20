@@ -566,28 +566,41 @@ const REFPLAN = [{"a": 0, "b": 5.57, "k": [[-0.07, 0.158, 0.573, 0.161], [0.43, 
 
 // ===== framing lock to the ref (measured: stick_track + ref_camplan): hero size + screen position per 0.5 s, 3-key median smoothed =====
 for (const sh of REFPLAN) { const k = sh.k; sh.k = k.map((r, i) => { const w = k.slice(Math.max(0, i - 1), i + 2); const med = j => w.map(q => q[j]).sort((a, b) => a - b)[w.length >> 1]; return [r[0], med(1), med(2), med(3)]; }); }
-function refFrame(t) { const sh = REFPLAN.find(s => t >= s.a && t < s.b); if (!sh || !sh.k.length) return null; const k = sh.k;
-  if (t <= k[0][0]) return t > k[0][0] - 1.0 ? k[0] : null; if (t >= k[k.length - 1][0]) return t < k[k.length - 1][0] + 1.0 ? k[k.length - 1] : null;
-  for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0] && t <= k[i + 1][0]) { const g = k[i + 1][0] - k[i][0]; if (g > 1.6) return null; const u = (t - k[i][0]) / g; return k[i].map((v, j) => lerp(v, k[i + 1][j], u)); }
+// v5c smooth framing: cleaned keys (median-3 + 1-2-1 blur), Catmull-Rom between keys, gaps bridged, lock weight fades at the ends
+for (const sh of REFPLAN) { const k = sh.k; if (k.length < 3) continue;
+  for (const j of [1, 2, 3]) { const v = k.map(r => r[j]); const m = v.map((x, i) => i === 0 || i === v.length - 1 ? x : [v[i - 1], x, v[i + 1]].sort((a, b) => a - b)[1]);
+    k.forEach((r, i) => { r[j] = i === 0 || i === m.length - 1 ? m[i] : 0.25 * m[i - 1] + 0.5 * m[i] + 0.25 * m[i + 1]; }); } }
+function crom(p0, p1, p2, p3, u) { const u2 = u * u, u3 = u2 * u; return 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3); }
+function refFrame(t) { const sh = REFPLAN.find(s => t >= s.a && t < s.b); if (!sh || !sh.k.length) return null; const k = sh.k, n = k.length;
+  const fade = (d) => Math.max(0, 1 - smt(Math.min(1, d / 0.6)));
+  if (t <= k[0][0]) { const w = fade(k[0][0] - t); return w > 0 ? [...k[0], w] : null; }
+  if (t >= k[n - 1][0]) { const w = fade(t - k[n - 1][0]); return w > 0 ? [...k[n - 1], w] : null; }
+  for (let i = 0; i < n - 1; i++) if (t >= k[i][0] && t <= k[i + 1][0]) { const u = (t - k[i][0]) / (k[i + 1][0] - k[i][0]);
+    const a = k[Math.max(0, i - 1)], b = k[i], c = k[i + 1], d = k[Math.min(n - 1, i + 2)]; return [t, 1, 2, 3].map((_, j) => j === 0 ? t : crom(a[j], b[j], c[j], d[j], u)).concat([1]); }
   return null; }
 const FRAME_LOCK = 1.0, H_MAX = 0.42;
 function lockFraming(c, t) {
-  const r = refFrame(t); if (!r || !hero.g.visible) return c;
-  const top = hero.headPos.clone().add(V3(0, hero.hr, 0)), feet = hero.pelvis.clone().add(V3(0, -0.92, 0));
+  const r = refFrame(t); if (!r || !hero.g.visible) return c; r[4] *= smt((r[3] - 0.07) / 0.05);  // tiny far hero (crane/high wide): no lock, it only amplifies noise
+  const top = V3(hero.pelvis.x, 1.85, hero.pelvis.z), feet = V3(hero.pelvis.x, 0, hero.pelvis.z);  // v5c: fixed body height on the ground = no walk-bob / sit shake in the camera
   for (let it = 0; it < 3; it++) {
     camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
     const a = top.clone().project(camera), b = feet.clone().project(camera);
     const hNow = Math.abs(a.y - b.y) / 2, xNow = ((a.x + b.x) / 2 + 1) / 2, yNow = (1 - (a.y + b.y) / 2) / 2;
     const fwd = c.look.clone().sub(c.pos).normalize(); const right = fwd.clone().cross(V3(0, 1, 0)).normalize(); const up = right.clone().cross(fwd);
     const mid = top.clone().lerp(feet, 0.5); const d = mid.clone().sub(c.pos).dot(fwd);
-    const hT = Math.min(r[3], H_MAX); const d2 = d * lerp(1, hNow / hT, FRAME_LOCK);
+    const FL = FRAME_LOCK * r[4]; const hT = Math.min(r[3], H_MAX); const d2 = d * lerp(1, hNow / hT, FL);
     const fh = 2 * d2 * Math.tan(c.fov * Math.PI / 360), fw = fh * camera.aspect;
-    const sh = right.clone().multiplyScalar((xNow - r[1]) * fw * FRAME_LOCK).add(up.clone().multiplyScalar(-(yNow - r[2]) * fh * FRAME_LOCK));
+    const sh = right.clone().multiplyScalar((xNow - r[1]) * fw * FL).add(up.clone().multiplyScalar(-(yNow - r[2]) * fh * FL));
     const mv = fwd.clone().multiplyScalar(d - d2).add(sh);
     c = {pos: c.pos.clone().add(mv), look: c.look.clone().add(mv), fov: c.fov};
   }
   return c;
 }
+// v5c: operator-smooth lock = gaussian average of the lock offset over +-0.33 s inside the same shot (engine is pure in t, so this is chunk-safe)
+function smoothLock(c, t) { const sh = shotOf(t); let W = 0; const acc = V3(0, 0, 0);
+  for (let k = -9; k <= 9; k++) { const tk = t + k / 30; if (shotOf(tk) !== sh) continue; const w = Math.exp(-(k * k) / 32);  // 1-frame steps: averages out the hero's on-twos stepping
+    const c0 = camAt(tk); updateChars(tk); const c1 = lockFraming(c0, tk); acc.add(c1.pos.clone().sub(c0.pos).multiplyScalar(w)); W += w; }
+  updateChars(t); if (!W) return c; acc.multiplyScalar(1 / W); return {pos: c.pos.clone().add(acc), look: c.look.clone().add(acc), fov: c.fov}; }
 // ================= post + render =================
 const PostShader = {
   uniforms: {tDiffuse: {value: null}, uTime: {value: 0}, uBlack: {value: 0}},
@@ -611,7 +624,7 @@ function renderAt(t) {
   scene.fog.density = hall ? 0.035 : 0.0105; scene.fog.color.set(hall ? 0x0a0b10 : 0x2b303c); scene.background = hall ? new THREE.Color(0x07080b) : null;
   hemi.intensity = hall ? 0.25 : 0.75; key.intensity = hall ? 0.35 : 1.55; rim.intensity = hall ? 0.5 : 1.1;
   updateFactory(t); updateChars(t);
-  c = lockFraming(c, t); camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camPosNow.copy(c.pos);
+  c = smoothLock(c, t); camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camPosNow.copy(c.pos);
   updateCrowd(t);
   const tgt = hero.pelvis; key.position.set(tgt.x - 8, tgt.y + 14, tgt.z + 16); key.target.position.copy(tgt);
   if (SHOT === 3 || SHOT === 2 && t > 8.3 || t > 35.6) { key.shadow.camera.left = key.shadow.camera.bottom = -30; key.shadow.camera.right = key.shadow.camera.top = 30; } else { key.shadow.camera.left = key.shadow.camera.bottom = -9; key.shadow.camera.right = key.shadow.camera.top = 9; }
@@ -637,6 +650,7 @@ window.overlapAt = (t) => { renderAt(t); const acts = [hero, ...Object.values(AC
   return out; };
 window.ready = true;
 window.proj = (t, pts) => { renderAt(t); return pts.map(([x, y, z]) => { const v = V3(x, y, z).project(camera); return [+((v.x + 1) / 2).toFixed(3), +((1 - v.y) / 2).toFixed(3)]; }); };
+window.camPath = (t) => { t -= OFF; SHOT = shotOf(t); let c = camAt(t); updateFactory(t); updateChars(t); c = smoothLock(c, t); return [SHOT, c.pos.x, c.pos.y, c.pos.z, c.look.x, c.look.y, c.look.z, c.fov]; };
 window.heroAt = (t) => { renderAt(t); return [hero.headPos.toArray().map(v => +v.toFixed(2)), hero.pelvis.toArray().map(v => +v.toFixed(2))]; };
 window.dbgSky = (t, mode) => { sky.visible = mode !== 'nosky'; HAZE.forEach(h => h.visible = mode !== 'nohaze'); const u = window.renderAt(t); sky.visible = true; HAZE.forEach(h => h.visible = true); return u; };
 window.findAt = (t, x, y, z, r) => { renderAt(t); const out = []; const p = V3(0, 0, 0); scene.traverseVisible(o => { if (o === scene) return; o.getWorldPosition(p); if (p.distanceTo(V3(x, y, z)) < r) out.push(o.type + ':' + (o.geometry ? o.geometry.type : '') + ':' + (o.material && o.material.color ? o.material.color.getHexString() : '') + ':' + (o.parent && o.parent.type)); }); return out; };

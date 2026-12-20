@@ -1,0 +1,44 @@
+name: agent-reach research
+# Free viral-reel research with Agent Reach (github.com/Panniantong/Agent-Reach).
+# Edit research/queries.txt (one search per line) and push, or run from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Extra search (optional)"
+        required: false
+  push:
+    branches: [claude/project-thread-92nxvd]
+    paths: [research/queries.txt, .github/workflows/agent-reach.yml]
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Agent Reach (GitHub release, NOT the PyPI package)
+        run: |
+          uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+          agent-reach setup || true
+          agent-reach channels > channels.json || true
+      - name: Search
+        env:
+          EXTRA: ${{ github.event.inputs.query }}
+        run: |
+          mkdir -p out
+          { cat research/queries.txt; [ -n "$EXTRA" ] && echo "$EXTRA"; } | grep -v '^\s*$' > q.txt
+          i=0
+          while IFS= read -r q; do
+            i=$((i+1))
+            agent-reach youtube search "$q" --limit 25 > "out/yt_$i.json" 2>&1 || true
+            agent-reach web search "$q viral reel" > "out/web_$i.json" 2>&1 || true
+            agent-reach reddit search "$q" --limit 15 > "out/reddit_$i.json" 2>&1 || true
+          done < q.txt
+          cp q.txt channels.json out/
+          python3 research/summarize.py out > out/SUMMARY.md || true
+          cat out/SUMMARY.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-reach-results
+          path: out/

@@ -1,0 +1,26 @@
+# Checks the person's HF access to BONES-SEED (gated) with repo secret HF_TOKEN. Prints OK/fail only; never commits data
+# (licence bans redistribution: raw BVH must never land in this public repo).
+name: Blender BONES-SEED check
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/blender-bones-check.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q huggingface_hub
+      - env: {HF_TOKEN: '${{ secrets.HF_TOKEN }}'}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "RESULT: NO_SECRET (repo secret HF_TOKEN missing)"; exit 1; }
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi, hf_hub_download
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          print('HF user:', api.whoami()['name'][:2] + '***')
+          files = api.list_repo_files('bones-studio/seed', repo_type='dataset')
+          print('files listed:', len(files)); small = [f for f in files if f.lower().endswith('.bvh')][:1] or files[:1]
+          p = hf_hub_download('bones-studio/seed', small[0], repo_type='dataset', token=os.environ['HF_TOKEN'])
+          print('RESULT: OK, downloaded', small[0], os.path.getsize(p), 'bytes')
+          print('top folders:', sorted({f.split('/')[0] for f in files})[:20])
+          PY

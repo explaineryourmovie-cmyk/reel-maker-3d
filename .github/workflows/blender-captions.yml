@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q faster-whisper
+      - run: pip install -q faster-whisper "av<15"
       - name: transcribe
         run: |
           grep -v -E '^\s*(#|$)' blender/tools/post/captions_request.txt | while IFS= read -r f; do

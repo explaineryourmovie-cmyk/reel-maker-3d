@@ -1,0 +1,71 @@
+# Blender reel render farm on the person's own repo (explaineryourmovie-cmyk/reel-maker-3d). Phone: Actions -> "Reel render" -> Run.
+# Inputs: reel folder in the repo (holds scene.py, audio.wav, ref.mp4). Splits frames over N parallel jobs (public repo = free),
+# then one job stitches the mp4 with the music and runs the gates (clarity numbers + blind Gemini per 2 s, key = repo secret GEMINI_KEY).
+# Outputs are committed to <reel>/out/ (final mp4 + gate reports) so Claude reads them with a plain raw.githubusercontent link.
+name: Blender render
+on:
+  workflow_dispatch:
+    inputs:
+      reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, default: 'blender/reels/crowd-cliff'}
+      frames: {description: 'total frames', required: true, default: '1284'}
+      chunks: {description: 'parallel jobs (max 20)', required: true, default: '20'}
+      spp: {description: 'samples', required: true, default: '16'}
+      gemini: {description: 'run the Gemini window gate (yes/no)', required: true, default: 'yes'}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {list: '${{ steps.m.outputs.list }}'}
+    steps:
+      - id: m
+        run: python3 -c "import json;print('list='+json.dumps(list(range(int('${{ inputs.chunks }}')))))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {chunk: '${{ fromJson(needs.plan.outputs.list) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+      - run: pip install -q bpy==5.3.1 OpenEXR numpy pillow
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - name: motion export (three.js engine, headless chrome)
+        run: |
+          N=${{ inputs.frames }}; C=${{ inputs.chunks }}; i=${{ matrix.chunk }}
+          A=$(( i * N / C )); B=$(( (i + 1) * N / C - 1 )); echo "A=$A" >> $GITHUB_ENV; echo "B=$B" >> $GITHUB_ENV
+          cd ${{ inputs.reel }}/motion && npm i -s three@0.170 playwright-core@1 > /dev/null
+          (python3 -m http.server 8765 > /dev/null 2>&1 &) ; sleep 1
+          CHROME=$(which google-chrome || which chromium) node export.mjs $GITHUB_WORKSPACE/motion $A $B
+      - name: render chunk
+        run: |
+          mkdir -p frames && cd ${{ inputs.reel }}
+          KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --motion $GITHUB_WORKSPACE/motion --frames $A $B --spp ${{ inputs.spp }} --rs 2 --out $GITHUB_WORKSPACE/frames
+      - uses: actions/upload-artifact@v4
+        with: {name: 'frames-${{ matrix.chunk }}', path: frames/*.png, retention-days: 3}
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q opencv-contrib-python-headless numpy
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'frames-*', merge-multiple: true, path: frames}
+      - name: video + music
+        run: |
+          R=${{ inputs.reel }}; mkdir -p $R/out
+          ffmpeg -v error -y -framerate 30 -start_number 0 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 4400k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          ffmpeg -v error -y -i $R/out/final_1080.mp4 -vf scale=540:960 -c:v libx264 -crf 26 -c:a aac $R/out/final_preview.mp4
+      - name: gates
+        env: {GEMINI_KEY: '${{ secrets.GEMINI_KEY }}'}
+        run: |
+          R=${{ inputs.reel }}
+          python3 blender/tools/clarity_check.py $R/out/final_1080.mp4 $R/ref.mp4 > $R/out/clarity.txt || true
+          if [ "${{ inputs.gemini }}" = "yes" ] && [ -n "$GEMINI_KEY" ]; then mkdir -p ~ && echo "$GEMINI_KEY" > ~/.gemini_key; python3 blender/tools/gem_windows.py $R/out/final_1080.mp4 $R/ref.mp4 > $R/out/gemini_windows.md || true; rm -f ~/.gemini_key; fi
+      - name: save
+        run: |
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add ${{ inputs.reel }}/out && git commit -m "render ${{ inputs.reel }}" && git pull --rebase && git push

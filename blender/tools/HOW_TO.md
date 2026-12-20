@@ -1,0 +1,23 @@
+# Blender stickman reel kit (2026-12-20, from the crowd-cliff remake). Generic: any ref video + our Blender scene.
+Look base (LOCKED, person loved it): reels/crowd-cliff/blender/hall2.py = Skin+Subsurf stickmen (one template mesh per kind,
+linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink lines from Object Index + Depth passes
+(ink.py, Freestyle fails behind transparent beams), depth haze, render 2x then downscale, AgX Medium High Contrast.
+
+## Order for a new reel (Claude writes scene.py only; everything heavy runs on GitHub)
+1. `stick_track.py ref.mp4 ref_track.json --every 2`  -> hero size/pos/lean/contrast + skeleton endpoints per frame.
+2. `cam_solve.py ref.mp4 ref_cam.json --vfov 50` (agents/tools) then
+   `ref_camplan.py ref_cam.json ref_track.json <cuts> ref_camplan.json --lead 0.07` -> per shot 0.5 s keys (his yaw/pitch
+   rates + his hero framing). Cuts from detect_cuts.py / the shot map.
+3. `beat_map.py song_synced.wav beats.json --events events.json` -> beat grid, drops, actions snapped onto drops.
+   (Sync the song to the ref first with waveform xcorr + speed search; see crowd-cliff memory.)
+4. scene.py: `import bl_camkit; bl_camkit.solve(cam, shot, hero_fn, yaw0, pitch0)` per shot = his framing, a touch ahead.
+   Acting keys at beats.json event times. scene.py must accept `--frames A B --spp N --out DIR` (writes fNNNNN.png via
+   ink.py) and `--dump out.json` (joints as capsules + camera per frame, no render).
+5. `bl_gate.py dump.json --cam_min 1.2 --dist lo,hi` -> collisions, camera inside/hugging bodies, framing distance. Must PASS.
+6. GitHub (person's repo explaineryourmovie-cmyk/reel-maker-3d, NEVER the friend's account): "Blender gates" then
+   "Blender render" (20 parallel jobs, ~1 h for 43 s at 1080). Workflows: agents/blender-gh/blender-*.yml -> .github/workflows/.
+   Repo layout (person rule: Blender only under blender/): blender/tools/ (this folder), blender/reels/<reel>/scene.py, audio.wav, ref.mp4. Results: <reel>/out/ (final_1080.mp4,
+   final_preview.mp4, clarity.txt, gemini_windows.md, gate.txt) read via raw.githubusercontent.com.
+7. Gates on the render: `clarity_check.py ours.mp4 ref.mp4` (numbers: hero size, contrast, clutter per window) and
+   `gem_windows.py ours.mp4 ref.mp4 --win 2` (BLIND Gemini A/B both orders; ours must win readability + overall in EVERY
+   window). Gemini key: ~/.gemini_key locally, repo secret GEMINI_KEY on GitHub; never in files.

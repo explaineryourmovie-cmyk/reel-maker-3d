@@ -1,0 +1,84 @@
+"""Crowd-cliff reel, Blender renderer. Motion comes from the three.js engine (export.mjs -> frames dir of .bin/.json);
+this script owns the LOOK (sets, light, materials, ink). usage:
+  python3 scene.py --motion DIR --frames A B --spp 16 --out OUTDIR [--rs 2]      -> OUTDIR/fNNNNN.png
+Tools: agents/tools/blender (bl_import, ink). Set env KIT to that folder (default ../../../agents/tools/blender)."""
+import sys, os, math, random, subprocess
+a = sys.argv; HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.environ.get('KIT', os.path.join(HERE, '../../../agents/tools/blender')); sys.path.insert(0, KIT)
+import bpy, numpy as np
+from mathutils import Vector
+import bl_import
+arg = lambda k, d=None, n=1: (a[a.index(k) + 1:a.index(k) + 1 + n] if n > 1 else a[a.index(k) + 1]) if k in a else d
+MOT = arg('--motion'); F0, F1 = [int(x) for x in arg('--frames', ['0', '0'], 2)]; SPP = int(arg('--spp', '16')); OUT = arg('--out', '/tmp/out'); RS = int(arg('--rs', '2'))
+os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene; C = bpy.context
+S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.max_bounces = 3
+S.render.resolution_x = 540 * RS; S.render.resolution_y = 960 * RS
+S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
+VL = S.view_layers[0]; VL.use_pass_object_index = True; VL.use_pass_z = True
+aov = VL.aovs.add(); aov.name = 'fid'; aov.type = 'VALUE'
+def mat(name, col, emit=0.0, rough=0.55, metal=0.0, attr=False, fid=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    if attr:  # per-face colour from the exported 'col' attribute (crowd grey -> freed white)
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'col'; mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        mx.inputs[0].default_value = 1.0; mx.inputs[6].default_value = (*col, 1); nt.links.new(at.outputs['Color'], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs['Base Color'])
+    if emit: b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
+    ao = nt.nodes.new('ShaderNodeOutputAOV'); ao.aov_name = 'fid'
+    if fid is None: fa = nt.nodes.new('ShaderNodeAttribute'); fa.attribute_name = 'fid'; ad = nt.nodes.new('ShaderNodeMath'); ad.inputs[1].default_value = 1.0; nt.links.new(fa.outputs['Fac'], ad.inputs[0]); nt.links.new(ad.outputs[0], ao.inputs['Value'])
+    else: ao.inputs['Value'].default_value = fid
+    return m
+def box(c, s, m, rot=(0, 0, 0), name='box'):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=c, rotation=rot); ob = C.object; ob.scale = s; ob.data.materials.append(m); ob.name = name; return ob
+# ---------- figure materials (motion import) ----------
+CROWD = mat('crowd', (1.0, 1.0, 1.0), rough=0.45, attr=True); ACT = mat('actor', (1.0, 1.0, 1.0), rough=0.45, attr=True)
+HERO = mat('hero', (0.92, 0.92, 0.95), emit=0.35, rough=0.4); BAND = mat('band', (1.0, 0.05, 0.05), rough=0.85)
+MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND}
+# ---------- outdoor set (three.js x,y,z -> blender x,-z,y): slab top z=0, x in [-72,0], y in [0,32], edge at x=0 ----------
+CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.07, 0.075, 0.09), rough=0.95, fid=0)
+TRIM = mat('trim', (0.6, 0.62, 0.68), rough=0.6, fid=0); GATE = mat('gate', (0.12, 0.13, 0.16), rough=0.9, fid=0)
+REDL = mat('redl', (1.0, 0.06, 0.08), emit=6, fid=0); DOORG = mat('doorglow', (0.9, 0.1, 0.12), emit=1.2, fid=0)
+CITY = mat('city', (0.07, 0.075, 0.09), rough=0.9, fid=0); WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
+OUTD = []
+OUTD.append(box((-36, 16, -0.01), (72, 32, 0.02), CONC, name='slabtop'))
+OUTD.append(box((-36, 16, -120.02), (72, 31.98, 240), FACE, name='slab'))
+OUTD.append(box((-36, 0.06, 0.0), (72, 0.12, 0.06), TRIM)); OUTD.append(box((-0.06, 16, 0.0), (0.12, 32, 0.06), TRIM))
+for i in range(0, 72, 4): OUTD.append(box((-i - 0.5, -0.005, -1.5), (0.04, 0.01, 3.0), mat('seam%d' % i, (0.12, 0.12, 0.14), fid=0)) if False else None)
+OUTD.append(box((-65, 16, 4.5), (10, 34, 9), GATE, name='gate'))
+z = -1.0
+while z > -31:
+    y = -z; OUTD.append(box((-59.98, y + 1.2, 1.5), (0.02, 2.2, 3.0), DOORG))
+    for dy in (0.05, 2.35): OUTD.append(box((-59.94, y + dy, 1.5), (0.06, 0.06, 3.0), REDL))
+    OUTD.append(box((-59.94, y + 1.2, 3.0), (0.06, 2.3, 0.06), REDL)); z -= 2.6
+random.seed(5)
+for i in range(70):  # distant city skyline in the haze (behind the slab, across the void)
+    x = random.uniform(-260, 200); y = random.uniform(330, 520); w = random.uniform(8, 22); h = random.uniform(15, 70)
+    b = box((x, y, h / 2 - 40), (w, random.uniform(8, 16), h + 80), CITY); OUTD.append(b)
+    if random.random() < 0.5: OUTD.append(box((x, y - 8.5, h - 40 + 1.2), (1.0, 0.3, 1.0), REDL))
+for obj in OUTD:
+    if obj: obj.pass_index = 0
+# sky + light
+W = bpy.data.worlds.new('w'); W.use_nodes = True; nt = W.node_tree; bg = nt.nodes['Background']
+tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sx.inputs[0])
+ramp = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(sx.outputs['Z'], ramp.inputs[0])
+ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.05, 0.055, 0.07, 1); ramp.color_ramp.elements[1].position = 0.25; ramp.color_ramp.elements[1].color = (0.004, 0.005, 0.008, 1)
+nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0; S.world = W
+sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 3.2; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
+so = bpy.data.objects.new('moon', sun); so.rotation_euler = (math.radians(50), 0, math.radians(-60)); C.collection.objects.link(so)
+for loc, e in (((-20, -25, 18), 9000), ((10, 30, 25), 4000)):
+    L = bpy.data.lights.new('fill', 'AREA'); L.energy = e; L.size = 30; L.color = (0.6, 0.65, 0.9); o = bpy.data.objects.new('fill', L); o.location = loc
+    o.rotation_euler = (Vector((-15, 10, 0)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
+for i, x in enumerate((-30, -10)):  # red gate glow
+    L = bpy.data.lights.new('gg', 'POINT'); L.energy = 1500; L.color = (1, 0.15, 0.2); o = bpy.data.objects.new('gg', L); o.location = (-58.5, 2 + i * 6, 1.6); C.collection.objects.link(o)
+cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
+cam = bpy.data.objects.new('cam', cd); C.collection.objects.link(cam); S.camera = cam
+S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '32'
+objs = None
+for f in range(F0, F1 + 1):
+    nm = os.path.join(MOT, 'f%05d' % f); objs, meta = bl_import.load(nm + '.bin', nm + '.json', MATS, cam, objs, thick=1.4)
+    exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)
+    im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
+    png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'
+    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '25', '--fid', '--ink', '3' if RS == 1 else '5', '--hz', '420', '--haze', '40,43,52,0.6', '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
+    os.remove(exr); os.remove(png)

@@ -1,0 +1,34 @@
+# ink outlines from object-index + depth passes (multilayer EXR) over the graded PNG
+import sys, numpy as np, OpenEXR
+from PIL import Image, ImageOps, ImageFilter
+exr, png, dst = sys.argv[1:4]; mirror = '--mirror' in sys.argv; dark = 0.92; Z0 = float(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4][0].isdigit() else 9.0
+f = OpenEXR.File(exr)
+P = {}
+for p in f.parts:
+    for k, c in p.channels.items(): P[k] = c.pixels
+idx = np.asarray(P['ViewLayer.Object Index.X'], np.float64)
+if '--fid' in sys.argv:
+    k = [k for k in P if '.fid' in k]
+    if k: idx = idx * 1e6 + np.round(np.asarray(P[k[0]], np.float64))
+z = np.minimum(np.asarray(P['ViewLayer.Depth.Z'], np.float32), 1e4)
+ink = np.zeros(idx.shape, bool)
+for ax in (0, 1):
+    b = np.roll(idx, 1, ax); zb = np.roll(z, 1, ax)
+    any_ = (idx > 0) | (b > 0)
+    e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
+    na = z <= zb
+    ink |= e & na; ink |= np.roll(e & ~na, -1, ax)
+m = Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(int(sys.argv[sys.argv.index('--ink') + 1]) if '--ink' in sys.argv else (3 if idx.shape[1] < 1000 else 7))).filter(ImageFilter.GaussianBlur(0.6 if idx.shape[1] < 1000 else 1.0))
+ZS = float(sys.argv[sys.argv.index('--hz') + 1]) if '--hz' in sys.argv else 14.0
+zz = np.clip((z - Z0) / ZS, 0, 1)[..., None] ** 0.8
+a = np.asarray(m, np.float32)[..., None] / 255 * dark * (1 - 0.75 * zz)
+im = np.asarray(Image.open(png).convert('RGB'), np.float32)
+out = im * (1 - a) + np.array([3, 3, 5]) * a
+HC = [float(v) for v in sys.argv[sys.argv.index('--haze') + 1].split(',')] if '--haze' in sys.argv else [10, 11, 17, 0.55]
+out = out * (1 - zz * HC[3]) + np.array(HC[:3]) * zz * HC[3]
+out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+if mirror: out = ImageOps.mirror(out)
+sz = sys.argv[sys.argv.index('--size') + 1].split('x') if '--size' in sys.argv else None
+if sz: out = out.resize((int(sz[0]), int(sz[1])), Image.LANCZOS)
+elif out.size[0] > 720: out = out.resize((720, 1280), Image.LANCZOS)
+out.save(dst)

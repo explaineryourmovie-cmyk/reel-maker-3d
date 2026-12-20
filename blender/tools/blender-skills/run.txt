@@ -1,0 +1,4 @@
+# One bs.sh argument list per line; the "Blender skills" workflow runs each and commits results to out/.
+--tool env_report -- --limit 3
+--tool qa_check --require-pass -- --objects Cube
+--tool review_shots -- --objects Cube --out blender/tools/blender-skills/out/cube_sheet.png --res 256

@@ -1,0 +1,35 @@
+# Free music: ACE-Step 1.5 (MIT) on a CPU runner. Edit blender/tools/music/request.json and push (or Actions -> Run once on main).
+# mp3s + LOG.txt are committed to blender/tools/music/out/ on the same branch.
+name: Blender music (ACE-Step)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/music/request.json', '.github/workflows/blender-music.yml']
+permissions: {contents: write}
+concurrency: {group: blender-music-${{ github.ref }}, cancel-in-progress: false}
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: install ACE-Step (CPU torch)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          git clone -q --depth 1 https://github.com/ace-step/ACE-Step-1.5 /tmp/ace
+          grep -v -E "^(torch|triton|flash-attn|mlx|--extra)" /tmp/ace/requirements.txt > /tmp/req.txt
+          pip install -q torch==2.10.0 torchaudio==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r /tmp/req.txt
+      - name: generate
+        run: |
+          cd /tmp/ace && python $GITHUB_WORKSPACE/blender/tools/music/ace_music.py $GITHUB_WORKSPACE/blender/tools/music/request.json $GITHUB_WORKSPACE/blender/tools/music/out 2>&1 | grep -v -E "it/s\]|s/it\]" | tail -80
+          exit ${PIPESTATUS[0]}
+      - name: save to branch
+        if: always()
+        run: |
+          git config user.name "music-bot"; git config user.email "actions@users.noreply.github.com"
+          git add blender/tools/music/out && git commit -qm "ACE-Step music [skip ci]" && (git pull -q --rebase && git push -q) || true

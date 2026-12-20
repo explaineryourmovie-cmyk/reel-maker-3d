@@ -1,0 +1,3 @@
+#!/bin/sh
+# BLENDER_EXE shim: runs pip bpy. Python with bpy = $BPY_PYTHON (default python3).
+exec "${BPY_PYTHON:-python3}" "$(dirname "$0")/bpy_blender.py" "$@"

@@ -1,0 +1,29 @@
+# EL4CTEO/blender-skills headless tools (vendored, MIT) on pip bpy. Edit blender/tools/blender-skills/run.txt and push.
+name: Blender skills
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/blender-skills/run.txt', '.github/workflows/blender-skills.yml']
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
+      - run: pip install -q bpy==5.3.1 numpy
+      - name: run tools
+        run: |
+          O=blender/tools/blender-skills/out; mkdir -p $O; : > $O/LOG.txt
+          grep -v -E '^\s*(#|$)' blender/tools/blender-skills/run.txt | while IFS= read -r line; do
+            echo "\$ bs.sh $line" | tee -a $O/LOG.txt
+            eval sh blender/tools/blender-skills/bs.sh $line 2>&1 | tail -c 4000 | tee -a $O/LOG.txt; echo | tee -a $O/LOG.txt
+          done
+      - name: save to branch
+        if: always()
+        run: |
+          git config user.name "bskills-bot"; git config user.email "actions@users.noreply.github.com"
+          git add blender/tools/blender-skills/out && git commit -qm "blender-skills results [skip ci]" && (git pull -q --rebase && git push -q) || true

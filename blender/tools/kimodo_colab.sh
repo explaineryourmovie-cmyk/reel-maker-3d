@@ -9,6 +9,9 @@
 # Optional before the curl line: os.environ['PROMPT'] = "..."; os.environ['DUR'] = "3 2.5 3.5" (one duration per sentence).
 # HF_TOKEN needs access to meta-llama/Meta-Llama-3-8B-Instruct (gated, free). Never put the token in this file.
 set -e
+set -o pipefail
+# on any error: re-print the last log lines wrapped to phone width so the full path/message is readable
+trap 'echo; echo "===== ERROR (last lines, wrapped) ====="; tail -n 12 /content/kimodo_run.log 2>/dev/null | fold -w 55' ERR
 cd /content
 : "${PROMPT:=A tired person sits slumped forward with their head down. The person slowly stands up. The person walks forward slowly and stops.}"
 : "${DUR:=3.0 2.5 3.5}"
@@ -18,7 +21,7 @@ echo "== installing kimodo + bitsandbytes (~3 min)"
 # No package build (pip fails to build the kimodo wheel on Colab's Python 3.13): clone + PYTHONPATH, deps installed directly.
 # Colab's own torch is kept. torch>=2.16 removed torch.jit.script -> the one decorator is commented out.
 rm -rf /content/kimodo && git clone -q --depth 1 https://github.com/nv-tlabs/kimodo.git /content/kimodo
-grep -rl "torch.jit.script" --include=*.py /content/kimodo/kimodo | xargs -r sed -i 's/^\(\s*\)@torch\.jit\.script\s*$/\1# @torch.jit.script/'
+grep -rl "torch.jit.script" --include=*.py /content/kimodo/kimodo | xargs -r sed -i 's/^\(\s*\)@torch\.jit\.script\s*$/\1# @torch.jit.script/' || true
 pip install -q hydra-core omegaconf scipy "transformers==5.1.0" peft einops tqdm pydantic filelock trimesh pillow av bvhio boto3 bitsandbytes 2>&1 | tail -3 || true
 export PYTHONPATH=/content/kimodo:$PYTHONPATH
 python - <<'E'
@@ -37,11 +40,8 @@ if 'KIMODO_COLAB_8BIT' not in s:
     assert s.count('KIMODO_COLAB_8BIT') == 1 and 'load_in_8bit' in s and 'already on the GPU' in s, 'patch failed: kimodo changed'
     p.write_text(s); print('patched', p)
 E
-python - <<'E'
-import numpy as np; d = np.load('motion.npz'); print({k: d[k].shape for k in d.files})
-E
 echo "== generating (first run downloads ~17 GB of models, ~10-15 min)"
-python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion
+python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion 2>&1 | tee /content/kimodo_run.log
 python - <<'E'
 import numpy as np; d = np.load('motion.npz'); print({k: d[k].shape for k in d.files})
 E

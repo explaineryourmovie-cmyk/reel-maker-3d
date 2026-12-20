@@ -70,9 +70,12 @@ if a.seat == 'auto':
     hz = P[:min(T, 30), ix['Hips'], 2]
     if hz.mean() < 0.75:
         hx, hy = P[:30, ix['Hips'], 0].mean(), P[:30, ix['Hips'], 1].mean()
-        top = hz.min() - 0.1
-        bpy.ops.mesh.primitive_cube_add(location=(hx, hy, top / 2)); s = bpy.context.object
-        s.scale = (0.55, 0.9, top / 2); s.data.materials.append(SEAT)
+        kn = (P[0, ix['LeftShin'], :2] + P[0, ix['RightShin'], :2]) / 2 - P[0, ix['Hips'], :2]
+        fw = kn / (np.linalg.norm(kn) + 1e-6)  # thighs point forward: the seat sits BEHIND the knees, feet hang in front
+        top = hz.min() - 0.1; depth = 0.9
+        cx, cy = hx - fw[0] * (depth / 2 - 0.12), hy - fw[1] * (depth / 2 - 0.12)
+        bpy.ops.mesh.primitive_cube_add(location=(cx, cy, top / 2)); s = bpy.context.object
+        s.scale = (depth / 2, 1.0, top / 2); s.rotation_euler = (0, 0, math.atan2(fw[1], fw[0])); s.data.materials.append(SEAT)
         print(f'seat added, top {top:.2f} m')
 
 # ---- stickman: same topology/radii as dad-shoes still1.stick(), but kept live (Skin re-evaluates per frame) ----

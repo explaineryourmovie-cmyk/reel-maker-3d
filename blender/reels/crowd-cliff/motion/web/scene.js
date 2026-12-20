@@ -255,7 +255,8 @@ const glowPts = new THREE.Points(glowGeo, new THREE.PointsMaterial({size: 1.2, m
 function crowdX(c, t) { const u = ((c.u0 + VW * t) % LC + LC) % LC; const x = -XL - 6 + u; return x <= 0 ? {x, fall: -1, dist: c.u0 + VW * t} : {x, fall: x / VW, dist: c.u0 + VW * t}; }
 // ending: freed crowd members scattered across the slab (they stop, turn white, glow)
 { const cand = C.filter(c => c.z > -24 && c.p < 0.03); let k = 0;
-  for (const c of cand) { const T = 35.9 + (k++ % 17) * 0.33 + hash(k) * 0.2; const q = crowdX(c, T); if (q.fall < 0 && q.x < -4 && q.x > -XL + 4) { c.tf = T; c.xf = q.x; } } }
+  const BEATS = [36.08, 37.29, 37.89, 38.52, 39.13, 39.73, 40.33, 40.96, 41.56]; // v5b: ref high wide = band removals ON each beat (SHOTMAP)
+  for (const c of cand) { if (k >= BEATS.length * 5) break; const T = BEATS[k % BEATS.length]; const q = crowdX(c, T); if (q.fall < 0 && q.x < -4 && q.x > -XL + 4) { c.tf = T; c.xf = q.x; k++; } } }
 const mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), scl = new THREE.Vector3(), YA = V3(0, 1, 0), tA = V3(0, 0, 0), tB = V3(0, 0, 0), tD = V3(0, 0, 0);
 function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
 let li = 0, ji = 0;
@@ -272,7 +273,7 @@ function updateCrowd(t) {
   const hideAll = SHOT === 1;
   for (let i = 0; i < N; i++) {
     const c = C[i]; let q, freeK = 0, tau = 0, stop = 0;
-    if (t >= c.tf) { tau = t - c.tf; q = {x: c.xf + VW * Math.min(tau, 0.5) * 0.5, fall: -1, dist: 0}; freeK = smt(tau / 0.45); stop = 1; }
+    if (t >= c.tf) { tau = t - c.tf; q = {x: c.xf + VW * Math.min(tau, 0.5) * 0.5, fall: -1, dist: 0}; freeK = smt(tau / 0.12); stop = 1; }  // v5b: snap white on the beat
     else q = crowdX(c, t);
     const s = c.s, x0 = q.x, z = c.z; let y0 = 0, tumble = 0, xx = x0;
     if (q.fall >= 0) { const tf = q.fall; xx = 0.25 + VW * tf * 0.8; y0 = -4.9 * tf * tf; tumble = 1.6 * tf + 0.6 * tf * tf; }

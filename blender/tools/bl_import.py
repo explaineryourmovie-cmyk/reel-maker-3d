@@ -47,7 +47,9 @@ def _build(name, rows, mat, old=None, thick=1.0):
 def load(bin_path, json_path, mats, cam=None, objs=None, aspect=9 / 16, thick=1.0, pre=None):
     d = np.fromfile(bin_path, np.float32).reshape(-1, 22); meta = json.load(open(json_path)); objs = objs or {}
     if pre is not None: d = pre(d, meta)
-    for cat, nm in ((0, 'crowd'), (1, 'actors'), (2, 'hero'), (3, 'bands')):
+    NAMES = {0: 'crowd', 1: 'actors', 2: 'hero', 3: 'bands'}
+    for cat in sorted(mats):  # extra cats (4, 5, ...) = scene-defined groups made in pre()
+        nm = NAMES.get(cat, 'cat%d' % cat)
         objs[cat] = _build(nm, d[d[:, 1] == cat], mats[cat], objs.get(cat), thick)
     if cam is not None:
         M = np.array(meta['cam']['m']).reshape(4, 4).T; R = C3 @ M[:3, :3]; T = C3 @ M[:3, 3]

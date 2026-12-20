@@ -35,7 +35,13 @@ def box(c, s, m, rot=(0, 0, 0), name='box'):
 # ---------- figure materials (motion import) ----------
 CROWD = mat('crowd', (1.0, 1.0, 1.0), rough=0.45, attr=True); ACT = mat('actor', (1.0, 1.0, 1.0), rough=0.45, attr=True)
 HERO = mat('hero', (1.0, 1.0, 1.0), emit=1.1, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
-MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND}
+FREED = mat('freed', (1.0, 1.0, 1.0), emit=3.0, rough=0.4)  # v5b: crowd members freed on the beat (high wide)
+HALO = bpy.data.materials.new('halo'); HALO.use_nodes = True; _n = HALO.node_tree; _n.nodes.clear()  # soft glow ball around each freed person
+_o = _n.nodes.new('ShaderNodeOutputMaterial'); _e = _n.nodes.new('ShaderNodeEmission'); _e.inputs[0].default_value = (0.85, 0.9, 1.0, 1); _e.inputs[1].default_value = 2.5
+_t = _n.nodes.new('ShaderNodeBsdfTransparent'); _m = _n.nodes.new('ShaderNodeMixShader'); _lw = _n.nodes.new('ShaderNodeLayerWeight'); _lw.inputs[0].default_value = 0.5
+_pw = _n.nodes.new('ShaderNodeMath'); _pw.operation = 'POWER'; _pw.inputs[1].default_value = 0.35; _n.links.new(_lw.outputs['Facing'], _pw.inputs[0])
+_n.links.new(_pw.outputs[0], _m.inputs[0]); _n.links.new(_e.outputs[0], _m.inputs[1]); _n.links.new(_t.outputs[0], _m.inputs[2]); _n.links.new(_m.outputs[0], _o.inputs[0])
+MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND, 4: FREED, 5: HALO}
 # ---------- outdoor set (three.js x,y,z -> blender x,-z,y): slab top z=0, x in [-72,0], y in [0,32], edge at x=0 ----------
 CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.07, 0.075, 0.09), rough=0.95, fid=0)
 TRIM = mat('trim', (0.6, 0.62, 0.68), rough=0.6, fid=0); GATE = mat('gate', (0.12, 0.13, 0.16), rough=0.9, fid=0)
@@ -87,7 +93,7 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXY
 ramp = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(sx.outputs['Z'], ramp.inputs[0])
 ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.05, 0.055, 0.07, 1); ramp.color_ramp.elements[1].position = 0.25; ramp.color_ramp.elements[1].color = (0.004, 0.005, 0.008, 1)
 nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0; S.world = W
-sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 3.2; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
+sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 4.6; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
 so = bpy.data.objects.new('moon', sun); so.rotation_euler = (math.radians(50), 0, math.radians(-60)); C.collection.objects.link(so)
 for loc, e in (((-20, -25, 30), 5000), ((10, 30, 25), 4000)):
     L = bpy.data.lights.new('fill', 'AREA'); L.energy = e; L.size = 30; L.color = (0.6, 0.65, 0.9); o = bpy.data.objects.new('fill', L); o.location = loc
@@ -107,16 +113,22 @@ def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the 
     sc = np.linalg.norm(d[:, 2:5], axis=1); mb = (d[:, 0] == 2) & (sc > 0.5)
     if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
     d = d[~mb].copy(); cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
-    d[fr, 1] = 2  # freed crowd members glow white like the hero (high wide)
     lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.8 + 0.08  # v5: lighter crowd so fallers read against the slab face
+    d[fr, 1] = 4  # freed crowd members glow white (high wide)
+    hd = d[fr & (d[:, 0] == 1) & (np.linalg.norm(d[:, 2:5], axis=1) > 0.12)].copy()  # their heads -> halo balls
+    if len(hd):
+        hd[:, 1] = 5; hd[:, 2:5] *= 4.5; hd[:, 6:9] *= 4.5; hd[:, 10:13] *= 4.5; hd[:, 15] -= 0.6; d = np.concatenate([d, hd])
     return d
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
 cam = bpy.data.objects.new('cam', cd); C.collection.objects.link(cam); S.camera = cam
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '32'
 objs = None
+_hf = bpy.data.lights.new('hallfill', 'AREA'); _hf.energy = 900; _hf.size = 6; _hf.color = (0.8, 0.84, 1.0)
+HFILL = bpy.data.objects.new('hallfill', _hf); HFILL.parent = cam; HFILL.location = (0, 1.5, 1.0); C.collection.objects.link(HFILL)
 for f in range(F0, F1 + 1):
     nm = os.path.join(MOT, 'f%05d' % f); objs, meta = bl_import.load(nm + '.bin', nm + '.json', MATS, cam, objs, thick=1.4, pre=pre); HALL_ARM.location.z = ARMZ[0]
     hall = meta.get('shot') == 1
+    HFILL.hide_render = not hall  # v5b: soft camera-side fill in the hall so the queued people read (not black)
     exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)
     im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
     png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'

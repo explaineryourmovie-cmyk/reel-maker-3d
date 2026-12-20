@@ -67,8 +67,8 @@ jobs:
       - name: video + music
         run: |
           R=${{ inputs.reel }}; mkdir -p $R/out
-          ffmpeg -v error -y -framerate 30 -start_number 0 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 4400k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
-          ffmpeg -v error -y -i $R/out/final_1080.mp4 -vf scale=540:960 -c:v libx264 -crf 26 -c:a aac $R/out/final_preview.mp4
+          ffmpeg -v error -y -framerate 30 -start_number 0 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          ffmpeg -v error -y -i $R/out/final_1080.mp4 -vf scale=540:960:flags=lanczos -c:v libx264 -crf 22 -c:a aac $R/out/final_preview.mp4
       - name: gates
         env: {GEMINI_KEY: '${{ secrets.GEMINI_KEY }}'}
         run: |

@@ -9,11 +9,27 @@ on:
       reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, default: 'blender/reels/crowd-cliff'}
       frames: {description: 'total frames', required: true, default: '1284'}
       chunks: {description: 'parallel jobs (max 20)', required: true, default: '20'}
-      heavy: {description: 'frames below this are slow (hall), 0 = even split', required: false, default: '168'}
+      heavy: {description: 'frames below this are slow (hall), 0 = even split (used only when out/frame_cost.json is missing)', required: false, default: '168'}
       heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, default: '3.5'}
       spp: {description: 'samples', required: true, default: '16'}
       gemini: {description: 'run the Gemini window gate (yes/no)', required: true, default: 'yes'}
       black_from: {description: 'frames from this index are black (ref cut to black), 99999 = none', required: false, default: '99999'}
+      step: {description: 'render every Nth frame, RIFE v4.6 fills the rest (1 = all real)', required: false, default: '1'}
+      real_frames: {description: 'comma list of frames always rendered for real (impact/cut frames)', required: false, default: ''}
+      trim: {description: 'seconds cut from the start (audio.wav already trimmed); 0 = reel.json "trim" or none', required: false, default: '0'}
+  workflow_call:  # uses: ./.github/workflows/blender-render.yml (secrets: inherit)
+    inputs:
+      reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, type: string, default: 'blender/reels/crowd-cliff'}
+      frames: {description: 'total frames', required: true, type: string, default: '1284'}
+      chunks: {description: 'parallel jobs (max 20)', required: true, type: string, default: '20'}
+      heavy: {description: 'frames below this are slow (hall), 0 = even split (used only when out/frame_cost.json is missing)', required: false, type: string, default: '168'}
+      heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, type: string, default: '3.5'}
+      spp: {description: 'samples', required: true, type: string, default: '16'}
+      gemini: {description: 'run the Gemini window gate (yes/no)', required: true, type: string, default: 'yes'}
+      black_from: {description: 'frames from this index are black (ref cut to black), 99999 = none', required: false, type: string, default: '99999'}
+      step: {description: 'render every Nth frame, RIFE v4.6 fills the rest (1 = all real)', required: false, type: string, default: '1'}
+      real_frames: {description: 'comma list of frames always rendered for real (impact/cut frames)', required: false, type: string, default: ''}
+      trim: {description: 'seconds cut from the start (audio.wav already trimmed); 0 = reel.json "trim" or none', required: false, type: string, default: '0'}
 permissions: {contents: write}
 jobs:
   plan:
@@ -28,6 +44,7 @@ jobs:
     strategy: {fail-fast: false, matrix: {chunk: '${{ fromJson(needs.plan.outputs.list) }}'}}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}'}  # latest branch tip: picks up audio.wav/analysis committed by blender-reel.yml
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
@@ -37,10 +54,18 @@ jobs:
       - name: motion export (three.js engine, headless chrome)
         run: |
           N=${{ inputs.frames }}; C=${{ inputs.chunks }}; i=${{ matrix.chunk }}
-          # cost-balanced split: frames below HEAVY (hall shots) cost HW x a cliff frame on the runner
+          # cost-balanced split: measured per-frame seconds from the last run (out/frame_cost.json) if it has N frames,
+          # else frames below HEAVY (hall shots) cost HW x a cliff frame on the runner
           read A B < <(python3 -c "
+          import json,os
           N,C,i,H,W=$N,$C,$i,${{ inputs.heavy }},${{ inputs.heavy_w }}
-          c=[W if f<H else 1 for f in range(N)];T=sum(c);s=[0];acc=0
+          p='${{ inputs.reel }}/out/frame_cost.json'; c=None
+          if os.path.exists(p):
+              try:
+                  j=json.load(open(p)); c=[float(x) for x in j['sec']] if int(j['frames'])==N and len(j['sec'])==N else None
+              except Exception: c=None
+          if not c or sum(c)<=0: c=[W if f<H else 1 for f in range(N)]
+          T=sum(c);s=[0];acc=0
           for f in range(N):
               acc+=c[f]
               if acc>=T*len(s)/C and len(s)<C: s.append(f+1)
@@ -51,31 +76,59 @@ jobs:
           CHROME=$(which google-chrome || which chromium) node export.mjs $GITHUB_WORKSPACE/motion $A $B
       - name: render chunk
         run: |
-          mkdir -p frames && cd ${{ inputs.reel }}
+          mkdir -p frames && cd ${{ inputs.reel }}; t0=$(date +%s)
+          export FRAME_STEP='${{ inputs.step }}' FRAME_KEEP='${{ inputs.real_frames }}'  # scene.py skips f % step != 0 unless f in FRAME_KEEP
           KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --motion $GITHUB_WORKSPACE/motion --frames $A $B --spp ${{ inputs.spp }} --rs 2 --out $GITHUB_WORKSPACE/frames
+          echo "{\"chunk\": ${{ matrix.chunk }}, \"a\": $A, \"b\": $B, \"sec\": $(( $(date +%s) - t0 ))}" > $GITHUB_WORKSPACE/frames/cost-${{ matrix.chunk }}.json
       - uses: actions/upload-artifact@v4
-        with: {name: 'frames-${{ matrix.chunk }}', path: frames/*.png, retention-days: 3}
+        with:
+          name: 'frames-${{ matrix.chunk }}'
+          retention-days: 3
+          path: |
+            frames/*.png
+            frames/cost-*.json
   stitch:
     needs: render
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}'}  # latest branch tip: picks up audio.wav/analysis committed by blender-reel.yml
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q opencv-contrib-python-headless numpy
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q opencv-contrib-python-headless numpy pillow
       - uses: actions/download-artifact@v4
         with: {pattern: 'frames-*', merge-multiple: true, path: frames}
       - name: video + music
         run: |
-          R=${{ inputs.reel }}; mkdir -p $R/out
+          R=${{ inputs.reel }}; N=${{ inputs.frames }}; mkdir -p $R/out
+          # measured cost per frame (chunk wall seconds / chunk frames) -> next run's split
+          python3 -c "
+          import json,glob
+          N=$N; sec=[0.0]*N
+          for p in glob.glob('frames/cost-*.json'):
+              j=json.load(open(p)); a,b=int(j['a']),min(int(j['b']),N-1)
+              for f in range(a,b+1): sec[f]=round(float(j['sec'])/max(1,b-a+1),3)
+          json.dump({'frames':N,'sec':sec},open('$R/out/frame_cost.json','w'))"
+          rm -f frames/cost-*.json
+          STEP=${{ inputs.step }}; [ "${STEP:-1}" -gt 1 ] && bash blender/tools/post/rife_fill.sh frames $N  # fill the skipped frames (RIFE v4.6)
           [ -f $R/hits.json ] && pip install -q pillow && python3 $R/post_hits.py frames $R/hits.json  # punch impact layer on the fight beats
           python3 -c "
           import glob; from PIL import Image
           for p in glob.glob('frames/f*.png'):
               if int(p[-9:-4]) >= int(${{ inputs.black_from }}): Image.new('RGB', Image.open(p).size).save(p)"  # ref cuts to black
-          ffmpeg -v error -y -framerate 30 -start_number 0 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          # sound from frame 1: drop the first TRIM s of frames (audio.wav is already trimmed), both start at t=0
+          TRIM='${{ inputs.trim }}'
+          S=$(python3 -c "
+          import json,os
+          t=float('${TRIM:-0}' or 0)
+          if t==0 and os.path.exists('$R/reel.json'): t=float(json.load(open('$R/reel.json')).get('trim',0) or 0)
+          print(int(round(t*30)))")
+          echo "trim: start at frame $S"
+          ffmpeg -v error -y -framerate 30 -start_number $S -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 1650k -pass 1 -passlogfile /tmp/p -an -f null /dev/null
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 1650k -pass 2 -passlogfile /tmp/p -c:a aac -b:a 96k -movflags +faststart $R/out/final_1080_preview.mp4  # <10 MB, plays in the app
+          ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 3450k -pass 1 -passlogfile /tmp/q -an -f null /dev/null
+          ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 3450k -pass 2 -passlogfile /tmp/q -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart $R/out/final_1080_post.mp4  # ~20 MB post copy
       - name: gates
         env: {GEMINI_KEY: '${{ secrets.GEMINI_KEY }}'}
         run: |

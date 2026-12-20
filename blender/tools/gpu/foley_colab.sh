@@ -14,6 +14,14 @@ if [ "$REHEARSE" = 1 ]; then DEV=cpu; echo "== REHEARSAL on CPU"; else
   nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || { echo "No GPU: Runtime > Change runtime type > T4 GPU, then run again"; exit 1; }
   DEV=cuda; fi
 run() { echo "== $1"; shift; "$@" >> "$LOG" 2>&1; }   # quiet step, full log in $LOG
+# torch >= 2.16 removed torch.jit.script; old repos still decorate with it -> identity fallback via sitecustomize
+mkdir -p "$W/pyshim"; cat > "$W/pyshim/sitecustomize.py" <<'PY'
+try:
+    import torch
+    if not hasattr(torch.jit, "script"): torch.jit.script = lambda f=None, *a, **k: f
+except Exception: pass
+PY
+export PYTHONPATH="$W/pyshim:$PYTHONPATH"
 fetch() { case "$1" in http*) curl -sfL "$1" -o "$2";; *) cp "$1" "$2";; esac; }
 : "${VIDEO:?set VIDEO (url or path)}"; : "${PROMPT:=}"; : "${STEPS:=50}"
 cd "$W"

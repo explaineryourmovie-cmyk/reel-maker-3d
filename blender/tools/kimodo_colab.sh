@@ -24,6 +24,13 @@ rm -rf /content/kimodo && git clone -q --depth 1 https://github.com/nv-tlabs/kim
 grep -rl "torch.jit.script" --include=*.py /content/kimodo/kimodo | xargs -r sed -i 's/^\(\s*\)@torch\.jit\.script\s*$/\1# @torch.jit.script/' || true
 pip install -q hydra-core omegaconf scipy "transformers==5.1.0" peft einops tqdm pydantic filelock trimesh pillow av bvhio boto3 bitsandbytes 2>&1 | tail -3 || true
 export PYTHONPATH=/content/kimodo:$PYTHONPATH
+echo "== building the motion clean-up module (foot-slide fix, ~1 min)"
+POST=""
+if pip install -q /content/kimodo/MotionCorrection > /content/mc_build.log 2>&1 && python -c "import motion_correction.motion_postprocess" 2>>/content/mc_build.log; then
+  echo "clean-up module OK"
+else
+  echo "!! clean-up module did not build; generating without it (motion is still usable)"; tail -n 4 /content/mc_build.log | fold -w 55; POST="--no-postprocess"
+fi
 # text encoder: merge Llama-3-8B + both LoRAs into one fp16 checkpoint on disk (kimodo_merge.py, embedded below),
 # then load THAT in 8-bit on the GPU without peft (8-bit + peft LoRA load crashes with "...base_layer.CB").
 cat > /content/kimodo_merge.py <<'PYEOF'
@@ -143,7 +150,9 @@ echo "== merging the text encoder (one time, ~5-8 min)"
 : > /content/kimodo_run.log
 python /content/kimodo_merge.py 2>&1 | tee -a /content/kimodo_run.log
 echo "== generating (first run downloads ~17 GB of models, ~10-15 min)"
-python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion 2>&1 | tee -a /content/kimodo_run.log
+GEN() { python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion "$@" 2>&1 | tee -a /content/kimodo_run.log; }
+# if the clean-up step crashes at the very end, redo once without it so a finished generation is never lost
+GEN $POST || { [ -z "$POST" ] && echo "!! clean-up crashed; regenerating without it" && GEN --no-postprocess; }
 python - <<'E'
 import numpy as np; d = np.load('motion.npz'); print({k: d[k].shape for k in d.files})
 E

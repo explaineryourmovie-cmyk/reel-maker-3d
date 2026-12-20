@@ -37,6 +37,8 @@ import os; print(sorted(os.listdir(p)))"
 fetch "$VIDEO" "$W/in.mp4"
 [ -n "$SECONDS_CAP" ] && ffmpeg -v error -y -i "$W/in.mp4" -t "$SECONDS_CAP" -c copy "$W/in_cut.mp4" && mv "$W/in_cut.mp4" "$W/in.mp4"
 OFF=--enable_offload; [ "$DEV" = cpu ] && OFF=""
+# CPU rehearsal only: the sync encoder hard-codes .cuda() + CUDA autocast (Colab GPU path stays untouched)
+[ "$DEV" = cpu ] && sed -i 's/torch.stack(segments, dim=1).cuda()/torch.stack(segments, dim=1).to(next(model_dict.syncformer_model.parameters()).device)/; s/torch.autocast(device_type="cuda", enabled=True, dtype=torch.half)/torch.autocast(device_type="cpu", enabled=True, dtype=torch.bfloat16)/' hunyuanvideo_foley/utils/feature_utils.py
 echo "== generating sound ($STEPS steps; T4 ~2-4 min per 5 s clip)"
 python infer.py --model_path "$W/foley_ckpt" --model_size xl --single_video "$W/in.mp4" --single_prompt "$PROMPT" \
   --output_dir "$W/foley_out" --num_inference_steps "$STEPS" --device "$DEV" $OFF 2>&1 | tee -a "$LOG" | grep -v -E "it/s\]|s/it\]" | tail -n 5

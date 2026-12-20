@@ -10,6 +10,8 @@ on:
   push:
     branches: [claude/project-thread-92nxvd]
     paths: [research/queries.txt, .github/workflows/agent-reach.yml]
+permissions:
+  contents: write
 jobs:
   research:
     runs-on: ubuntu-latest
@@ -33,11 +35,16 @@ jobs:
             i=$((i+1))
             agent-reach youtube search "$q" --limit 25 > "out/yt_$i.json" 2>&1 || true
             agent-reach web search "$q viral reel" > "out/web_$i.json" 2>&1 || true
-            agent-reach reddit search "$q" --limit 15 > "out/reddit_$i.json" 2>&1 || true
           done < q.txt
           cp q.txt channels.json out/
           python3 research/summarize.py out > out/SUMMARY.md || true
           cat out/SUMMARY.md
+          for f in out/yt_1.json out/web_1.json; do echo "== $f"; head -c 1500 "$f"; echo; done
+      - name: Save results to the branch
+        run: |
+          mkdir -p research/results && cp out/SUMMARY.md research/results/LATEST.md
+          git config user.name "agent-reach-bot"; git config user.email "actions@users.noreply.github.com"
+          git add research/results && git commit -m "Agent Reach results [skip ci]" && git push || true
       - uses: actions/upload-artifact@v4
         with:
           name: agent-reach-results

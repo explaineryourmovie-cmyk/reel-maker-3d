@@ -1,0 +1,2 @@
+test_michael: blender/tools/tts/out/test_michael.wav 4.8 s audio in 2.7 s
+test_puck: blender/tools/tts/out/test_puck.wav 4.0 s audio in 2.1 s

@@ -40,7 +40,26 @@ MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND}
 CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.07, 0.075, 0.09), rough=0.95, fid=0)
 TRIM = mat('trim', (0.6, 0.62, 0.68), rough=0.6, fid=0); GATE = mat('gate', (0.12, 0.13, 0.16), rough=0.9, fid=0)
 REDL = mat('redl', (1.0, 0.06, 0.08), emit=6, fid=0); DOORG = mat('doorglow', (0.9, 0.1, 0.12), emit=1.2, fid=0)
-CITY = mat('city', (0.07, 0.075, 0.09), rough=0.9, fid=0); WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
+CITY = mat('city', (0.09, 0.095, 0.115), rough=0.9, fid=0)
+def _city_windows(m):  # v5b: lit window grid on every tower (world-space, so any box size gets real floors)
+    nt = m.node_tree; N = nt.nodes.new; bs = nt.nodes['Principled BSDF']
+    geo = N('ShaderNodeNewGeometry'); sx = N('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Position'], sx.inputs[0])
+    def op(o, a, b=None):
+        n = N('ShaderNodeMath'); n.operation = o
+        for k, v in ((0, a), (1, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[k].default_value = v
+            else: nt.links.new(v, n.inputs[k])
+        return n.outputs[0]
+    hx = op('ADD', sx.outputs['X'], sx.outputs['Y'])  # facade coordinate (fronts face -y, sides face x)
+    col = op('LESS_THAN', op('FRACT', op('DIVIDE', hx, 2.2)), 0.55); flo = op('LESS_THAN', op('FRACT', op('DIVIDE', sx.outputs['Z'], 3.2)), 0.5)
+    cell = N('ShaderNodeCombineXYZ'); nt.links.new(op('FLOOR', op('DIVIDE', hx, 2.2)), cell.inputs[0]); nt.links.new(op('FLOOR', op('DIVIDE', sx.outputs['Z'], 3.2)), cell.inputs[1])
+    wn = N('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '3D'; nt.links.new(cell.outputs[0], wn.inputs['Vector'])
+    lit = op('GREATER_THAN', wn.outputs['Value'], 0.68); w = op('MULTIPLY', op('MULTIPLY', col, flo), lit)
+    ramp = N('ShaderNodeMix'); ramp.data_type = 'RGBA'; nt.links.new(wn.outputs['Value'], ramp.inputs['Factor'])
+    ramp.inputs['A'].default_value = (1.0, 0.72, 0.45, 1); ramp.inputs['B'].default_value = (0.75, 0.85, 1.0, 1)
+    nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 1.4), bs.inputs['Emission Strength'])
+_city_windows(CITY); WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
 OUTD = []
 OUTD.append(box((-36, 16, -0.01), (72, 32, 0.02), CONC, name='slabtop'))
 OUTD.append(box((-36, 16, -120.02), (72, 31.98, 240), FACE, name='slab'))
@@ -55,7 +74,10 @@ while z > -31:
 random.seed(5)
 for i in range(70):  # distant city skyline in the haze (behind the slab, across the void)
     x = random.uniform(-260, 200); y = random.uniform(330, 520); w = random.uniform(8, 22); h = random.uniform(15, 70)
-    b = box((x, y, h / 2 - 40), (w, random.uniform(8, 16), h + 80), CITY); OUTD.append(b)
+    d = random.uniform(8, 16); b = box((x, y, h / 2 - 40), (w, d, h + 80), CITY); OUTD.append(b)
+    if random.random() < 0.6:  # v5b: setback tier + mast so towers read finished, not raw blocks
+        h2 = random.uniform(5, 18); OUTD.append(box((x, y, h - 40 + h2 / 2), (w * 0.6, d * 0.6, h2), CITY))
+        if random.random() < 0.5: OUTD.append(box((x, y, h - 40 + h2 + 4), (0.4, 0.4, 8), CITY))
     if random.random() < 0.5: OUTD.append(box((x, y - 8.5, h - 40 + 1.2), (1.0, 0.3, 1.0), REDL))
 for obj in OUTD:
     if obj: obj.pass_index = 0
@@ -86,7 +108,7 @@ def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the 
     if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
     d = d[~mb].copy(); cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
     d[fr, 1] = 2  # freed crowd members glow white like the hero (high wide)
-    lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.4 + 0.06  # v5: lighter crowd so fallers read against the slab face
+    lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.8 + 0.08  # v5: lighter crowd so fallers read against the slab face
     return d
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
 cam = bpy.data.objects.new('cam', cd); C.collection.objects.link(cam); S.camera = cam

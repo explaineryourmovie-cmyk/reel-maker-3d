@@ -1,60 +1,36 @@
-Denoising steps:   0%|          | 0/8 [00:00<?, ?it/s]Denoising steps:  12%|█▎        | 1/8 [00:02<00:18,  2.60s/it]Denoising steps:  25%|██▌       | 2/8 [00:05<00:15,  2.58s/it]Denoising steps:  38%|███▊      | 3/8 [00:07<00:12,  2.58s/it]Denoising steps:  50%|█████     | 4/8 [00:10<00:10,  2.60s/it]Denoising steps:  62%|██████▎   | 5/8 [00:13<00:07,  2.61s/it]Denoising steps:  75%|███████▌  | 6/8 [00:15<00:05,  2.60s/it]Denoising steps:  88%|████████▊ | 7/8 [00:18<00:02,  2.59s/it]Denoising steps: 100%|██████████| 8/8 [00:20<00:00,  2.61s/it]Denoising steps: 100%|██████████| 8/8 [00:20<00:00,  2.60s/it]
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/_ops.py", line 1733, in load_library
-    ctypes.CDLL(path)
-    ~~~~~~~~~~~^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ctypes/__init__.py", line 361, in __init__
-    self._handle = self._load_library(name, mode, handle, winmode)
-                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/ctypes/__init__.py", line 403, in _load_library
-    return _dlopen(name, mode)
-OSError: libnvrtc.so.13: cannot open shared object file: No such file or directory
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 304, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 286, in main
-    process_single_video(
-    ~~~~~~~~~~~~~~~~~~~~^
-        args.single_video, args.single_prompt,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        model_dict, cfg, args.output_dir, args
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 247, in process_single_video
-    torchaudio.save(output_audio_path, audio, sample_rate)
-    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchaudio/__init__.py", line 178, in save
-    return save_with_torchcodec(
-        uri,
-    ...<8 lines>...
-        compression=compression,
-    )
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchaudio/_torchcodec.py", line 246, in save_with_torchcodec
-    from torchcodec.encoders import AudioEncoder
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/__init__.py", line 13, in <module>
-    from . import decoders, encoders, samplers, transforms  # noqa
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
-    from .._core import AudioStreamMetadata, VideoStreamMetadata
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
-    from ._metadata import (
-    ...<5 lines>...
-    )
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
-    from torchcodec._core.ops import (
-    ...<3 lines>...
-    )
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_core/ops.py", line 35, in <module>
-    load_image_library()
-    ~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/_internally_replaced_utils.py", line 50, in load_image_library
-    torch.ops.load_library(image_library_path)
-    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/_ops.py", line 1735, in load_library
-    raise OSError(f"Could not load this library: {path}") from e
-OSError: Could not load this library: /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torchcodec/libtorchcodec_image.so
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  9.56it/s]Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00, 14.35it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:11<00:02,  2.37s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.12s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.12s/it]
+['.cache', 'README.md', 'config.yaml', 'config_xl.yaml', 'hunyuanvideo_foley_xl.pth', 'synchformer_state_dict.pth', 'vae_128d_48k.pth']
+[32m2026-12-20 18:34:03.488 +00:00[0m | [1mINFO    [0m | [36m__main__[0m:[36mparse_args[0m:[36m196[0m - [1mAuto-selected config for xl model: configs/hunyuanvideo-foley-xl.yaml[0m
+There are modules in HunyuanVideoFoley that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/nn/utils/weight_norm.py:145: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+2026-12-20 18:34:03.493 +00:00 | INFO     | __main__:setup_device:221 - Using specified device: cpu
+2026-12-20 18:34:03.493 +00:00 | INFO     | __main__:main:280 - Output directory: /home/runner/gpuwork/foley_out
+2026-12-20 18:34:03.493 +00:00 | INFO     | __main__:main:282 - Loading models...
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:260 - Starting model loading process...
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:261 - Configuration file: configs/hunyuanvideo-foley-xl.yaml
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:262 - Model weights dir: /home/runner/gpuwork/foley_ckpt
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:263 - Target device: cpu
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:264 - Offload mode: disabled
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:274 - Auto-selected model file for xl: hunyuanvideo_foley_xl.pth
+2026-12-20 18:34:03.493 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:280 - Using model file: hunyuanvideo_foley_xl.pth
+2026-12-20 18:34:03.497 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:293 - Configuration loaded successfully
+2026-12-20 18:34:03.497 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:296 - Loading HunyuanVideoFoley main model...
+2026-12-20 18:34:21.160 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:237 - Loading model state dict from: /home/runner/gpuwork/foley_ckpt/hunyuanvideo_foley_xl.pth
+2026-12-20 18:34:24.253 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:247 - No missing keys found
+2026-12-20 18:34:24.253 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:254 - No unexpected keys found
+2026-12-20 18:34:24.253 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_state_dict:256 - Model state dict loaded successfully
+2026-12-20 18:34:24.668 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:300 - HunyuanVideoFoley model loaded and set to evaluation mode
+2026-12-20 18:34:24.668 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:304 - Loading DAC VAE model from: /home/runner/gpuwork/foley_ckpt/vae_128d_48k.pth
+2026-12-20 18:34:32.515 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:309 - DAC VAE model loaded successfully
+2026-12-20 18:34:32.515 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:312 - Loading SigLIP2 visual encoder...
+2026-12-20 18:34:37.928 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:319 - SigLIP2 model and preprocessing pipeline loaded successfully
+2026-12-20 18:34:37.928 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:322 - Loading CLAP text encoder...
+2026-12-20 18:34:42.141 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:325 - CLAP tokenizer and model loaded successfully
+2026-12-20 18:34:42.141 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:329 - Loading Synchformer model from: /home/runner/gpuwork/foley_ckpt/synchformer_state_dict.pth
+2026-12-20 18:34:47.915 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:343 - Synchformer model and preprocessing pipeline loaded successfully
+2026-12-20 18:34:47.915 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:345 - Creating model dictionary with attribute access...
+2026-12-20 18:34:47.915 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:358 - All models loaded successfully!
+2026-12-20 18:34:47.915 +00:00 | INFO     | __main__:process_single_video:227 - Processing single video: /home/runner/gpuwork/in.mp4
+2026-12-20 18:34:47.915 +00:00 | INFO     | __main__:process_single_video:228 - Text prompt: crowd footsteps and murmur, wind on a cliff
+Denoising steps:   0%|          | 0/8 [00:00<?, ?it/s]Denoising steps:  12%|█▎        | 1/8 [04:59<34:55, 299.30s/it]Denoising steps:  25%|██▌       | 2/8 [10:01<30:05, 300.88s/it]Denoising steps:  38%|███▊      | 3/8 [15:01<25:02, 300.50s/it]Denoising steps:  50%|█████     | 4/8 [20:00<20:00, 300.16s/it]Denoising steps:  62%|██████▎   | 5/8 [25:05<15:04, 301.61s/it]

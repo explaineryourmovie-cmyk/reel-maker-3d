@@ -34,8 +34,8 @@ def box(c, s, m, rot=(0, 0, 0), name='box'):
     bpy.ops.mesh.primitive_cube_add(size=1, location=c, rotation=rot); ob = C.object; ob.scale = s; ob.data.materials.append(m); ob.name = name; return ob
 # ---------- figure materials (motion import) ----------
 CROWD = mat('crowd', (1.0, 1.0, 1.0), rough=0.45, attr=True); ACT = mat('actor', (1.0, 1.0, 1.0), rough=0.45, attr=True)
-HERO = mat('hero', (1.0, 1.0, 1.0), emit=0.45, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
-FREED = mat('freed', (1.0, 1.0, 1.0), emit=6.0, rough=0.4)  # v5b: crowd members freed on the beat (high wide)
+HERO = mat('hero', (1.0, 1.0, 1.0), emit=0.8, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
+FREED = mat('freed', (1.0, 1.0, 1.0), emit=10.0, rough=0.4)  # v5b: crowd members freed on the beat (high wide)
 HALO = bpy.data.materials.new('halo'); HALO.use_nodes = True; _n = HALO.node_tree; _n.nodes.clear()  # soft glow ball around each freed person
 _o = _n.nodes.new('ShaderNodeOutputMaterial'); _e = _n.nodes.new('ShaderNodeEmission'); _e.inputs[0].default_value = (0.85, 0.9, 1.0, 1); _e.inputs[1].default_value = 2.5
 _t = _n.nodes.new('ShaderNodeBsdfTransparent'); _m = _n.nodes.new('ShaderNodeMixShader'); _lw = _n.nodes.new('ShaderNodeLayerWeight'); _lw.inputs[0].default_value = 0.5
@@ -43,7 +43,7 @@ _pw = _n.nodes.new('ShaderNodeMath'); _pw.operation = 'POWER'; _pw.inputs[1].def
 _n.links.new(_pw.outputs[0], _m.inputs[0]); _n.links.new(_e.outputs[0], _m.inputs[1]); _n.links.new(_t.outputs[0], _m.inputs[2]); _n.links.new(_m.outputs[0], _o.inputs[0])
 MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND, 4: FREED, 5: HALO}
 # ---------- outdoor set (three.js x,y,z -> blender x,-z,y): slab top z=0, x in [-72,0], y in [0,32], edge at x=0 ----------
-CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.03, 0.032, 0.04), rough=0.95, fid=0)  # v5e: dark cliff face like his
+CONC = mat('slab_top', (0.055, 0.058, 0.068), rough=0.9, fid=0); FACE = mat('slab_face', (0.03, 0.032, 0.04), rough=0.95, fid=0)  # v5e: dark cliff face like his
 TRIM = mat('trim', (0.6, 0.62, 0.68), rough=0.6, fid=0); GATE = mat('gate', (0.12, 0.13, 0.16), rough=0.9, fid=0)
 REDL = mat('redl', (1.0, 0.06, 0.08), emit=6, fid=0); DOORG = mat('doorglow', (0.9, 0.1, 0.12), emit=1.2, fid=0)
 CITY = mat('city', (0.09, 0.095, 0.115), rough=0.9, fid=0)
@@ -64,7 +64,7 @@ def _city_windows(m):  # v5b: lit window grid on every tower (world-space, so an
     lit = op('GREATER_THAN', wn.outputs['Value'], 0.68); w = op('MULTIPLY', op('MULTIPLY', col, flo), lit)
     ramp = N('ShaderNodeMix'); ramp.data_type = 'RGBA'; nt.links.new(wn.outputs['Value'], ramp.inputs['Factor'])
     ramp.inputs['A'].default_value = (1.0, 0.72, 0.45, 1); ramp.inputs['B'].default_value = (0.75, 0.85, 1.0, 1)
-    nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 0.6), bs.inputs['Emission Strength'])
+    nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 0.3), bs.inputs['Emission Strength'])
 _city_windows(CITY)
 def _face_panels(m):  # v6: concrete panel seams + ledge bands on the cliff face (was one flat empty block)
     nt = m.node_tree; bs = nt.nodes['Principled BSDF']; geo = nt.nodes.new('ShaderNodeNewGeometry')
@@ -86,7 +86,7 @@ while z > -31:
     OUTD.append(box((-59.94, y + 1.2, 3.0), (0.06, 2.3, 0.06), REDL)); z -= 2.6
 random.seed(5)
 for i in range(70):  # distant city skyline in the haze (behind the slab, across the void)
-    x = random.uniform(-260, 200); y = random.uniform(380, 560); w = random.uniform(8, 22); h = random.uniform(8, 42)  # v5e: lower, further skyline like his
+    x = random.uniform(-260, 200); y = random.uniform(380, 560); w = random.uniform(8, 22); h = random.uniform(5, 30)  # v6 (was 8-42) v5e: lower, further skyline like his
     d = random.uniform(8, 16); b = box((x, y, h / 2 - 40), (w, d, h + 80), CITY); OUTD.append(b)
     if random.random() < 0.6:  # v5b: setback tier + mast so towers read finished, not raw blocks
         h2 = random.uniform(5, 18); OUTD.append(box((x, y, h - 40 + h2 / 2), (w * 0.6, d * 0.6, h2), CITY))
@@ -100,7 +100,7 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXY
 ramp = nt.nodes.new('ShaderNodeValToRGB'); nt.links.new(sx.outputs['Z'], ramp.inputs[0])
 ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.05, 0.055, 0.07, 1); ramp.color_ramp.elements[1].position = 0.25; ramp.color_ramp.elements[1].color = (0.004, 0.005, 0.008, 1)
 nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0; S.world = W
-sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 4.6; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
+sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 4.0; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
 so = bpy.data.objects.new('moon', sun); so.rotation_euler = (math.radians(50), 0, math.radians(-60)); C.collection.objects.link(so)
 for loc, e in (((-20, -25, 30), 5000), ((10, 30, 25), 4000)):
     L = bpy.data.lights.new('fill', 'AREA'); L.energy = e; L.size = 30; L.color = (0.6, 0.65, 0.9); o = bpy.data.objects.new('fill', L); o.location = loc
@@ -142,7 +142,9 @@ def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the 
     if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
     hh = d[(d[:, 1] == 2) & (d[:, 0] == 1) & (np.linalg.norm(d[:, 2:5], axis=1) > 0.12)]; HEAD[0] = hh[0, 14:17].copy() if len(hh) else None
     d = d[~mb].copy(); cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
-    lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.8 + 0.08  # v5: lighter crowd so fallers read against the slab face
+    keep = ~cr | fr | ((d[:, 21].astype(np.int64) * 2654435761 % 1000) >= 380)  # v6: thin the crowd ~38% like his (gaps = readable)
+    d = d[keep]; cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
+    lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.15 + 0.02  # v5: lighter crowd so fallers read against the slab face
     d[fr, 1] = 4  # freed crowd members glow white (high wide)
     hd = d[fr & (d[:, 0] == 1) & (np.linalg.norm(d[:, 2:5], axis=1) > 0.12)].copy()  # their heads -> halo balls
     if False and len(hd):  # v6: halo balls read as white balls (ink outlined); bloom in post does the glow
@@ -163,5 +165,5 @@ for f in range(F0, F1 + 1):
     exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)
     im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
     png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'
-    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5', '--inkz', '9', '--inkc', '22,24,32'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '300', '--haze', '44,47,56,0.78']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
+    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5', '--inkz', '9', '--inkc', '22,24,32'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '300', '--haze', '24,28,35,0.8']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
     glow(os.path.join(OUT, 'f%05d.png' % f)); os.remove(exr); os.remove(png)

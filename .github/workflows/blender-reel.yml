@@ -12,6 +12,7 @@ on:
       song: {description: 'song file path in the repo (mp3/wav); empty = use the ref audio', required: false, default: ''}
       template: {description: 'scene template folder copied when the reel has no scene.py', required: false, default: 'blender/reels/crowd-cliff'}
       render: {description: 'render after analysis + gates (yes/no)', required: false, default: 'yes'}
+      seconds: {description: 'render only the first N seconds (test the opening), 0 = whole reel', required: false, default: '5'}
       step: {description: '1 = every frame, 2 = half the frames + RIFE in-betweens', required: false, default: '1'}
       real_frames: {description: 'frames always rendered for real with step 2 (impacts, cuts), comma list', required: false, default: ''}
       spp: {description: 'samples', required: false, default: '20'}
@@ -42,8 +43,9 @@ jobs:
           python3 -I $T/stick_track.py $R/ref.mp4 $A/ref_track.json --every 2 || echo "stick_track failed (non-stickman ref?)"
           python3 -I $T/cam_solve.py $R/ref.mp4 $A/ref_cam.json --vfov 50 || echo "cam_solve failed"
           [ -f $A/ref_cam.json ] && [ -f $A/ref_track.json ] && python3 -I $T/ref_camplan.py $A/ref_cam.json $A/ref_track.json "$(cat $A/cuts.txt)" $A/ref_camplan.json --lead 0.07 || true
-          echo "frames=$(python3 -c "import cv2;c=cv2.VideoCapture('$R/ref.mp4');print(int(c.get(7)))")" >> $GITHUB_OUTPUT
+          echo "frames=$(python3 -c "import cv2;c=cv2.VideoCapture('$R/ref.mp4');n=int(c.get(7));s=float('${{ inputs.seconds }}' or 0);print(min(n,int(s*30)) if s>0 else n)")" >> $GITHUB_OUTPUT
           grep -q -- '--dump' $R/scene.py && echo "dump=yes" >> $GITHUB_OUTPUT || echo "dump=no" >> $GITHUB_OUTPUT
+          python3 -I $T/analysis_js.py $R   # window.ANALYSIS for the motion engine (cuts, ref framing, beats)
           python3 - <<PY > $A/SUMMARY.md
           import json; s=json.load(open('$A/sync.json')); sh=json.load(open('$A/shots.json'))
           print('# Ref analysis\n- shots: %d, cuts: %s\n- music: speed %.5f offset %.3f s trim %.3f s ok=%s' % (len(sh['shots']), open('$A/cuts.txt').read().strip(), s['speed'], s['offset'], s['trim'], s['ok']))

@@ -15,7 +15,12 @@ cd /content
 [ -n "$HF_TOKEN" ] || { echo "HF_TOKEN missing: tap the key icon (Secrets) on the left, add HF_TOKEN and switch Notebook access ON"; exit 1; }
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || { echo "No GPU: Runtime > Change runtime type > T4 GPU, then run again"; exit 1; }
 echo "== installing kimodo + bitsandbytes (~3 min)"
-pip install -q "git+https://github.com/nv-tlabs/kimodo.git" bitsandbytes 2>&1 | grep -v "dependency conflicts\|^ \|which is incompatible" || true
+# No package build (pip fails to build the kimodo wheel on Colab's Python 3.13): clone + PYTHONPATH, deps installed directly.
+# Colab's own torch is kept. torch>=2.16 removed torch.jit.script -> the one decorator is commented out.
+rm -rf /content/kimodo && git clone -q --depth 1 https://github.com/nv-tlabs/kimodo.git /content/kimodo
+grep -rl "torch.jit.script" --include=*.py /content/kimodo/kimodo | xargs -r sed -i 's/^\(\s*\)@torch\.jit\.script\s*$/\1# @torch.jit.script/'
+pip install -q hydra-core omegaconf scipy "transformers==5.1.0" peft einops tqdm pydantic filelock trimesh pillow av bvhio boto3 bitsandbytes 2>&1 | tail -3 || true
+export PYTHONPATH=/content/kimodo:$PYTHONPATH
 python - <<'E'
 # patch the text encoder: 8-bit on GPU, fp16 compute (T4 has no fast bf16)
 import kimodo.model.llm2vec.llm2vec_wrapper as w, pathlib
@@ -32,8 +37,11 @@ if 'KIMODO_COLAB_8BIT' not in s:
     assert s.count('KIMODO_COLAB_8BIT') == 1 and 'load_in_8bit' in s and 'already on the GPU' in s, 'patch failed: kimodo changed'
     p.write_text(s); print('patched', p)
 E
+python - <<'E'
+import numpy as np; d = np.load('motion.npz'); print({k: d[k].shape for k in d.files})
+E
 echo "== generating (first run downloads ~17 GB of models, ~10-15 min)"
-kimodo_gen "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion
+python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion
 python - <<'E'
 import numpy as np; d = np.load('motion.npz'); print({k: d[k].shape for k in d.files})
 E

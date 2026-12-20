@@ -5,6 +5,7 @@
 import json, os, shutil
 import torch
 from huggingface_hub import snapshot_download
+from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
 def _resolve(p, patterns=None):
@@ -26,7 +27,7 @@ def _adapter(d):
     for path, m in mods.items():
         short = path.split('.layers.', 1)[-1]  # "0.self_attn.q_proj"
         rr = next((v for p, v in rp.items() if path.endswith(p)), r); aa = next((v for p, v in ap.items() if path.endswith(p)), alpha)
-        out['layers.' + short] = (m['B'] @ m['A']) * (aa / rr)
+        out['layers.' + short] = (m['B'], m['A'], aa / rr)  # delta computed per tensor at merge time (full deltas = ~28 GB)
     return cfg, out
 
 def merged_dir(base_id, peft_id, out='/content/llm2vec_merged'):
@@ -35,27 +36,34 @@ def merged_dir(base_id, peft_id, out='/content/llm2vec_merged'):
     mntp = _resolve(base_id); sup = _resolve(peft_id)
     c1, d1 = _adapter(mntp); c2, d2 = _adapter(sup)
     llama = _resolve(c1['base_model_name_or_path'], ['*.safetensors', '*.json'])
-    os.makedirs(out, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True); os.makedirs(out, exist_ok=True)
     idx_f = os.path.join(llama, 'model.safetensors.index.json')
     shards = sorted(set(json.load(open(idx_f))['weight_map'].values())) if os.path.exists(idx_f) else ['model.safetensors']
-    used = set()
-    for sh in shards:
-        sd = load_file(os.path.join(llama, sh)); new = {}
-        for k in list(sd):  # pop as we go: keeps RAM ~1 shard on Colab
-            v = sd.pop(k)
-            key = k[:-len('.weight')] if k.endswith('.weight') else k
-            key = key.split('.layers.', 1); key = 'layers.' + key[1] if len(key) == 2 else None
-            if key is not None and (key in d1 or key in d2):
-                w = v.float()
-                for d in (d1, d2):
-                    if key in d: w += d[key]; used.add(key)
-                v = w
-            new[k] = v.to(torch.float16).contiguous()
-        save_file(new, os.path.join(out, sh), metadata={'format': 'pt'}); del sd, new
-        print('merged', sh, flush=True)
+    used = set(); wmap = {}; part = []; size = 0; n = 0
+    def flush():
+        nonlocal part, size, n
+        if not part: return
+        n += 1; name = f'merged-{n:05d}.safetensors'
+        save_file(dict(part), os.path.join(out, name), metadata={'format': 'pt'})
+        for k, _ in part: wmap[k] = name
+        print('merged', name, f'({size / 1e9:.1f} GB)', flush=True); part = []; size = 0
+    for sh in shards:  # stream tensor by tensor (mmap) and write ~1.5 GB files: peak RAM ~2-3 GB
+        with safe_open(os.path.join(llama, sh), framework='pt') as f:
+            for k in f.keys():
+                v = f.get_tensor(k)
+                key = k[:-len('.weight')] if k.endswith('.weight') else k
+                key = key.split('.layers.', 1); key = 'layers.' + key[1] if len(key) == 2 else None
+                if key is not None and (key in d1 or key in d2):
+                    w = v.float()
+                    for d in (d1, d2):
+                        if key in d: B, A, sc = d[key]; w += (B @ A) * sc; used.add(key)
+                    v = w
+                v = v.to(torch.float16).contiguous(); part.append((k, v)); size += v.numel() * 2
+                if size > 1.5e9: flush()
+    flush()
     missing = (set(d1) | set(d2)) - used
     assert not missing, f'LoRA targets not found in base: {sorted(missing)[:5]}'
-    if os.path.exists(idx_f): shutil.copy(idx_f, out)
+    json.dump({'metadata': {}, 'weight_map': wmap}, open(os.path.join(out, 'model.safetensors.index.json'), 'w'))
     for f in os.listdir(mntp):  # config + tokenizer from the mntp repo (what LLM2Vec loads)
         if f.endswith(('.json', '.model', '.txt')) and not f.startswith('adapter') and f != 'model.safetensors.index.json':
             shutil.copy(os.path.join(mntp, f), out)
@@ -70,3 +78,7 @@ def merged_dir(base_id, peft_id, out='/content/llm2vec_merged'):
     json.dump(cfg, open(os.path.join(out, 'config.json'), 'w'), indent=1)
     open(os.path.join(out, 'DONE'), 'w').write('ok')
     return out
+
+if __name__ == '__main__':  # own step before kimodo (nothing else in RAM): python kimodo_merge.py
+    print('== merged text encoder at', merged_dir('McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp',
+                                                  'McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised'), flush=True)

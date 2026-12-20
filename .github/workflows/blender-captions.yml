@@ -1,0 +1,25 @@
+# Word timings from voiceovers (faster-whisper, CPU). Edit blender/tools/post/captions_request.txt and push.
+name: Blender captions
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/post/captions_request.txt']
+permissions: {contents: write}
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q faster-whisper
+      - name: transcribe
+        run: |
+          grep -v -E '^\s*(#|$)' blender/tools/post/captions_request.txt | while IFS= read -r f; do
+            python blender/tools/post/word_times.py "$f" "${f%.*}.words.json"; done
+      - name: save to branch
+        if: always()
+        run: |
+          git config user.name "captions-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A '*.words.json' && git commit -qm "word timings [skip ci]" && (git pull -q --rebase --autostash && git push -q) || true

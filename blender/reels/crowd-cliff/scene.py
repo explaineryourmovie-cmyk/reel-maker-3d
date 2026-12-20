@@ -43,7 +43,7 @@ _pw = _n.nodes.new('ShaderNodeMath'); _pw.operation = 'POWER'; _pw.inputs[1].def
 _n.links.new(_pw.outputs[0], _m.inputs[0]); _n.links.new(_e.outputs[0], _m.inputs[1]); _n.links.new(_t.outputs[0], _m.inputs[2]); _n.links.new(_m.outputs[0], _o.inputs[0])
 MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND, 4: FREED, 5: HALO}
 # ---------- outdoor set (three.js x,y,z -> blender x,-z,y): slab top z=0, x in [-72,0], y in [0,32], edge at x=0 ----------
-CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.07, 0.075, 0.09), rough=0.95, fid=0)
+CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.03, 0.032, 0.04), rough=0.95, fid=0)  # v5e: dark cliff face like his
 TRIM = mat('trim', (0.6, 0.62, 0.68), rough=0.6, fid=0); GATE = mat('gate', (0.12, 0.13, 0.16), rough=0.9, fid=0)
 REDL = mat('redl', (1.0, 0.06, 0.08), emit=6, fid=0); DOORG = mat('doorglow', (0.9, 0.1, 0.12), emit=1.2, fid=0)
 CITY = mat('city', (0.09, 0.095, 0.115), rough=0.9, fid=0)
@@ -64,7 +64,7 @@ def _city_windows(m):  # v5b: lit window grid on every tower (world-space, so an
     lit = op('GREATER_THAN', wn.outputs['Value'], 0.68); w = op('MULTIPLY', op('MULTIPLY', col, flo), lit)
     ramp = N('ShaderNodeMix'); ramp.data_type = 'RGBA'; nt.links.new(wn.outputs['Value'], ramp.inputs['Factor'])
     ramp.inputs['A'].default_value = (1.0, 0.72, 0.45, 1); ramp.inputs['B'].default_value = (0.75, 0.85, 1.0, 1)
-    nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 1.4), bs.inputs['Emission Strength'])
+    nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 0.6), bs.inputs['Emission Strength'])
 _city_windows(CITY); WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
 OUTD = []
 OUTD.append(box((-36, 16, -0.01), (72, 32, 0.02), CONC, name='slabtop'))
@@ -79,7 +79,7 @@ while z > -31:
     OUTD.append(box((-59.94, y + 1.2, 3.0), (0.06, 2.3, 0.06), REDL)); z -= 2.6
 random.seed(5)
 for i in range(70):  # distant city skyline in the haze (behind the slab, across the void)
-    x = random.uniform(-260, 200); y = random.uniform(330, 520); w = random.uniform(8, 22); h = random.uniform(15, 70)
+    x = random.uniform(-260, 200); y = random.uniform(380, 560); w = random.uniform(8, 22); h = random.uniform(8, 42)  # v5e: lower, further skyline like his
     d = random.uniform(8, 16); b = box((x, y, h / 2 - 40), (w, d, h + 80), CITY); OUTD.append(b)
     if random.random() < 0.6:  # v5b: setback tier + mast so towers read finished, not raw blocks
         h2 = random.uniform(5, 18); OUTD.append(box((x, y, h - 40 + h2 / 2), (w * 0.6, d * 0.6, h2), CITY))
@@ -100,8 +100,10 @@ for loc, e in (((-20, -25, 30), 5000), ((10, 30, 25), 4000)):
     o.rotation_euler = (Vector((-15, 10, 0)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
 for i, x in enumerate((-30, -10)):  # red gate glow
     L = bpy.data.lights.new('gg', 'POINT'); L.energy = 1500; L.color = (1, 0.15, 0.2); o = bpy.data.objects.new('gg', L); o.location = (-58.5, 2 + i * 6, 1.6); C.collection.objects.link(o)
-L = bpy.data.lights.new('void', 'AREA'); L.energy = 60000; L.size = 60; L.color = (0.75, 0.78, 0.95)  # v5: lights the cliff face + the fallers in the void
+L = bpy.data.lights.new('void', 'AREA'); L.energy = 45000; L.size = 60; L.color = (0.75, 0.78, 0.95)  # v5: lights the cliff face + the fallers in the void
 o = bpy.data.objects.new('void', L); o.location = (45, 16, -25); o.rotation_euler = (Vector((0, 16, -25)) - o.location).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
+FIGS = bpy.data.collections.new('figs')  # v5e: void light only lights the figures (light linking), not the cliff face
+o.light_linking.receiver_collection = FIGS
 def glow(png, thr=225, amt=0.9):  # v5: soft bloom on white heroes / freed people (hero + freed glow like the ref's high wide)
     from PIL import Image, ImageFilter
     im = Image.open(png).convert('RGB'); a = np.asarray(im).astype(np.float32); m = (a.min(2) > thr).astype(np.uint8) * 255
@@ -127,6 +129,8 @@ _hf = bpy.data.lights.new('hallfill', 'AREA'); _hf.energy = 900; _hf.size = 6; _
 HFILL = bpy.data.objects.new('hallfill', _hf); HFILL.parent = cam; HFILL.location = (0, 1.5, 1.0); C.collection.objects.link(HFILL)
 for f in range(F0, F1 + 1):
     nm = os.path.join(MOT, 'f%05d' % f); objs, meta = bl_import.load(nm + '.bin', nm + '.json', MATS, cam, objs, thick=1.4, pre=pre); HALL_ARM.location.z = ARMZ[0]
+    for ob in objs.values():
+        if ob.name not in FIGS.objects: FIGS.objects.link(ob)
     hall = meta.get('shot') == 1
     HFILL.hide_render = not hall  # v5b: soft camera-side fill in the hall so the queued people read (not black)
     exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)

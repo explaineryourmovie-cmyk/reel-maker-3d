@@ -24,18 +24,6 @@ rm -rf /content/kimodo && git clone -q --depth 1 https://github.com/nv-tlabs/kim
 grep -rl "torch.jit.script" --include=*.py /content/kimodo/kimodo | xargs -r sed -i 's/^\(\s*\)@torch\.jit\.script\s*$/\1# @torch.jit.script/' || true
 pip install -q hydra-core omegaconf scipy "transformers==5.1.0" peft einops tqdm pydantic filelock trimesh pillow av bvhio boto3 bitsandbytes 2>&1 | tail -3 || true
 export PYTHONPATH=/content/kimodo:$PYTHONPATH
-# motion_correction (foot-contact cleanup Kimodo's postprocess needs): build the C++ ext with cmake, no pip wheel.
-echo "== building motion_correction (~2 min)"
-NOPP=""
-pip install -q cmake pybind11 2>&1 | tail -1 || true
-if cmake -S /content/kimodo/MotionCorrection -B /content/mcb -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE=$(which python) -DPYTHON_EXECUTABLE=$(which python) > /content/mcb.log 2>&1 \
-   && cmake --build /content/mcb -j4 >> /content/mcb.log 2>&1 \
-   && cp /content/mcb/_motion_correction*.so /content/kimodo/MotionCorrection/python/motion_correction/; then
-  export PYTHONPATH=/content/kimodo/MotionCorrection/python:$PYTHONPATH
-  python -c "from motion_correction import motion_postprocess" && echo "motion_correction OK" || NOPP="--no-postprocess"
-else
-  echo "motion_correction build failed (see /content/mcb.log): generating without postprocess"; NOPP="--no-postprocess"
-fi
 echo "== building the motion clean-up module (foot-slide fix, ~1 min)"
 POST=""
 if pip install -q /content/kimodo/MotionCorrection > /content/mc_build.log 2>&1 && python -c "import motion_correction.motion_postprocess" 2>>/content/mc_build.log; then
@@ -162,7 +150,7 @@ echo "== merging the text encoder (one time, ~5-8 min)"
 : > /content/kimodo_run.log
 python /content/kimodo_merge.py 2>&1 | tee -a /content/kimodo_run.log
 echo "== generating (first run downloads ~17 GB of models, ~10-15 min)"
-GEN() { python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh $NOPP --output motion "$@" 2>&1 | tee -a /content/kimodo_run.log; }
+GEN() { python -m kimodo.scripts.generate "$PROMPT" --duration "$DUR" --num_samples 1 --seed 7 --bvh --output motion "$@" 2>&1 | tee -a /content/kimodo_run.log; }
 # if the clean-up step crashes at the very end, redo once without it so a finished generation is never lost
 GEN $POST || { [ -z "$POST" ] && echo "!! clean-up crashed; regenerating without it" && GEN --no-postprocess; }
 python - <<'E'

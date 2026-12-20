@@ -48,3 +48,7 @@ Each workflow is triggered by pushing its request file (or Actions -> Run once m
   real frame, no visible ghosting. Render impact/flash/cut frames for real (use step 1 on fight-heavy reels).
 - REAL-ESRGAN: tested, NOT for our renders (thickens ink lines, changes the locked look; our 2x render + downscale is better).
   OK only for upscaling low-res refs/stock.
+- WORD TIMINGS, faster-whisper (MIT, CPU): `post/word_times.py vo.wav out.json [--prompt "<script>"]` -> per-word start/end
+  (s) for captions, acting keys on words, cuts on words. On GitHub: list audio paths in `post/captions_request.txt`
+  -> "Blender captions" -> `<audio>.words.json`. Tested on the Kokoro line (punch-line pause before "Well," caught).
+- BONES-SEED access: "Blender BONES-SEED check" workflow (needs repo secret HF_TOKEN + accepted licence on HF).

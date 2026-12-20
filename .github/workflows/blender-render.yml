@@ -9,6 +9,8 @@ on:
       reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, default: 'blender/reels/crowd-cliff'}
       frames: {description: 'total frames', required: true, default: '1284'}
       chunks: {description: 'parallel jobs (max 20)', required: true, default: '20'}
+      heavy: {description: 'frames below this are slow (hall), 0 = even split', required: false, default: '168'}
+      heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, default: '3.5'}
       spp: {description: 'samples', required: true, default: '16'}
       gemini: {description: 'run the Gemini window gate (yes/no)', required: true, default: 'yes'}
 permissions: {contents: write}
@@ -34,7 +36,15 @@ jobs:
       - name: motion export (three.js engine, headless chrome)
         run: |
           N=${{ inputs.frames }}; C=${{ inputs.chunks }}; i=${{ matrix.chunk }}
-          A=$(( i * N / C )); B=$(( (i + 1) * N / C - 1 )); echo "A=$A" >> $GITHUB_ENV; echo "B=$B" >> $GITHUB_ENV
+          # cost-balanced split: frames below HEAVY (hall shots) cost HW x a cliff frame on the runner
+          read A B < <(python3 -c "
+          N,C,i,H,W=$N,$C,$i,${{ inputs.heavy }},${{ inputs.heavy_w }}
+          c=[W if f<H else 1 for f in range(N)];T=sum(c);s=[0];acc=0
+          for f in range(N):
+              acc+=c[f]
+              if acc>=T*len(s)/C and len(s)<C: s.append(f+1)
+          s+=[N]*(C+1-len(s));print(s[i],s[i+1]-1)")
+          echo "A=$A" >> $GITHUB_ENV; echo "B=$B" >> $GITHUB_ENV
           cd ${{ inputs.reel }}/motion && npm i -s three@0.170 playwright-core@1 > /dev/null
           (python3 -m http.server 8765 > /dev/null 2>&1 &) ; sleep 1
           CHROME=$(which google-chrome || which chromium) node export.mjs $GITHUB_WORKSPACE/motion $A $B

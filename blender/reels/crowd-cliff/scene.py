@@ -34,7 +34,7 @@ def box(c, s, m, rot=(0, 0, 0), name='box'):
     bpy.ops.mesh.primitive_cube_add(size=1, location=c, rotation=rot); ob = C.object; ob.scale = s; ob.data.materials.append(m); ob.name = name; return ob
 # ---------- figure materials (motion import) ----------
 CROWD = mat('crowd', (1.0, 1.0, 1.0), rough=0.45, attr=True); ACT = mat('actor', (1.0, 1.0, 1.0), rough=0.45, attr=True)
-HERO = mat('hero', (0.92, 0.92, 0.95), emit=0.35, rough=0.4); BAND = mat('band', (1.0, 0.05, 0.05), rough=0.85)
+HERO = mat('hero', (1.0, 1.0, 1.0), emit=1.1, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
 MATS = {0: CROWD, 1: ACT, 2: HERO, 3: BAND}
 # ---------- outdoor set (three.js x,y,z -> blender x,-z,y): slab top z=0, x in [-72,0], y in [0,32], edge at x=0 ----------
 CONC = mat('slab_top', (0.11, 0.115, 0.13), rough=0.9, fid=0); FACE = mat('slab_face', (0.07, 0.075, 0.09), rough=0.95, fid=0)
@@ -72,12 +72,22 @@ for loc, e in (((-20, -25, 30), 5000), ((10, 30, 25), 4000)):
     o.rotation_euler = (Vector((-15, 10, 0)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
 for i, x in enumerate((-30, -10)):  # red gate glow
     L = bpy.data.lights.new('gg', 'POINT'); L.energy = 1500; L.color = (1, 0.15, 0.2); o = bpy.data.objects.new('gg', L); o.location = (-58.5, 2 + i * 6, 1.6); C.collection.objects.link(o)
+L = bpy.data.lights.new('void', 'AREA'); L.energy = 60000; L.size = 60; L.color = (0.75, 0.78, 0.95)  # v5: lights the cliff face + the fallers in the void
+o = bpy.data.objects.new('void', L); o.location = (45, 16, -25); o.rotation_euler = (Vector((0, 16, -25)) - o.location).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
+def glow(png, thr=225, amt=0.9):  # v5: soft bloom on white heroes / freed people (hero + freed glow like the ref's high wide)
+    from PIL import Image, ImageFilter
+    im = Image.open(png).convert('RGB'); a = np.asarray(im).astype(np.float32); m = (a.min(2) > thr).astype(np.uint8) * 255
+    w, h = im.size; g = Image.fromarray(m).resize((w // 4, h // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)).resize((w, h), Image.BILINEAR)
+    a = np.clip(a + amt * np.asarray(g, np.float32)[..., None] * (np.array([235, 240, 255]) / 255.0), 0, 255).astype(np.uint8); Image.fromarray(a).save(png)
 HALL_ROOT, HALL_ARM = hall_set.build(-600.0)
 ARMZ = [0.0]
 def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the hall) drives our clamp arm; drop it (hall look has its own)
     sc = np.linalg.norm(d[:, 2:5], axis=1); mb = (d[:, 0] == 2) & (sc > 0.5)
     if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
-    return d[~mb]
+    d = d[~mb].copy(); cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
+    d[fr, 1] = 2  # freed crowd members glow white like the hero (high wide)
+    lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.4 + 0.06  # v5: lighter crowd so fallers read against the slab face
+    return d
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
 cam = bpy.data.objects.new('cam', cd); C.collection.objects.link(cam); S.camera = cam
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '32'
@@ -89,4 +99,4 @@ for f in range(F0, F1 + 1):
     im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
     png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'
     subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '420', '--haze', '40,43,52,0.6']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
-    os.remove(exr); os.remove(png)
+    glow(os.path.join(OUT, 'f%05d.png' % f)); os.remove(exr); os.remove(png)

@@ -1,0 +1,60 @@
+2026-12-20 18:08:45.773 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:304 - Loading DAC VAE model from: /home/runner/gpuwork/foley_ckpt/vae_128d_48k.pth
+2026-12-20 18:08:53.695 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:309 - DAC VAE model loaded successfully
+2026-12-20 18:08:53.695 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:312 - Loading SigLIP2 visual encoder...
+2026-12-20 18:08:58.120 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:319 - SigLIP2 model and preprocessing pipeline loaded successfully
+2026-12-20 18:08:58.120 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:322 - Loading CLAP text encoder...
+2026-12-20 18:09:01.334 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:325 - CLAP tokenizer and model loaded successfully
+2026-12-20 18:09:01.334 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:329 - Loading Synchformer model from: /home/runner/gpuwork/foley_ckpt/synchformer_state_dict.pth
+2026-12-20 18:09:06.898 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:343 - Synchformer model and preprocessing pipeline loaded successfully
+2026-12-20 18:09:06.899 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:345 - Creating model dictionary with attribute access...
+2026-12-20 18:09:06.899 +00:00 | INFO     | hunyuanvideo_foley.utils.model_utils:load_model:358 - All models loaded successfully!
+2026-12-20 18:09:06.899 +00:00 | INFO     | __main__:process_single_video:227 - Processing single video: /home/runner/gpuwork/in.mp4
+2026-12-20 18:09:06.899 +00:00 | INFO     | __main__:process_single_video:228 - Text prompt: crowd footsteps and murmur, wind on a cliff
+Traceback (most recent call last):
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 304, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 286, in main
+    process_single_video(
+    ~~~~~~~~~~~~~~~~~~~~^
+        args.single_video, args.single_prompt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model_dict, cfg, args.output_dir, args
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 240, in process_single_video
+    audio, sample_rate = infer(
+                         ~~~~~^
+        video_path, prompt, model_dict, cfg,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        neg_prompt=args.neg_prompt
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/infer.py", line 20, in infer
+    visual_feats, text_feats, audio_len_in_s = feature_process(
+                                               ~~~~~~~~~~~~~~~^
+        video_path,
+        ^^^^^^^^^^^
+    ...<3 lines>...
+        neg_prompt=neg_prompt
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/hunyuanvideo_foley/utils/feature_utils.py", line 138, in feature_process
+    visual_feats, audio_len_in_s = encode_video_features(video_path, model_dict)
+                                   ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 157, in inference_mode
+    return func(*args, **kwargs)
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/hunyuanvideo_foley/utils/feature_utils.py", line 122, in encode_video_features
+    visual_features['syncformer_feat'] = encode_video_with_sync(sync_frames, model_dict)
+                                         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 157, in inference_mode
+    return func(*args, **kwargs)
+  File "/home/runner/gpuwork/HunyuanVideo-Foley/hunyuanvideo_foley/utils/feature_utils.py", line 93, in encode_video_with_sync
+    x = torch.stack(segments, dim=1).cuda()  # (B, num_segments, segment_size, 3, 224, 224)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/torch/cuda/__init__.py", line 613, in _lazy_init
+    raise AssertionError("Torch not compiled with CUDA enabled")
+AssertionError: Torch not compiled with CUDA enabled

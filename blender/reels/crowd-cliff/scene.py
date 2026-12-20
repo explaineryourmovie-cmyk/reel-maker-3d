@@ -8,6 +8,7 @@ KIT = os.environ.get('KIT', os.path.join(HERE, '../../../agents/tools/blender'))
 import bpy, numpy as np
 from mathutils import Vector
 import bl_import
+sys.path.insert(0, HERE); import hall_set
 arg = lambda k, d=None, n=1: (a[a.index(k) + 1:a.index(k) + 1 + n] if n > 1 else a[a.index(k) + 1]) if k in a else d
 MOT = arg('--motion'); F0, F1 = [int(x) for x in arg('--frames', ['0', '0'], 2)]; SPP = int(arg('--spp', '16')); OUT = arg('--out', '/tmp/out'); RS = int(arg('--rs', '2'))
 os.makedirs(OUT, exist_ok=True)
@@ -66,19 +67,26 @@ ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = 
 nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0; S.world = W
 sun = bpy.data.lights.new('moon', 'SUN'); sun.energy = 3.2; sun.color = (0.75, 0.8, 1.0); sun.angle = math.radians(3)
 so = bpy.data.objects.new('moon', sun); so.rotation_euler = (math.radians(50), 0, math.radians(-60)); C.collection.objects.link(so)
-for loc, e in (((-20, -25, 18), 9000), ((10, 30, 25), 4000)):
+for loc, e in (((-20, -25, 30), 5000), ((10, 30, 25), 4000)):
     L = bpy.data.lights.new('fill', 'AREA'); L.energy = e; L.size = 30; L.color = (0.6, 0.65, 0.9); o = bpy.data.objects.new('fill', L); o.location = loc
     o.rotation_euler = (Vector((-15, 10, 0)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
 for i, x in enumerate((-30, -10)):  # red gate glow
     L = bpy.data.lights.new('gg', 'POINT'); L.energy = 1500; L.color = (1, 0.15, 0.2); o = bpy.data.objects.new('gg', L); o.location = (-58.5, 2 + i * 6, 1.6); C.collection.objects.link(o)
+HALL_ROOT, HALL_ARM = hall_set.build(-600.0)
+ARMZ = [0.0]
+def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the hall) drives our clamp arm; drop it (hall look has its own)
+    sc = np.linalg.norm(d[:, 2:5], axis=1); mb = (d[:, 0] == 2) & (sc > 0.5)
+    if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
+    return d[~mb]
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
 cam = bpy.data.objects.new('cam', cd); C.collection.objects.link(cam); S.camera = cam
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '32'
 objs = None
 for f in range(F0, F1 + 1):
-    nm = os.path.join(MOT, 'f%05d' % f); objs, meta = bl_import.load(nm + '.bin', nm + '.json', MATS, cam, objs, thick=1.4)
+    nm = os.path.join(MOT, 'f%05d' % f); objs, meta = bl_import.load(nm + '.bin', nm + '.json', MATS, cam, objs, thick=1.4, pre=pre); HALL_ARM.location.z = ARMZ[0]
+    hall = meta.get('shot') == 1
     exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)
     im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
     png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'
-    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '25', '--fid', '--ink', '3' if RS == 1 else '5', '--hz', '420', '--haze', '40,43,52,0.6', '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
+    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '420', '--haze', '40,43,52,0.6']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
     os.remove(exr); os.remove(png)

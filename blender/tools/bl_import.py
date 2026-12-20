@@ -44,8 +44,9 @@ def _build(name, rows, mat, old=None, thick=1.0):
     me.materials.append(mat)
     if old is not None: old.data, dead = me, old.data; bpy.data.meshes.remove(dead); return old
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); return ob
-def load(bin_path, json_path, mats, cam=None, objs=None, aspect=9 / 16, thick=1.0):
+def load(bin_path, json_path, mats, cam=None, objs=None, aspect=9 / 16, thick=1.0, pre=None):
     d = np.fromfile(bin_path, np.float32).reshape(-1, 22); meta = json.load(open(json_path)); objs = objs or {}
+    if pre is not None: d = pre(d, meta)
     for cat, nm in ((0, 'crowd'), (1, 'actors'), (2, 'hero'), (3, 'bands')):
         objs[cat] = _build(nm, d[d[:, 1] == cat], mats[cat], objs.get(cat), thick)
     if cam is not None:

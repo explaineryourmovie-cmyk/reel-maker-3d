@@ -17,7 +17,10 @@ while True:
     fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_AREA); hsv = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV)
     v, s = hsv[..., 2], hsv[..., 1]
     hero = ((v > 200) & (s < 45)).astype(np.uint8); hero[int(H * mk[0]):int(H * mk[1])] = 0
+    red = ((hsv[..., 0] < 8) | (hsv[..., 0] > 170)) & (s > 120) & (v > 90)  # blindfold bands split the white body: bridge them
     hero = cv2.morphologyEx(hero, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    near = cv2.dilate(hero, np.ones((9, 9), np.uint8)) > 0; hero = (hero | (red & near)).astype(np.uint8)
+    hero = cv2.morphologyEx(hero, cv2.MORPH_CLOSE, np.ones((9, 3), np.uint8))
     n, lab, st, cen = cv2.connectedComponentsWithStats(hero)
     best = None
     for k in range(1, n):

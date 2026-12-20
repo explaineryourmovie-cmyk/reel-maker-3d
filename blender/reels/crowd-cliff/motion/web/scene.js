@@ -292,7 +292,7 @@ function updateCrowd(t) {
       const kn = legIK(hy, fu, fy); const hp = Wd(0, hy, hw, P[3]), kneeP = Wd(kn[0], kn[1], hw, P[4]), ft = Wd(fu, fy, hw, P[5]);
       segI(hp, kneeP, 0.046 * s); segI(kneeP, ft, 0.046 * s); jI(kneeP, 0.046 * s); jI(ft, 0.056 * s, 0.75);
       const sy = hy + 0.5 * Math.cos(lean), su = 0.5 * Math.sin(lean), sw = 0.15 * sd;
-      let a1 = 1.4 + 0.05 * Math.sin(dist * 3 + k * 2), a2 = a1 + 0.08;
+      const swg = Math.sin(dist / (4 * SL) * 2 * Math.PI + k * Math.PI); let a1 = 0.12 + 0.32 * swg, a2 = a1 + 0.12 + 0.1 * Math.max(0, swg);
       if (q.fall >= 0) { a1 = 2.5 + 0.7 * Math.sin(q.fall * 9 + k * 2); a2 = a1 + 0.5; }
       if (freeK > 0) { a1 = lerp(a1, 0.15, freeK); a2 = lerp(a2, 0.1, freeK); }
       const sh = Wd(su, sy, sw, P[6]); const el = Wd(su + 0.3 * Math.sin(a1), sy - 0.3 * Math.cos(a1), sw * 0.9, P[7]); const ha = Wd(su + 0.3 * Math.sin(a1) + 0.31 * Math.sin(a2), sy - 0.3 * Math.cos(a1) - 0.31 * Math.cos(a2), sw * 0.75, P[8]);
@@ -332,8 +332,8 @@ function walkP(x, z, yaw, dist, blind = true, o = {}) {
   const hy = 0.87 + 0.02 * Math.cos(dist / (4 * SL) * 4 * PI);
   const feet = [0, 1].map(k => { const [fu, fl] = footAt(dist, k); return [fu, fl - hy, k ? -0.1 : 0.1]; });
   const sw = Math.sin(dist / (4 * SL) * 2 * PI);
-  const hands = blind ? BLINDH(dist) : [[0.02 - 0.16 * sw, 0.02, 0.2], [0.02 + 0.16 * sw, 0.02, -0.2]];
-  return Object.assign({pos: V3(x, hy, z), yaw, lean: blind ? 0.08 : 0.04, tilt: blind ? -0.05 : 0, hands, feet, elbowHint: blind ? ELB_F : undefined}, o);
+  const hands = blind && !o.armsDown ? BLINDH(dist) : [[0.02 - 0.16 * sw, 0.02, 0.2], [0.02 + 0.16 * sw, 0.02, -0.2]];
+  const r = Object.assign({pos: V3(x, hy, z), yaw, lean: blind ? 0.08 : 0.04, tilt: blind ? -0.05 : 0, hands, feet, elbowHint: blind && !o.armsDown ? ELB_F : undefined}, o); delete r.armsDown; return r;
 }
 const standP = (x, z, yaw, blind = false, o = {}) => P0(x, 0.9, z, yaw, Object.assign(blind ? {hands: BLINDH(0), elbowHint: ELB_F, lean: 0.06} : {}, o));
 const toL = (p, W) => { const f = V3(Math.cos(p.yaw), 0, Math.sin(p.yaw)), w = V3(-Math.sin(p.yaw), 0, Math.cos(p.yaw)); const d = W.clone().sub(p.pos); return [d.dot(f), d.y, d.dot(w)]; };
@@ -513,8 +513,8 @@ const TB = k => 0.6 - 1.18 * (k - 1);  // band-on time of person k ahead of the 
 function hallPerson(i, t) { // i<9: ahead (banded), else behind (no band yet)
   if (i < 9) { const k = i + 1, tb = TB(k); const x = VW * Math.max(0, t - tb - 0.25);
     if (x > DOORX + 0.9) return null;
-    if (t < tb + 0.25) return {p: standP(0, HZ, 0, t > tb, {tilt: 0.05}), band: t > tb - 0.05};
-    return {p: mixP(standP(0, HZ, 0, true), walkP(x, HZ, 0, x + 0.2 * k, true), seg(t, tb + 0.25, tb + 0.55)), band: true}; }
+    if (t < tb + 0.25) return {p: standP(0, HZ, 0, false, {tilt: 0.05, lean: t > tb ? 0.06 : 0}), band: t > tb - 0.05};
+    return {p: mixP(standP(0, HZ, 0, false, {lean: 0.06, tilt: -0.05}), walkP(x, HZ, 0, x + 0.2 * k, true, {armsDown: true}), seg(t, tb + 0.25, tb + 0.55)), band: true}; }
   const j = i - 8; const k = seg(t, 1.65 + 0.06 * j, 2.45 + 0.06 * j); const x = -1.3 - 1.0 * j + 1.3 * k;
   const st = standP(x, HZ, 0, false, {tilt: 0.12 + 0.03 * Math.sin(t * 1.7 + j)}); const w = walkP(x, HZ, 0, x + 3, false); return {p: mixP(st, w, Math.min(1, Math.sin(PI * k) * 1.6)), band: false};
 }
@@ -542,8 +542,7 @@ function cam(pos, look, fov) { return {pos, look, fov}; }
 function mixC(a, b, k) { return {pos: a.pos.clone().lerp(b.pos, k), look: a.look.clone().lerp(b.look, k), fov: lerp(a.fov, b.fov, k)}; }
 function camAt(t) {
   const s = shotOf(t);
-  if (s === 1) { const a = cam(V3(-9.0, 1.3, HZ + 6.6), V3(2.6, 1.55, HZ - 1.2), 50), a2 = cam(V3(-8.6, 1.3, HZ + 6.2), V3(2.6, 1.55, HZ - 1.2), 50), b = cam(V3(-5.2, 1.3, HZ + 6.6), V3(4.2, 1.45, HZ - 1.2), 50);
-    return mixC(mixC(a, a2, seg(t, 0, 3.6)), b, seg(t, 3.7, 5.5)); }
+  if (s === 1) { return cam(V3(-1.0, 2.7, HZ + 8.4), V3(-1.0, 1.75, HZ), 55); }  // side view across the lanes like his (framing lock tracks the hero)
   if (s === 2) { const hx = -XL + 0.2 + VW * (t - 5.57);
     const a = cam(V3(hx + 1.7, 2.8, 19), V3(hx + 1.7, 1.6, -3), 38);
     const b = cam(V3(-XL + 5.5, 4.0, 18.0), V3(-XL + 8.5, 0.9, -3), 38);
@@ -551,16 +550,42 @@ function camAt(t) {
     const k1 = seg(t, 7.4, 8.4), k2 = seg(t, 8.3, 10.1);
     return mixC(mixC(a, b, k1), c, k2); }
   if (s === 3) { const d = t - 10.43; return cam(V3(3.0 + 0.25 * d, 4.5, 44), V3(-3.0 + 0.25 * d, -3.0, -4), 38); }
-  if (s === 4) { const d = t - 12.87; return cam(V3(0.6 + 0.3 * d, 3.1, 15.0), V3(-3.6 + 0.3 * d, 1.25, -2), 35); }
-  if (s === 5) { const d = t - 15.33; return cam(V3(1.8 + 0.15 * d, 3.9, 20.0), V3(-3.0 + 0.15 * d, 1.2, -2), 35); }
+  if (s === 4) { const d = t - 12.87; return cam(V3(0.6 + 0.3 * d, 1.85, 15.0), V3(-3.6 + 0.3 * d, 1.45, -2), 35); }
+  if (s === 5) { const d = t - 15.33; return cam(V3(1.8 + 0.15 * d, 2.1, 20.0), V3(-3.0 + 0.15 * d, 1.35, -2), 35); }
   if (s === 6) { const hx = Math.min(-0.36, -1.55 + VW * (t - 18.67));
-    const a = cam(V3(hx + 1.6, 1.9, 6.4), V3(hx + 0.1, 0.55, -1), 35), b = cam(V3(1.3, 2.4, 10.5), V3(-1.3, 0.85, -1.5), 35);
+    const a = cam(V3(hx + 1.6, 1.6, 6.4), V3(hx + 0.1, 0.95, -1), 35), b = cam(V3(1.3, 1.8, 10.5), V3(-1.3, 1.0, -1.5), 35);
     return mixC(a, b, seg(t, 20.2, 21.2)); }
   // S7: medium side view, slow drift with the action, then pull back + crane to the high wide (looking back along the slab)
   const xc = lerp(lerp(-1.7, -2.05, seg(t, 23, 27.5)), -2.5, seg(t, 29, 34.5));
-  const a = cam(V3(xc + 2.8, 2.6, 10.6), V3(xc, 0.9, -1.2), 35);
+  const a = cam(V3(xc + 2.8, 1.85, 10.6), V3(xc, 1.1, -1.2), 35);
   const b = cam(V3(3.0, 23, 8.5), V3(-26, -2, -14), 44), b2 = cam(V3(2.4, 24.5, 8.0), V3(-27, -2, -14.5), 44);
   return mixC(a, mixC(b, b2, seg(t, 37.6, 42.1)), seg(t, 35.6, 37.7));
+}
+const REFPLAN = [{"a": 0, "b": 5.57, "k": [[-0.07, 0.158, 0.573, 0.161], [0.43, 0.179, 0.573, 0.164], [0.93, 0.264, 0.575, 0.167], [1.43, 0.364, 0.575, 0.169], [1.93, 0.384, 0.565, 0.203], [2.43, 0.479, 0.574, 0.223], [2.93, 0.558, 0.587, 0.216], [3.43, 0.621, 0.596, 0.192], [3.93, 0.676, 0.579, 0.164], [4.43, 0.708, 0.579, 0.152], [4.93, 0.802, 0.581, 0.132]]}, {"a": 5.57, "b": 10.43, "k": [[5.5, 0.203, 0.525, 0.1], [6.0, 0.217, 0.542, 0.138], [6.5, 0.28, 0.545, 0.137], [7.0, 0.319, 0.545, 0.133], [7.5, 0.356, 0.544, 0.13], [8.0, 0.296, 0.545, 0.109], [8.5, 0.229, 0.552, 0.07], [9.0, 0.081, 0.627, 0.053], [10.0, 0.026, 0.381, 0.062]]}, {"a": 10.43, "b": 12.87, "k": [[10.36, 0.039, 0.382, 0.062], [10.86, 0.052, 0.381, 0.065], [11.36, 0.065, 0.38, 0.067], [11.86, 0.082, 0.38, 0.071], [12.36, 0.107, 0.38, 0.072]]}, {"a": 12.87, "b": 15.33, "k": [[12.8, 0.443, 0.552, 0.172], [13.3, 0.418, 0.552, 0.172], [13.8, 0.401, 0.548, 0.164], [14.3, 0.383, 0.548, 0.167], [14.8, 0.368, 0.545, 0.166]]}, {"a": 15.33, "b": 18.67, "k": [[15.26, 0.358, 0.525, 0.143], [15.76, 0.411, 0.527, 0.147], [16.26, 0.451, 0.526, 0.15], [16.76, 0.508, 0.525, 0.155], [17.26, 0.538, 0.526, 0.158], [17.76, 0.582, 0.528, 0.156], [18.26, 0.591, 0.526, 0.159]]}, {"a": 18.67, "b": 22.63, "k": [[18.6, 0.428, 0.489, 0.297], [19.1, 0.452, 0.456, 0.357], [19.6, 0.472, 0.469, 0.328], [20.1, 0.659, 0.477, 0.332], [20.6, 0.517, 0.53, 0.272], [21.1, 0.496, 0.54, 0.263], [21.6, 0.515, 0.545, 0.252], [22.1, 0.523, 0.538, 0.211]]}, {"a": 22.63, "b": 42.13, "k": [[23.06, 0.607, 0.528, 0.191], [24.56, 0.611, 0.526, 0.203], [25.06, 0.632, 0.512, 0.207], [26.06, 0.569, 0.527, 0.17], [26.56, 0.61, 0.537, 0.192], [27.06, 0.659, 0.536, 0.213], [27.56, 0.656, 0.538, 0.211], [28.06, 0.515, 0.61, 0.055], [28.56, 0.461, 0.508, 0.175], [31.06, 0.589, 0.541, 0.227], [31.56, 0.717, 0.555, 0.233], [32.06, 0.722, 0.552, 0.24], [32.56, 0.689, 0.542, 0.22], [33.06, 0.538, 0.531, 0.206], [33.56, 0.528, 0.531, 0.203], [34.06, 0.328, 0.521, 0.192], [34.56, 0.547, 0.528, 0.191], [35.06, 0.567, 0.524, 0.155], [35.56, 0.238, 0.502, 0.135], [36.06, 0.343, 0.504, 0.117], [36.56, 0.451, 0.607, 0.122], [37.06, 0.272, 0.652, 0.064], [37.56, 0.324, 0.715, 0.056], [38.06, 0.331, 0.715, 0.055], [38.56, 0.331, 0.716, 0.052]]}, {"a": 42.13, "b": 42.7, "k": []}];
+
+// ===== framing lock to the ref (measured: stick_track + ref_camplan): hero size + screen position per 0.5 s, 3-key median smoothed =====
+for (const sh of REFPLAN) { const k = sh.k; sh.k = k.map((r, i) => { const w = k.slice(Math.max(0, i - 1), i + 2); const med = j => w.map(q => q[j]).sort((a, b) => a - b)[w.length >> 1]; return [r[0], med(1), med(2), med(3)]; }); }
+function refFrame(t) { const sh = REFPLAN.find(s => t >= s.a && t < s.b); if (!sh || !sh.k.length) return null; const k = sh.k;
+  if (t <= k[0][0]) return t > k[0][0] - 1.0 ? k[0] : null; if (t >= k[k.length - 1][0]) return t < k[k.length - 1][0] + 1.0 ? k[k.length - 1] : null;
+  for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0] && t <= k[i + 1][0]) { const g = k[i + 1][0] - k[i][0]; if (g > 1.6) return null; const u = (t - k[i][0]) / g; return k[i].map((v, j) => lerp(v, k[i + 1][j], u)); }
+  return null; }
+const FRAME_LOCK = 1.0, H_MAX = 0.42;
+function lockFraming(c, t) {
+  const r = refFrame(t); if (!r || !hero.g.visible) return c;
+  const top = hero.headPos.clone().add(V3(0, hero.hr, 0)), feet = hero.pelvis.clone().add(V3(0, -0.92, 0));
+  for (let it = 0; it < 3; it++) {
+    camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+    const a = top.clone().project(camera), b = feet.clone().project(camera);
+    const hNow = Math.abs(a.y - b.y) / 2, xNow = ((a.x + b.x) / 2 + 1) / 2, yNow = (1 - (a.y + b.y) / 2) / 2;
+    const fwd = c.look.clone().sub(c.pos).normalize(); const right = fwd.clone().cross(V3(0, 1, 0)).normalize(); const up = right.clone().cross(fwd);
+    const mid = top.clone().lerp(feet, 0.5); const d = mid.clone().sub(c.pos).dot(fwd);
+    const hT = Math.min(r[3], H_MAX); const d2 = d * lerp(1, hNow / hT, FRAME_LOCK);
+    const fh = 2 * d2 * Math.tan(c.fov * Math.PI / 360), fw = fh * camera.aspect;
+    const sh = right.clone().multiplyScalar((xNow - r[1]) * fw * FRAME_LOCK).add(up.clone().multiplyScalar(-(yNow - r[2]) * fh * FRAME_LOCK));
+    const mv = fwd.clone().multiplyScalar(d - d2).add(sh);
+    c = {pos: c.pos.clone().add(mv), look: c.look.clone().add(mv), fov: c.fov};
+  }
+  return c;
 }
 // ================= post + render =================
 const PostShader = {
@@ -580,11 +605,13 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.45, 0.5, 0.
 const post = new ShaderPass(PostShader); composer.addPass(post); composer.addPass(new OutputPass());
 function renderAt(t) {
   SHOT = shotOf(t);
-  const c = camAt(t); camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camPosNow.copy(c.pos);
+  let c = camAt(t); camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camPosNow.copy(c.pos);
   const hall = SHOT === 1; OUT.visible = !hall; HALL.visible = hall;
   scene.fog.density = hall ? 0.035 : 0.0105; scene.fog.color.set(hall ? 0x0a0b10 : 0x2b303c); scene.background = hall ? new THREE.Color(0x07080b) : null;
   hemi.intensity = hall ? 0.25 : 0.75; key.intensity = hall ? 0.35 : 1.55; rim.intensity = hall ? 0.5 : 1.1;
-  updateFactory(t); updateChars(t); updateCrowd(t);
+  updateFactory(t); updateChars(t);
+  c = lockFraming(c, t); camera.position.copy(c.pos); camera.lookAt(c.look); camera.fov = c.fov; camera.updateProjectionMatrix(); camPosNow.copy(c.pos);
+  updateCrowd(t);
   const tgt = hero.pelvis; key.position.set(tgt.x - 8, tgt.y + 14, tgt.z + 16); key.target.position.copy(tgt);
   if (SHOT === 3 || SHOT === 2 && t > 8.3 || t > 35.6) { key.shadow.camera.left = key.shadow.camera.bottom = -30; key.shadow.camera.right = key.shadow.camera.top = 30; } else { key.shadow.camera.left = key.shadow.camera.bottom = -9; key.shadow.camera.right = key.shadow.camera.top = 9; }
   key.shadow.camera.updateProjectionMatrix();

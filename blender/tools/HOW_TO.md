@@ -36,6 +36,7 @@ Each workflow is triggered by pushing its request file (or Actions -> Run once m
   Needs libegl1 libgl1 for renders. On GitHub: lines in `blender-skills/run.txt` -> "Blender skills" -> `blender-skills/out/`.
   Skill docs (how to approach each task): `blender-skills/skills/<name>/SKILL.md`; read the matching one before bpy work.
 - SFX FROM VIDEO, HunyuanVideo-Foley XL (Tencent community licence: commercial OK under 100M users, not EU/UK/KR): GPU only
+  Rehearsed end to end 2026-12-20 (CPU 4 steps, 4 s clip, wav + merged mp4 OK). Phone steps: /mnt/project-files/tool-tests/FOLEY_COLAB.md.
   -> one Colab cell `gpu/foley_colab.sh` (header has the cell). Rehearse any Colab script first on a CPU runner: edit
   `gpu/rehearse.env` -> "Blender GPU rehearsal" (py3.13 + newest torch like Colab). Hand out COMMIT-SHA raw URLs only.
 - RULED OUT: GVHMR (licence bans commercial entertainment animation), UniRig (needs flash_attn = no T4 support; use

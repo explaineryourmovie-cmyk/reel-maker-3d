@@ -77,7 +77,7 @@ jobs:
     with:
       reel: '${{ inputs.reel }}'
       frames: '${{ needs.analyze.outputs.frames }}'
-      chunks: "${{ inputs.seconds != '0' && '4' || inputs.chunks }}"
+      chunks: '${{ inputs.chunks }}'
       heavy: '0'
       heavy_w: '1'
       spp: '${{ inputs.spp }}'

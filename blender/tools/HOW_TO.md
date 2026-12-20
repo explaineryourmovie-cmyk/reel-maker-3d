@@ -32,4 +32,4 @@ template scene if the reel has none -> bl_gate (only if scene.py supports --dump
 - Scene keying: analysis_js.py writes <reel>/motion/web/analysis.js (window.ANALYSIS: cuts, refplan = ref hero framing per
   0.5 s, beats/hits on the ref timeline, trim). The template scene.js uses refplan for its framing lock and beats for the end
   removals; ref cuts replace the template's shot times only when the counts match (shots are coded per index).
-- Test only the opening: input seconds (default 5) renders the first N s on 4 jobs; seconds 0 = whole reel.
+- Test only the opening: input seconds (default 5) renders the first N s (still split over all jobs: 5 s ≈ 20 min); seconds 0 = whole reel.

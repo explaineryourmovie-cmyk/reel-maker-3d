@@ -1,0 +1,45 @@
+ window | hero h ours/ref | contrast ours/ref | clutter ours/ref | verdict
+   0.0s | 0.12/0.07 | 169/198 | 0.051/0.048 | FAIL low contrast
+   1.0s | 0.17/0.08 | 177/194 | 0.051/0.049 | FAIL low contrast
+   2.0s | 0.14/0.10 | 125/193 | 0.055/0.052 | FAIL low contrast
+   3.0s | 0.16/0.11 | 165/191 | 0.053/0.056 | FAIL low contrast
+   4.0s | 0.09/0.07 | 138/165 | 0.040/0.048 | FAIL low contrast
+   5.0s | -/0.06 | -/160 | -/0.046 | FAIL hero lost
+   6.0s | -/0.06 | -/161 | -/0.047 | FAIL hero lost
+   7.0s | -/0.06 | -/171 | -/0.050 | FAIL hero lost
+   8.0s | -/0.05 | -/183 | -/0.028 | FAIL hero lost
+   9.0s | -/- | -/- | -/0.023 | ok
+  10.0s | -/- | -/- | -/0.027 | ok
+  11.0s | -/0.05 | -/164 | -/0.021 | FAIL hero lost
+  12.0s | -/0.06 | -/162 | -/0.022 | FAIL hero lost
+  13.0s | -/0.08 | -/189 | -/0.059 | FAIL hero lost
+  14.0s | -/0.08 | -/187 | -/0.056 | FAIL hero lost
+  15.0s | -/0.07 | -/181 | -/0.051 | FAIL hero lost
+  16.0s | -/0.07 | -/180 | -/0.051 | FAIL hero lost
+  17.0s | -/0.07 | -/178 | -/0.052 | FAIL hero lost
+  18.0s | -/0.08 | -/182 | -/0.050 | FAIL hero lost
+  19.0s | -/0.17 | -/187 | -/0.052 | FAIL hero lost
+  20.0s | -/0.16 | -/165 | -/0.048 | FAIL hero lost
+  21.0s | -/0.11 | -/162 | -/0.047 | FAIL hero lost
+  22.0s | -/0.08 | -/145 | -/0.049 | FAIL hero lost
+  23.0s | -/0.05 | -/156 | -/0.053 | FAIL hero lost
+  24.0s | -/0.06 | -/155 | -/0.055 | FAIL hero lost
+  25.0s | -/0.10 | -/156 | -/0.052 | FAIL hero lost
+  26.0s | -/0.07 | -/147 | -/0.054 | FAIL hero lost
+  27.0s | -/0.06 | -/154 | -/0.054 | FAIL hero lost
+  28.0s | -/0.10 | -/168 | -/0.057 | FAIL hero lost
+  29.0s | -/0.09 | -/170 | -/0.057 | FAIL hero lost
+  30.0s | -/0.10 | -/179 | -/0.058 | FAIL hero lost
+  31.0s | -/0.10 | -/180 | -/0.059 | FAIL hero lost
+  32.0s | -/0.10 | -/182 | -/0.059 | FAIL hero lost
+  33.0s | -/0.09 | -/162 | -/0.055 | FAIL hero lost
+  34.0s | -/0.09 | -/160 | -/0.054 | FAIL hero lost
+  35.0s | -/0.07 | -/153 | -/0.050 | FAIL hero lost
+  36.0s | -/0.07 | -/151 | -/0.042 | FAIL hero lost
+  37.0s | -/0.07 | -/161 | -/0.051 | FAIL hero lost
+  38.0s | -/- | -/- | -/0.068 | ok
+  39.0s | -/- | -/- | -/0.076 | ok
+  40.0s | -/- | -/- | -/0.088 | ok
+  41.0s | -/- | -/- | -/0.089 | ok
+  42.0s | -/- | -/- | -/0.002 | ok
+FAIL (36 windows)

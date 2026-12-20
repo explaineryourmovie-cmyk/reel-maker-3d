@@ -34,8 +34,8 @@ def box(c, s, m, rot=(0, 0, 0), name='box'):
     bpy.ops.mesh.primitive_cube_add(size=1, location=c, rotation=rot); ob = C.object; ob.scale = s; ob.data.materials.append(m); ob.name = name; return ob
 # ---------- figure materials (motion import) ----------
 CROWD = mat('crowd', (1.0, 1.0, 1.0), rough=0.45, attr=True); ACT = mat('actor', (1.0, 1.0, 1.0), rough=0.45, attr=True)
-HERO = mat('hero', (1.0, 1.0, 1.0), emit=1.1, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
-FREED = mat('freed', (1.0, 1.0, 1.0), emit=3.0, rough=0.4)  # v5b: crowd members freed on the beat (high wide)
+HERO = mat('hero', (1.0, 1.0, 1.0), emit=0.45, rough=0.4); BAND = mat('band', (1.0, 0.04, 0.04), emit=0.35, rough=0.85)  # v5: hero reads pure white, band stays red in the dark
+FREED = mat('freed', (1.0, 1.0, 1.0), emit=6.0, rough=0.4)  # v5b: crowd members freed on the beat (high wide)
 HALO = bpy.data.materials.new('halo'); HALO.use_nodes = True; _n = HALO.node_tree; _n.nodes.clear()  # soft glow ball around each freed person
 _o = _n.nodes.new('ShaderNodeOutputMaterial'); _e = _n.nodes.new('ShaderNodeEmission'); _e.inputs[0].default_value = (0.85, 0.9, 1.0, 1); _e.inputs[1].default_value = 2.5
 _t = _n.nodes.new('ShaderNodeBsdfTransparent'); _m = _n.nodes.new('ShaderNodeMixShader'); _lw = _n.nodes.new('ShaderNodeLayerWeight'); _lw.inputs[0].default_value = 0.5
@@ -65,7 +65,14 @@ def _city_windows(m):  # v5b: lit window grid on every tower (world-space, so an
     ramp = N('ShaderNodeMix'); ramp.data_type = 'RGBA'; nt.links.new(wn.outputs['Value'], ramp.inputs['Factor'])
     ramp.inputs['A'].default_value = (1.0, 0.72, 0.45, 1); ramp.inputs['B'].default_value = (0.75, 0.85, 1.0, 1)
     nt.links.new(ramp.outputs['Result'], bs.inputs['Emission Color']); nt.links.new(op('MULTIPLY', w, 0.6), bs.inputs['Emission Strength'])
-_city_windows(CITY); WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
+_city_windows(CITY)
+def _face_panels(m):  # v6: concrete panel seams + ledge bands on the cliff face (was one flat empty block)
+    nt = m.node_tree; bs = nt.nodes['Principled BSDF']; geo = nt.nodes.new('ShaderNodeNewGeometry')
+    bt = nt.nodes.new('ShaderNodeTexBrick'); bt.offset = 0.0; bt.inputs['Scale'].default_value = 1.0; bt.inputs['Mortar Size'].default_value = 0.06
+    bt.inputs['Brick Width'].default_value = 6.0; bt.inputs['Row Height'].default_value = 3.0; bt.inputs['Color1'].default_value = (0.034, 0.036, 0.045, 1); bt.inputs['Color2'].default_value = (0.026, 0.028, 0.036, 1)
+    bt.inputs['Mortar'].default_value = (0.012, 0.012, 0.016, 1); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(90), 0, math.radians(90))
+    nt.links.new(geo.outputs['Position'], mp.inputs[0]); nt.links.new(mp.outputs[0], bt.inputs['Vector']); nt.links.new(bt.outputs['Color'], bs.inputs['Base Color'])
+WIN = mat('win', (0.9, 0.75, 0.55), emit=2.0, fid=0)
 OUTD = []
 OUTD.append(box((-36, 16, -0.01), (72, 32, 0.02), CONC, name='slabtop'))
 OUTD.append(box((-36, 16, -120.02), (72, 31.98, 240), FACE, name='slab'))
@@ -104,21 +111,41 @@ L = bpy.data.lights.new('void', 'AREA'); L.energy = 45000; L.size = 60; L.color 
 o = bpy.data.objects.new('void', L); o.location = (45, 16, -25); o.rotation_euler = (Vector((0, 16, -25)) - o.location).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
 FIGS = bpy.data.collections.new('figs')  # v5e: void light only lights the figures (light linking), not the cliff face
 o.light_linking.receiver_collection = FIGS
-def glow(png, thr=225, amt=0.9):  # v5: soft bloom on white heroes / freed people (hero + freed glow like the ref's high wide)
+def glow(png, thr=240, amt=0.55):  # v5: soft bloom on white heroes / freed people (hero + freed glow like the ref's high wide)
     from PIL import Image, ImageFilter
     im = Image.open(png).convert('RGB'); a = np.asarray(im).astype(np.float32); m = (a.min(2) > thr).astype(np.uint8) * 255
-    w, h = im.size; g = Image.fromarray(m).resize((w // 4, h // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)).resize((w, h), Image.BILINEAR)
+    w, h = im.size; q = Image.fromarray(m).resize((w // 4, h // 4), Image.BILINEAR); g = Image.blend(q.filter(ImageFilter.GaussianBlur(3)), q.filter(ImageFilter.GaussianBlur(9)), 0.5).point(lambda v: min(255, v * 1.6)).resize((w, h), Image.BILINEAR)  # v6: tight + wide bloom
     a = np.clip(a + amt * np.asarray(g, np.float32)[..., None] * (np.array([235, 240, 255]) / 255.0), 0, 255).astype(np.uint8); Image.fromarray(a).save(png)
 HALL_ROOT, HALL_ARM = hall_set.build(-600.0)
-ARMZ = [0.0]
+ARMZ = [0.0]; HEAD = [None]
+HITS = [(23.29, 0.5), (25.10, 1.0), (26.94, 0.8), (27.54, 1.0), (29.98, 0.9), (33.65, 0.9), (34.85, 0.9)]  # ref fight/rip beats (SHOTMAP): time, strength
+def hitfx(png, t, meta):  # v6: punch impact = white burst at the contact + 1-frame flash + decaying camera shake + punch-in zoom
+    from PIL import Image, ImageDraw
+    hs = [(t - h, s) for h, s in HITS if 0 <= t - h < 0.32]
+    if not hs or HEAD[0] is None: return
+    dt, st = hs[0]; k = math.exp(-dt * 11) * st; im = Image.open(png).convert('RGB'); W, H = im.size
+    M = np.array(meta['cam']['m']).reshape(4, 4).T; p = np.linalg.inv(M) @ np.array([*(HEAD[0] - np.array([0, 0.35, 0])), 1.0])
+    th = math.tan(math.radians(meta['cam']['fov']) / 2); cx = (p[0] / -p[2] / (th * W / H) + 1) / 2 * W; cy = (1 - p[1] / -p[2] / th) / 2 * H
+    ov = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(ov); R = W * (0.05 + 0.16 * (1 - math.exp(-dt * 14))); rnd = random.Random(int(t * 1000))
+    for i in range(12):  # burst spikes
+        a = i / 12 * 2 * math.pi + rnd.uniform(-0.15, 0.15); r0 = R * 0.35; r1 = R * rnd.uniform(0.8, 1.25)
+        dr.line([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))], fill=255, width=max(2, int(W * 0.006)))
+    dr.ellipse([cx - R * 0.55, cy - R * 0.55, cx + R * 0.55, cy + R * 0.55], outline=255, width=max(2, int(W * 0.004)))
+    a = np.asarray(im, np.float32); o = np.asarray(ov, np.float32)[..., None] / 255 * min(1, 1.3 * k)
+    a = a * (1 - o) + np.array([255, 246, 225]) * o
+    if dt < 0.07: a = a + (255 - a) * 0.22 * st  # 1-2 frame white flash on the hit
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); z = 1.0 + 0.045 * k; sh = W * 0.014 * k
+    dx = sh * rnd.uniform(-1, 1); dy = sh * rnd.uniform(-1, 1); nw, nh = W / z, H / z; x0 = (W - nw) / 2 - dx; y0 = (H - nh) / 2 - dy
+    im = im.crop((int(max(0, x0)), int(max(0, y0)), int(min(W, x0 + nw)), int(min(H, y0 + nh)))).resize((W, H), Image.LANCZOS); im.save(png)
 def pre(d, meta):  # the engine's machine band (unit-scale band near x=0 in the hall) drives our clamp arm; drop it (hall look has its own)
     sc = np.linalg.norm(d[:, 2:5], axis=1); mb = (d[:, 0] == 2) & (sc > 0.5)
     if mb.any(): ARMZ[0] = float(d[mb][0][2 + 13]) - 1.9  # three y of the band -> blender z
+    hh = d[(d[:, 1] == 2) & (d[:, 0] == 1) & (np.linalg.norm(d[:, 2:5], axis=1) > 0.12)]; HEAD[0] = hh[0, 14:17].copy() if len(hh) else None
     d = d[~mb].copy(); cr = d[:, 1] == 0; fr = cr & (d[:, 18:21].mean(1) > 0.8)
     lo = cr & ~fr; d[lo, 18:21] = d[lo, 18:21] * 1.8 + 0.08  # v5: lighter crowd so fallers read against the slab face
     d[fr, 1] = 4  # freed crowd members glow white (high wide)
     hd = d[fr & (d[:, 0] == 1) & (np.linalg.norm(d[:, 2:5], axis=1) > 0.12)].copy()  # their heads -> halo balls
-    if len(hd):
+    if False and len(hd):  # v6: halo balls read as white balls (ink outlined); bloom in post does the glow
         hd[:, 1] = 5; hd[:, 2:5] *= 4.5; hd[:, 6:9] *= 4.5; hd[:, 10:13] *= 4.5; hd[:, 15] -= 0.6; d = np.concatenate([d, hd])
     return d
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 600
@@ -136,5 +163,5 @@ for f in range(F0, F1 + 1):
     exr = os.path.join(OUT, 'tmp_%05d.exr' % f); S.render.filepath = exr; bpy.ops.render.render(write_still=True)
     im = bpy.data.images['Render Result']; st = S.render.image_settings; st.media_type = 'IMAGE'; st.file_format = 'PNG'; st.color_depth = '8'
     png = exr.replace('.exr', '.png'); im.save_render(png, scene=S); st.media_type = 'MULTI_LAYER_IMAGE'; st.file_format = 'OPEN_EXR_MULTILAYER'; st.color_depth = '32'
-    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '420', '--haze', '40,43,52,0.6']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
+    subprocess.run([sys.executable, os.path.join(KIT, 'ink.py'), exr, png, os.path.join(OUT, 'f%05d.png' % f), '9' if hall else '25', '--fid', '--ink', '3' if RS == 1 else '5', '--inkz', '9', '--inkc', '22,24,32'] + (['--hz', '14', '--haze', '10,11,17,0.55'] if hall else ['--hz', '300', '--haze', '44,47,56,0.78']) + [ '--size', '%dx%d' % (540 * RS // 2 * 2 if RS == 1 else 1080, 960 if RS == 1 else 1920)], check=True)
     glow(os.path.join(OUT, 'f%05d.png' % f)); os.remove(exr); os.remove(png)

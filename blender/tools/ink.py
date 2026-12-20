@@ -18,12 +18,23 @@ for ax in (0, 1):
     e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
     na = z <= zb
     ink |= e & na; ink |= np.roll(e & ~na, -1, ax)
-m = Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(int(sys.argv[sys.argv.index('--ink') + 1]) if '--ink' in sys.argv else (3 if idx.shape[1] < 1000 else 7))).filter(ImageFilter.GaussianBlur(0.6 if idx.shape[1] < 1000 else 1.0))
+W0 = int(sys.argv[sys.argv.index('--ink') + 1]) if '--ink' in sys.argv else (3 if idx.shape[1] < 1000 else 7)
+BL = ImageFilter.GaussianBlur(0.6 if idx.shape[1] < 1000 else 1.0)
+if '--inkz' in sys.argv:  # outline width shrinks with distance (W0 at <= inkz metres, ~W0*inkz/z beyond): far crowds stay readable, not black blobs
+    ZR = float(sys.argv[sys.argv.index('--inkz') + 1]); wz = W0 * ZR / np.maximum(z, 1e-3); mm = np.zeros(idx.shape, np.uint8)
+    wo = np.clip(np.round((np.minimum(wz, W0) - 1) / 2) * 2 + 1, 1, W0 if W0 % 2 else W0 - 1)  # nearest odd width
+    for w in np.unique(wo[ink]).astype(int):
+        band = ink & (wo == w); b8 = Image.fromarray((band * 255).astype(np.uint8))
+        mm = np.maximum(mm, np.asarray(b8.filter(ImageFilter.MaxFilter(int(w))) if w > 1 else b8))
+    m = Image.fromarray(mm).filter(BL)
+else:
+    m = Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(W0)).filter(BL)
 ZS = float(sys.argv[sys.argv.index('--hz') + 1]) if '--hz' in sys.argv else 14.0
 zz = np.clip((z - Z0) / ZS, 0, 1)[..., None] ** 0.8
 a = np.asarray(m, np.float32)[..., None] / 255 * dark * (1 - 0.75 * zz)
 im = np.asarray(Image.open(png).convert('RGB'), np.float32)
-out = im * (1 - a) + np.array([3, 3, 5]) * a
+IC = [float(v) for v in sys.argv[sys.argv.index('--inkc') + 1].split(',')] if '--inkc' in sys.argv else [3, 3, 5]
+out = im * (1 - a) + np.array(IC) * a
 HC = [float(v) for v in sys.argv[sys.argv.index('--haze') + 1].split(',')] if '--haze' in sys.argv else [10, 11, 17, 0.55]
 out = out * (1 - zz * HC[3]) + np.array(HC[:3]) * zz * HC[3]
 out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))

@@ -42,6 +42,7 @@ sed -i 's/torchaudio.save(output_audio_path, audio, sample_rate)/__import__("sou
 OFF=--enable_offload; [ "$DEV" = cpu ] && OFF=""
 # CPU rehearsal only: the sync encoder hard-codes .cuda() + CUDA autocast (Colab GPU path stays untouched)
 [ "$DEV" = cpu ] && sed -i 's/torch.stack(segments, dim=1).cuda()/torch.stack(segments, dim=1).to(next(model_dict.syncformer_model.parameters()).device)/; s/torch.autocast(device_type="cuda", enabled=True, dtype=torch.half)/torch.autocast(device_type="cpu", enabled=True, dtype=torch.bfloat16)/' hunyuanvideo_foley/utils/feature_utils.py
+free -m | head -2 | tee -a "$LOG"; nproc | tee -a "$LOG"
 echo "== generating sound ($STEPS steps; T4 ~2-4 min per 5 s clip)"
 timeout 3600 python infer.py --model_path "$W/foley_ckpt" --model_size xl --single_video "$W/in.mp4" --single_prompt "$PROMPT" \
   --output_dir "$W/foley_out" --num_inference_steps "$STEPS" --device "$DEV" $OFF < /dev/null 2>&1 | tee -a "$LOG" | grep --line-buffered -v -E "it/s\]|s/it\]" | tail -n 5

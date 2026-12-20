@@ -33,7 +33,7 @@ jobs:
           i=0
           while IFS= read -r q; do
             i=$((i+1))
-            agent-reach youtube search "$q" --limit 25 > "out/yt_$i.json" 2>&1 || true
+            agent-reach youtube search "$q" --limit 50 > "out/yt_$i.json" 2>&1 || true
             agent-reach web search "$q viral reel" > "out/web_$i.json" 2>&1 || true
           done < q.txt
           cp q.txt channels.json out/

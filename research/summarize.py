@@ -11,7 +11,7 @@ def load(p):
         return {"ok": False, "error": {"message": f"unreadable: {e}"}}
 
 def items(d):
-    r = d.get("result")
+    r = d.get("items") if d.get("items") is not None else d.get("result")
     if isinstance(r, dict):
         r = r.get("items") or r.get("results") or []
     return r if isinstance(r, list) else []
@@ -26,10 +26,14 @@ for p in sorted(out.glob("yt_*.json")):
         seen.add(it.get("url"))
         yt.append((raw.get("view_count") or 0, raw.get("duration") or 0, it))
 yt.sort(key=lambda x: -x[0])
-print(f"## YouTube ({len(yt)} unique, most viewed first)\n")
-for v, dur, it in yt[:40]:
+shorts = [x for x in yt if 0 < (x[1] or 0) <= 90]
+print(f"## YouTube Shorts ({len(shorts)} of {len(yt)} unique, most viewed first)\n")
+for v, dur, it in shorts[:30]:
     print(f"- {v:,} views | {int(dur or 0)} s | {it.get('author')} | {it.get('title')} | {it.get('url')}")
-for kind in ("web", "reddit"):
+print(f"\n## YouTube long videos (top 15)\n")
+for v, dur, it in [x for x in yt if x not in shorts][:15]:
+    print(f"- {v:,} views | {int(dur or 0)} s | {it.get('author')} | {it.get('title')} | {it.get('url')}")
+for kind in ("web",):
     print(f"\n## {kind}\n")
     for p in sorted(out.glob(f"{kind}_*.json")):
         d = load(p)

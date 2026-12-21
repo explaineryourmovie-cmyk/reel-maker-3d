@@ -18,7 +18,7 @@ linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink li
    "Blender render" (20 parallel jobs, ~1 h for 43 s at 1080). Workflows: agents/blender-gh/blender-*.yml -> .github/workflows/.
    Repo layout (person rule: Blender only under blender/): blender/tools/ (this folder), blender/reels/<reel>/scene.py, audio.wav, ref.mp4. Results: <reel>/out/ (final_1080.mp4,
    final_preview.mp4, clarity.txt, gemini_windows.md, gate.txt) read via raw.githubusercontent.com.
-7. Gates on the render: `clarity_check.py ours.mp4 ref.mp4` (numbers: hero size, contrast, clutter per window) and
+7. Gates on the render: `clarity_check.py ours.mp4 ref.mp4` (numbers: hero size BOTH ways (too small or too big = zoomed in, +-25%), contrast, clutter per window; FAIL lines also go to the run's summary page). Run it on the 5 s opening test first: dad-shoes v3 race shots were ~35% too big vs the ref (person: 'looks zoomed in'), and the old one-sided check never flagged it and
    `gem_windows.py ours.mp4 ref.mp4 --win 2` (BLIND Gemini A/B both orders; ours must win readability + overall in EVERY
    window). Gemini key: ~/.gemini_key locally, repo secret GEMINI_KEY on GitHub; never in files.
 

@@ -150,6 +150,7 @@ jobs:
         run: |
           R=${{ inputs.reel }}
           python3 blender/tools/clarity_check.py $R/out/final_1080.mp4 $R/ref.mp4 > $R/out/clarity.txt || true
+          { echo '### Clarity vs ref (hero size both ways, contrast, clutter)'; echo '```'; grep -E 'FAIL|PASS' $R/out/clarity.txt | head -40; echo '```'; } >> $GITHUB_STEP_SUMMARY || true
           if [ "${{ inputs.gemini }}" = "yes" ] && [ -n "$GEMINI_KEY" ]; then mkdir -p ~ && echo "$GEMINI_KEY" > ~/.gemini_key; python3 blender/tools/gem_windows.py $R/out/final_1080.mp4 $R/ref.mp4 > $R/out/gemini_windows.md || true; rm -f ~/.gemini_key; fi
       - name: save
         run: |

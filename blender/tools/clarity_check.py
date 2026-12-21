@@ -4,7 +4,8 @@ For each frame pair at the same t: hero height % of frame, hero contrast vs its 
 hero screen position, and frame clutter (edge density). Uses stick_track's detector on both, so it works for any
 white-hero stickman ref; for another style pass --hero_v/--hero_s thresholds.
 usage: python3 -I clarity_check.py ours.mp4 ref.mp4 [--win 1.0] [--size_tol 0.25] -> per-window table + PASS/FAIL
-FAIL rows: hero smaller than ref by more than size_tol, contrast lower than ref, hero lost while ref shows him,
+FAIL rows: hero smaller OR bigger than ref by more than size_tol (bigger = zoomed in / cramped, dad-shoes 2026-12-21: ours
+28% of frame height vs his 21% read as zoomed in), contrast lower than ref, hero lost while ref shows him,
 or clutter > 1.3x ref."""
 import cv2, numpy as np, sys
 a = sys.argv[1:]; win = float(a[a.index('--win') + 1]) if '--win' in a else 1.0; tol = float(a[a.index('--size_tol') + 1]) if '--size_tol' in a else 0.25
@@ -39,6 +40,7 @@ while t < T:
     bad = []
     if rh and not oh: bad.append('hero lost')
     if rh and oh and oh < rh * (1 - tol): bad.append('hero small')
+    if rh and oh and oh > rh * (1 + tol): bad.append('hero big (zoomed in, pull camera back %d%%)' % round(100 * (1 - rh / oh)))
     if rc and oc is not None and oc < rc - 5: bad.append('low contrast')
     if rcl and ocl and ocl > rcl * 1.3: bad.append('cluttered')
     fails += bool(bad)

@@ -4,6 +4,7 @@
 #   rm_check.sh <ref.mp4> <out_dir> [our_render.mp4]
 # out_dir/analysis/   report.json, fingerprint.json/png, sheet_1fps.jpg, sheet_scenes.jpg  (the ref, measured)
 # out_dir/out/check/  compare.json, compare_all.jpg, compare_<shot>.jpg, style_distance.json, fingerprint_overlay.png (ours vs ref)
+# out_dir/tricks/    TRICKS.md, tricks.json, tricks_sheet.jpg (+ MISSING.md with our render) from edit_tricks.py
 # out_dir/SUMMARY.md  readable summary of both
 set -euo pipefail
 REF="$1"; OUT="$2"; OURS="${3:-}"
@@ -27,4 +28,11 @@ if [ -n "$OURS" ]; then
   python3 "$S/compare.py" "$OUT" | tee "$OUT/compare.log"
 fi
 python3 "$HERE/rm_summary.py" "$OUT" > "$OUT/SUMMARY.md"
+# edit tricks (speed ramps, swing-backs, flashes, impacts, punches, beat sync) + what ours is missing
+ET=(python3 -I "$HERE/../edit_tricks.py" "$REF" "$OUT/tricks")
+[ -n "$OURS" ] && ET+=(--ours "$OURS")
+if "${ET[@]}" > "$OUT/tricks.log" 2>&1; then
+  { echo; echo "## Edit tricks (edit_tricks.py)"; sed -n '/^## Summary/,$p' "$OUT/tricks/TRICKS.md" | tail -n +2
+    [ -f "$OUT/tricks/MISSING.md" ] && { echo; sed 's/^# /### /' "$OUT/tricks/MISSING.md"; }; } >> "$OUT/SUMMARY.md"
+else echo "edit_tricks failed (see tricks.log)" >> "$OUT/SUMMARY.md"; fi
 cat "$OUT/SUMMARY.md"

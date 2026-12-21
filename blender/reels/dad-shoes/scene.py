@@ -13,6 +13,15 @@ import bpy, numpy as np
 from mathutils import Vector, Matrix
 FPS = 30; BEAT = 60 / 99.384; B0 = 0.07           # librosa beat grid of the ref audio (beats.json)
 beat = lambda n: B0 + n * BEAT
+# real librosa beats (beats.json next to scene.py): every run/shake/splash phase follows THESE, not a fixed tempo,
+# because detected beats drift up to 5 frames from a constant grid (dad-shoes v3 gate: 84 of 104 strikes off)
+import json as _json, bisect as _bis
+_bp = os.path.join(HERE, 'beats.json'); BEATS = _json.load(open(_bp))['beats'] if os.path.exists(_bp) else [B0 + i * BEAT for i in range(200)]
+def bphase(t):
+    """beats elapsed since the first beat (float); n.0 = exactly on detected beat n, linear between, constant tempo outside."""
+    if t <= BEATS[0]: return (t - BEATS[0]) / BEAT
+    if t >= BEATS[-1]: return len(BEATS) - 1 + (t - BEATS[-1]) / BEAT
+    i = _bis.bisect_right(BEATS, t) - 1; return i + (t - BEATS[i]) / (BEATS[i + 1] - BEATS[i])
 CUTS = [5.467, 10.90, 13.433, 18.20, 21.0, 23.6, 24.0, 27.867, 33.2, 33.5, 40.0]   # ref cuts (+ impact frames 23.6-24.0, 33.2-33.5)
 FONT = os.path.join(HERE, 'Montserrat.ttf'); FONTB = os.path.join(HERE, 'MontserratXB.ttf')
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -93,7 +102,7 @@ JOINTS = ['hip', 'neck', 'nls', 'nle', 'nlh', 'fls', 'fle', 'flh', 'np', 'nk', '
 EDGES = [(0, 1), (1, 2), (2, 3), (3, 4), (1, 5), (5, 6), (6, 7), (0, 8), (8, 9), (9, 10), (10, 11), (0, 12), (12, 13), (13, 14), (14, 15), (1, 16)]
 def skin_obj(nv, edges, radii, m, col, roots=(0,)):
     me = bpy.data.meshes.new('sk'); me.from_pydata([(0, 0, i * 0.01) for i in range(nv)], edges, []); ob = bpy.data.objects.new('sk', me); col.objects.link(ob)
-    ob.modifiers.new('sk', 'SKIN'); ob.modifiers.new('sub', 'SUBSURF').levels = 2
+    ob.modifiers.new('sk', 'SKIN'); ob.modifiers.new('sub', 'SUBSURF').levels = 3; ob.modifiers['sub'].render_levels = 3
     for i, r in enumerate(radii): me.skin_vertices[0].data[i].radius = (r, r)
     for r_ in roots: me.skin_vertices[0].data[r_].use_root = True
     ob.data.materials.append(m); ink(ob); return ob
@@ -121,7 +130,7 @@ class Fig:
             s.flap = sph((0, 0, 0), 1.0, FRAY, seg=10); link(s.flap, col)
             s.btear = sph((0, 0, 0), 1.0, TEARM, seg=12); link(s.btear, col)
         if kind == 'mom':
-            s.top = skin_obj(4, [(0, 1), (1, 2), (2, 3)], [R * 2.1, R * 1.9, R * 3.0, R * 4.0], PINK, col)   # neck -> waist -> knee flare dress
+            s.top = skin_obj(4, [(0, 1), (1, 2), (2, 3)], [R * 2.0, R * 1.75, R * 2.4, R * 3.3], PINK, col)   # neck -> waist -> knee flare dress
             s.bot = None; s.shoes = [skin_obj(2, [(0, 1)], [R * 1.1, R * 0.9], SOLE, col) for _ in range(2)]
             s.bun = sph((0, 0, 0), 0.085 * sc, HAIR, seg=16); link(s.bun, col)
         s.J = None
@@ -147,8 +156,9 @@ class Fig:
             tz = 0.03 + 0.05 * tear; ny = -sd; nx = ny.cross(ad).normalized(); M3 = Matrix((nx, ny, ad)).transposed()
             s.tear.matrix_world = Matrix.Translation(mid - sd * R * 1.8) @ M3.to_4x4() @ Matrix.Diagonal((tz * 0.6, 0.004, tz, 1))
             s.flap.matrix_world = Matrix.Translation(mid - sd * R * 1.9 - ad * tz * 0.95 + nx * tz * 0.2) @ M3.to_4x4() @ Matrix.Rotation(0.5, 4, 'Y') @ Matrix.Diagonal((tz * 0.35, 0.006, tz * 0.5, 1))
-            bk = (hp + nk) / 2 + (nk - hp) * 0.2 - f * R * 2.45; s.btear.location = bk
-            s.btear.scale = (0.004 + 0.0, 0.06 * btear + 1e-4, 0.075 * btear + 1e-4); s.btear.rotation_euler = (0, 0, yaw)
+            nrm = (-f - sd).normalized(); upv = Vector((0, 0, 1)); yv = upv.cross(nrm).normalized()
+            bk = (hp + nk) / 2 + (nk - hp) * 0.2 + nrm * R * 2.35   # back tear faces back + toward the camera, so a side view sees it
+            s.btear.matrix_world = Matrix.Translation(bk) @ Matrix((nrm, yv, upv)).transposed().to_4x4() @ Matrix.Diagonal((0.004, 0.07 * btear + 1e-4, 0.09 * btear + 1e-4, 1))
             s.btear.hide_render = btear < 0.01; s.tear.hide_render = s.flap.hide_render = tear < -0.5
         if s.kind == 'mom':
             nk, hp = Vector(J['neck']), Vector(J['hip'])
@@ -192,7 +202,7 @@ def keyed(t, keys):
             if ta <= t <= tb: p = mix(pa, pb, (t - ta) / max(1e-6, tb - ta)); break
     p = dict(p); br = math.sin(t * 2 * math.pi / 3.1); p['lean'] += 0.8 * br; p['nk'] += 0.6 * br; return p
 # beat-locked run: near foot lands ON each beat, far foot on each half beat (stride = 1 beat)
-RUN_K = [0, .25, .5, .62, .75, .87, 1.0]; RUN_TH = [22, -8, -38, -22, 32, 52, 22]; RUN_KN = [12, 28, 42, 105, 112, 48, 12]
+RUN_K = [0, .12, .25, .5, .62, .75, .87, 1.0]; RUN_TH = [28, 10, -10, -48, -30, 42, 72, 28]; RUN_KN = [10, 40, 25, 48, 120, 128, 62, 10]   # v3: his sprint = high knees, full push-off
 def cyc(u, xs, ys):
     u %= 1.0
     for i in range(len(xs) - 1):
@@ -200,18 +210,23 @@ def cyc(u, xs, ys):
             w = (u - xs[i]) / (xs[i + 1] - xs[i]); w = 0.5 - 0.5 * math.cos(w * math.pi); return ys[i] * (1 - w) + ys[i + 1] * w
     return ys[0]
 def run_pose(t, amp=1.0, lean=13, phase_beats=1.0):
-    u = (t - B0) / (BEAT * phase_beats); p = dict(POSE0); p['lean'] = lean; p['nk'] = -lean * 0.5
+    u = bphase(t) / phase_beats; p = dict(POSE0); p['lean'] = lean; p['nk'] = -lean * 0.5
     for side, sh in (('n', 0.0), ('f', 0.5)):
         p[side + 'th'] = cyc(u + sh, RUN_K, RUN_TH) * amp; p[side + 'kn'] = cyc(u + sh, RUN_K, RUN_KN) * amp
-        p[side + 'sh'] = -cyc(u + sh + 0.02, RUN_K, RUN_TH) * 1.25 * amp + 8; p[side + 'el'] = 80 + 15 * amp
+        p[side + 'sh'] = -cyc(u + sh + 0.02, RUN_K, RUN_TH) * 1.15 * amp + 12; p[side + 'el'] = 85 + 20 * amp   # fists pump up to the face
     return p
-def run_bob(t, phase_beats=1.0):
-    u = (t - B0) / (BEAT * phase_beats) * 2 % 1.0; return 0.05 * max(0, math.sin(u * 2 * math.pi - 0.6))   # small flight between footfalls
-def run_speed(sc, amp=1.0, phase_beats=1.0):   # planted feet: stance foot travels back this far per half stride
-    th0, th1 = cyc(0, RUN_K, RUN_TH) * amp, cyc(0.5, RUN_K, RUN_TH) * amp
-    k0, k1 = cyc(0, RUN_K, RUN_KN) * amp, cyc(0.5, RUN_K, RUN_KN) * amp
-    x = lambda th, kn: 0.42 * sc * math.sin(th * D2R) + 0.41 * sc * math.sin((th - kn) * D2R)
-    return (x(th0, k0) - x(th1, k1)) / (BEAT * phase_beats / 2)
+RUN_VS = 0.42   # fraction of each half beat a foot is planted; the rest is flight, so the NEXT strike lands exactly on the grid
+def _leg(ph, sc, amp):
+    th, kn = cyc(ph, RUN_K, RUN_TH) * amp * D2R, cyc(ph, RUN_K, RUN_KN) * amp * D2R
+    return 0.42 * sc * math.sin(th) + 0.41 * sc * math.sin(th - kn), 0.42 * sc * math.cos(th) + 0.41 * sc * math.cos(th - kn)
+def run_root(t, sc, amp=1.0, phase_beats=1.0, fly=0.05):
+    """hip height for a run: stance foot planted at z=0, then a flight arc into the next strike (gate-checked footfalls on the beat)."""
+    v = (bphase(t) / phase_beats * 2) % 1.0; h = lambda ph: _leg(ph, sc, amp)[1]
+    if v <= RUN_VS: return h(v / 2)
+    w = (v - RUN_VS) / (1 - RUN_VS); a = h(RUN_VS / 2); b = h(0.0); return a + (b - a) * w + fly * amp * 4 * w * (1 - w)
+def run_bob(t, phase_beats=1.0): return 0.0   # kept for old calls; height now comes from run_root
+def run_speed(sc, amp=1.0, phase_beats=1.0):   # planted feet: hip speed = stance foot's backward speed
+    return (_leg(0.0, sc, amp)[0] - _leg(RUN_VS / 2, sc, amp)[0]) / (RUN_VS / 2 * BEAT * phase_beats)
 def walk_pose(t, amp=0.45, phase_beats=2.0, lean=3):
     p = run_pose(t, amp, lean, phase_beats); p['nsh'] *= 0.5; p['fsh'] *= 0.5; p['nel'] = p['fel'] = 15; p['nk'] = 0; return p
 # ======================= sets (each in its own collection, far apart) =======================
@@ -237,14 +252,14 @@ def stadium():
         for x in np.arange(-45, 165, 0.52):
             if rng.random() < 0.12: continue
             cx, cy, cz = x + rng.uniform(-0.15, 0.15), 13.3 + r * 0.85 + rng.uniform(-0.1, 0.1), 0.66 + r * 0.55
-            g = rng.uniform(0.05, 0.16); c = (g * 0.8, g * 0.85, g * 1.05)
+            g = rng.uniform(0.26, 0.48); c = (g * 0.8, g * 0.85, g * 1.05)
             for (ox, oy, oz), (sx, sy, sz) in (((0, 0, 0.4), (0.17, 0.14, 0.3)), ((0, 0, 0.86), (0.12, 0.12, 0.12))):
                 V.append(iv * [sx, sy, sz] + [cx + ox, cy + oy, cz + oz]); Fc += [tuple(i + n for i in fc) for fc in ifc]; cols += [c] * len(iv); n += len(iv)
     V = np.concatenate(V); me = bpy.data.meshes.new('crowd'); me.from_pydata(V.tolist(), [], Fc)
     at = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.c_[np.array(cols), np.ones(len(cols))].ravel().tolist())
     ob = bpy.data.objects.new('crowd', me); col.objects.link(ob); cm = mat('crowdm', (1, 1, 1), rough=0.7); nt = cm.node_tree
     an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'col'; nt.links.new(an.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color']); me.materials.append(cm)
-    PH = mat('phone', (0.85, 0.9, 1.0), emit=30.0)
+    PH = mat('phone', (0.85, 0.9, 1.0), emit=18.0)
     pts = [(rng.uniform(-45, 165), 13.1 + r * 0.85, 1.3 + r * 0.55) for r in range(26) for _ in range(int(rng.integers(70, 120)))]
     V = []; Fc = []; n = 0
     for p in pts:
@@ -261,8 +276,11 @@ def stadium():
     fcol = newcol('finish'); active(fcol); SETS['finish'] = fcol
     WH = mat('fin', (0.9, 0.9, 0.92), emit=0.3); BLK = mat('blk', (0.02, 0.02, 0.025))
     for k in range(22): box((FINX, -4.5 + k * 0.5 + 0.25, 0.006), (0.45, 0.5, 0.012), WH if k % 2 else BLK, inked=False)
-    for yy in (-4.6, 5.6): cyl((FINX, yy, 0), (FINX, yy, 3.6), 0.07, WH)
-    box((FINX, 0.5, 3.6), (0.3, 10.6, 0.25), BLK); box((FINX, -4.2, 3.15), (2.8, 0.12, 0.75), BLK); text('FINISH', (FINX, -4.27, 3.15), 0.5, WH)
+    active(col)
+    global FINPOLE
+    FINPOLE = [cyl((FINX, yy, 0), (FINX, yy, 3.6), 0.07, WH) for yy in (-4.6, 5.6)][0]   # near pole: hidden in the tape close-up (it blocked the hero)
+    active(fcol)
+    box((FINX, 0.5, 3.6), (0.3, 10.6, 0.25), BLK); box((FINX, 4.2, 3.15), (2.8, 0.12, 0.75), BLK); text('FINISH', (FINX, 4.13, 3.15), 0.5, WH)   # far side: behind the runners like his tape shot
     active(col); sun = bpy.data.lights.new('stmoon', 'SUN'); sun.energy = 0.3; sun.color = (0.7, 0.78, 1.0); so = bpy.data.objects.new('stmoon', sun); so.rotation_euler = (math.radians(55), 0, math.radians(20)); col.objects.link(so)
     for x in range(-40, 170, 18): area((x, 28, 14), (x + 3, 0, 0), 1800, 6, (0.8, 0.86, 1.0), col)
     area((60, -40, 6), (60, 0, 1), 4000, 30, (0.55, 0.62, 0.9), col)   # soft front fill so runners read
@@ -276,7 +294,7 @@ def room(name, X, wallc, floorc, lampc):
     return col
 def garage():
     X = 1000; col = room('garage', X, (0.36, 0.25, 0.16), (0.12, 0.09, 0.07), None)
-    BRICK = mat('brick', (0.3, 0.2, 0.13), rough=0.95)
+    BRICK = mat('brick', (0.2, 0.15, 0.11), rough=0.95)
     for r in range(28):
         for c in range(-9, 10):
             box((X + c * 0.62 + (0.31 if r % 2 else 0), 2.095, 0.1 + r * 0.19), (0.58, 0.01, 0.16), BRICK, inked=False)
@@ -297,7 +315,7 @@ def garage():
     for i, (bx, bz, bs) in enumerate([(-3.0, 0.3, 0.6), (-3.0, 0.85, 0.5), (-2.4, 0.25, 0.5)]): box((X + bx, 1.6, bz), (bs, bs, bs), mat('carton%d' % i, (0.45, 0.32, 0.18), rough=0.9))
     # hanging bulb + light cone (warm)
     cyl((X, 0.7, 5.2), (X, 0.7, 3.35), 0.008, INKM); sph((X, 0.7, 3.25), 0.11, mat('bulb', (1, 0.85, 0.6), emit=30), inked=False)
-    point((X, 0.7, 3.2), 260, (1.0, 0.72, 0.42), 0.08, col); area((X - 1, -4, 2.5), (X, 1, 1), 160, 4, (1.0, 0.75, 0.5), col)
+    point((X, 0.7, 3.2), 170, (1.0, 0.72, 0.42), 0.08, col); area((X - 1, -4, 2.5), (X, 1, 1), 70, 4, (1.0, 0.75, 0.5), col)
     area((X + 3, -2, 3), (X, 1, 1), 60, 3, (0.6, 0.65, 0.85), col)
     cone_beam((X, 0.7, 3.25), (X, 0.7, 0.0), 0.08, 1.9, beam_mat((1.0, 0.8, 0.55), 0.9))
     return col
@@ -319,7 +337,18 @@ def kitchen():
     bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.38, radius2=0.12, depth=0.26, location=(X + 0.4, 0.9, 2.45)); C.object.data.materials.append(SH); ink(C.object)
     point((X + 0.4, 0.9, 2.25), 220, (1.0, 0.65, 0.35), 0.1, col); area((X - 1, -4, 2), (X, 1, 1), 90, 4, (0.9, 0.65, 0.45), col)
     cone_beam((X + 0.4, 0.9, 2.33), (X + 0.4, 0.9, 0.0), 0.36, 1.6, beam_mat((1.0, 0.7, 0.4), 0.7))
-    PLATE = mat('plate', (0.92, 0.92, 0.9), rough=0.3)
+    INKM = mat('kink', (0.08, 0.06, 0.05))
+    cyl((X + 1.6, 2.02, 2.55), (X + 1.6, 2.02, 2.7), 0.012, INKM); cyl((X + 1.6, 2.02, 2.55), (X + 1.7, 2.02, 2.52), 0.012, INKM)   # clock hands
+    for fx, fz in ((-1.0, 2.2), (-0.35, 2.45)):   # family pictures: tiny stick family inside
+        box((X + fx, 2.04, fz), (0.36, 0.02, 0.44), mat('fr%d' % int(fx * 10), (0.85, 0.8, 0.68)))
+        for k, hh in enumerate((0.16, 0.12, 0.08)): cyl((X + fx - 0.1 + k * 0.1, 2.02, fz - 0.15), (X + fx - 0.1 + k * 0.1, 2.02, fz - 0.15 + hh), 0.01, INKM); sph((X + fx - 0.1 + k * 0.1, 2.02, fz - 0.13 + hh), 0.025, INKM)
+    CUR = mat('curtain', (0.45, 0.14, 0.12), rough=0.9)
+    for i in range(5): box((X - 2.0 + i * 0.09, 2.0, 2.3), (0.08, 0.05, 1.5), CUR, rot=(0, 0, 0.3 * (i % 2)))
+    CAT = mat('cat', (0.13, 0.12, 0.12), rough=0.8)   # the cat under the table (his detail)
+    sph((X + 0.1, 0.95, 0.12), 0.17, CAT, sc=(1.4, 0.75, 0.62)); sph((X + 0.35, 0.95, 0.2), 0.09, CAT)
+    for dy in (-0.04, 0.04): bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.035, depth=0.07, location=(X + 0.37, 0.95 + dy, 0.29)); C.object.data.materials.append(CAT)
+    cyl((X - 0.12, 0.95, 0.1), (X - 0.3, 0.95, 0.28), 0.02, CAT)
+    cyl((X - 0.1, 0.85, 0.81), (X - 0.1, 0.85, 0.83), 0.15, mat('emptyplate', (0.9, 0.9, 0.88), rough=0.3), v=28)   # mom's EMPTY plate
     return col
 def hallway():
     X = 3000; col = room('hallway', X, (0.32, 0.23, 0.17), (0.09, 0.07, 0.06), None)
@@ -330,9 +359,9 @@ def hallway():
     sph((X - 2.1, 2.0, 2.2), 0.09, mat('sconce', (1, 0.8, 0.5), emit=20), inked=False); point((X - 2.1, 1.8, 2.2), 40, (1, 0.75, 0.45), 0.1, col)
     PL = mat('plant', (0.15, 0.3, 0.12)); box((X - 2.6, 1.6, 0.2), (0.3, 0.3, 0.4), mat('pot', (0.5, 0.3, 0.2)))
     for k in range(6): cyl((X - 2.6, 1.6, 0.35), (X - 2.6 + 0.3 * math.cos(k), 1.6 + 0.2 * math.sin(k), 1.0 + 0.15 * (k % 2)), 0.02, PL)
-    spot((X - 0.3, -0.5, 4.8), (X - 0.3, 0.6, 0), 1800, 32, (1.0, 0.78, 0.5), 0.5, 0.2, col)
-    area((X, -4, 2), (X, 1, 1), 60, 4, (0.8, 0.65, 0.5), col)
-    cone_beam((X - 0.3, 0.6, 4.6), (X - 0.3, 0.6, 0.0), 0.1, 1.2, beam_mat((1.0, 0.8, 0.55), 0.5))
+    spot((X + 0.1, -0.5, 4.8), (X + 0.1, 0.6, 0), 2600, 34, (1.0, 0.78, 0.5), 0.5, 0.2, col)
+    area((X, -4, 2), (X, 1, 1), 160, 5, (0.85, 0.68, 0.52), col)
+    cone_beam((X + 0.1, 0.6, 4.6), (X + 0.1, 0.6, 0.0), 0.1, 1.2, beam_mat((1.0, 0.8, 0.55), 0.35))
     return col
 def street():
     X = 4000; col = newcol('street'); active(col); SETS['street'] = col
@@ -378,6 +407,7 @@ newsh = [cyl((0, 0, 0), (0.2, 0, 0), 0.05, ORANGE) for _ in range(2)]
 plate = cyl((0, 0, 0), (0, 0, 0.03), 0.17, mat('plate', (0.93, 0.93, 0.9), rough=0.3), v=32)
 food = sph((0, 0, 0), 0.1, mat('food', (0.85, 0.65, 0.35)), sc=(1, 1, 0.4))
 hang = [cyl((0, 0, 0), (0.2, 0, 0), 0.05, OLDSHOE) for _ in range(2)] + [cyl((0, 0, 0), (0, 0, 0.5), 0.006, mat('lace', (0.8, 0.8, 0.75))) for _ in range(2)]
+SPL = mat('splash', (0.8, 0.85, 0.95), emit=1.5); splash = [sph((0, 0, 0), 0.022, SPL, seg=8, inked=False) for _ in range(14)]
 medal = sph((0, 0, 0), 0.06, GOLD, sc=(1, 0.25, 1), seg=20); ribbon = cyl((0, 0, 0), (0, 0, 0.3), 0.012, mat('rib', (0.8, 0.1, 0.1)))
 def put(ob, loc, rot=(0, 0, 0), show=True):
     ob.location = loc; ob.rotation_euler = rot; ob.hide_render = not show

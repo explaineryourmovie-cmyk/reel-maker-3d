@@ -33,3 +33,13 @@ template scene if the reel has none -> bl_gate (only if scene.py supports --dump
   0.5 s, beats/hits on the ref timeline, trim). The template scene.js uses refplan for its framing lock and beats for the end
   removals; ref cuts replace the template's shot times only when the counts match (shots are coded per index).
 - Test only the opening: input seconds (default 5) renders the first N s (still split over all jobs: 5 s ≈ 20 min); seconds 0 = whole reel.
+
+## reel_gates.py (motion gates, run automatically before every Blender render, 2026-12-21)
+Put `gates.json` in the reel folder: {"ref_cuts": "5.467,...", "beats": "beats.json", "hug": "dad:mom,...", "src": "acting.py,scene.py"}.
+The workflow job `motion-gates` runs `scene.py --dump` (per frame: t, cam, camb = camera before deliberate shake, set, figs joints) and
+reel_gates.py; any FAIL stops the render. Checks: (1) body overlap (torso segments < 0.2 m, hugs < 0.14, heads < 0.22),
+(2) camera cuts within 0.1 s of the ref cuts, (3) camera jerk inside shots (Catmull-Rom with uneven keys kinks: spl() averages +-0.25 s),
+(4) footfalls (first contact after a swing) within 1.5 frames of the DETECTED librosa beat/half-beat grid: drive run phase from
+bphase(t) over beats.json, never a fixed tempo (beats drift up to 5 frames), hip height from run_root (planted stance + flight arc),
+(5) set changes only on ref cuts, (6) code swallowed by a trailing comment (`x = 1  # note; setcam(...)` silently drops the setcam).
+Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightness + crushed-black share per set, camera ease timing.

@@ -1,0 +1,7 @@
+# ReelMimic analyze/compare only (no faster-whisper/yt-dlp needed)
+numpy
+opencv-python-headless
+scenedetect
+librosa
+scipy
+Pillow

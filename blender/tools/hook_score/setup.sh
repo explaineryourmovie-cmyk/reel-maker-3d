@@ -29,3 +29,4 @@ PY
 fi
 ls -la "$C"
 python "$HERE/patch.py" r/ECR_inference
+[ -f "$C/effv2s_21k_ft1k_from_timm.pth" ] || (cd r/ECR_inference && python "$HERE/effv2_convert.py" .)

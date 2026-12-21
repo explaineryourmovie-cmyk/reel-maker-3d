@@ -19,4 +19,9 @@ for root, _, fs in os.walk(os.path.join(d, 'mPLUG_2', 'models')):
         if f.endswith('.py'):
             q = os.path.join(root, f); s = open(q).read(); t = re.sub(r"torch\.load\(([^,()]+)\)", r"torch.load(\1, map_location='cpu')", s)
             if t != s: open(q, 'w').write(t)
+p = os.path.join(d, 'modules', 'efficientnet_v2.py'); s = open(p).read()
+if 'effv2s_21k_ft1k_from_timm' not in s:   # dead OneDrive link -> local converted copy (effv2_convert.py)
+    s = s.replace("        state_dict = model_zoo.load_url(", "        if self.cfg['model_name'].startswith('efficientnet_v2_s_21k') and os.path.exists('checkpoints/effv2s_21k_ft1k_from_timm.pth'):\n            self.load_state_dict(torch.load('checkpoints/effv2s_21k_ft1k_from_timm.pth', map_location='cpu')); return\n        state_dict = model_zoo.load_url(", 1)
+    if 'import os' not in s: s = 'import os\n' + s
+    open(p, 'w').write(s)
 print('patched', d)

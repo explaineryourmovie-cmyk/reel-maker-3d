@@ -17,5 +17,15 @@ if [ ! -f "$C/EVQA.pth" ]; then
   # gdown may nest the folder: flatten
   find "$C" -mindepth 2 -type f -exec mv -n {} "$C"/ \;
 fi
+# the mPLUG-2 checkpoint is 11 GB (optimizer state inside): keep only the weights once, so it fits RAM + the Actions cache
+if [ ! -f "$C/.mplug_stripped" ]; then
+  python - "$C/mPLUG2_MSRVTT_Caption.pth" <<'PY'
+import sys, torch, gc
+p = sys.argv[1]; ck = torch.load(p, map_location='cpu'); sd = ck.get('model', ck.get('module', ck)) if isinstance(ck, dict) else ck
+sd = {k: v for k, v in sd.items() if hasattr(v, 'dtype')}; del ck; gc.collect()
+torch.save({'model': sd}, p + '.tmp'); print('kept', len(sd), 'tensors')
+PY
+  mv "$C/mPLUG2_MSRVTT_Caption.pth.tmp" "$C/mPLUG2_MSRVTT_Caption.pth"; touch "$C/.mplug_stripped"
+fi
 ls -la "$C"
 python "$HERE/patch.py" r/ECR_inference

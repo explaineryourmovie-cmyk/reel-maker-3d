@@ -19,16 +19,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.8'}
-      - uses: actions/cache@v4
+      - id: wcache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/hookscore/r/ECR_inference/checkpoints
-            ~/.cache/huggingface
             ~/.cache/torch
-            /tmp/tfhub_modules
           key: hookscore-v2
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: bash blender/tools/hook_score/setup.sh ~/hookscore
+      # save the 8 GB of weights as soon as setup worked, even if scoring fails later (Google Drive blocks repeat downloads for a day)
+      - if: steps.wcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/hookscore/r/ECR_inference/checkpoints
+            ~/.cache/torch
+          key: hookscore-v2
       - name: score
         env: {TFHUB_CACHE_DIR: /tmp/tfhub_modules}
         run: |

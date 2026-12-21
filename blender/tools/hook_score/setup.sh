@@ -14,6 +14,7 @@ python -m pip install -q -r "$HERE/requirements.txt"
 C=r/ECR_inference/checkpoints
 if [ ! -f "$C/EVQA.pth" ]; then
   gdown -q --folder https://drive.google.com/drive/folders/19_s6Z4R-iTaQHkRWFRn2Aby1FOy2cHes -O "$C" --remaining-ok || true
+  [ -f "$C/mPLUG2_MSRVTT_Caption.pth" ] || { echo "Google Drive refused the weights (download limit, resets within ~24 h). Re-run later."; exit 1; }
   # gdown may nest the folder: flatten
   find "$C" -mindepth 2 -type f -exec mv -n {} "$C"/ \;
 fi

@@ -86,3 +86,10 @@ jobs:
       step: '${{ inputs.step }}'
       real_frames: '${{ inputs.real_frames }}'
       trim: '0'
+  reelmimic:   # free ReelMimic check: ref measured + our render graded shot by shot (blender/tools/reelmimic, no Claude)
+    needs: [analyze, render]
+    if: always() && needs.analyze.result == 'success' && needs.render.result != 'failure' && needs.render.result != 'cancelled'
+    uses: ./.github/workflows/reelmimic.yml
+    with:
+      reel: '${{ inputs.reel }}'
+      ref: '${{ inputs.ref }}'

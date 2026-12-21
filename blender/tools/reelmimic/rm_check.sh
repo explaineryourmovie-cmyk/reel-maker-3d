@@ -18,7 +18,8 @@ fi
 S="$RM_DIR/.claude/skills/video-clone/scripts"
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 export PYTHONPATH="$S" PYTHONIOENCODING=utf-8
-python3 "$S/analyze.py" "$REF" --out "$OUT/analysis" --no-cache  # a cached run without scenedetect gave 0 cuts and a fake 20.6 score | tee "$OUT/analysis.log"
+# --no-cache: a cached run made without scenedetect gave 0 cuts and a fake 20.6 score
+python3 "$S/analyze.py" "$REF" --out "$OUT/analysis" --no-cache | tee "$OUT/analysis.log"
 if [ -n "$OURS" ]; then
   mkdir -p "$OUT/out"; cp "$OURS" "$OUT/out/video.mp4"
   D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/out/video.mp4")

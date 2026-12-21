@@ -5,7 +5,7 @@ usage: python effv2_convert.py <ECR_inference dir>  -> checkpoints/effv2s_21k_ft
 import sys, os, torch, timm
 E = sys.argv[1]; sys.path.insert(0, E)
 from modules.efficientnet_v2 import EfficientNetV2
-d = EfficientNetV2('s', in_channels=3, n_classes=50, pretrained=True)
+d = EfficientNetV2('s', in_channels=3, n_classes=50, pretrained=False)
 t = timm.create_model('tf_efficientnetv2_s.in21k_ft_in1k', pretrained=True)
 keep = lambda k: 'num_batches_tracked' not in k
 dk = [k for k in d.state_dict() if keep(k)]

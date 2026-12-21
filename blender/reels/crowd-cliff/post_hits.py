@@ -7,7 +7,9 @@ D, J = sys.argv[1], json.load(open(sys.argv[2]))
 for fk, r in J.items():
     t = r['t']; hs = [(t - h, s) for h, s in HITS if 0 <= t - h < 0.32]
     if not hs: continue
-    dt, st = hs[0]; k = math.exp(-dt * 11) * st; png = '%s/f%05d.png' % (D, int(fk)); im = Image.open(png).convert('RGB'); W, H = im.size
+    dt, st = hs[0]; k = math.exp(-dt * 11) * st; png = '%s/f%05d.png' % (D, int(fk))
+    if not __import__('os').path.exists(png): continue  # partial render (seconds test) or step-2 gap
+    im = Image.open(png).convert('RGB'); W, H = im.size
     M = np.array(r['cam']['m']).reshape(4, 4).T; p = np.linalg.inv(M) @ np.array([r['head'][0], r['head'][1] - 0.35, r['head'][2], 1.0])
     th = math.tan(math.radians(r['cam']['fov']) / 2); cx = (p[0] / -p[2] / (th * W / H) + 1) / 2 * W; cy = (1 - p[1] / -p[2] / th) / 2 * H
     ov = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(ov); R = W * (0.05 + 0.16 * (1 - math.exp(-dt * 14))); rnd = random.Random(int(t * 1000))

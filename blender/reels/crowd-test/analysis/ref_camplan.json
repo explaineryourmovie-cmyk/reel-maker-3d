@@ -1,0 +1,879 @@
+{
+ "lead": 0.07,
+ "shots": [
+  {
+   "from": 0,
+   "to": 5.57,
+   "keys": [
+    {
+     "t": -0.07,
+     "yaw_dps": 1.55,
+     "pitch_dps": 0.03,
+     "roll_dps": -1.34,
+     "hero_x": 0.15,
+     "hero_y": 0.573,
+     "hero_h": 0.161,
+     "hero_con": 181.1
+    },
+    {
+     "t": 0.43,
+     "yaw_dps": 0.67,
+     "pitch_dps": -0.06,
+     "roll_dps": -1.29,
+     "hero_x": 0.179,
+     "hero_y": 0.573,
+     "hero_h": 0.164,
+     "hero_con": 179.2
+    },
+    {
+     "t": 0.93,
+     "yaw_dps": 8.12,
+     "pitch_dps": 0.13,
+     "roll_dps": -1.71,
+     "hero_x": 0.25,
+     "hero_y": 0.574,
+     "hero_h": 0.168,
+     "hero_con": 180.7
+    },
+    {
+     "t": 1.43,
+     "yaw_dps": 1.73,
+     "pitch_dps": -0.05,
+     "roll_dps": -1.46,
+     "hero_x": 0.365,
+     "hero_y": 0.575,
+     "hero_h": 0.169,
+     "hero_con": 187.8
+    },
+    {
+     "t": 1.93,
+     "yaw_dps": 12.42,
+     "pitch_dps": 7.25,
+     "roll_dps": -2.34,
+     "hero_x": 0.387,
+     "hero_y": 0.571,
+     "hero_h": 0.19,
+     "hero_con": 182.8
+    },
+    {
+     "t": 2.43,
+     "yaw_dps": 19.08,
+     "pitch_dps": -1.07,
+     "roll_dps": -1.64,
+     "hero_x": 0.471,
+     "hero_y": 0.573,
+     "hero_h": 0.225,
+     "hero_con": 176.3
+    },
+    {
+     "t": 2.93,
+     "yaw_dps": -5.59,
+     "pitch_dps": 0.07,
+     "roll_dps": -1.62,
+     "hero_x": 0.557,
+     "hero_y": 0.587,
+     "hero_h": 0.215,
+     "hero_con": 168.2
+    },
+    {
+     "t": 3.43,
+     "yaw_dps": -4.24,
+     "pitch_dps": 0.79,
+     "roll_dps": -2.92,
+     "hero_x": 0.618,
+     "hero_y": 0.579,
+     "hero_h": 0.202,
+     "hero_con": 158.8
+    },
+    {
+     "t": 3.93,
+     "yaw_dps": -14.02,
+     "pitch_dps": 1.23,
+     "roll_dps": -2.52,
+     "hero_x": 0.681,
+     "hero_y": 0.593,
+     "hero_h": 0.144,
+     "hero_con": 148.7
+    },
+    {
+     "t": 4.43,
+     "yaw_dps": 11.56,
+     "pitch_dps": -15.59,
+     "roll_dps": -1.53,
+     "hero_x": 0.703,
+     "hero_y": 0.58,
+     "hero_h": 0.152,
+     "hero_con": 142.8
+    },
+    {
+     "t": 4.93,
+     "yaw_dps": -6.79,
+     "pitch_dps": -17.11,
+     "roll_dps": -1.85,
+     "hero_x": 0.801,
+     "hero_y": 0.581,
+     "hero_h": 0.133,
+     "hero_con": 148.9
+    },
+    {
+     "t": 5.43,
+     "yaw_dps": 0.0,
+     "pitch_dps": 0.0,
+     "roll_dps": 0.0,
+     "hero_x": 0.808,
+     "hero_y": 0.582,
+     "hero_h": 0.127,
+     "hero_con": 133.2
+    }
+   ]
+  },
+  {
+   "from": 5.567,
+   "to": 10.43,
+   "keys": [
+    {
+     "t": 5.5,
+     "yaw_dps": 1.86,
+     "pitch_dps": 0.31,
+     "roll_dps": -0.43
+    },
+    {
+     "t": 6.0,
+     "yaw_dps": 1.68,
+     "pitch_dps": 0.21,
+     "roll_dps": 0.08,
+     "hero_x": 0.217,
+     "hero_y": 0.545,
+     "hero_h": 0.135,
+     "hero_con": 128.9
+    },
+    {
+     "t": 6.5,
+     "yaw_dps": 2.09,
+     "pitch_dps": -0.07,
+     "roll_dps": 0.07,
+     "hero_x": 0.276,
+     "hero_y": 0.545,
+     "hero_h": 0.138,
+     "hero_con": 148.3
+    },
+    {
+     "t": 7.0,
+     "yaw_dps": 0.22,
+     "pitch_dps": -0.32,
+     "roll_dps": 0.89,
+     "hero_x": 0.317,
+     "hero_y": 0.546,
+     "hero_h": 0.133,
+     "hero_con": 160.5
+    },
+    {
+     "t": 7.5,
+     "yaw_dps": 1.04,
+     "pitch_dps": -0.14,
+     "roll_dps": -0.54,
+     "hero_x": 0.357,
+     "hero_y": 0.545,
+     "hero_h": 0.127,
+     "hero_con": 157.1
+    },
+    {
+     "t": 8.0,
+     "yaw_dps": -32.9,
+     "pitch_dps": -8.91,
+     "roll_dps": -7.64,
+     "hero_x": 0.317,
+     "hero_y": 0.545,
+     "hero_h": 0.113,
+     "hero_con": 160.3
+    },
+    {
+     "t": 8.5,
+     "yaw_dps": 15.84,
+     "pitch_dps": -16.92,
+     "roll_dps": -17.49,
+     "hero_x": 0.233,
+     "hero_y": 0.552,
+     "hero_h": 0.075,
+     "hero_con": 156.4
+    },
+    {
+     "t": 9.0,
+     "yaw_dps": -32.73,
+     "pitch_dps": -7.92,
+     "roll_dps": -46.62
+    },
+    {
+     "t": 9.5,
+     "yaw_dps": 20.66,
+     "pitch_dps": -62.21,
+     "roll_dps": -112.64
+    },
+    {
+     "t": 10.0,
+     "yaw_dps": -3.5,
+     "pitch_dps": -13.31,
+     "roll_dps": -10.77,
+     "hero_x": 0.028,
+     "hero_y": 0.381,
+     "hero_h": 0.062,
+     "hero_con": 133.2
+    }
+   ]
+  },
+  {
+   "from": 10.433,
+   "to": 12.87,
+   "keys": [
+    {
+     "t": 10.36,
+     "yaw_dps": 0.82,
+     "pitch_dps": 0.31,
+     "roll_dps": 0.54,
+     "hero_x": 0.037,
+     "hero_y": 0.382,
+     "hero_h": 0.062,
+     "hero_con": 129.5
+    },
+    {
+     "t": 10.86,
+     "yaw_dps": 0.57,
+     "pitch_dps": 0.16,
+     "roll_dps": 0.53,
+     "hero_x": 0.052,
+     "hero_y": 0.38,
+     "hero_h": 0.064,
+     "hero_con": 127.2
+    },
+    {
+     "t": 11.36,
+     "yaw_dps": 0.53,
+     "pitch_dps": -0.06,
+     "roll_dps": 0.62,
+     "hero_x": 0.065,
+     "hero_y": 0.38,
+     "hero_h": 0.067,
+     "hero_con": 130.1
+    },
+    {
+     "t": 11.86,
+     "yaw_dps": 0.74,
+     "pitch_dps": -0.05,
+     "roll_dps": 0.85,
+     "hero_x": 0.08,
+     "hero_y": 0.38,
+     "hero_h": 0.071,
+     "hero_con": 136.2
+    },
+    {
+     "t": 12.36,
+     "yaw_dps": 0.95,
+     "pitch_dps": 0.07,
+     "roll_dps": 0.67,
+     "hero_x": 0.106,
+     "hero_y": 0.38,
+     "hero_h": 0.072,
+     "hero_con": 136.1
+    }
+   ]
+  },
+  {
+   "from": 12.867,
+   "to": 15.33,
+   "keys": [
+    {
+     "t": 12.8,
+     "yaw_dps": -0.5,
+     "pitch_dps": 0.26,
+     "roll_dps": 0.77,
+     "hero_x": 0.443,
+     "hero_y": 0.55,
+     "hero_h": 0.176,
+     "hero_con": 175.1
+    },
+    {
+     "t": 13.3,
+     "yaw_dps": -0.92,
+     "pitch_dps": 0.27,
+     "roll_dps": 0.86,
+     "hero_x": 0.421,
+     "hero_y": 0.552,
+     "hero_h": 0.17,
+     "hero_con": 173.1
+    },
+    {
+     "t": 13.8,
+     "yaw_dps": -0.96,
+     "pitch_dps": 0.0,
+     "roll_dps": 1.01,
+     "hero_x": 0.404,
+     "hero_y": 0.55,
+     "hero_h": 0.166,
+     "hero_con": 175.6
+    },
+    {
+     "t": 14.3,
+     "yaw_dps": -0.89,
+     "pitch_dps": -0.14,
+     "roll_dps": 0.99,
+     "hero_x": 0.383,
+     "hero_y": 0.549,
+     "hero_h": 0.164,
+     "hero_con": 176.0
+    },
+    {
+     "t": 14.8,
+     "yaw_dps": -0.37,
+     "pitch_dps": 0.02,
+     "roll_dps": 0.85,
+     "hero_x": 0.37,
+     "hero_y": 0.548,
+     "hero_h": 0.163,
+     "hero_con": 171.7
+    }
+   ]
+  },
+  {
+   "from": 15.333,
+   "to": 18.67,
+   "keys": [
+    {
+     "t": 15.26,
+     "yaw_dps": 5.81,
+     "pitch_dps": 0.44,
+     "roll_dps": -2.2,
+     "hero_x": 0.354,
+     "hero_y": 0.525,
+     "hero_h": 0.142,
+     "hero_con": 152.6
+    },
+    {
+     "t": 15.76,
+     "yaw_dps": 2.28,
+     "pitch_dps": 0.01,
+     "roll_dps": -0.92,
+     "hero_x": 0.408,
+     "hero_y": 0.527,
+     "hero_h": 0.147,
+     "hero_con": 147.9
+    },
+    {
+     "t": 16.26,
+     "yaw_dps": 1.66,
+     "pitch_dps": -0.13,
+     "roll_dps": -0.31,
+     "hero_x": 0.447,
+     "hero_y": 0.526,
+     "hero_h": 0.148,
+     "hero_con": 154.5
+    },
+    {
+     "t": 16.76,
+     "yaw_dps": 2.39,
+     "pitch_dps": 3.92,
+     "roll_dps": 0.3,
+     "hero_x": 0.506,
+     "hero_y": 0.525,
+     "hero_h": 0.152,
+     "hero_con": 160.4
+    },
+    {
+     "t": 17.26,
+     "yaw_dps": 1.88,
+     "pitch_dps": -0.53,
+     "roll_dps": -0.85,
+     "hero_x": 0.536,
+     "hero_y": 0.526,
+     "hero_h": 0.158,
+     "hero_con": 155.6
+    },
+    {
+     "t": 17.76,
+     "yaw_dps": 3.0,
+     "pitch_dps": 6.96,
+     "roll_dps": -2.02,
+     "hero_x": 0.578,
+     "hero_y": 0.528,
+     "hero_h": 0.156,
+     "hero_con": 172.0
+    },
+    {
+     "t": 18.26,
+     "yaw_dps": 1.95,
+     "pitch_dps": -0.53,
+     "roll_dps": -1.72,
+     "hero_x": 0.589,
+     "hero_y": 0.526,
+     "hero_h": 0.159,
+     "hero_con": 170.8
+    }
+   ]
+  },
+  {
+   "from": 18.667,
+   "to": 22.63,
+   "keys": [
+    {
+     "t": 18.6,
+     "yaw_dps": 1.58,
+     "pitch_dps": 0.04,
+     "roll_dps": 5.07,
+     "hero_x": 0.43,
+     "hero_y": 0.461,
+     "hero_h": 0.351,
+     "hero_con": 176.9
+    },
+    {
+     "t": 19.1,
+     "yaw_dps": -3.91,
+     "pitch_dps": -1.25,
+     "roll_dps": 6.88,
+     "hero_x": 0.438,
+     "hero_y": 0.451,
+     "hero_h": 0.361,
+     "hero_con": 176.9
+    },
+    {
+     "t": 19.6,
+     "yaw_dps": 5.78,
+     "pitch_dps": 18.78,
+     "roll_dps": 7.21,
+     "hero_x": 0.469,
+     "hero_y": 0.448,
+     "hero_h": 0.385,
+     "hero_con": 176.2
+    },
+    {
+     "t": 20.1,
+     "yaw_dps": 0.36,
+     "pitch_dps": -1.28,
+     "roll_dps": 7.44,
+     "hero_x": 0.669,
+     "hero_y": 0.469,
+     "hero_h": 0.342,
+     "hero_con": 163.4
+    },
+    {
+     "t": 20.6,
+     "yaw_dps": 3.03,
+     "pitch_dps": 3.15,
+     "roll_dps": 4.93,
+     "hero_x": 0.52,
+     "hero_y": 0.524,
+     "hero_h": 0.276,
+     "hero_con": 160.8
+    },
+    {
+     "t": 21.1,
+     "yaw_dps": -13.36,
+     "pitch_dps": -1.47,
+     "roll_dps": 3.0,
+     "hero_x": 0.499,
+     "hero_y": 0.537,
+     "hero_h": 0.264,
+     "hero_con": 164.6
+    },
+    {
+     "t": 21.6,
+     "yaw_dps": 2.55,
+     "pitch_dps": 1.78,
+     "roll_dps": 1.45,
+     "hero_x": 0.511,
+     "hero_y": 0.545,
+     "hero_h": 0.257,
+     "hero_con": 159.3
+    },
+    {
+     "t": 22.1,
+     "yaw_dps": 11.86,
+     "pitch_dps": 2.05,
+     "roll_dps": -0.9,
+     "hero_x": 0.524,
+     "hero_y": 0.541,
+     "hero_h": 0.206,
+     "hero_con": 167.4
+    }
+   ]
+  },
+  {
+   "from": 22.633,
+   "to": 37.27,
+   "keys": [
+    {
+     "t": 22.56,
+     "yaw_dps": 16.93,
+     "pitch_dps": 14.12,
+     "roll_dps": 0.39
+    },
+    {
+     "t": 23.06,
+     "yaw_dps": 3.16,
+     "pitch_dps": -1.26,
+     "roll_dps": -0.63,
+     "hero_x": 0.603,
+     "hero_y": 0.529,
+     "hero_h": 0.189,
+     "hero_con": 171.8
+    },
+    {
+     "t": 23.56,
+     "yaw_dps": -2.99,
+     "pitch_dps": -0.1,
+     "roll_dps": 0.46
+    },
+    {
+     "t": 24.06,
+     "yaw_dps": 19.35,
+     "pitch_dps": -2.7,
+     "roll_dps": 2.33
+    },
+    {
+     "t": 24.56,
+     "yaw_dps": 4.49,
+     "pitch_dps": 1.62,
+     "roll_dps": 1.65,
+     "hero_x": 0.597,
+     "hero_y": 0.53,
+     "hero_h": 0.194,
+     "hero_con": 165.2
+    },
+    {
+     "t": 25.06,
+     "yaw_dps": 0.83,
+     "pitch_dps": -2.49,
+     "roll_dps": 0.98,
+     "hero_x": 0.622,
+     "hero_y": 0.517,
+     "hero_h": 0.211,
+     "hero_con": 164.2
+    },
+    {
+     "t": 25.56,
+     "yaw_dps": 13.96,
+     "pitch_dps": -5.02,
+     "roll_dps": 3.04
+    },
+    {
+     "t": 26.06,
+     "yaw_dps": -11.26,
+     "pitch_dps": -1.71,
+     "roll_dps": 0.87,
+     "hero_x": 0.565,
+     "hero_y": 0.528,
+     "hero_h": 0.172,
+     "hero_con": 168.4
+    },
+    {
+     "t": 26.56,
+     "yaw_dps": -11.06,
+     "pitch_dps": -1.05,
+     "roll_dps": -0.63,
+     "hero_x": 0.614,
+     "hero_y": 0.537,
+     "hero_h": 0.192,
+     "hero_con": 170.4
+    },
+    {
+     "t": 27.06,
+     "yaw_dps": 23.19,
+     "pitch_dps": 7.25,
+     "roll_dps": 4.02,
+     "hero_x": 0.66,
+     "hero_y": 0.537,
+     "hero_h": 0.209,
+     "hero_con": 168.4
+    },
+    {
+     "t": 27.56,
+     "yaw_dps": 4.44,
+     "pitch_dps": 1.75,
+     "roll_dps": 1.08
+    },
+    {
+     "t": 28.06,
+     "yaw_dps": 9.55,
+     "pitch_dps": 0.57,
+     "roll_dps": 2.14,
+     "hero_x": 0.515,
+     "hero_y": 0.611,
+     "hero_h": 0.053,
+     "hero_con": 168.0
+    },
+    {
+     "t": 28.56,
+     "yaw_dps": -2.89,
+     "pitch_dps": 0.56,
+     "roll_dps": 2.28
+    },
+    {
+     "t": 29.06,
+     "yaw_dps": 3.89,
+     "pitch_dps": -0.88,
+     "roll_dps": 3.21
+    },
+    {
+     "t": 29.56,
+     "yaw_dps": 25.91,
+     "pitch_dps": -2.11,
+     "roll_dps": 2.48
+    },
+    {
+     "t": 30.06,
+     "yaw_dps": 6.09,
+     "pitch_dps": -0.34,
+     "roll_dps": 0.36
+    },
+    {
+     "t": 30.56,
+     "yaw_dps": -5.99,
+     "pitch_dps": -0.92,
+     "roll_dps": -1.39
+    },
+    {
+     "t": 31.06,
+     "yaw_dps": 13.72,
+     "pitch_dps": 3.93,
+     "roll_dps": 2.87,
+     "hero_x": 0.585,
+     "hero_y": 0.542,
+     "hero_h": 0.228,
+     "hero_con": 158.0
+    },
+    {
+     "t": 31.56,
+     "yaw_dps": 1.84,
+     "pitch_dps": 0.02,
+     "roll_dps": 1.85,
+     "hero_x": 0.714,
+     "hero_y": 0.556,
+     "hero_h": 0.231,
+     "hero_con": 172.1
+    },
+    {
+     "t": 32.06,
+     "yaw_dps": -1.66,
+     "pitch_dps": 0.32,
+     "roll_dps": -1.51,
+     "hero_x": 0.718,
+     "hero_y": 0.552,
+     "hero_h": 0.237,
+     "hero_con": 176.2
+    },
+    {
+     "t": 32.56,
+     "yaw_dps": 1.14,
+     "pitch_dps": -1.13,
+     "roll_dps": 2.44,
+     "hero_x": 0.696,
+     "hero_y": 0.545,
+     "hero_h": 0.222,
+     "hero_con": 172.1
+    },
+    {
+     "t": 33.06,
+     "yaw_dps": 1.61,
+     "pitch_dps": 0.3,
+     "roll_dps": 0.98,
+     "hero_x": 0.536,
+     "hero_y": 0.531,
+     "hero_h": 0.206,
+     "hero_con": 151.3
+    },
+    {
+     "t": 33.56,
+     "yaw_dps": 1.18,
+     "pitch_dps": -0.03,
+     "roll_dps": -1.69,
+     "hero_x": 0.528,
+     "hero_y": 0.531,
+     "hero_h": 0.203,
+     "hero_con": 153.4
+    },
+    {
+     "t": 34.06,
+     "yaw_dps": 4.47,
+     "pitch_dps": 2.75,
+     "roll_dps": -0.21
+    },
+    {
+     "t": 34.56,
+     "yaw_dps": 13.71,
+     "pitch_dps": -1.9,
+     "roll_dps": 3.85,
+     "hero_x": 0.328,
+     "hero_y": 0.527,
+     "hero_h": 0.186,
+     "hero_con": 164.6
+    },
+    {
+     "t": 35.06,
+     "yaw_dps": -8.55,
+     "pitch_dps": -1.08,
+     "roll_dps": 0.92,
+     "hero_x": 0.26,
+     "hero_y": 0.512,
+     "hero_h": 0.156,
+     "hero_con": 156.7
+    },
+    {
+     "t": 35.56,
+     "yaw_dps": -4.35,
+     "pitch_dps": 1.51,
+     "roll_dps": 3.56,
+     "hero_x": 0.328,
+     "hero_y": 0.508,
+     "hero_h": 0.138,
+     "hero_con": 161.0
+    },
+    {
+     "t": 36.06,
+     "yaw_dps": 33.76,
+     "pitch_dps": -5.81,
+     "roll_dps": 8.72,
+     "hero_x": 0.338,
+     "hero_y": 0.504,
+     "hero_h": 0.117,
+     "hero_con": 153.0
+    },
+    {
+     "t": 36.56,
+     "yaw_dps": 62.23,
+     "pitch_dps": -36.14,
+     "roll_dps": 28.64,
+     "hero_x": 0.463,
+     "hero_y": 0.612,
+     "hero_h": 0.122,
+     "hero_con": 158.0
+    },
+    {
+     "t": 37.06,
+     "yaw_dps": 38.45,
+     "pitch_dps": -11.8,
+     "roll_dps": 6.42,
+     "hero_x": 0.255,
+     "hero_y": 0.631,
+     "hero_h": 0.063,
+     "hero_con": 137.8
+    }
+   ]
+  },
+  {
+   "from": 37.267,
+   "to": 38.47,
+   "keys": [
+    {
+     "t": 37.2,
+     "yaw_dps": -0.02,
+     "pitch_dps": 0.87,
+     "roll_dps": 0.47,
+     "hero_x": 0.324,
+     "hero_y": 0.71,
+     "hero_h": 0.062,
+     "hero_con": 133.5
+    },
+    {
+     "t": 37.7,
+     "yaw_dps": -0.27,
+     "pitch_dps": 2.06,
+     "roll_dps": 1.06,
+     "hero_x": 0.325,
+     "hero_y": 0.716,
+     "hero_h": 0.055,
+     "hero_con": 138.1
+    },
+    {
+     "t": 38.2,
+     "yaw_dps": 0.07,
+     "pitch_dps": 0.66,
+     "roll_dps": 0.18,
+     "hero_x": 0.463,
+     "hero_y": 0.553,
+     "hero_h": 0.053,
+     "hero_con": 122.8
+    }
+   ]
+  },
+  {
+   "from": 38.467,
+   "to": 40.3,
+   "keys": [
+    {
+     "t": 38.4,
+     "yaw_dps": -0.09,
+     "pitch_dps": 0.86,
+     "roll_dps": 0.4,
+     "hero_x": 0.467,
+     "hero_y": 0.552,
+     "hero_h": 0.052,
+     "hero_con": 128.2
+    },
+    {
+     "t": 38.9,
+     "yaw_dps": -2.98,
+     "pitch_dps": 1.76,
+     "roll_dps": 1.41
+    },
+    {
+     "t": 39.4,
+     "yaw_dps": 0.43,
+     "pitch_dps": 4.76,
+     "roll_dps": 0.26
+    },
+    {
+     "t": 39.9,
+     "yaw_dps": 0.03,
+     "pitch_dps": 0.61,
+     "roll_dps": 0.29
+    }
+   ]
+  },
+  {
+   "from": 40.3,
+   "to": 42.13,
+   "keys": [
+    {
+     "t": 40.23,
+     "yaw_dps": -0.09,
+     "pitch_dps": 0.77,
+     "roll_dps": 0.43
+    },
+    {
+     "t": 40.73,
+     "yaw_dps": -0.03,
+     "pitch_dps": 0.68,
+     "roll_dps": 0.37
+    },
+    {
+     "t": 41.23,
+     "yaw_dps": -0.01,
+     "pitch_dps": 0.63,
+     "roll_dps": 0.3
+    },
+    {
+     "t": 41.73,
+     "yaw_dps": 0.02,
+     "pitch_dps": 0.56,
+     "roll_dps": 0.15
+    }
+   ]
+  },
+  {
+   "from": 42.133,
+   "to": 42.73,
+   "keys": [
+    {
+     "t": 42.06,
+     "yaw_dps": 0.0,
+     "pitch_dps": 0.0,
+     "roll_dps": 0.0
+    },
+    {
+     "t": 42.56,
+     "yaw_dps": 0.0,
+     "pitch_dps": 0.0,
+     "roll_dps": 0.0
+    }
+   ]
+  }
+ ]
+}

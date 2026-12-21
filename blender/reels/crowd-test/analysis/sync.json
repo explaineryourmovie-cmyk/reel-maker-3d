@@ -1,0 +1,38 @@
+{
+ "speed": 1.0,
+ "offset": 0.0,
+ "trim": 0.0333,
+ "ref_lead": 0.04,
+ "song_lead": 0.04,
+ "duration": 42.738,
+ "fps": 30.0,
+ "lag_spread_ms": 0.06,
+ "windows": [
+  {
+   "t": 0.3,
+   "lag_ms": 0.0,
+   "corr": 1.0
+  },
+  {
+   "t": 10.093,
+   "lag_ms": 0.06,
+   "corr": 1.0
+  },
+  {
+   "t": 19.886,
+   "lag_ms": 0.0,
+   "corr": 1.0
+  },
+  {
+   "t": 29.678,
+   "lag_ms": 0.06,
+   "corr": 1.0
+  },
+  {
+   "t": 39.471,
+   "lag_ms": 0.0,
+   "corr": 1.0
+  }
+ ],
+ "ok": true
+}

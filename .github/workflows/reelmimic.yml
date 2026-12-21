@@ -1,0 +1,42 @@
+# ReelMimic check (free, CPU only, NO Claude): measures the ref (cuts, shot lengths, beat phase, flashes, per-shot camera
+# move + fitted ease, look) and, when a render exists, grades it shot by shot vs the ref (style_distance 0-100 + findings
+# in words + side-by-side sheets). Uses ONLY analyze.py / compare.py / fingerprint.py from github.com/edenfunf/reelmimic
+# (MIT, pinned in blender/tools/reelmimic/rm_check.sh). Never runs its build/production/agent steps.
+# Phone: Actions -> "ReelMimic check" -> Run (reel folder, ref with audio, video = our render or empty for ref only).
+# Results: <reel>/out/reelmimic/SUMMARY.md (+ out/check/*.jpg, style_distance.json) and the run artifact.
+name: ReelMimic check
+on:
+  workflow_dispatch:
+    inputs:
+      reel: {description: 'reel folder, e.g. blender/reels/dad-shoes', required: true}
+      ref: {description: 'ref video path in the repo (with audio)', required: true}
+      video: {description: 'our render to grade; empty = <reel>/out/final_1080.mp4 if it exists, else ref only', required: false, default: ''}
+  workflow_call:  # uses: ./.github/workflows/reelmimic.yml
+    inputs:
+      reel: {required: true, type: string}
+      ref: {required: true, type: string}
+      video: {required: false, type: string, default: ''}
+permissions: {contents: write}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q -r blender/tools/reelmimic/requirements.txt
+      - name: analyze ref + grade our render
+        run: |
+          git pull -q --rebase || true   # see a render committed by the job before this one
+          R='${{ inputs.reel }}'; V='${{ inputs.video }}'; O=$R/out/reelmimic
+          [ -z "$V" ] && [ -f $R/out/final_1080.mp4 ] && V=$R/out/final_1080.mp4
+          rm -rf $O; bash blender/tools/reelmimic/rm_check.sh '${{ inputs.ref }}' $O $V
+          cat $O/SUMMARY.md >> $GITHUB_STEP_SUMMARY
+          rm -f $O/analysis/*.mp4 $O/analysis/*.wav $O/out/video.mp4   # keep the repo light: numbers + sheets only
+      - uses: actions/upload-artifact@v4
+        with: {name: reelmimic, path: '${{ inputs.reel }}/out/reelmimic'}
+      - name: save
+        run: |
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add ${{ inputs.reel }}/out/reelmimic && git commit -m "reelmimic check ${{ inputs.reel }}" && git pull --rebase && git push || echo "nothing to save"

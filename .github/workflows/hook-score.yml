@@ -1,0 +1,40 @@
+# Hook score: predicted share of viewers who watch past 5 s (SnapUGC ECR model), free on a CPU runner, zero Claude.
+# Phone: Actions -> "Hook score" -> Run workflow -> videos = repo paths, comma separated (e.g. ours + the ref).
+name: Hook score
+on:
+  push:
+    branches: [claude/project-thread-9gf5q8]
+    paths: ['blender/tools/hook_score/**', '.github/workflows/hook-score.yml']
+  workflow_dispatch:
+    inputs:
+      videos: {description: 'Repo paths of mp4s, comma separated (ours,ref)', required: true}
+      secs: {description: '0 = whole video, N = first N s (comma list)', default: '0,6'}
+      title: {description: 'Post caption/title (optional)', default: ''}
+permissions: {contents: write}
+jobs:
+  score:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.8'}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/hookscore/r/ECR_inference/checkpoints
+            ~/.cache/huggingface
+            ~/.cache/torch
+            /tmp/tfhub_modules
+          key: hookscore-v1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: bash blender/tools/hook_score/setup.sh ~/hookscore
+      - name: score
+        env: {TFHUB_CACHE_DIR: /tmp/tfhub_modules}
+        run: |
+          IFS=',' read -ra V <<< "${{ inputs.videos || 'blender/reels/dad-shoes/out/final_1080_post.mp4,blender/reels/dad-shoes/ref.mp4' }}"
+          mkdir -p blender/hook_scores; OUT=blender/hook_scores/$(date -u +%Y%m%d_%H%M).md
+          python blender/tools/hook_score/hook_score.py ~/hookscore "${V[@]}" --secs "${{ inputs.secs || '0,6' }}" --title "${{ inputs.title }}" --out $OUT
+          cat $OUT >> $GITHUB_STEP_SUMMARY
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add $OUT && git commit -qm "hook score $OUT" && git pull -q --rebase && git push -q

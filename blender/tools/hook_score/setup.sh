@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Hook scorer setup (SnapUGC ECR model, Snap / ECCV 2024). Python 3.8 env, CPU or GPU. Usage: bash setup.sh <workdir>
+# Clones the model code at a pinned commit, downloads its weights from the authors' Google Drive, patches it for CPU.
+set -euo pipefail
+W=${1:-$HOME/hookscore}; HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$W"; cd "$W"
+if [ ! -d r ]; then
+  git clone -q https://github.com/dasongli1/SnapUGC_Engagement.git r
+  git -C r checkout -q 4e0ce3154225cfdf1d036e5b8b1d3874615a04f7
+fi
+python -m pip install -q --upgrade "pip<24.1"
+python -m pip install -q torch==1.11.0+cpu torchvision==0.12.0+cpu -f https://download.pytorch.org/whl/torch_stable.html
+python -m pip install -q -r "$HERE/requirements.txt"
+C=r/ECR_inference/checkpoints
+if [ ! -f "$C/EVQA.pth" ]; then
+  gdown -q --folder https://drive.google.com/drive/folders/19_s6Z4R-iTaQHkRWFRn2Aby1FOy2cHes -O "$C" --remaining-ok || true
+  # gdown may nest the folder: flatten
+  find "$C" -mindepth 2 -type f -exec mv -n {} "$C"/ \;
+fi
+ls -la "$C"
+python "$HERE/patch.py" r/ECR_inference

@@ -9,14 +9,14 @@ A reel folder holds plan.json (times, captions rules, ramps, swings, hits, sets)
 t = real time (music, captions, camera), a = acting time (slow-mo applied). r = beats since the shot began comes from R.beat(t).
 upd may also return: air (see stick_stage.air), shake, roll, flash, held=[(prop name, figure name, 'n' or 'f', world pos)] so the gates can see the prop is in the hand.
 Built in, nothing to remember: breathing, planted feet via gait(), smear only while the camera is still, captions drawn last and always fitted,
-cuts, ramps and swings read from plan.json (so the plan the gates check is the reel that renders)."""
+cuts, ramps, swings and the edit look (EditFX.from_plan) read from plan.json (so the plan the gates check is the reel that renders)."""
 import sys, os, math, json, random, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stickfig
 from stickfig import _me, MATS
 from propkit import *
 from captions import capbox, finish
-from edit_fx import Ramps, swing, punch
+from edit_fx import Ramps, swing, punch, EditFX
 from mathutils import Matrix
 FPS = 30; NOW = dict(t=0.0, act=lambda t: t, breath=True)
 HERO = dict(tee=OR, shorts=(.025, .025, .035), shoes=(.8, .05, .04), emit=.16)   # his one signature colour in every scene
@@ -72,6 +72,15 @@ def gait(u, run=True, sc=1.0):
         q = u / 2 + o; p[s + 'th'], p[s + 'kn'] = (cyc(q, RK, RT), cyc(q, RK, RN)) if run else (cyc(q, WK, WT), cyc(q, WK, WN)); p[s + 'sh'] = -cyc(q, RK, RT) * 1.05 + 6 if run else -p[s + 'th'] * .8; p[s + 'el'] = 82 if run else 14
     return p, x * sc, z * sc + .058 * sc
 def slide(r, a, b=99, d=420): return K(r, (a, -d), (a + .3, 14., 'o'), (a + .5, 0.), (b, 0.), (b + .5, -d - 160., 'i'))
+def close(d, loc, tgt, fov, **k):
+    """cut-in to a detail inside the same shot: return close(dict(...), loc, tgt, fov) for those beats, and list the window under closeups in plan.json"""
+    d['cam'] = (loc, tgt, fov); d['sub'] = k.pop('sub', 1); d.update(k); return d
+def freehand(f, a, k, nh, fh):
+    """pose f with args a = (pose, root, yaw, kwargs). k = 0 hands on nh/fh, 1 = free swinging arms, between = blend. Never switch the hands off in one frame, that is a jump"""
+    p, root, yaw, kw = a
+    if k <= 0: return f.pose(p, root, yaw, nh=nh, fh=fh, **kw)
+    J = f.pose(p, root, yaw, **kw)
+    return J if k >= 1 else f.pose(p, root, yaw, nh=mix(tuple(nh), tuple(J['nh']), k), fh=mix(tuple(fh), tuple(J['fh']), k), **kw)
 def scr(p, loc, tgt, fov): h = 2 * (p[1] - loc[1]) * math.tan(fov * D / 2); return .5 + (p[0] - tgt[0]) / (h * .5625), .5 - (p[2] - tgt[2]) / h
 def setcard(cd, p, r): o, t, _, _ = cd; o.location = p; o.rotation_euler = r; t.rotation_euler = (math.pi / 2 + r[0], r[1], r[2]); t.location = V(p) + o.rotation_euler.to_matrix() @ V((0, -.014, 0))
 def dangle(cards, t, amp=5):
@@ -82,7 +91,7 @@ class Reel:
         s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear
         s.sets = s.plan['sets']; s.cut = [q[0] for q in s.sets]; miss = [q[2] for q in s.sets if q[2] not in shots]; s.dur = s.plan['dur']
         if miss: sys.exit('plan.json names sets that scene.py does not build: %s' % miss)
-        s.act = Ramps([tuple(r) for r in s.plan.get('ramps', [])], s.dur + 1); NOW['act'] = s.act; s.cur = None
+        s.act = Ramps([tuple(r) for r in s.plan.get('ramps', [])], s.dur + 1); NOW['act'] = s.act; s.cur = None; s.fx = EditFX.from_plan(s.plan, s.B)
     def bi(s, t): B = s.B; i = min(max(bisect.bisect_right(B, t) - 1, 0), len(B) - 2); return i + (t - B[i]) / (B[i + 1] - B[i])   # time -> beat number
     def bt(s, b): B = s.B; i = min(max(int(math.floor(b)), 0), len(B) - 2); return B[i] + (b - i) * (B[i + 1] - B[i])              # beat number -> time
     def shot(s, t): return max(i for i, c in enumerate(s.cut) if t >= c - .017)
@@ -98,7 +107,9 @@ class Reel:
             for b in (_me, MATS): b.clear()
             stickfig._id[0], stickfig._fid[0] = 100, 1000   # ink ids restart per set, so they never run into each other
             s.cam = setup(540, 960, rs, spp); s.fn = s.shots[s.sets[i][2]](coll('b'), s.cam); s.cur = i
-        tp = max(s.cut[i], t - 1 / FPS); r0 = s.upd(tp); J0 = {k: {j: V(v) for j, v in f.J.items()} for k, f in r0['figs'].items()}; c0 = r0['cam']; r = s.upd(t); loc, tgt, fov = r['cam']; dc = V(tgt) - V(c0[1]); figs = r['figs']
+        tp = max(s.cut[i], t - 1 / FPS); r0 = s.upd(tp)
+        if r0.get('sub') != s.upd(t).get('sub'): tp = t   # first frame of a cut-in: no smear or whip across it
+        r0 = s.upd(tp); J0 = {k: {j: V(v) for j, v in f.J.items()} for k, f in r0['figs'].items()}; c0 = r0['cam']; r = s.upd(t); loc, tgt, fov = r['cam']; dc = V(tgt) - V(c0[1]); figs = r['figs']
         if t > tp and dc.length < .02:   # smear only when the character moves and the camera does not: a flat head during a whip reads as a glitch
             for k, f in figs.items():
                 if k in J0: v = V(f.J['head']) - J0[k]['head']; f.sm = v if v.length < s.sm else None
@@ -108,7 +119,7 @@ class Reel:
         if draw:
             whip = 0
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); finish(draw, r.get('caps', []))
+            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
         return i, r
     def dump(s, frames):
         out = []

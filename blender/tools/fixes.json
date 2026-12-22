@@ -464,7 +464,7 @@
    "fix": "Chat looks like real WhatsApp: status, ticks, times, typing, message bar",
    "src": "marry-me",
    "kind": "auto",
-   "file": "captions.py",
+   "file": "chat_card.py",
    "proof": "def wa_card("
   },
   {
@@ -714,6 +714,46 @@
    "src": "standing rule",
    "kind": "human",
    "ask": "Did the person see the stills or plan and say go?"
+  },
+  {
+   "id": "crazy-edit",
+   "fix": "Zoom, whip and spin cuts, colour split on hits and a small pulse on every beat, only in the montage",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "s.fx.apply(draw, t)"
+  },
+  {
+   "id": "system-line",
+   "fix": "Chat can show grey app lines such as \"You blocked this contact\"",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "chat_card.py",
+   "proof": "if me == 2:"
+  },
+  {
+   "id": "cut-in",
+   "fix": "Cut-ins to a ring, a hand or shoes without smear on the cut",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def close("
+  },
+  {
+   "id": "hands-let-go",
+   "fix": "Hands blend when they let go of something, no jump",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def freehand("
+  },
+  {
+   "id": "blind-viewer",
+   "fix": "A viewer who knows nothing retells the story from the draft",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "blind_viewer.py",
+   "proof": "ASK = "
   }
  ]
 }

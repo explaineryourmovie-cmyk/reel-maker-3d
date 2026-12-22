@@ -32,7 +32,7 @@ for fr in D:
 if bad: F.append('HERO SIZE outside %.0f-%.0f%% of frame height on %d frames, first %s' % (lo * 100, hi * 100, len(bad), bad[:3]))
 for a, b, n in Pn['sets']:
     if b - a < .8 and not ins(a): F.append('RUSHED %s holds only %.2f s' % (n, b - a))
-    seg = [fr for fr in D if a <= fr['t'] < b]
+    seg = [fr for fr in D if a <= fr['t'] < b and not ins(fr['t'])]   # planned close-ups (insert) don't count
     if seg and not ins(a):
         k = [fr['lens'] / math.dist(fr['cam'], fr.get('tgt', [0, 0, 0])) for fr in seg]
         if max(k) / min(k) > 1.45: F.append('FRAMING in %s changes %.0f%% inside one place, keep one steady wide' % (n, (max(k) / min(k) - 1) * 100))

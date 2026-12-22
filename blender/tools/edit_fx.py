@@ -27,6 +27,56 @@ def punch(t, hits, amt=.07, up=.05, down=.35):
         d = t - h; k = max(k, _s((d + up) / up) if -up <= d < 0 else (1 - _s(d / down)) if 0 <= d < down else 0)
     return 1 - amt * k
 def snap(t, beats): return min(beats, key=lambda b: abs(b - t))
+# ---------- edit look on the finished frame, before the captions (2026-12-22, "make it look like a crazy edit") ----------
+class EditFX:
+    """cuts {time: (kind, strength)} kind = zoom | whip | spin: the picture speeds up into the cut and lands out of it, so the eye is carried across.
+    hits {time: strength}: punch + colour split for 4 frames on the beat. pulse (t0, t1, amount, beats): small punch on every beat of the grind.
+    Captions are drawn afterwards and stay still. Keep strength <= .3 on a match cut, or the matching pose is lost. No flashes here."""
+    PRE, POST = .134, .2
+    def __init__(s, cuts=None, hits=None, pulse=None): s.cuts, s.hits, s.pulse = cuts or {}, hits or {}, pulse
+    @classmethod
+    def from_plan(cls, plan, B):
+        """every reel gets the edit look without asking: cuts, hits and beat pulse inside the montage (or from the first hit to the last place). The story part stays calm.
+        plan.json "fx": {"cuts": [[t, kind, strength]], "hits": [[t, strength]], "pulse": [t0, t1, amount]} replaces a part, "fx": false turns it off"""
+        q = plan.get('fx', {})
+        if q is False: return cls()
+        win = plan.get('montage') or ([[plan['hits'][0], plan['sets'][-1][0]]] if plan.get('hits') else []); inside = lambda t: any(a <= t <= b for a, b in win); kinds = ('zoom', 'whip', 'spin')
+        cuts = q.get('cuts', [[c, kinds[i % 3], .6] for i, c in enumerate(x[0] for x in plan['sets'][1:] if inside(x[0]))]); hits = q.get('hits', [[h, .6] for h in plan.get('hits', []) if inside(h)]); p = q.get('pulse', [win[0][0], win[-1][1], .02] if win else None)
+        return cls({t: (k, v) for t, k, v in cuts}, dict(hits), (*p, B) if p else None)
+    def at(s, t):
+        z, dx, rot, split = 0., 0., 0., 0.
+        for c, (kind, k) in s.cuts.items():
+            d = t - c + .001; side = -1 if d < 0 else 1
+            if not -s.PRE <= d < s.POST: continue
+            e = (1 + d / s.PRE) ** 2.2 if d < 0 else (1 - d / s.POST) ** 3
+            if kind == 'whip': dx += side * e * k * .9
+            elif kind == 'spin': rot += -side * e * 16 * k; z += e * .55 * k
+            else: z += e * .6 * k
+            split = max(split, e * .5 * k)
+        for h, k in s.hits.items():
+            d = t - h
+            if -.001 <= d < .4: q = math.exp(-d * 13); z += .09 * k * q; split = max(split, k * q)
+        if s.pulse and s.pulse[0] <= t < s.pulse[1]:
+            d = min((t - b for b in s.pulse[3] if b <= t + .001), default=9); z += s.pulse[2] * math.exp(-max(0, d) * 12)
+        return z, dx, rot, split
+    def apply(s, path, t, dt=1 / 30):
+        import numpy as np
+        from PIL import Image
+        a, b = s.at(t), s.at(t + dt * .5); a0 = s.at(t - dt * .5)
+        if max(abs(x) for x in a) < .004: return
+        im = Image.open(path).convert('RGB'); W, H = im.size; src = np.asarray(im)
+        if abs(a[1]) + abs(a0[1]) + abs(b[1]) > .002: src = np.concatenate([src[:, ::-1], src, src[:, ::-1]], 1); ox = W   # mirrored sides for the whip
+        else: ox = 0
+        big = Image.fromarray(src); jump = abs(b[1] - a0[1]) > .8 or abs(b[2] - a0[2]) > 14
+        if jump: a0 = b = a
+        n = 1 + min(32, int((abs(b[0] - a0[0]) * W * .5 + abs(b[1] - a0[1]) * W + abs(b[2] - a0[2]) * W / 90) / (7 * W / 1080))); acc = np.zeros((H, W, 3), np.float32)
+        for i in range(n):
+            f = (i + .5) / n; z, dx, rot = (a0[j] + (b[j] - a0[j]) * f for j in range(3)); q = 1 / (1 + max(0, z)); r = rot * math.pi / 180; c, w = math.cos(r) * q, math.sin(r) * q; cx, cy = W / 2, H * .47
+            acc += np.asarray(big.transform((W, H), Image.AFFINE, (c, w, cx - c * cx - w * cy + ox - dx * W * q, -w, c, cy + w * cx - c * cy), Image.BICUBIC), np.float32)
+        o = acc / n; p = int(round(a[3] * 9 * W / 1080))
+        if p: o = np.stack([np.roll(o[..., 0], p, 1), o[..., 1], np.roll(o[..., 2], -p, 1)], -1); o[:, :p, 0] = o[:, p:p + 1, 0]; o[:, W - p:, 2] = o[:, W - p - 1:W - p, 2]
+        Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(path)
 if __name__ == '__main__':
     r = Ramps([(3, 4, .3, 4.3)], 10); assert abs(r(2) - 2) < .01; assert all(r(i / 30 + 1 / 30) > r(i / 30) for i in range(290)); assert 3.3 < r(4) < 3.45; assert abs((r(9) - r(8)) - 1) < 1e-3
-    assert swing(1, 2) == 0 and swing(2.1, 2) == 1 and swing(3, 2) == 0; assert abs(punch(5, [5]) - .93) < 1e-9; print('edit_fx OK')
+    assert swing(1, 2) == 0 and swing(2.1, 2) == 1 and swing(3, 2) == 0; assert abs(punch(5, [5]) - .93) < 1e-9; P_ = dict(sets=[[0, 4, 'a'], [4, 8, 'b'], [8, 12, 'c']], hits=[1, 5], montage=[[4, 12]])
+    f = EditFX.from_plan(P_, [4, 4.5, 5]); assert f.at(2) == (0, 0, 0, 0) and f.at(4.01)[0] > .3 and list(f.hits) == [5]; assert EditFX.from_plan({**P_, 'fx': False}, []).at(4.01)[0] == 0; print('edit_fx OK')

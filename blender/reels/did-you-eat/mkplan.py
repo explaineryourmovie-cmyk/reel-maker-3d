@@ -7,7 +7,7 @@ p = dict(dur=DUR, max_dur=47, hero='hero', hook_caption='Did you eat? / Yes mom,
 p['sets'] = [[bt(a), bt(b[0]) if b else DUR, n] for (a, n), b in zip(SETS, SETS[1:] + [None])]
 p['flashes'] = [bt(24)]; p['ramps'] = [[bt(37.4), bt(39), .3, bt(39.6)]]; p['swings'] = [bt(39)]
 p['hits'] = [bt(b) for b in (20, 24, 33, 39, 40, 44, 56, 61, 62, 63, 67, 69, 77, 88)]
-p['insert'] = [[bt(a) - .02, bt(b) + .02] for a, b in ((4.4, 6.3), (9.0, 10), (13.4, 14.6), (16.4, 20.4), (23.2, 24.9), (32, 36.15), (46, 47.8), (54.2, 55.2), (63.35, 65.3), (66.9, 67.8), (76, 77.9), (83.7, 85.7), (86.2, 88))]
+p['insert'] = [[bt(a) - .02, bt(b) + .02] for a, b in ((4.4, 6.3), (9.0, 10), (13.4, 14.6), (16.4, 20.4), (23.2, 24.9), (32, 36.15), (46, 47.8), (54.2, 55.2), (60.95, 65.3), (66.9, 67.8), (76, 77.9), (83.7, 85.7), (86.2, 88))]
 p['closeups'] = p['insert'][:]
 p['size'] = [.18, .43]; p['montage'] = [[bt(24), bt(76)]]; p['max_cut'] = 5
 # every effect continues a movement that is already on screen. Match cuts (18, 64) and the calm ones (76) stay clean: the matching shape is the transition

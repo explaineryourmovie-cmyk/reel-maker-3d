@@ -231,7 +231,7 @@ class Rain:
                 for i in range(n):
                     an = rn.uniform(0, 6.283); vx = rn.uniform(.25, 1) * sp * v * .55; vz = rn.uniform(.45, 1.1) * v; q = p + V((math.cos(an) * vx * t, math.sin(an) * vx * t * .7, vz * t - 4.9 * t * t)); d = V((math.cos(an) * vx, math.sin(an) * vx * .7, vz - 9.8 * t)); rr = r * rn.uniform(.35, 1.1)
                     if q.z > .003: s._tear(B, Bf, q, rr * .72, rr * 1.1 + min(.05, d.length * .012), d)
-                for q in (0, .1, .2): (t > q) and s._ring(B, Bf, V((p.x, p.y, .006)), .05 + (t - q) * 1.1 * sp, .016 * max(0, 1 - (t - q) / 1.0))
+                for q in (0, .1, .2): (t > q) and s._ring(B, Bf, V((p.x, p.y, .006)), (.05 + (t - q) * 1.1 * sp) * min(1, v / 2), .016 * min(1, v / 2) * max(0, 1 - (t - q) / 1.0), 44)
                 if t < .3: s._crown(B, Bf, V((p.x, p.y, .004)), t / .3, 3.4 * sp * v / 2.4, rn)
         for o, vs, fs in ((s.o[0], A, Af), (s.o[1], B, Bf)):
             m = o.data.materials[0]; old = o.data; me = bpy.data.meshes.new('rain'); me.from_pydata(vs, [], fs); me.materials.append(m); me.shade_smooth(); o.data = me; bpy.data.meshes.remove(old)
@@ -473,7 +473,7 @@ def fork(c, L=.24):
     b = Batch(c); m = metal('steelf', (.78, .79, .82), .16, 0); [b.tube((x, 0, -.0), (x, .004, .055), .0035, m, 8, .004) for x in (-.015, -.005, .005, .015)]; b.box((0, .005, .066), (.04, .007, .03), m, r=.004); b.tube((0, .005, .08), (0, 0, .12), .008, m, 8, .006); b.box((0, 0, .12 + (L - .12) / 2), (.017, .006, L - .12), m, r=.003); return b.done()
 def plate2(c, p, w=.34, chip=True):
     """white glazed plate with a painted blue rim, empty: only a scratch or two and the lamp's reflection"""
-    p = V(p); R = w / 2; b = Batch(c); wh, bl = gloss('china', (.86, .84, .8), .1, var=.08), gloss('chinab', (.05, .13, .42), .1, var=.2); P0 = [(0, .58), (.012, .6), (.03, .8), (.052, .99), (.057, 1.0), (.057, .985), (.036, .76), (.02, .64), (.014, .56), (.0135, .004)]; b.turn(p, [(z * w / .34 * .82, r * R) for z, r in P0], wh, 56); q = lambda r: (.036 + (.057 - .036) * (r - .76) / (.985 - .76)) * w / .34 * .82 + .0012
+    p = V(p); R = w / 2; b = Batch(c); wh, bl = gloss('china', (.86, .84, .8), .1, var=.08), gloss('chinab', (.05, .13, .42), .1, var=.2); P0 = [(0, .58), (.012, .6), (.03, .8), (.052, .99), (.057, 1.0), (.057, .985), (.036, .76), (.02, .64), (.014, .56), (.0135, 1e-5)]; b.turn(p, [(z * w / .34 * .82, r * R) for z, r in P0], wh, 56); q = lambda r: (.036 + (.057 - .036) * (r - .76) / (.985 - .76)) * w / .34 * .82 + .0012
     [b.turn(p, [(q(a), a * R), (q(e), e * R)], bl, 56) for a, e in ((.93, .965), (.86, .875))]; [b.blob(p + V((.815 * R * math.cos(k * math.pi / 8), .815 * R * math.sin(k * math.pi / 8), q(.815))), (.008, .008, .0012), bl, 8) for k in range(16)]; return b.done()
 def cutlery(c, p, w=.34):
     b = Batch(c); m = metal('steelf', (.78, .79, .82), .16, 0); x, y, z = p

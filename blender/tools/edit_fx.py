@@ -42,8 +42,8 @@ class EditFX:
     PRE, POST = .167, .267
     def __init__(s, cuts=None, hits=None, pulse=None, beats=(), bursts=None):
         if pulse and not isinstance(pulse[0], (list, tuple)): beats = pulse[3] if len(pulse) > 3 else beats; pulse = [pulse[:3]]   # old reels: one (t0, t1, amount, beats)
-        s.cuts = {math.ceil((c - .017) * 30 - 1e-6) / 30: v for c, v in (cuts or {}).items()}   # the first frame that really shows the new shot (Reel.shot switches .017 s early)
-        s.hits, s.pulse, s.B, s.bursts = hits or {}, pulse or [], beats, bursts or {}
+        on = lambda q: {math.ceil((c - .017) * 30 - 1e-6) / 30: v for c, v in (q or {}).items()}; s.cuts, s.hits, s.bursts = on(cuts), on(hits), on(bursts)   # the first frame that really shows the new shot (Reel.shot switches .017 s early)
+        s.pulse, s.B = pulse or [], beats
     @classmethod
     def from_plan(cls, plan, B):
         """hits and beat pulse come by themselves inside the montage (or from the first hit to the last place). Cut effects do NOT: name them, with the movement that carries them.
@@ -68,7 +68,7 @@ class EditFX:
             split = max(split, e * .35 * k)
         for h, k in s.hits.items():
             d = t - h; k, tilt = k if isinstance(k, (tuple, list)) else (k, 0)
-            if -.017 <= d < .4: q = math.exp(-max(0, d) * 13); z += .09 * k * q; rot += tilt * q; split = max(split, k * q)
+            if -1e-4 <= d < .4: q = math.exp(-max(0, d) * 13); z += .09 * k * q; rot += tilt * q; split = max(split, k * q)
         for a, b, n in s.pulse:
             if a <= t < b: d = min((t - q for q in s.B if q <= t + .001), default=9); z += n * math.exp(-max(0, d) * 12)
         return z, dx, rot, split, dy
@@ -86,13 +86,13 @@ class EditFX:
         """where the picture is at the start, middle and end of this frame's shutter. On a cut the shutter stays inside the shot that is on screen, so that frame is blurred like its neighbours"""
         lo, hi = t - dt * .5, t + dt * .5
         for c in s.cuts: lo, hi = (max(lo, c), hi) if t >= c - 1e-4 else (lo, min(hi, c - 2e-5))
-        for h in s.hits: lo = max(lo, h - .0169) if t >= h - .017 else lo   # a punch snaps in, only its way back is blurred
+        for h in s.hits: lo, hi = (max(lo, h), hi) if t >= h - 1e-4 else (lo, min(hi, h - 2e-4))   # a punch snaps in, only its way back is blurred
         a0, b = s.at(lo), s.at(hi); g = min(3., dt / max(hi - lo, 1e-4)); return a0, s.at(t), tuple(x + (y - x) * g for x, y in zip(a0, b))
     def apply(s, path, t, dt=1 / 30):
         import numpy as np
         from PIL import Image
         for b_, k in s.bursts.items():
-            if -.017 <= t - b_ < .4: s.burst(path, max(0, t - b_), k)
+            if -1e-4 <= t - b_ < .4: s.burst(path, max(0, t - b_), k)
         a0, a, b = s.moved(t, dt)
         if max(abs(x) for q in (a0, a, b) for x in q) < .004: return
         im = Image.open(path).convert('RGB'); W, H = im.size; src = np.asarray(im); far = lambda i: max(abs(q[i]) for q in (a0, a, b))

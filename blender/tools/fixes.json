@@ -791,6 +791,36 @@
    "src": "2026-12-22",
    "kind": "human",
    "ask": "Where does the ref still win in the idea score, and did the person see it?"
+  },
+  {
+   "id": "no-blocks",
+   "fix": "Nothing looks like a block: soft edges, worn wood and paint, real windows, readable food, glossy glass, every raindrop splashes",
+   "src": "2026-12-22 20:01",
+   "kind": "auto",
+   "file": "rich.py",
+   "proof": "class Rain"
+  },
+  {
+   "id": "lights-unseen",
+   "fix": "A light panel never shows up as a white square in the picture",
+   "src": "did-you-eat stills v2",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "o.visible_camera = False"
+  },
+  {
+   "id": "prop-purpose",
+   "fix": "Every object, shadow and zoom has a story reason; sad scenes stay beautiful while they lose colour",
+   "src": "2026-12-22 20:01",
+   "kind": "human",
+   "ask": "Name the story job of the props in each scene, and what each zoom leads to"
+  },
+  {
+   "id": "win-people-want",
+   "fix": "The win is one most viewers want themselves (a job, a first salary), not a niche business",
+   "src": "2026-12-22 19:53",
+   "kind": "human",
+   "ask": "What does he win, and how many viewers want exactly that?"
   }
  ]
 }

@@ -115,3 +115,11 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Low point: show it in the same room as the hook, emptier and darker, and let the relationship (a text) get him up, not willpower.
 - New props in propkit.py: noodles, plate, chicken, pizza, cvsheet, bin_, bag, cart, wheel, neon, ashtray, cigarette, Mum. Seen through a phone: `phone_view` in captions.py.
 - Write mkplan.py with beat numbers, not seconds: a new song then only needs a new beats.json and drop beat.
+
+## Rich look, no blocks (2026-12-22, DID YOU EAT? stills v2)
+- `from rich import *` after reelkit. Call rich_room / wet_street style sets instead of plain boxes: soft edges, worn paint, wood grain, real windows with somebody's life behind them. Keep scratches faint, strong ones look like cobwebs.
+- Food must read at 330 px: fork lifting noodles, pack with the name on it, rim pattern on the plate. An empty plate needs its own close-up from above, nothing near it.
+- Rain(c, n) falls, crowns and rings by itself; burst() for a foot or a fall. Pass acting time so slow-mo hangs the drops. Water you see big must be round (_tear, icosphere), low-poly balls look like broken glass.
+- Side view hides flat things (tie, paper, phone): turn them toward the camera (Tie.face).
+- Props that change hands: check the arm can reach (about .55 m from the shoulder), else the paper floats. Put the bin or desk where the hand really is.
+- Song words for free: put the path in tools/post/song_words_request.txt and push, answer = *.words.txt. Slowed vocals transcribe badly, trust lines that repeat at two speeds.

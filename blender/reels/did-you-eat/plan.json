@@ -1,6 +1,6 @@
 {
- "dur": 45.5,
- "max_dur": 46,
+ "dur": 46.5,
+ "max_dur": 47,
  "hero": "hero",
  "hook_caption": "Did you eat? / Yes mom, chicken today",
  "hook_figs": 1,
@@ -10,167 +10,201 @@
  "sets": [
   [
    0,
-   4.969,
+   5.104,
    "room"
   ],
   [
-   4.969,
-   8.94,
+   5.104,
+   9.147,
    "mom"
   ],
   [
-   8.94,
-   14.396,
+   9.147,
+   14.707,
    "roomdark"
   ],
   [
-   14.396,
-   17.369,
+   14.707,
+   17.739,
    "office"
   ],
   [
-   17.369,
-   20.828,
+   17.739,
+   21.277,
    "rain"
   ],
   [
-   20.828,
-   23.313,
-   "cart"
+   21.277,
+   23.804,
+   "wait"
   ],
   [
-   23.313,
-   27.771,
+   23.804,
+   28.352,
    "low"
   ],
   [
-   27.771,
-   29.745,
+   28.352,
+   30.374,
    "again"
   ],
   [
-   29.745,
-   33.228,
-   "queue"
+   30.374,
+   32.396,
+   "study"
   ],
   [
-   33.228,
-   37.198,
-   "shop"
+   32.396,
+   34.923,
+   "hired"
   ],
   [
-   37.198,
-   45.5,
+   34.923,
+   38.46,
+   "salary"
+  ],
+  [
+   38.46,
+   46.5,
    "momend"
   ]
  ],
  "flashes": [
-  11.912
+  12.18
  ],
  "ramps": [
   [
-   18.548,
-   19.342,
+   18.952,
+   19.761,
    0.3,
-   19.649
+   20.064
   ]
  ],
  "swings": [
-  19.342
+  19.761
  ],
  "hits": [
-  11.912,
-  16.37,
-  19.342,
-  19.853,
-  21.827,
-  27.771,
-  31.231,
-  34.203,
-  40.147
+  10.158,
+  12.18,
+  16.728,
+  19.761,
+  20.266,
+  22.288,
+  28.352,
+  30.879,
+  31.385,
+  31.89,
+  33.912,
+  34.923,
+  38.966,
+  44.525
  ],
  "insert": [
   [
-   2.151,
-   3.132
+   2.254,
+   3.254
   ],
   [
-   6.639,
-   7.425
+   4.579000000000001,
+   5.124
   ],
   [
-   9.895,
-   10.786999999999999
+   6.8020000000000005,
+   7.449
   ],
   [
-   11.483,
-   12.37
+   8.318,
+   10.379999999999999
   ],
   [
-   15.862,
-   16.878
+   11.755,
+   12.654
   ],
   [
-   21.514,
-   22.139
+   16.203,
+   18.34
   ],
   [
-   26.85,
-   27.381999999999998
+   23.278,
+   24.227999999999998
   ],
   [
-   30.723,
-   31.251
+   27.423000000000002,
+   27.968
   ],
   [
-   41.483999999999995,
-   42.603
+   32.047,
+   33.073
   ],
   [
-   42.903999999999996,
-   43.748000000000005
+   33.840999999999994,
+   34.336000000000006
+  ],
+  [
+   38.44,
+   38.935
+  ],
+  [
+   42.331999999999994,
+   43.383
+  ],
+  [
+   43.595,
+   44.545
   ]
  ],
  "closeups": [
   [
-   2.151,
-   3.132
+   2.254,
+   3.254
   ],
   [
-   6.639,
-   7.425
+   4.579000000000001,
+   5.124
   ],
   [
-   9.895,
-   10.786999999999999
+   6.8020000000000005,
+   7.449
   ],
   [
-   11.483,
-   12.37
+   8.318,
+   10.379999999999999
   ],
   [
-   15.862,
-   16.878
+   11.755,
+   12.654
   ],
   [
-   21.514,
-   22.139
+   16.203,
+   18.34
   ],
   [
-   26.85,
-   27.381999999999998
+   23.278,
+   24.227999999999998
   ],
   [
-   30.723,
-   31.251
+   27.423000000000002,
+   27.968
   ],
   [
-   41.483999999999995,
-   42.603
+   32.047,
+   33.073
   ],
   [
-   42.903999999999996,
-   43.748000000000005
+   33.840999999999994,
+   34.336000000000006
+  ],
+  [
+   38.44,
+   38.935
+  ],
+  [
+   42.331999999999994,
+   43.383
+  ],
+  [
+   43.595,
+   44.545
   ]
  ],
  "size": [
@@ -179,62 +213,50 @@
  ],
  "montage": [
   [
-   11.912,
-   37.198
+   12.18,
+   38.46
   ]
  ],
  "max_cut": 5,
  "fx": {
   "cuts": [
    [
-    14.396,
+    14.707,
     "whip",
-    0.45
-   ],
-   [
-    17.369,
-    "whip",
-    0.3
-   ],
-   [
-    29.745,
-    "whip",
-    0.3
-   ],
-   [
-    33.228,
-    "zoom",
-    0.3
+    0.4
    ]
   ],
   "bursts": [
    [
-    11.912,
+    12.18,
     1.0
    ],
    [
-    27.771,
-    0.6
+    28.352,
+    0.7
    ]
   ]
  },
  "human": {
-  "story-clear": "He tells mom he ate chicken over plain noodles, she says she is full over an empty plate, he sees it, fails at the office, in the rain and with his cart, drinks and smokes, mom writes she saved him a plate, he puts it out and lifts the cart again, opens MOM'S KITCHEN, comes home with chicken",
+  "story-clear": "He tells mom he ate chicken over plain noodles, she says she is full over an empty plate, he sees it, his CV goes in the bin, he is fired in the rain, rejected again, sinks into drink and smoke, mom writes she saved him a plate, he gets up, keeps applying, the same boss hires him, first salary, he asks HER if she ate, she lies too, he goes home with chicken",
   "hook-stronger": "Did you eat? from Mom is on frame 1 and he types a lie we can see is a lie",
   "real-life": "Everyone who moved out has told their mom they ate well, and moms say they are full when they are not",
-  "not-a-copy": "Own idea of the person: the same question three times, the smaller meals, the accidental video call, the boss in the queue",
-  "reaction": "9.0-11.9 s: he watches the call, drops the fork, pushes the bowl away, silence, then the drop",
-  "one-cause": "No job so he delivers food, he drops it and is fired so he sells his own, the cart breaks, he sinks into drink and smoke, mom's text gets him up and he lifts the cart, queue, restaurant, home",
+  "not-a-copy": "Own idea of the person: the same question asked three times, the last time by him; the accidental call; the same boss and the same bin twice",
+  "reaction": "9.1-12.1 s: he watches the call, drops the fork as the bass dies, pushes the bowl away, silence, then the drop",
+  "one-cause": "Mom has no food, so he looks for work, CV binned, delivers pizza, falls, fired, rejected at the interview, sinks, mom's text gets him up, delivers again, applies again, hired, salary, home",
   "object-everyone-gets": "The plate: empty at mom's place, full with a chicken at the end",
   "door-entrance": "Yes, she opens the door in one shot and he walks through it to her",
-  "beats-the-ref": "Bar is MARRY ME? v4: see the stills sheet, open until the person has judged it",
-  "song-fits": "Timed on the MARRY ME? song, the person has not picked the song for this reel yet",
-  "person-ok": "Not yet, the stills sheet goes to the person first",
-  "cuts-natural": "The run out of the door, the slip and the cart push carry the cuts; short whips only at 14.4, 17.4 and 29.7 s, every other cut is clean on the beat",
+  "beats-the-ref": "Bar is MARRY ME? v4: see stills_v2.jpg, open until the person has judged it",
+  "song-fits": "The person's own song FALL FROM THE SKY PT.2, starts at 22.95 s in it, drop at 35.13 s = 12.18 s in the reel; free transcription heard only lines about falling in dreams and nothing explicit, sure about that part only up to ~29 s",
+  "person-ok": "Job story yes (20:03), stills v2 go to the person before any render",
+  "cuts-natural": "Every cut hands over an object or a pose: phone, empty plate to bowl, run to run, falling CV to falling rain, sitting to sitting, tie to tie, CV to CV, door to door; one whip only at the run into the office",
   "ending-comment": "CALL YOUR MOM TODAY. should make people tag or text their mom and tell when they last lied about eating; not proven until posted",
-  "score-first": "The ref wins hook, middle and drop by one point each (8 vs 7); the person has seen the score, no go for the render yet"
+  "score-first": "Last score: the ref wins hook, middle and drop 8 vs 7, we win relatable, ending, shareable, 48 vs 44 in total; given for the job story; no go for the render yet",
+  "prop-purpose": "Bowl and noodle pack = the truth behind the lie, mom's photo = why, empty jars and pot = her side, bin of CVs = rejection, NO letters on the door he has to go out of, tie = given up hope, bottles and ashtray = low point; zooms: into the phone (her call), the empty plate, down into the bin (falls into the rain), the handshake",
+  "win-people-want": "A job, the first salary ($1,850), and buying dinner for his mom: almost everyone starting out"
  },
  "accept": {
-  "FEET SLIDE mom": "a quarter second, she pulls her feet back under her while she gets up"
+  "FEET SLIDE mom": "a quarter second, she pulls her feet back under her while she gets up",
+  "FEET SLIDE boss": "a quarter second, he steps round his desk while he gets up"
  }
 }

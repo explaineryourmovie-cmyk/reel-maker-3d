@@ -43,7 +43,7 @@ def shoot(dst, ink=9, inkz=8, inkc='8,8,14', haze='10,11,17,0.0', thin=3):
 def proj(p):
     from bpy_extras.object_utils import world_to_camera_view
     bpy.context.view_layer.update(); v = world_to_camera_view(S, S.camera, Vector(p)); return v.x, 1 - v.y
-def air(dst, shafts=(), halos=(), focus=9.2, blur=.7, top=.4, sat=1.12, gain=1.0, seed=1):
+def air(dst, shafts=(), halos=(), focus=9.2, blur=.7, top=.4, sat=1.12, gain=1.0, seed=1, whip=0.0, flash=0.0, fade=1.0):
     """soft background, smoky wall mottling, light shafts [(4 world pts top-l,top-r,bot-r,bot-l), rgb, k], halos [(world pt, radius in frame widths, rgb, k)], dark top for captions"""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
@@ -51,6 +51,8 @@ def air(dst, shafts=(), halos=(), focus=9.2, blur=.7, top=.4, sat=1.12, gain=1.0
     z = np.load(dst + '.z.npy'); os.remove(dst + '.z.npy'); up = lambda m: np.asarray(Image.fromarray(m.astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)
     m1 = up(np.clip((z - focus) / .5, 0, 1) * 255)[..., None] / 255; m2 = up(np.clip((z - 12) / 3, 0, 1) * 255)[..., None] / 255
     if blur: b = np.asarray(im.filter(ImageFilter.GaussianBlur(blur * u)), np.float32); a = a * (1 - m1) + b * m1; b = np.asarray(im.filter(ImageFilter.GaussianBlur(blur * 2.4 * u)), np.float32); a = a * (1 - m2) + b * m2
+    if abs(whip) > 10:   # camera whip: background smears sideways (px at 1080 per frame)
+        L = abs(whip) * u * .7; m = np.maximum(m1, .0); b = sum(np.roll(a, int(L * (i / 8 - .5)), 1) for i in range(9)) / 9; a = a * (1 - m) + b * m
     r = np.random.default_rng(seed); n = sum(np.asarray(Image.fromarray((r.random((k * 2, k)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) * q for k, q in ((4, .5), (9, .3), (19, .2))) / 255 - .5
     a *= 1 + n[..., None] * .5 * np.maximum(m1, .25)
     add = np.zeros((h, w, 3), np.float32); yy, xx = np.mgrid[0:h, 0:w]
@@ -62,4 +64,4 @@ def air(dst, shafts=(), halos=(), focus=9.2, blur=.7, top=.4, sat=1.12, gain=1.0
     ad = np.stack([np.asarray(Image.fromarray(add[..., i]).resize((W, H), Image.BILINEAR)) for i in range(3)], -1); a = a + ad * (.42 + .58 * m1) * (1 - np.clip(a, 0, 255) / 255 * .75)
     g = a.mean(2, keepdims=True); a = (g + (a - g) * sat) * gain
     if top: t = np.clip(np.arange(H) / H / .3, 0, 1); a *= (top + (1 - top) * t * t * (3 - 2 * t))[:, None, None]
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(dst)
+    a = (a * (1 - flash) + 255 * flash) * fade; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(dst)

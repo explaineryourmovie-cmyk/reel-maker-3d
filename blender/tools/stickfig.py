@@ -49,7 +49,7 @@ def ik(a, tgt, l1, l2, f, sd, bend):
 class Fig:
     def __init__(s, name, col, sc=1.0, body=(0.93, 0.92, 0.90), far=(0.46, 0.47, 0.52), tee=None, shorts=None, shoes=None, skirt=None, dress=None, hair=None, cap=None, hat=None, pants=False, sleeve=True, emit=0.05):
         if dress: tee = skirt = dress; sleeve = False   # one-piece: one colour, one ink id, bare arms
-        s.sc, s.col, s.name = sc, col, name; s.R = 0.054 * sc; s.pants = pants
+        s.sway = 0.0; s.sm = None; s.sc, s.col, s.name = sc, col, name; s.R = 0.054 * sc; s.pants = pants
         B = mat(name + 'B', body, emit); Fm = mat(name + 'F', far, emit * 0.5)
         i = fid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, fid())
         s.arm = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}; s.leg = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}
@@ -85,7 +85,11 @@ class Fig:
         off = Vector((root[0], root[1], z)); J = {k: v + off for k, v in J.items()}
         for k, t in (('n', nh), ('f', fh)):
             if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend)
-        s.J = J; R = s.R; at(s.head, J['head'], .155 * sc); s.neck.put([J['neck'], J['neck'].lerp(J['head'], .5)], R * .8); s.trunk.put([J['hip'], J['neck']], R * 1.05)
+        s.J = J; R = s.R; at(s.head, J['head'], .155 * sc)
+        if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames
+            v = Vector(s.sm); k = min(.4, max(0, v.length - .05) * 2.6)
+            if k: q = v.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4(); s.head.matrix_world = Matrix.Translation(J['head'] - v * .25) @ q @ Matrix.Diagonal((.155 * sc * (1 - .3 * k), .155 * sc * (1 - .3 * k), .155 * sc * (1 + k), 1))
+        s.neck.put([J['neck'], J['neck'].lerp(J['head'], .5)], R * .8); s.trunk.put([J['hip'], J['neck']], R * 1.05)
         axis = J['neck'] - J['hip']; X = axis.normalized().cross(sd) * -1
         M = Matrix((X, sd, axis.normalized())).transposed().to_4x4()
         def lay(o, c, sx, sy, sz): o.matrix_world = Matrix.Translation(c) @ M @ Matrix.Diagonal((sx, sy, sz, 1))
@@ -103,7 +107,7 @@ class Fig:
             if s.slv: s.slv[k].put([J[k + 's'], J[k + 's'].lerp(J[k + 'e'], .55)], R * 1.32 * (1 + .6 * (bulk - 1)))
             if s.sho: s.sho[k].put([J[k + 'p'], J[k + 'k'], J[k + 'k'].lerp(J[k + 'f'], .86)] if s.pants else [J[k + 'p'], J[k + 'p'].lerp(J[k + 'k'], .55)], R * 1.22)
         hu = (J['head'] - J['neck']).normalized(); H = J['head']; r = .155 * sc
-        if s.hair: at(s.hair, H - f * .035 * sc + hu * .03 * sc, r * 1.04); s.tail.put([H - f * .12 * sc, H - f * .15 * sc - up * .16 * sc, H - f * .13 * sc - up * .32 * sc], .062 * sc)
+        if s.hair: at(s.hair, H - f * .035 * sc + hu * .03 * sc, r * 1.04); s.tail.put([H - f * .12 * sc, H - f * (.15 + s.sway * .5) * sc - up * .16 * sc, H - f * (.13 + s.sway * 1.3) * sc - up * (.32 - abs(s.sway) * .4) * sc], .062 * sc)
         Mh = Matrix((hu.cross(sd) * -1, sd, hu)).transposed().to_4x4()
         if s.cap: s.cap.matrix_world = Matrix.Translation(H + hu * .03 * sc) @ Mh @ Matrix.Diagonal((r, r, r, 1)); s.brim.matrix_world = Matrix.Translation(H + hu * .045 * sc + f * .17 * sc) @ Mh @ Matrix.Diagonal((.1 * sc, .11 * sc, .02 * sc, 1))
         if s.hat: b = H + hu * .11 * sc; s.hat.matrix_world = Matrix.Translation(b) @ Mh @ Matrix.Diagonal((.095 * sc, .095 * sc, .23 * sc, 1)); at(s.pom, b + hu * .23 * sc, .032 * sc)

@@ -1,0 +1,16 @@
+name: Blender blind viewer
+# Push a change to blender/blind/request.txt (one video per line: a repo path or a YouTube link) and read the answers in the log.
+on:
+  push:
+    paths: ['blender/blind/request.txt']
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch and tell the story back
+        env: {GEMINI_KEY: '${{ secrets.GEMINI_KEY }}'}
+        run: mapfile -t V < blender/blind/request.txt; python3 blender/tools/blind_viewer.py "${V[@]}"

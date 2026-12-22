@@ -39,7 +39,7 @@ if REF:
         if not any(abs(c - r) <= 0.1 for c in cuts): warns.append('ref cut %.2f s has no camera jump in ours (ok only if it is a flash/impact or an in-set cut)' % r)
 # (3) camera smoothness inside shots: acceleration jumps (stop-start keys) above 1.2 m/s^2 per frame change
 acc = np.diff(camb, 2, axis=0) * 900; jerk = np.linalg.norm(np.diff(acc, axis=0), axis=1)
-cutset = set(int(round(c * 30)) for c in cuts + REF)   # in-set ref cuts (small camera jumps) are cuts too
+cutset = set(int(round(c * 30)) for c in cuts + REF + [D[i]['t'] for i in range(1, len(D)) if D[i].get('set') != D[i - 1].get('set')])   # in-set ref cuts (small camera jumps) are cuts too
 spk = [round(float(T[i + 2]), 2) for i in range(len(jerk)) if jerk[i] > 25 and not any(abs(i + 2 - c) <= 3 for c in cutset)]
 if len(spk) > 6: fails.append('JERKY CAMERA %d frames (first %s) - use spline keys' % (len(spk), spk[:6]))
 elif spk: warns.append('camera jerk at %s' % spk)
@@ -52,9 +52,10 @@ if bt:
         sp = np.abs(np.gradient(x)) * 30
         for foot in ('nf', 'ff'):
             z = np.array([fr['figs'][name][foot][2] if name in fr['figs'] else np.nan for fr in D]); up = False
+            z = z - max(0.0, np.nanpercentile(z, 5) - 0.012)   # stickfig ankles rest at .058, not 0: without this no strike was ever found and the check passed silently (2026-12-22)
             for i in range(1, len(z)):
                 if z[i] > 0.15: up = True
-                elif up and z[i] < 0.03 and sp[i] > 3.5 and not any(abs(T[i] - c) < 0.1 for c in cuts):   # strike = first contact after a swing; sub-frame by linear interp
+                elif up and z[i] < 0.03 and sp[i] > 1.8 and not any(abs(T[i] - c) < 0.1 for c in cuts):   # strike = first contact after a swing; sub-frame by linear interp
                     tc = T[i - 1] + (T[i] - T[i - 1]) * (z[i - 1] - 0.03) / max(1e-6, z[i - 1] - z[i]); off.append(np.min(np.abs(half - tc))); up = False
                 elif up and z[i] < 0.03: up = False
     if off:

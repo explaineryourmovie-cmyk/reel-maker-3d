@@ -1,0 +1,18 @@
+# Runs by itself whenever the kit changes: is every fix still built in or checked, and does each check still catch its own mistake? About 3 min, free.
+name: Blender kit check
+on:
+  push:
+    paths: ['blender/tools/**', 'blender/starter/**', '.github/workflows/blender-kit-check.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null && pip install -q bpy==5.3.1 OpenEXR numpy pillow
+      - run: python3 blender/tools/fix_audit.py
+      - run: python3 blender/tools/edit_fx.py
+      - run: python3 blender/tools/test_gates.py

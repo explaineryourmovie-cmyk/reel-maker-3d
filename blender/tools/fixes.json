@@ -1,0 +1,719 @@
+{
+ "about": "Every fix the person ever asked for on the stickman reels. kind: auto = built into the kit, gate = checked before the render, video = checked on the picture or finished file, human = only a person can judge, so the plan must answer it. New fix = new line here + its check + a case in test_gates.py. fix_audit.py fails if anything is only written down.",
+ "fixes": [
+  {
+   "id": "crisp-limbs",
+   "fix": "Straight limbs with round joints, no noodle bends",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "class Limb"
+  },
+  {
+   "id": "grey-far-limbs",
+   "fix": "Far arm and leg are grey so the pose reads",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "far=(0.46, 0.47, 0.52)"
+  },
+  {
+   "id": "no-glow-body",
+   "fix": "Off-white body without glow",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "body=(0.93, 0.92, 0.90)"
+  },
+  {
+   "id": "no-waist-gap",
+   "fix": "Shirt and shorts overlap, no gap at the waist",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "(-.2, .12), (-.17, .134)"
+  },
+  {
+   "id": "real-shoes",
+   "fix": "Shoes with a sole and a stripe",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "s.sole[k] = Limb"
+  },
+  {
+   "id": "real-clothes",
+   "fix": "Dress, shirt, hair and caps are real shapes, not a column or a vase",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "dress=None"
+  },
+  {
+   "id": "hero-colour",
+   "fix": "The hero keeps one signature outfit in every scene",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "HERO = dict(tee=OR"
+  },
+  {
+   "id": "real-hands",
+   "fix": "Every arm ends in a round hand",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "HANDS"
+   ]
+  },
+  {
+   "id": "elbows",
+   "fix": "Elbows hang down, never poke up",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "ELBOW"
+   ]
+  },
+  {
+   "id": "no-limb-jumps",
+   "fix": "No hand, foot or body jumps between two frames",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "POP"
+   ]
+  },
+  {
+   "id": "no-melting",
+   "fix": "Bodies never pass through each other, hugs included",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "OVERLAP"
+   ]
+  },
+  {
+   "id": "feet-planted",
+   "fix": "Feet stay planted when he walks or runs, no skating",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "FEET SLIDE"
+   ]
+  },
+  {
+   "id": "feet-on-ground",
+   "fix": "Feet never sink into the floor",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "UNDER FLOOR"
+   ]
+  },
+  {
+   "id": "prop-in-hand",
+   "fix": "The phone, box or bottle is really in his hand",
+   "src": "reel app",
+   "kind": "gate",
+   "codes": [
+    "NOT HELD"
+   ]
+  },
+  {
+   "id": "never-frozen",
+   "fix": "Characters never freeze",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "FROZEN"
+   ]
+  },
+  {
+   "id": "breathing",
+   "fix": "Everyone breathes by default",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "class Actor(Fig)"
+  },
+  {
+   "id": "real-sprint",
+   "fix": "Real sprint: long strides, forward lean, arm pump, both feet off the ground",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def gait("
+  },
+  {
+   "id": "steps-on-beat",
+   "fix": "Running steps land on the beat",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "FOOTFALLS"
+   ]
+  },
+  {
+   "id": "no-head-smear",
+   "fix": "No head smear while the camera moves",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "dc.length < .02"
+  },
+  {
+   "id": "bold-outline",
+   "fix": "Bold outline on characters, thin lines on the set",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "thin outline"
+  },
+  {
+   "id": "far-outline",
+   "fix": "Outline gets thinner with distance, so far people never turn into black mush",
+   "src": "crowd-cliff",
+   "kind": "auto",
+   "file": "ink.py",
+   "proof": "--inkz"
+  },
+  {
+   "id": "sharp-hero",
+   "fix": "Blur only on the background, the hero stays sharp",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "a = a * (1 - m1) + b * m1"
+  },
+  {
+   "id": "tracking-blur",
+   "fix": "Background streaks while the camera follows a runner",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "'whip': whip"
+  },
+  {
+   "id": "light-and-air",
+   "fix": "Soft light shafts and glows in the scene",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "shafts=(), halos=()"
+  },
+  {
+   "id": "true-colours",
+   "fix": "Colours stay clean, orange never goes muddy",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "view_transform = 'Standard'"
+  },
+  {
+   "id": "ready-sets",
+   "fix": "Detailed sets ready to use: room, gym, street, store, yard, club, front door",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "propkit.py",
+   "proof": "def store("
+  },
+  {
+   "id": "muted-walls",
+   "fix": "Muted walls that reach past the top of the frame",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "propkit.py",
+   "proof": "LIVE = dict(wall=(.27, .25, .37)"
+  },
+  {
+   "id": "denoise",
+   "fix": "Denoised render, no grainy bodies or lights",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "use_denoising = True"
+  },
+  {
+   "id": "hero-readable",
+   "fix": "The hero stands out from what is behind him in every place",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "HERO UNCLEAR"
+   ]
+  },
+  {
+   "id": "not-too-dark",
+   "fix": "No place is too dark",
+   "src": "crowd-cliff, dad-shoes",
+   "kind": "video",
+   "codes": [
+    "TOO DARK"
+   ]
+  },
+  {
+   "id": "check-before-render",
+   "fix": "One small still per place is checked for a clear hero and light before the long render",
+   "src": "crowd-cliff",
+   "kind": "auto",
+   "file": "run_gates.py",
+   "proof": "def stills("
+  },
+  {
+   "id": "smooth-camera",
+   "fix": "Smooth camera, no jerks",
+   "src": "dad-shoes, crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "JERKY CAMERA"
+   ]
+  },
+  {
+   "id": "hero-size",
+   "fix": "Hero is never too zoomed in or too small",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "HERO SIZE"
+   ]
+  },
+  {
+   "id": "steady-framing",
+   "fix": "One steady framing per place",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "FRAMING"
+   ]
+  },
+  {
+   "id": "camera-distance",
+   "fix": "Camera never inside or hugging a body",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "CAMERA INSIDE"
+   ]
+  },
+  {
+   "id": "nobody-cut-off",
+   "fix": "Nobody is parked half out of the frame",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "EDGE CUT"
+   ]
+  },
+  {
+   "id": "on-beat",
+   "fix": "Cuts, hits and slow-mo land on the beat",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "OFF BEAT",
+    "BEATS"
+   ]
+  },
+  {
+   "id": "slow-mo",
+   "fix": "At least one slow-mo that snaps back to speed",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "EDIT no slow-mo"
+   ]
+  },
+  {
+   "id": "swing-back",
+   "fix": "At least one camera swing back to him",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "EDIT no camera"
+   ]
+  },
+  {
+   "id": "plan-is-reel",
+   "fix": "The plan that gets checked is the reel that gets rendered",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "s.plan['sets']"
+  },
+  {
+   "id": "beat-punch",
+   "fix": "Hits get a small zoom punch and camera shake",
+   "src": "crowd-cliff",
+   "kind": "auto",
+   "file": "edit_fx.py",
+   "proof": "def punch("
+  },
+  {
+   "id": "one-flash",
+   "fix": "Max one white flash",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "FLASHES",
+    "FLASH COUNT"
+   ]
+  },
+  {
+   "id": "match-cuts",
+   "fix": "Grind cuts keep him in the same spot of the frame",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "MATCH CUT"
+   ]
+  },
+  {
+   "id": "close-ups",
+   "fix": "Real close-ups in every reel",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "NO CLOSE-UPS"
+   ]
+  },
+  {
+   "id": "many-places",
+   "fix": "Enough different places",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "ONE PLACE"
+   ]
+  },
+  {
+   "id": "dense-comeback",
+   "fix": "The comeback part never sits on one shot",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "SLOW MONTAGE"
+   ]
+  },
+  {
+   "id": "no-rushed-shots",
+   "fix": "No shot too short to understand",
+   "src": "marry-me, dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "RUSHED"
+   ]
+  },
+  {
+   "id": "no-dead-middle",
+   "fix": "Something new happens all the time, no dead middle",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "DEAD STRETCH"
+   ]
+  },
+  {
+   "id": "length",
+   "fix": "Under 30 s unless a longer story is agreed",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "LENGTH"
+   ]
+  },
+  {
+   "id": "cuts-like-ref",
+   "fix": "In a remake the cuts sit on the ref's cuts",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "CUT DRIFT",
+    "SET CHANGE"
+   ]
+  },
+  {
+   "id": "hook-words",
+   "fix": "Words that show what is at stake on frame 1",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "HOOK frame 1 has no caption"
+   ]
+  },
+  {
+   "id": "hook-one-thing",
+   "fix": "One thing at a time in the hook",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "HOOK shows"
+   ]
+  },
+  {
+   "id": "hook-person",
+   "fix": "A person on frame 1",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "HOOK frame 1 has no character"
+   ]
+  },
+  {
+   "id": "real-chat",
+   "fix": "Chat looks like real WhatsApp: status, ticks, times, typing, message bar",
+   "src": "marry-me",
+   "kind": "auto",
+   "file": "captions.py",
+   "proof": "def wa_card("
+  },
+  {
+   "id": "live-chat",
+   "fix": "Chat slides in and types live, never a screenshot",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "STATIC CHAT"
+   ]
+  },
+  {
+   "id": "reading-time",
+   "fix": "Every caption and message stays long enough to read",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "READING TIME"
+   ]
+  },
+  {
+   "id": "caption-room",
+   "fix": "Captions stay in the safe area and never overlap",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "CAPTION outside",
+    "CAPTIONS overlap"
+   ]
+  },
+  {
+   "id": "face-free",
+   "fix": "Captions never cover his face",
+   "src": "miners",
+   "kind": "gate",
+   "codes": [
+    "FACE COVERED"
+   ]
+  },
+  {
+   "id": "caption-style",
+   "fix": "Big bold white captions that pop in and always fit",
+   "src": "dad-shoes",
+   "kind": "auto",
+   "file": "captions.py",
+   "proof": "def place("
+  },
+  {
+   "id": "no-ghost-text",
+   "fix": "No doubled captions: every frame is really rendered",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "STITCHED FRAMES"
+   ]
+  },
+  {
+   "id": "ending-line",
+   "fix": "Words at the end that people answer",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "NO ENDING LINE"
+   ]
+  },
+  {
+   "id": "song-cut",
+   "fix": "Song is cut to be loud on frame 1 and its real beats are found",
+   "src": "crowd-cliff",
+   "kind": "auto",
+   "file": "new_reel.py",
+   "proof": "silenceremove"
+  },
+  {
+   "id": "sound-plan",
+   "fix": "Sound starts on frame 1 in the plan",
+   "src": "crowd-cliff",
+   "kind": "gate",
+   "codes": [
+    "SOUND starts"
+   ]
+  },
+  {
+   "id": "sound-first-frame",
+   "fix": "Sound on frame 1 of the finished video",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "SILENT START"
+   ]
+  },
+  {
+   "id": "sound-length",
+   "fix": "Sound and picture have the same length",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "SOUND LENGTH"
+   ]
+  },
+  {
+   "id": "loudness",
+   "fix": "Song at a normal loudness, turned down in the export when it is too hot",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "LOUDNESS"
+   ]
+  },
+  {
+   "id": "no-frozen-picture",
+   "fix": "No frozen picture in the finished video",
+   "src": "marry-me",
+   "kind": "video",
+   "codes": [
+    "FROZEN"
+   ]
+  },
+  {
+   "id": "no-black",
+   "fix": "No black hole in the video",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "BLACK"
+   ]
+  },
+  {
+   "id": "no-glitch-frame",
+   "fix": "No single odd frame",
+   "src": "dad-shoes",
+   "kind": "video",
+   "codes": [
+    "GLITCH FRAME"
+   ]
+  },
+  {
+   "id": "one-flash-final",
+   "fix": "Max one flash in the finished video",
+   "src": "dad-shoes",
+   "kind": "video",
+   "codes": [
+    "FLASHES"
+   ]
+  },
+  {
+   "id": "phone-files",
+   "fix": "1080x1920, and files small enough to play and post from the phone",
+   "src": "crowd-cliff",
+   "kind": "video",
+   "codes": [
+    "SIZE",
+    "FILE"
+   ]
+  },
+  {
+   "id": "no-lost-code",
+   "fix": "A comment can never swallow a line of the scene",
+   "src": "dad-shoes",
+   "kind": "gate",
+   "codes": [
+    "CODE IN COMMENT"
+   ]
+  },
+  {
+   "id": "no-skipping",
+   "fix": "A reel without its plan cannot be rendered",
+   "src": "marry-me",
+   "kind": "gate",
+   "codes": [
+    "NO PLAN"
+   ]
+  },
+  {
+   "id": "story-clear",
+   "fix": "Someone who knows nothing about it: what do they say happens, scene by scene",
+   "src": "marry-me",
+   "kind": "human",
+   "ask": "Someone who knows nothing about it: what do they say happens, scene by scene?"
+  },
+  {
+   "id": "hook-stronger",
+   "fix": "Why does the first second stop a stranger from scrolling",
+   "src": "dad-shoes",
+   "kind": "human",
+   "ask": "Why does the first second stop a stranger from scrolling?"
+  },
+  {
+   "id": "real-life",
+   "fix": "Which real situation will viewers recognise themselves in",
+   "src": "idea rule",
+   "kind": "human",
+   "ask": "Which real situation will viewers recognise themselves in?"
+  },
+  {
+   "id": "not-a-copy",
+   "fix": "What is our own here, compared with the ref and our last reels",
+   "src": "dad-shoes",
+   "kind": "human",
+   "ask": "What is our own here, compared with the ref and our last reels?"
+  },
+  {
+   "id": "reaction",
+   "fix": "Where does the wronged person see it, freeze and react",
+   "src": "marry-me",
+   "kind": "human",
+   "ask": "Where does the wronged person see it, freeze and react?"
+  },
+  {
+   "id": "one-cause",
+   "fix": "How does each grind scene lead into the next one",
+   "src": "marry-me",
+   "kind": "human",
+   "ask": "How does each grind scene lead into the next one?"
+  },
+  {
+   "id": "object-everyone-gets",
+   "fix": "Which object shows the point, and would everyone get it at once",
+   "src": "dad-shoes",
+   "kind": "human",
+   "ask": "Which object shows the point, and would everyone get it at once?"
+  },
+  {
+   "id": "door-entrance",
+   "fix": "If he enters a place: is it one move with him through the door",
+   "src": "marry-me",
+   "kind": "human",
+   "ask": "If he enters a place: is it one move with him through the door?"
+  },
+  {
+   "id": "beats-the-ref",
+   "fix": "Next to the ref, shot by shot: which shots still lose",
+   "src": "marry-me, crowd-cliff",
+   "kind": "human",
+   "ask": "Next to the ref, shot by shot: which shots still lose?"
+  },
+  {
+   "id": "song-fits",
+   "fix": "Does the song fit the mood, and is it the one the person picked",
+   "src": "marry-me",
+   "kind": "human",
+   "ask": "Does the song fit the mood, and is it the one the person picked?"
+  },
+  {
+   "id": "person-ok",
+   "fix": "Did the person see the stills or plan and say go",
+   "src": "standing rule",
+   "kind": "human",
+   "ask": "Did the person see the stills or plan and say go?"
+  }
+ ]
+}

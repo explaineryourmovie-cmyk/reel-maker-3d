@@ -107,3 +107,11 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - `bursts` in EditFX / plan.json fx = shock ring + streaks. One per reel at full strength.
 - `stepz(r, [30, 28, 25, 15, 11])` = one harder zoom per beat with a small overshoot. Hits may be `(strength, degrees)` for a sideways kick; alternate the sign.
 - Anything glued to the picture (steam) is painted BEFORE EditFX, only captions after it.
+
+## Before anything is built, and calmer cuts (2026-12-22, DID YOU EAT?)
+- Order: story on paper -> score against the ref row by row (hook, middle, drop, relatable, ending, shareable), each with its reason and where the ref still wins -> the person sees it -> stills -> their go -> render. A score judges the idea, it does not predict views.
+- MARRY ME? v4 verdict: great, but some transitions tried too hard. Default is a clean cut on the beat. Use a whip or zoom only when a body or object already moves that way, strength .3 to .45, a handful per reel.
+- Every prop must be named at a glance. Test it small (330 px wide still). If it needs a caption to be understood, change the prop.
+- Low point: show it in the same room as the hook, emptier and darker, and let the relationship (a text) get him up, not willpower.
+- New props in propkit.py: noodles, plate, chicken, pizza, cvsheet, bin_, bag, cart, wheel, neon, ashtray, cigarette, Mum. Seen through a phone: `phone_view` in captions.py.
+- Write mkplan.py with beat numbers, not seconds: a new song then only needs a new beats.json and drop beat.

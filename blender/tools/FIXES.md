@@ -91,7 +91,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (11)
+## Only a person can judge (the plan must answer it) (14)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -104,3 +104,6 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Next to the ref, shot by shot: which shots still lose? _(marry-me, crowd-cliff)_
 - Does the song fit the mood, and is it the one the person picked? _(marry-me)_
 - Did the person see the stills or plan and say go? _(standing rule)_
+- Which movement or object carries each cut, and which cuts have no effect at all? _(marry-me v4)_
+- What will people write or who will they send it to after the last line? _(2026-12-22)_
+- Where does the ref still win in the idea score, and did the person see it? _(2026-12-22)_

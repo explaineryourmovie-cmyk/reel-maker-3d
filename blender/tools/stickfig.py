@@ -45,7 +45,8 @@ def ik(a, tgt, l1, l2, f, sd, bend):
     d = Vector(tgt) - a; L = min(d.length, (l1 + l2) * 0.999); u = d.normalized(); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(0, l1 * l1 - x * x))
     n = u.cross(sd).normalized() * bend; return a + u * x + n * h, a + u * L
 class Fig:
-    def __init__(s, name, col, sc=1.0, body=(0.93, 0.92, 0.90), far=(0.46, 0.47, 0.52), tee=None, shorts=None, shoes=None, skirt=None, hair=None, cap=None, hat=None, pants=False, sleeve=True, emit=0.05):
+    def __init__(s, name, col, sc=1.0, body=(0.93, 0.92, 0.90), far=(0.46, 0.47, 0.52), tee=None, shorts=None, shoes=None, skirt=None, dress=None, hair=None, cap=None, hat=None, pants=False, sleeve=True, emit=0.05):
+        if dress: tee = skirt = dress; sleeve = False   # one-piece: one colour, one ink id, bare arms
         s.sc, s.col, s.name = sc, col, name; s.R = 0.054 * sc; s.pants = pants
         B = mat(name + 'B', body, emit); Fm = mat(name + 'F', far, emit * 0.5)
         i = nid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, nid())
@@ -61,6 +62,7 @@ class Fig:
         s.tee = new(lathe('tee', [(-.2, .12), (-.17, .134), (.3, .118), (.72, .128), (.88, .122), (.96, .092), (1.0, .05)]), mat(name + 'tee', tee), col, nid()) if tee else None
         s.pel = new(lathe('pel', [(-.2, .06), (-.14, .10), (0, .112), (.12, .108)]), mat(name + 'shn', shorts), col, nid()) if shorts else None
         s.skirt = new(lathe('skirt', [(0, .2), (.02, .205), (.75, .115), (1, .105)]), mat(name + 'sk', skirt), col, nid()) if skirt else None
+        if dress: s.skirt.pass_index = s.tee.pass_index; s.skirt.data.materials[0] = s.tee.data.materials[0]
         if hair: H = mat(name + 'hair', hair); i = nid(); s.hair = new(ball(), H, col, i); s.tail = Limb(3, H, col, i)
         else: s.hair = None
         if cap: C = mat(name + 'cap', cap); i = nid(); s.cap = new(lathe('dome', [(0, 1.05)] + [(1.05 * math.sin(a * 9 * D), max(1e-3, 1.05 * math.cos(a * 9 * D))) for a in range(1, 11)]), C, col, i); s.brim = new(ball(), C, col, i)

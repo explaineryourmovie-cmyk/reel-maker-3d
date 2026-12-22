@@ -1,29 +1,25 @@
-# MARRY ME? (cheating -> comeback, our own story). Target 28 s, music only + short captions
-Through-line: the banner. MARRY ME? -> the word MARRY falls off -> ME -> HAPPY B-DAY DAD. Same friends hide in shot 1 and in the last shot.
-Song: the ref reel's song, read from the ref audio for now. 152 BPM, bass drop at 25.0 s of the ref audio. Start the song at ~13.0 s so the drop
-lands at 12.0 s on the pull-up. Snap every time below to beats.json made from the final song file.
-| t | place | what happens | words | edit |
-|---|---|---|---|---|
-| 0.0 | flat, dark | he kneels with the ring, friends hide with cake + party hats, banner MARRY ME? | SHH! SHE'S COMING! | slow push to the door |
-| 1.7 | same | door opens, light floods in: she is kissing another guy | | light lands on the beat |
-| 2.9 | same | lights ON, confetti pops, everybody freezes | SURPRI... | the ONE flash, then slow-mo ramp 30 % |
-| 4.6 | same | she turns, ring box slips out of his hand, hits the floor | | speed back to 100 % on the hit |
-| 6.3 | flat, night | alone on the floor, letters hanging, cake, bottles | her: so sorry. it's not what u think | locked wide, days flick by outside |
-| 10.4 | flat, morning | same friend, still in the party hat, opens the curtain, holds out a hand | GET UP, BRO. | sunlight sweep |
-| 12.0 | same | pulled to his feet. DROP. MARRY letters fall, only ME stays | | punch-in, letters fall in slow-mo |
-| 13.2 | pawn counter | ring slides over, cash slides back (insert) | SOLD | 1 s insert |
-| 14.2 | flat, SAME wide | every 1-2 beats one change: swept floor, push-ups, weights, 5 AM shoes, night desk; he gets broader | DAY 1 ... DAY 900 | one locked frame, time flicks |
-| 19.5 | street dawn | run: passes the lens, camera lets him go, swings back | | swing-back + ramp |
-| 21.5 | new front door, night | 4 years later. Phone: "i miss you". Whisper behind the door | shh! he's coming! | music dips, hold the breath |
-| 24.3 | new home | door opens, lights ON: wife, kid, the SAME friends in party hats. He flinches, then the kid hugs him | SURPRISE! | same slow-mo confetti as 2.9 |
-| 27.0 | same | candles blown out -> dark = frame 1 (loop) | | |
-Motion: real mocap (BONES-SEED on the runner) for sit, get up, run, hug; hand keys only for props. No cartoon walks.
-Before the full render: scene.py --dump, gates.json + plan.json, overlap pairs (kiss, hand pull, kid hug) in the hug list, first 5 s test.
-
-## Song status (2026-12-22): NOT locked, waiting for the person's pick
-- A) ref audio: 152 BPM, drop 25.0 s -> start at 13.0 s. May contain the friend's sound effects.
-- B) their MP3 (ref/song.mp3, slowed + reverb, not the ref's track): 123 BPM, silent gap 30.6-31.7 s, bass drop 31.9 s -> use 19.9-47.9 s.
-  The gap before the drop fits the hand reaching out, the drop fits the pull-up.
-## Smears
-SMEAR v1.1.8 bakes fail on Blender 5.3.1 (it writes geometry-node inputs the old way) and it needs keyframed meshes, ours are posed by code.
-Do it in stickfig instead: for 1-2 frames of a fast move, stretch the head / hand / foot along its own velocity.
+# MARRY ME? v2 (cheating -> comeback, our own story). Target 28 s, music only + short captions
+Through-line: the banner letters. MARRY ME? -> MARRY falls -> ME -> ME MOVERS on his truck -> HAPPY B-DAY DAD. Same friends hide in both parties.
+Song LOCKED: ref/song.mp3 (person's MP3, 123 BPM), use 19.9-47.9 s. Silent gap 30.6-31.7 s = 10.7-11.8 s here, bass drop 31.9 s = 12.0 s here.
+Snap every time below to beats.json made from that cut (beat = 0.49 s). Still name = beat id in scene.py.
+| t | still | place | what happens | words | edit |
+|---|---|---|---|---|---|
+| 0.0 | h1 | club | she is kissing another guy (red one-piece dress), types behind his back. HER phone | BOYFRIEND: working late tonight (heart) / ok babe. going to sleep | slow push, reply types in by 1.2 s |
+| 1.9 | b1 | flat, dark | the lie was for this: he kneels with the ring, friends hide with cake | SHH! SHE'S COMING! | push to the door |
+| 3.8 | b2, b3 | same | door opens, they stumble in kissing. Lights ON, confetti | SURPRI... | the ONE flash, then slow-mo 30 % |
+| 5.8 | b3 | same | she turns, ring box slips and hits the floor | | full speed on the hit |
+| 7.3 | b4 | flat, night | alone, letters hanging, bottles | GIRLFRIEND: so sorry. it's not what u think | locked wide |
+| 10.2 | b5 | flat, morning | friend still in the party hat holds out a hand. Music stops for 1.1 s | GET UP, BRO. | hold |
+| 12.0 | b6 | same | DROP: pulled up, MARRY letters fall, ME stays | | punch-in + letter slow-mo |
+| 14.0 | g1 | gym | overhead press, plates rattle | DAY 90 | hit on the beat |
+| 16.0 | g2 | street, rain | runs past the lens, camera lets him go, swings back | DAY 240 | swing-back + ramp |
+| 18.4 | g3 | warehouse 02:47 | carries boxes with the same friend | NIGHT SHIFT | pan with the box |
+| 20.4 | g4 | yard, sunrise | his own truck: ME MOVERS | DAY 900 | pull out |
+| 22.3 | b7 | new front door | phone lights up, whisper behind the door, he freezes | EX: i miss you / shh! he's coming! | hold the breath |
+| 25.0 | b8 | new home | lights ON: wife, kid, same friends. He flinches, the kid hugs him | SURPRISE! | same slow-mo confetti as 3.8 |
+| 27.5 | | same | candles blown out -> dark | | |
+Why she comes home: he texted "working late" to hide the surprise, so she thinks the flat is empty. Keep this text, it holds the story together.
+Implied only: no undressing, no sexual visuals.
+Motion: real mocap (BONES-SEED on the runner) for sit, get up, press, run, carry, hug. No cartoon walks.
+Smears: SMEAR v1.1.8 fails on Blender 5.3.1; stretch head / hand / foot along its velocity for 1-2 frames in stickfig instead.
+Before the full render: scene.py --dump, gates.json + plan.json, hug list (kiss, hand pull, kid hug), first 5 s test.

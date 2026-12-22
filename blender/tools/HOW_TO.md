@@ -43,3 +43,13 @@ reel_gates.py; any FAIL stops the render. Checks: (1) body overlap (torso segmen
 bphase(t) over beats.json, never a fixed tempo (beats drift up to 5 frames), hip height from run_root (planted stance + flight arc),
 (5) set changes only on ref cuts, (6) code swallowed by a trailing comment (`x = 1  # note; setcam(...)` silently drops the setcam).
 Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightness + crushed-black share per set, camera ease timing.
+
+## Character v2 + first-render kit (2026-12-22, use for EVERY new reel)
+- `stickfig.py`: THE stickman now (crisp capsule joints, grey far limbs, off-white without glow, overlapping clothes, real shoes,
+  one ink id per limb). `stick_stage.py`: render set-up, lights, boxes, text, `shoot()` = render + ink. View transform Standard
+  (AgX made the orange muddy). Ink 9 px at 1080 with inkz 9. Pass index 999 = never outlined (confetti, flames, gems).
+- Set lesson: wall panels must abut exactly. Overlapping coplanar boxes render as black bars, gaps get an ink line.
+- `edit_fx.py`: Ramps (slow-mo; acting on ramp(t), music and captions on real t), swing (camera swing-back), punch, snap.
+- `first_render_gates.py` + `<reel>/plan.json`: hook caption on frame 1, under 30 s, max 1 flash, slow-mo + swing-back present,
+  hits/cuts on the beat, hero size, one steady framing per place, captions safe. Runs in motion-gates before any render.
+- motion-gates used `| tee` without pipefail, so a FAIL never stopped a render. Fixed 2026-12-22.

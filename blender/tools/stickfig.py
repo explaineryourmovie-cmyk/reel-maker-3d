@@ -1,0 +1,106 @@
+"""Reusable stickman v2 (2026-12-22). Fixes vs the dad_v3 figure: crisp capsule joints (no Skin-modifier noodle bends),
+grey far limbs, off-white body without glow, clothes that overlap (no waist gap), shoes with sole + stripe,
+one ink id per body part so ink.py draws a bold line around every limb. Use with ink.py; view transform = Standard.
+  fig = Fig('hero', col, tee=(..), shorts=(..), shoes=(..)); fig.pose(P(...), (x, y), yaw, rz=None, nh=Vector|None, fh=Vector|None)
+"""
+import bpy, math
+from mathutils import Vector, Matrix
+D = math.pi / 180
+POSE0 = dict(lean=0, nk=0, nsh=4, nel=8, fsh=-4, fel=8, nth=2, nkn=3, fth=-2, fkn=3)
+def P(**k): d = dict(POSE0); d.update(k); return d
+_id = [100]
+def nid(): _id[0] += 1; return _id[0]
+MATS = {}
+def mat(name, col, emit=0.0, rough=0.7, ecol=None):
+    if name in MATS: return MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Specular IOR Level'].default_value = 0.15
+    b.inputs['Emission Color'].default_value = (*(ecol or col), 1); b.inputs['Emission Strength'].default_value = emit
+    MATS[name] = m; return m
+_me = {}
+def lathe(key, prof, seg=28):
+    """unit-length surface of revolution along +Z. prof = [(z, r)]"""
+    if key in _me: return _me[key]
+    vs, fs = [], []
+    for z, r in prof: vs += [(r * math.cos(2 * math.pi * i / seg), r * math.sin(2 * math.pi * i / seg), z) for i in range(seg)]
+    n = len(prof)
+    for j in range(n - 1): fs += [(j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i) for i in range(seg)]
+    fs += [tuple(range(seg))[::-1], tuple(range((n - 1) * seg, n * seg))]
+    me = bpy.data.meshes.new(key); me.from_pydata(vs, [], fs); me.shade_smooth(); _me[key] = me; return me
+def ball(): return lathe('ball', [(-math.cos(math.pi * i / 16), max(1e-4, math.sin(math.pi * i / 16))) for i in range(17)], 32)
+def tube(): return lathe('tube', [(0, 1), (1, 1)])
+def new(me, m, col, idx=0):
+    o = bpy.data.objects.new(me.name, me.copy()); o.data.materials.clear(); o.data.materials.append(m); col.objects.link(o); o.pass_index = idx; return o
+def along(o, a, b, r, r2=None):
+    a, b = Vector(a), Vector(b); d = b - a; L = max(d.length, 1e-5)
+    o.matrix_world = Matrix.Translation(a) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((r, r2 or r, L, 1))
+def at(o, c, r): o.matrix_world = Matrix.Translation(Vector(c)) @ Matrix.Diagonal((r, r, r, 1))
+class Limb:
+    """capsule chain: straight tubes + round joints, all one ink id (no line at the elbow)"""
+    def __init__(s, n, m, col, idx): s.t = [new(tube(), m, col, idx) for _ in range(n - 1)]; s.b = [new(ball(), m, col, idx) for _ in range(n)]
+    def put(s, pts, r):
+        for o, a, b in zip(s.t, pts, pts[1:]): along(o, a, b, r)
+        for i, (o, p) in enumerate(zip(s.b, pts)): at(o, p, r)
+def ik(a, tgt, l1, l2, f, sd, bend):
+    d = Vector(tgt) - a; L = min(d.length, (l1 + l2) * 0.999); u = d.normalized(); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(0, l1 * l1 - x * x))
+    n = u.cross(sd).normalized() * bend; return a + u * x + n * h, a + u * L
+class Fig:
+    def __init__(s, name, col, sc=1.0, body=(0.93, 0.92, 0.90), far=(0.46, 0.47, 0.52), tee=None, shorts=None, shoes=None, skirt=None, hair=None, cap=None, hat=None, pants=False, sleeve=True, emit=0.05):
+        s.sc, s.col, s.name = sc, col, name; s.R = 0.054 * sc; s.pants = pants
+        B = mat(name + 'B', body, emit); Fm = mat(name + 'F', far, emit * 0.5)
+        i = nid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, nid())
+        s.arm = {'n': Limb(3, B, col, nid()), 'f': Limb(3, Fm, col, nid())}; s.leg = {'n': Limb(3, B, col, nid()), 'f': Limb(3, Fm, col, nid())}
+        dk = lambda c, k=0.55: tuple(x * k for x in c)
+        s.foot = {}; s.sole = {}; s.strp = {}; s.slv = {}; s.sho = {}
+        for k in 'nf':
+            q = 1 if k == 'n' else 0.6; i = nid()
+            s.foot[k] = Limb(2, mat(name + 'shoe' + k, dk(shoes, q)) if shoes else (B if k == 'n' else Fm), col, i)
+            if shoes: s.sole[k] = Limb(2, mat(name + 'sole' + k, (0.9 * q,) * 3), col, i); s.strp[k] = new(ball(), mat(name + 'sole' + k, (1, 1, 1)), col, i)
+            if tee and sleeve: s.slv[k] = Limb(2, mat(name + 'slv' + k, dk(tee, 1 if k == 'n' else 0.6)), col, nid())
+            if shorts: s.sho[k] = Limb(3 if pants else 2, mat(name + 'sh' + k, dk(shorts, 1 if k == 'n' else 0.6)), col, nid())
+        s.tee = new(lathe('tee', [(-.2, .12), (-.17, .134), (.3, .118), (.72, .128), (.88, .122), (.96, .092), (1.0, .05)]), mat(name + 'tee', tee), col, nid()) if tee else None
+        s.pel = new(lathe('pel', [(-.2, .06), (-.14, .10), (0, .112), (.12, .108)]), mat(name + 'shn', shorts), col, nid()) if shorts else None
+        s.skirt = new(lathe('skirt', [(0, .2), (.02, .205), (.75, .115), (1, .105)]), mat(name + 'sk', skirt), col, nid()) if skirt else None
+        if hair: H = mat(name + 'hair', hair); i = nid(); s.hair = new(ball(), H, col, i); s.tail = Limb(3, H, col, i)
+        else: s.hair = None
+        if cap: C = mat(name + 'cap', cap); i = nid(); s.cap = new(lathe('dome', [(0, 1.05)] + [(1.05 * math.sin(a * 9 * D), max(1e-3, 1.05 * math.cos(a * 9 * D))) for a in range(1, 11)]), C, col, i); s.brim = new(ball(), C, col, i)
+        else: s.cap = None
+        if hat: s.hat = new(lathe('cone', [(0, 1), (1, .04)]), mat(name + 'hat', hat), col, nid()); s.pom = new(ball(), mat('pom', (1, .85, .2)), col, nid())
+        else: s.hat = None
+    def pose(s, p, root, yaw=0.0, rz=None, nh=None, fh=None, bulk=1.0, bend=1):
+        sc = s.sc; f = Vector((math.cos(yaw), math.sin(yaw), 0)); sd = Vector((-f.y, f.x, 0)); up = Vector((0, 0, 1))
+        cs = 1 if sd.y >= 0 else -1; sd = sd * cs   # near side is always the camera side (-Y)
+        d = lambda a: f * math.sin(a * D) - up * math.cos(a * D)
+        L = p['lean'] * D; tor = f * math.sin(L) + up * math.cos(L); hip = Vector((0, 0, 0)); neck = tor * .52 * sc; a = L + p['nk'] * D
+        head = neck + (f * math.sin(a) + up * math.cos(a)) * .2 * sc; J = dict(hip=hip, neck=neck, head=head)
+        for k, o in (('n', -sd * .07 * sc * bulk), ('f', sd * .07 * sc * bulk)):
+            sh = neck - tor * .06 * sc + o * 1.15; b = p[k + 'sh'] + p['lean'] * .3; el = sh + d(b) * .28 * sc; hn = el + d(b + p[k + 'el']) * .27 * sc
+            hp = hip + o * .75; kn = hp + d(p[k + 'th']) * .42 * sc; sa = p[k + 'th'] - p[k + 'kn']; ft = kn + d(sa) * .39 * sc
+            tv = f * math.cos(sa * .55 * D) + up * math.sin(sa * .55 * D); J.update({k + 's': sh, k + 'e': el, k + 'h': hn, k + 'p': hp, k + 'k': kn, k + 'f': ft, k + 't': ft + tv * .13 * sc})
+        z = -min(J['nf'].z, J['ff'].z, J['nk'].z, J['fk'].z, J['nt'].z, J['ft'].z) + .058 * sc if rz is None else rz
+        off = Vector((root[0], root[1], z)); J = {k: v + off for k, v in J.items()}
+        for k, t in (('n', nh), ('f', fh)):
+            if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend)
+        s.J = J; R = s.R; at(s.head, J['head'], .155 * sc); s.neck.put([J['neck'], J['neck'].lerp(J['head'], .5)], R * .8); s.trunk.put([J['hip'], J['neck']], R * 1.05)
+        axis = J['neck'] - J['hip']; X = axis.normalized().cross(sd) * -1
+        M = Matrix((X, sd, axis.normalized())).transposed().to_4x4()
+        def lay(o, c, sx, sy, sz): o.matrix_world = Matrix.Translation(c) @ M @ Matrix.Diagonal((sx, sy, sz, 1))
+        if s.tee: lay(s.tee, J['hip'], sc * (.86 + .3 * (bulk - 1)), sc * bulk, axis.length)
+        if s.pel: lay(s.pel, J['hip'], sc * .9, sc, axis.length)
+        if s.skirt:
+            k = (J['nk'] + J['fk']) / 2; v = (J['hip'] - k).normalized()
+            c = J['hip'] - v * .24 * sc; s.skirt.matrix_world = Matrix.Translation(c) @ v.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((sc, sc, .3 * sc, 1))
+        for k in 'nf':
+            s.arm[k].put([J[k + 's'], J[k + 'e'], J[k + 'h']], R * (1 + .7 * (bulk - 1))); s.leg[k].put([J[k + 'p'], J[k + 'k'], J[k + 'f']], R)
+            fa, fb = J[k + 'f'], J[k + 't']; v = fb - fa; s.foot[k].put([fa - v * .12, fb], R * (1.05 if s.sole else .95))
+            if s.sole:
+                dn = v.normalized().cross(sd) ; dn = dn if dn.z < 0 else -dn; s.sole[k].put([fa - v * .22 + dn * R * .75, fb + v * .08 + dn * R * .75], R * .52)
+                s.strp[k].matrix_world = Matrix.Translation(fa + v * .45 - sd * R * .95) @ Matrix.Diagonal((R * .6, R * .2, R * .22, 1))
+            if s.slv: s.slv[k].put([J[k + 's'], J[k + 's'].lerp(J[k + 'e'], .55)], R * 1.32 * (1 + .6 * (bulk - 1)))
+            if s.sho: s.sho[k].put([J[k + 'p'], J[k + 'k'], J[k + 'k'].lerp(J[k + 'f'], .86)] if s.pants else [J[k + 'p'], J[k + 'p'].lerp(J[k + 'k'], .55)], R * 1.22)
+        hu = (J['head'] - J['neck']).normalized(); H = J['head']; r = .155 * sc
+        if s.hair: at(s.hair, H - f * .035 * sc + hu * .03 * sc, r * 1.04); s.tail.put([H - f * .12 * sc, H - f * .15 * sc - up * .16 * sc, H - f * .13 * sc - up * .32 * sc], .062 * sc)
+        Mh = Matrix((hu.cross(sd) * -1, sd, hu)).transposed().to_4x4()
+        if s.cap: s.cap.matrix_world = Matrix.Translation(H + hu * .03 * sc) @ Mh @ Matrix.Diagonal((r, r, r, 1)); s.brim.matrix_world = Matrix.Translation(H + hu * .045 * sc + f * .17 * sc) @ Mh @ Matrix.Diagonal((.1 * sc, .11 * sc, .02 * sc, 1))
+        if s.hat: b = H + hu * .11 * sc; s.hat.matrix_world = Matrix.Translation(b) @ Mh @ Matrix.Diagonal((.095 * sc, .095 * sc, .23 * sc, 1)); at(s.pom, b + hu * .23 * sc, .032 * sc)
+        return J

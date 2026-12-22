@@ -11,10 +11,10 @@ if '--fid' in sys.argv:
     k = [k for k in P if '.fid' in k]
     if k: idx = idx * 1e6 + np.round(np.asarray(P[k[0]], np.float64))
 z = np.minimum(np.asarray(P['ViewLayer.Depth.Z'], np.float32), 1e4)
-ink = np.zeros(idx.shape, bool)
+ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
 for ax in (0, 1):
     b = np.roll(idx, 1, ax); zb = np.roll(z, 1, ax)
-    any_ = (idx > 0) | (b > 0)
+    any_ = ((idx > 0) | (b > 0)) & (idx != NOINK) & (b != NOINK)
     e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
     na = z <= zb
     ink |= e & na; ink |= np.roll(e & ~na, -1, ax)

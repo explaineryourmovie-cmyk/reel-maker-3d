@@ -47,6 +47,7 @@ jobs:
         with: {python-version: '3.13'}
       - name: gates
         run: |
+          set -o pipefail   # without this "| tee" hid every gate FAIL and the render ran anyway
           cd ${{ inputs.reel }}
           if [ ! -f gates.json ]; then echo "no gates.json in the reel: motion gates skipped"; exit 0; fi
           sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
@@ -54,6 +55,7 @@ jobs:
           KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --dump /tmp/dump.json --frames 0 $(( ${{ inputs.frames }} - 1 )) > /tmp/dump.log 2>&1 || (tail -30 /tmp/dump.log; exit 1)
           ARGS=$(python3 -c "import json;g=json.load(open('gates.json'));print(' '.join('--%s %s' % (k, v) for k, v in g.items()))")
           python3 $GITHUB_WORKSPACE/blender/tools/reel_gates.py /tmp/dump.json $ARGS | tee gates_motion.txt
+          if [ -f plan.json ]; then python3 $GITHUB_WORKSPACE/blender/tools/first_render_gates.py /tmp/dump.json plan.json | tee gates_first.txt; fi   # dad-shoes lessons: hook, length, flashes, ramps, swing-back, hero size, on-beat
   render:
     needs: [plan, motion-gates]
     runs-on: ubuntu-latest

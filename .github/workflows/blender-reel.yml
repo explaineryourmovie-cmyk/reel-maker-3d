@@ -10,7 +10,7 @@ on:
       reel: {description: 'reel folder, e.g. blender/reels/my-reel', required: true}
       ref: {description: 'ref video path in the repo (with audio)', required: true}
       song: {description: 'song file path in the repo (mp3/wav); empty = use the ref audio', required: false, default: ''}
-      template: {description: 'scene template folder copied when the reel has no scene.py', required: false, default: 'blender/reels/crowd-cliff'}
+      template: {description: 'scene template folder copied when the reel has no scene.py', required: false, default: 'blender/starter'}
       render: {description: 'render after analysis + gates (yes/no)', required: false, default: 'yes'}
       seconds: {description: 'render only the first N seconds (test the opening), 0 = whole reel', required: false, default: '5'}
       step: {description: '1 = every frame, 2 = half the frames + RIFE in-betweens', required: false, default: '1'}

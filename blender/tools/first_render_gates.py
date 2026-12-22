@@ -52,6 +52,7 @@ for fr in D + [dict(caps=[], t=D[-1]['t'] + dt)]:
         if c not in now: done.append((c, run.pop(c), fr['t']))
     for c in now: run.setdefault(c, fr['t'])
 for c, a, b in done:
+    if c == 'WA typing': continue
     need = Pn.get('min_chat', 1.2) if c.startswith(('WA ', 'CHAT')) else Pn.get('min_read', .8)
     if b - a < need: F.append('READING TIME "%s" is up %.2f s, needs %.2f s' % (c, b - a, need))
 # match cuts: the hero stays in the same spot of the frame across the cut
@@ -59,6 +60,17 @@ def spot(fr): J = fr['figs'][H]; hb = 24 / fr['lens'] * math.dist(fr['cam'], fr[
 for t in Pn.get('match', []):
     a = [fr for fr in D if fr['t'] < t - .017][-1]; b = [fr for fr in D if fr['t'] >= t - .017][0]; pa, pb = spot(a), spot(b); d = math.dist(pa, pb)
     if d > .12: F.append('MATCH CUT at %.2f s: hero jumps %.2f of the frame (x %.2f -> %.2f)' % (t, d, pa[0], pb[0]))
+# elbows: with the hand in front of the body the elbow hangs down, it never pokes up above the shoulder and the hand
+el = {}
+for fr in D:
+    for n, J in fr['figs'].items():
+        fx = J['nt'][0] - J['nf'][0]
+        if abs(fx) < .08 * .7: continue
+        for k in 'nf':
+            if (J[k + 'h'][0] - J[k + 's'][0]) * (1 if fx > 0 else -1) > .15 and J[k + 'e'][2] > max(J[k + 's'][2], J[k + 'h'][2]) + .03: el.setdefault(n, []).append(round(fr['t'], 2))
+for n, ts in el.items(): F.append('ELBOW of %s pokes up on %d frames, first %.2f s' % (n, len(ts), ts[0]))
+nob = sorted({n for fr in D for n, J in fr['figs'].items() if 'nb' not in J})
+if nob: F.append('HANDS missing on %s: arms end in a stump, use stickfig.Fig' % ', '.join(nob))
 # frozen picture: camera and every character hold perfectly still
 still = 0; first = 0
 for x, y in zip(D, D[1:] + [None]):

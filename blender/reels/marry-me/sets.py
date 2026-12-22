@@ -225,13 +225,18 @@ def wa_card(im, q, u):
     d.text((x0 + 140 * u, y0 + 22 * u), q['name'], font=F(47), fill=(255, 255, 255)); w = d.textlength(q['name'], font=F(47))
     if q.get('heart'): heart(x0 + 140 * u + w + 36 * u, y0 + 50 * u, 1.25 * u)
     d.text((x0 + 140 * u, y0 + 78 * u), 'typing...' if q.get('typing') is not None else q['status'], font=F(31), fill=(70, 214, 130) if q.get('typing') is not None else (150, 165, 175)); y = y0 + 154 * u
-    for (tx, me, tm, tk, ht), hh in zip(q['msgs'], hts):
+    clip = (int(x0 + 4 * u), int(y0 + 134 * u), int(x1 - 4 * u), int(y0 + h - (108 * u if q.get('bar') is not None else 6 * u)))
+    for i, ((tx, me, tm, tk, ht), hh) in enumerate(zip(q['msgs'], hts)):
+        an = (q.get('an') or [1] * 9)[i]; base, d0, yk = ov, d, y   # an: 0 = still outside, 1 = in place (slides in like the app)
+        if an < 1: lay = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay); y = y + (1 - an) * 130 * u
         w = max(d.textlength(l, font=f) for l in tx.split('\n')) + 56 * u; w = max(w, d.textlength(tx.split('\n')[-1], font=f) + 56 * u + (62 * u if ht else 0), 230 * u); bx = x1 - 26 * u - w if me else x0 + 26 * u
         d.rounded_rectangle((bx, y, bx + w, y + hh), 26 * u, fill=(18, 110, 84) if me else (47, 60, 69)); d.multiline_text((bx + 28 * u, y + 14 * u), tx, font=f, fill=(255, 255, 255), spacing=12 * u)
         if ht: heart(bx + 28 * u + d.textlength(tx.split('\n')[-1], font=f) + 34 * u, y + hh - 80 * u, 1.3 * u)
         d.text((bx + w - (72 if tk else 22) * u, y + hh - 42 * u), tm, font=ft, fill=(175, 200, 200), anchor='ra')
         if tk: ticks(bx + w - 60 * u, y + hh - 38 * u, tk)
-        y += hh + 14 * u
+        if an < 1:
+            cut = lay.crop(clip); sh = int((1 - an) * (260 if me else -420) * u); mv_ = Image.new('RGBA', cut.size, (0, 0, 0, 0)); mv_.paste(cut, (sh, 0)); base.alpha_composite(mv_, clip[:2]); d = d0; y = yk
+        y += (hh + 14 * u) * min(1, max(0, an))
     if q.get('typing') is not None:
         d.rounded_rectangle((x0 + 26 * u, y, x0 + 190 * u, y + 72 * u), 26 * u, fill=(47, 60, 69))
         for j in range(3): r = (8 + 5 * max(0, math.sin(q['typing'] * 11 - j))) * u; cx = x0 + (68 + 40 * j) * u; d.ellipse((cx - r, y + 36 * u - r, cx + r, y + 36 * u + r), fill=(205, 215, 220))

@@ -43,9 +43,13 @@ class Limb:
     def put(s, pts, r):
         for o, a, b in zip(s.t, pts, pts[1:]): along(o, a, b, r)
         for i, (o, p) in enumerate(zip(s.b, pts)): at(o, p, r)
-def ik(a, tgt, l1, l2, f, sd, bend):
+def ik(a, tgt, l1, l2, f, sd, bend, out=None):
+    """elbow hangs below / behind the shoulder-hand line in side view whichever way the figure faces; in front or back view it points down and outward"""
     d = Vector(tgt) - a; L = min(d.length, (l1 + l2) * 0.999); u = d.normalized(); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(0, l1 * l1 - x * x))
-    n = u.cross(sd).normalized() * bend; return a + u * x + n * h, a + u * L
+    side = f.cross(sd).z; n = u.cross(sd); n = (n.normalized() if n.length > 1e-4 else Vector((0, 0, 1))) * (-1 if side > 0 else 1) * bend; w = min(1, max(0, (abs(f.y) - .5) / .4))
+    if out is not None and w > 0:
+        g = Vector((0, 0, -1)) + out * .8; g = g - u * g.dot(u); n = (n * (1 - w) + (g.normalized() if g.length > 1e-3 else out) * w).normalized(); n = (n - u * n.dot(u)).normalized()
+    return a + u * x + n * h, a + u * L
 class Fig:
     def __init__(s, name, col, sc=1.0, body=(0.93, 0.92, 0.90), far=(0.46, 0.47, 0.52), tee=None, shorts=None, shoes=None, skirt=None, dress=None, hair=None, cap=None, hat=None, pants=False, sleeve=True, emit=0.05):
         if dress: tee = skirt = dress; sleeve = False   # one-piece: one colour, one ink id, bare arms
@@ -53,6 +57,7 @@ class Fig:
         B = mat(name + 'B', body, emit); Fm = mat(name + 'F', far, emit * 0.5)
         i = fid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, fid())
         s.arm = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}; s.leg = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}
+        s.hand = {'n': new(ball(), B, col, fid()), 'f': new(ball(), Fm, col, fid())}   # round hands with their own outline
         dk = lambda c, k=0.55: tuple(x * k for x in c)
         s.foot = {}; s.sole = {}; s.strp = {}; s.slv = {}; s.sho = {}
         for k in 'nf':
@@ -84,7 +89,8 @@ class Fig:
         z = -min(J['nf'].z, J['ff'].z, J['nk'].z, J['fk'].z, J['nt'].z, J['ft'].z) + .058 * sc if rz is None else rz
         off = Vector((root[0], root[1], z)); J = {k: v + off for k, v in J.items()}
         for k, t in (('n', nh), ('f', fh)):
-            if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend)
+            if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend, -sd if k == 'n' else sd)
+        J['nb'], J['fb'] = J['nh'], J['fh']   # tells first_render_gates.py that this figure has hands
         s.J = J; R = s.R; at(s.head, J['head'], .155 * sc)
         if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames
             v = Vector(s.sm); k = min(.4, max(0, v.length - .05) * 2.6)
@@ -100,6 +106,7 @@ class Fig:
             c = J['hip'] - v * .24 * sc; s.skirt.matrix_world = Matrix.Translation(c) @ v.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((sc, sc, .3 * sc, 1))
         for k in 'nf':
             s.arm[k].put([J[k + 's'], J[k + 'e'], J[k + 'h']], R * (1 + .7 * (bulk - 1))); s.leg[k].put([J[k + 'p'], J[k + 'k'], J[k + 'f']], R)
+            at(s.hand[k], J[k + 'h'], R * 1.42 * (1 + .5 * (bulk - 1)))
             fa, fb = J[k + 'f'], J[k + 't']; v = fb - fa; s.foot[k].put([fa - v * .12, fb], R * (1.05 if s.sole else .95))
             if s.sole:
                 dn = v.normalized().cross(sd) ; dn = dn if dn.z < 0 else -dn; s.sole[k].put([fa - v * .22 + dn * R * .75, fb + v * .08 + dn * R * .75], R * .52)

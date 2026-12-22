@@ -70,6 +70,8 @@ def check(mp4, dump=None, post=None, preview=None, plan=None):
 if __name__ == '__main__':
     a = sys.argv; arg = lambda k: a[a.index(k) + 1] if k in a else None; pl = json.load(open(arg('--plan'))) if arg('--plan') else {}
     F, N = check(a[1], arg('--dump'), arg('--post'), arg('--preview'), pl)
+    acc = {k: v for k, v in pl.get('accept', {}).items() if len(str(v).split()) >= 3}; ok = [(f, k) for f in F for k in acc if f.startswith(k)]; F = [f for f in F if f not in [o[0] for o in ok]]   # same rule as run_gates.py: a FAIL is only waved through with a written reason
     for l in N: print('    ', l)
+    for f, k in ok: print('ACCEPTED %s  <- %s' % (f, acc[k]))
     for f in F: print('FAIL', f)
     print('VIDEO CHECK', 'FAIL' if F else 'PASS'); sys.exit(1 if F else 0)

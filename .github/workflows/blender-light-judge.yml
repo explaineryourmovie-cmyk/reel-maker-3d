@@ -19,7 +19,8 @@ jobs:
         run: |
           pip install -q numpy pillow; mkdir -p ~/vl ~/ll; cd ~/vl; B=https://huggingface.co/mradermacher/ShotVL-7B-GGUF/resolve/main
           [ -s m.gguf ] || curl -fsSL --retry 3 -o m.gguf $B/ShotVL-7B.Q4_K_M.gguf; [ -s mm.gguf ] || curl -fsSL --retry 3 -o mm.gguf $B/ShotVL-7B.mmproj-Q8_0.gguf
-          cd ~/ll; gh release list -R ggml-org/llama.cpp -L 1; gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz'; tar xzf *.tar.gz; ls -la ~/vl
+          cd ~/ll; for T in $(gh release list -R ggml-org/llama.cpp -L 30 --json tagName -q '.[].tagName'); do gh release download $T -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz' 2>/dev/null && echo "llama.cpp $T" && break; done   # the newest release is often still uploading
+          [ -n "$(ls)" ] || { gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name'; exit 1; }; tar xzf *.tar.gz; ls -la ~/vl
       - name: Judge
         run: |
           S=$(find ~/ll -name llama-server -type f | head -1); LD_LIBRARY_PATH=$(dirname $S) $S -m ~/vl/m.gguf --mmproj ~/vl/mm.gguf -c 4096 --port 8080 > /tmp/server.log 2>&1 &

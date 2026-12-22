@@ -10,6 +10,8 @@ POSE0 = dict(lean=0, nk=0, nsh=4, nel=8, fsh=-4, fel=8, nth=2, nkn=3, fth=-2, fk
 def P(**k): d = dict(POSE0); d.update(k); return d
 _id = [100]
 def nid(): _id[0] += 1; return _id[0]
+_fid = [1000]
+def fid(): _fid[0] += 1; return _fid[0]   # character parts: bold outline; everything below 1000 = set, thin outline
 MATS = {}
 def mat(name, col, emit=0.0, rough=0.7, ecol=None):
     if name in MATS: return MATS[name]
@@ -49,25 +51,25 @@ class Fig:
         if dress: tee = skirt = dress; sleeve = False   # one-piece: one colour, one ink id, bare arms
         s.sc, s.col, s.name = sc, col, name; s.R = 0.054 * sc; s.pants = pants
         B = mat(name + 'B', body, emit); Fm = mat(name + 'F', far, emit * 0.5)
-        i = nid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, nid())
-        s.arm = {'n': Limb(3, B, col, nid()), 'f': Limb(3, Fm, col, nid())}; s.leg = {'n': Limb(3, B, col, nid()), 'f': Limb(3, Fm, col, nid())}
+        i = fid(); s.head = new(ball(), B, col, i); s.neck = Limb(2, B, col, i); s.trunk = Limb(2, B, col, fid())
+        s.arm = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}; s.leg = {'n': Limb(3, B, col, fid()), 'f': Limb(3, Fm, col, fid())}
         dk = lambda c, k=0.55: tuple(x * k for x in c)
         s.foot = {}; s.sole = {}; s.strp = {}; s.slv = {}; s.sho = {}
         for k in 'nf':
-            q = 1 if k == 'n' else 0.6; i = nid()
+            q = 1 if k == 'n' else 0.6; i = fid()
             s.foot[k] = Limb(2, mat(name + 'shoe' + k, dk(shoes, q)) if shoes else (B if k == 'n' else Fm), col, i)
             if shoes: s.sole[k] = Limb(2, mat(name + 'sole' + k, (0.9 * q,) * 3), col, i); s.strp[k] = new(ball(), mat(name + 'sole' + k, (1, 1, 1)), col, i)
-            if tee and sleeve: s.slv[k] = Limb(2, mat(name + 'slv' + k, dk(tee, 1 if k == 'n' else 0.6)), col, nid())
-            if shorts: s.sho[k] = Limb(3 if pants else 2, mat(name + 'sh' + k, dk(shorts, 1 if k == 'n' else 0.6)), col, nid())
-        s.tee = new(lathe('tee', [(-.2, .12), (-.17, .134), (.3, .118), (.72, .128), (.88, .122), (.96, .092), (1.0, .05)]), mat(name + 'tee', tee), col, nid()) if tee else None
-        s.pel = new(lathe('pel', [(-.2, .06), (-.14, .10), (0, .112), (.12, .108)]), mat(name + 'shn', shorts), col, nid()) if shorts else None
-        s.skirt = new(lathe('skirt', [(0, .2), (.02, .205), (.75, .115), (1, .105)]), mat(name + 'sk', skirt), col, nid()) if skirt else None
+            if tee and sleeve: s.slv[k] = Limb(2, mat(name + 'slv' + k, dk(tee, 1 if k == 'n' else 0.6)), col, fid())
+            if shorts: s.sho[k] = Limb(3 if pants else 2, mat(name + 'sh' + k, dk(shorts, 1 if k == 'n' else 0.6)), col, fid())
+        s.tee = new(lathe('tee', [(-.2, .12), (-.17, .134), (.3, .118), (.72, .128), (.88, .122), (.96, .092), (1.0, .05)]), mat(name + 'tee', tee), col, fid()) if tee else None
+        s.pel = new(lathe('pel', [(-.2, .06), (-.14, .10), (0, .112), (.12, .108)]), mat(name + 'shn', shorts), col, fid()) if shorts else None
+        s.skirt = new(lathe('skirt', [(0, .2), (.02, .205), (.75, .115), (1, .105)]), mat(name + 'sk', skirt), col, fid()) if skirt else None
         if dress: s.skirt.pass_index = s.tee.pass_index; s.skirt.data.materials[0] = s.tee.data.materials[0]
-        if hair: H = mat(name + 'hair', hair); i = nid(); s.hair = new(ball(), H, col, i); s.tail = Limb(3, H, col, i)
+        if hair: H = mat(name + 'hair', hair); i = fid(); s.hair = new(ball(), H, col, i); s.tail = Limb(3, H, col, i)
         else: s.hair = None
-        if cap: C = mat(name + 'cap', cap); i = nid(); s.cap = new(lathe('dome', [(0, 1.05)] + [(1.05 * math.sin(a * 9 * D), max(1e-3, 1.05 * math.cos(a * 9 * D))) for a in range(1, 11)]), C, col, i); s.brim = new(ball(), C, col, i)
+        if cap: C = mat(name + 'cap', cap); i = fid(); s.cap = new(lathe('dome', [(0, 1.05)] + [(1.05 * math.sin(a * 9 * D), max(1e-3, 1.05 * math.cos(a * 9 * D))) for a in range(1, 11)]), C, col, i); s.brim = new(ball(), C, col, i)
         else: s.cap = None
-        if hat: s.hat = new(lathe('cone', [(0, 1), (1, .04)]), mat(name + 'hat', hat), col, nid()); s.pom = new(ball(), mat('pom', (1, .85, .2)), col, nid())
+        if hat: s.hat = new(lathe('cone', [(0, 1), (1, .04)]), mat(name + 'hat', hat), col, fid()); s.pom = new(ball(), mat('pom', (1, .85, .2)), col, fid())
         else: s.hat = None
     def pose(s, p, root, yaw=0.0, rz=None, nh=None, fh=None, bulk=1.0, bend=1):
         sc = s.sc; f = Vector((math.cos(yaw), math.sin(yaw), 0)); sd = Vector((-f.y, f.x, 0)); up = Vector((0, 0, 1))

@@ -11,6 +11,7 @@ if '--fid' in sys.argv:
     k = [k for k in P if '.fid' in k]
     if k: idx = idx * 1e6 + np.round(np.asarray(P[k[0]], np.float64))
 z = np.minimum(np.asarray(P['ViewLayer.Depth.Z'], np.float32), 1e4)
+if '--zout' in sys.argv: np.save(sys.argv[sys.argv.index('--zout') + 1], z[::4, ::4])
 ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
 for ax in (0, 1):
     b = np.roll(idx, 1, ax); zb = np.roll(z, 1, ax)
@@ -18,6 +19,13 @@ for ax in (0, 1):
     e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
     na = z <= zb
     ink |= e & na; ink |= np.roll(e & ~na, -1, ax)
+THIN = None
+if '--thin' in sys.argv:   # line hierarchy (2026-12-22): set/prop edges get a thin soft line, only characters (id >= 1000) the bold one
+    fg_ = np.zeros(ink.shape, bool)
+    for ax in (0, 1):
+        for sh in (1, -1): fg_ |= np.roll(idx, sh, ax) >= 1000
+    fg_ |= idx >= 1000; tw = int(sys.argv[sys.argv.index('--thin') + 1])
+    THIN = np.asarray(Image.fromarray(((ink & ~fg_) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(tw)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) * 0.62; ink &= fg_
 W0 = int(sys.argv[sys.argv.index('--ink') + 1]) if '--ink' in sys.argv else (3 if idx.shape[1] < 1000 else 7)
 BL = ImageFilter.GaussianBlur(0.6 if idx.shape[1] < 1000 else 1.0)
 if '--inkz' in sys.argv:  # outline width shrinks with distance (W0 at <= inkz metres, ~W0*inkz/z beyond): far crowds stay readable, not black blobs
@@ -31,7 +39,8 @@ else:
     m = Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(W0)).filter(BL)
 ZS = float(sys.argv[sys.argv.index('--hz') + 1]) if '--hz' in sys.argv else 14.0
 zz = np.clip((z - Z0) / ZS, 0, 1)[..., None] ** 0.8
-a = np.asarray(m, np.float32)[..., None] / 255 * dark * (1 - 0.75 * zz)
+ma = np.asarray(m, np.float32); ma = ma if THIN is None else np.maximum(ma, THIN)
+a = ma[..., None] / 255 * dark * (1 - 0.75 * zz)
 im = np.asarray(Image.open(png).convert('RGB'), np.float32)
 IC = [float(v) for v in sys.argv[sys.argv.index('--inkc') + 1].split(',')] if '--inkc' in sys.argv else [3, 3, 5]
 out = im * (1 - a) + np.array(IC) * a

@@ -53,3 +53,12 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - `first_render_gates.py` + `<reel>/plan.json`: hook caption on frame 1, under 30 s, max 1 flash, slow-mo + swing-back present,
   hits/cuts on the beat, hero size, one steady framing per place, captions safe. Runs in motion-gates before any render.
 - motion-gates used `| tee` without pipefail, so a FAIL never stopped a render. Fixed 2026-12-22.
+
+## Look rules from the ref comparison (2026-12-22, defaults in stick_stage.py / ink.py)
+- Pair every still with the ref's matching shot BEFORE showing it, fix what loses, pair again.
+- Bold outline only on characters (ids >= 1000), thin soft lines on sets and props (`--thin`).
+- `air(png, shafts=, halos=, focus=, blur=, top=)` after `shoot()`: one light shaft or glow per shot, slightly soft background,
+  smoky walls, dark top for captions. Blur stays small (.7-1.6); more washes the set out. Halos on white windows stay under .3.
+- Walls muted and flat, reaching past the top of the frame. The hero keeps ONE signature colour in every scene; nothing big
+  behind him shares it (truck cab, kid's shirt).
+- Outdoor shots need a lit building, trees and a sunset gradient that is visible ABOVE the building, not hidden behind it.

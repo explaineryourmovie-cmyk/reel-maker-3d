@@ -7,9 +7,12 @@ import json, sys, math, os
 D = json.load(open(sys.argv[1])); Pn = json.load(open(sys.argv[2])); F, Wn = [], []
 bt = Pn.get('beats'); B = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), bt)))['beats'] if isinstance(bt, str) else (bt or [])
 near = lambda t: min((abs(t - b) for b in B), default=9)
-if D[-1]['t'] > 30.5 or Pn['dur'] > 30: F.append('LENGTH %.1f s, must be under 30 s' % max(D[-1]['t'], Pn['dur']))
+MX = Pn.get('max_dur', 30)   # 30 s unless the person agreed to a longer story
+if D[-1]['t'] > MX + .5 or Pn['dur'] > MX: F.append('LENGTH %.1f s, must be under %d s' % (max(D[-1]['t'], Pn['dur']), MX))
 if not D[0]['caps']: F.append('HOOK frame 1 has no caption: the stakes must be readable on frame 1')
 if len(D[0]['figs']) < 1: F.append('HOOK frame 1 has no character')
+hf = max(len(fr['figs']) for fr in D if fr['t'] < 1.5)   # one thing at a time in the hook (2026-12-22: texting + kissing at once confused people)
+if 'hook_figs' in Pn and hf > Pn['hook_figs']: F.append('HOOK shows %d characters in the first 1.5 s, plan says %d' % (hf, Pn['hook_figs']))
 if Pn.get('sound_start', 0) > .04: F.append('SOUND starts at %.2f s, must be on frame 1' % Pn['sound_start'])
 if len(Pn.get('flashes', [])) > 1: F.append('FLASHES %d, max 1 white flash per reel' % len(Pn['flashes']))
 if not Pn.get('ramps'): F.append('EDIT no slow-mo ramp')
@@ -41,6 +44,21 @@ for fr in D:
     bx = [c for c in fr['caps'] if isinstance(c, list)]
     if any(c[1] < .03 or c[3] > .97 or c[2] < .05 or c[4] > .80 for c in bx): F.append('CAPTION outside the safe area at %.2f s' % fr['t']); break
     if any(p[1] < r[3] and r[1] < p[3] and p[2] < r[4] and r[2] < p[4] for i, p in enumerate(bx) for r in bx[i + 1:]): F.append('CAPTIONS overlap at %.2f s' % fr['t']); break
+# reading time: every caption / chat message stays long enough
+dt = D[1]['t'] - D[0]['t']; run = {}; done = []
+for fr in D + [dict(caps=[], t=D[-1]['t'] + dt)]:
+    now = {(c[0] if isinstance(c, list) else c) for c in fr['caps']}
+    for c in list(run):
+        if c not in now: done.append((c, run.pop(c), fr['t']))
+    for c in now: run.setdefault(c, fr['t'])
+for c, a, b in done:
+    need = Pn.get('min_chat', 1.2) if c.startswith(('WA ', 'CHAT')) else Pn.get('min_read', .8)
+    if b - a < need: F.append('READING TIME "%s" is up %.2f s, needs %.2f s' % (c, b - a, need))
+# match cuts: the hero stays in the same spot of the frame across the cut
+def spot(fr): J = fr['figs'][H]; hb = 24 / fr['lens'] * math.dist(fr['cam'], fr['tgt']); return (J['hip'][0] - fr['tgt'][0]) / (hb * .5625), (J['hip'][2] - fr['tgt'][2]) / hb
+for t in Pn.get('match', []):
+    a = [fr for fr in D if fr['t'] < t - .017][-1]; b = [fr for fr in D if fr['t'] >= t - .017][0]; pa, pb = spot(a), spot(b); d = math.dist(pa, pb)
+    if d > .12: F.append('MATCH CUT at %.2f s: hero jumps %.2f of the frame (x %.2f -> %.2f)' % (t, d, pa[0], pb[0]))
 for w in Wn: print('WARN', w)
 for f in F: print('FAIL', f)
 print('FIRST-RENDER GATES', 'FAIL' if F else 'PASS'); sys.exit(1 if F else 0)

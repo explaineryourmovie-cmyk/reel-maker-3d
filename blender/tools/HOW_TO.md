@@ -62,3 +62,11 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Walls muted and flat, reaching past the top of the frame. The hero keeps ONE signature colour in every scene; nothing big
   behind him shares it (truck cab, kid's shirt).
 - Outdoor shots need a lit building, trees and a sunset gradient that is visible ABOVE the building, not hidden behind it.
+
+## Story and edit rules from the MARRY ME? feedback (2026-12-22, checked by first_render_gates.py)
+- Hook: one thing at a time (`hook_figs`). First the message, then where she really is.
+- Chat = `('WA', {...})` in marry-me/sets.py `wa_card`: looks like the real app (status, typing, ticks, times, message bar). `min_chat` 1.2 s, captions `min_read` .85 s.
+- Grind cuts are match cuts (`match` in plan.json): same pose, same spot of the frame, action carries on (hands on the sink -> hands on the bar -> runs out -> rain).
+- Entering a place = one move through the door: put the street wall in front of the room set and dolly the camera through (marry-me `s_enter`).
+- A wronged character must get a reaction: see, freeze, act, then the consequence. No head smear when the camera itself moves.
+- Recut of a finished reel: `old(fn, k)` replays a v1 shot on the new beat grid.

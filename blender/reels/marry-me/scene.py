@@ -1,4 +1,4 @@
-"""MARRY ME? - the animated reel (28 s, 840 frames). Sets and props live in sets.py, look and character in blender/tools.
+"""MARRY ME? v2 - the animated reel (41.5 s, 1246 frames). Sets and props live in sets.py, look and character in blender/tools.
 render: python3 scene.py --frames A B --spp 12 --rs 2 --out DIR   stills: --times 0.5,3.9   gates: --dump dump.json --frames 0 839
 Every hit, cut and footfall sits on beats.json. Slow-mo = Ramps (acting time `a`), captions and music stay on real time `t`."""
 import sys, os, math, json, random, bisect
@@ -8,15 +8,19 @@ from stickfig import _me, MATS
 from edit_fx import Ramps, swing, punch
 from mathutils import Matrix
 arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
-B = json.load(open(os.path.join(HERE, 'beats.json')))['beats']; FPS = 30; DUR = 28.0
-CUT = [0, 2.02, 4.017, 7.477, 10.449, 13.932, 15.906, 18.39, 20.364, 22.338, 24.799]
+NB = json.load(open(os.path.join(HERE, 'beats.json')))['beats']; B = json.load(open(os.path.join(HERE, 'beats_v1.json')))['beats']; FPS = 30; DUR = 28.0
+# v1 shots (28 s cut) keep their own clock: old(fn, k) plays them so that new beat n = v1 beat n + k. New shots count beats: r = beats since the shot began
+CUTB = [0, 6, 10, 14, 24, 29, 36, 42, 48, 53, 59, 69]
+def bi(t, L=NB): i = min(max(bisect.bisect_right(L, t) - 1, 0), len(L) - 2); return i + (t - L[i]) / (L[i + 1] - L[i])
+def bt(b, L=NB): i = min(max(int(math.floor(b)), 0), len(L) - 2); return L[i] + (b - i) * (L[i + 1] - L[i])
+CUT = [bt(b) if b else 0 for b in CUTB]
 RAMPS = [(4.3, 5.503, .28, 5.75), (12.12, 12.934, .3, 13.2), (24.95, 25.681, .3, 25.95)]; HITS = [5.991, 11.935, 13.421, 14.42, 15.395, 17.392, 19.876, 21.362, 25.681]; SWING = 17.392
 act = Ramps(RAMPS, DUR + 1)
 def bph(t):
     i = min(max(bisect.bisect_right(B, t) - 1, 0), len(B) - 2); return i + (t - B[i]) / (B[i + 1] - B[i])
 # ---------- timing helpers ----------
 def ss(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
-EA = {'s': ss, 'i': lambda x: x * x, 'o': lambda x: 1 - (1 - x) ** 3, 'b': lambda x: 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2, 'l': lambda x: x}   # b = overshoot and settle
+EA = {'q': lambda x: x ** 3 * (x * (6 * x - 15) + 10), 's': ss, 'i': lambda x: x * x, 'o': lambda x: 1 - (1 - x) ** 3, 'b': lambda x: 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2, 'l': lambda x: x}   # b = overshoot and settle
 def mix(a, b, k):
     if isinstance(a, dict): return {q: mix(a[q], b[q], k) for q in a}
     if isinstance(a, (tuple, list)): return tuple(mix(x, y, k) for x, y in zip(a, b))
@@ -40,9 +44,9 @@ def group(c, fn, pivot):
         M = Matrix.Translation(V(p)) @ Euler(rot).to_matrix().to_4x4()
         for o, m in L: o.matrix_world = M @ m
     put.objs = [o for o, _ in L]; return put
-def conf(c, n, t0, zone, seed, src):
+def conf(c, n, t0, zone, seed, src, at0=None):
     """confetti: burst up from src, then flutter down. Runs on acting time so slow-mo hangs it in the air"""
-    old = set(c.objects); confetti(c, n, (0, 1, 0, 1, 0, 1), seed); O = [o for o in c.objects if o not in old]; r = random.Random(seed); at0 = act(t0)
+    old = set(c.objects); confetti(c, n, (0, 1, 0, 1, 0, 1), seed); O = [o for o in c.objects if o not in old]; r = random.Random(seed); at0 = act(t0) if at0 is None else at0
     D_ = [(src[i % len(src)], V((r.uniform(-3.4, 3.4), r.uniform(-1.8, .5), r.uniform(3.0, 6.6))), r.uniform(.55, 1.0), r.uniform(0, 6), [r.uniform(-7, 7) for _ in range(3)]) for i in range(n)]
     def put(a):
         s = a - at0
@@ -74,18 +78,6 @@ def gait(u, run=True, sc=1.0):
 STEP_W = gait(1, False)[1]
 # ---------- shots: each builds its set once and returns upd(t, a) -> dict(cam=(loc, tgt, fov), caps, air, figs, shake, flash, fade) ----------
 KEYL = dict(sat=1.2)
-def s_club(c, cam):
-    world((.1, .03, .09), .6); club(c); g, r = girl(c), rival(c); x, y = .05, -.2; ph = group(c, lambda: box((0, 0, 0), (.1, .02, .18), mat('ph', (.6, .8, 1), 5), c), (0, 0, 0)); L = light('POINT', (x - .4, y - .4, 1.45), None, 4, (.55, .75, 1), .05, c); neon = MATS['neon'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
-    def upd(t, a):
-        sw = osc(t, .55, .6); q = K(t, (1.3, 0.), (1.72, 1., 's')); tap = .008 * abs(math.sin(t * 24)) if t < 1.05 else 0   # phone hand drops behind his neck once the lie is sent
-        r.pose(P(lean=6 + 1.6 * sw, nk=12 + osc(t, .9, 3), nth=4, nkn=6, fth=-10, fkn=8), (x - .18 + .012 * sw, y), 0, nh=(x + .2, y - .12, 1.0 + .05 * ss(t - .6)), fh=(x + .22, y + .06, 1.18))
-        nh = mix((x - .33, y - .2, 1.34 + tap), (x - .24, y - .16, 1.22), q); g.sway = .1 * sw
-        g.pose(P(lean=4 + 1.6 * sw, nk=-14 + osc(t, .9, 4, .3), nth=-8, nkn=K(t, (0, 58.), (.9, 78.), (1.5, 66.), (2.1, 88.)), fth=2, fkn=4), (x + .17 + .012 * sw, y), math.pi, nh=nh, fh=(x - .16, y + .1, 1.5))
-        H = g.J['nh']; ph(H + V((-.03, -.06, .08)), (0, (-14 - 60 * q) * D, 0)); L.location = H + V((-.07, -.2, .11)); L.data.energy = 4 * (1 - .8 * q); fl = 1 + .1 * math.sin(t * 47) * (math.sin(t * 5) > .6); neon.default_value = 7 * fl
-        n = 1 if t < 1.022 else 2
-        return dict(cam=((0, -8.6, 1.6), (0, 0, 1.38), K(t, (0, 30.5), (2.1, 27.5, 'l')) * punch(t, [1.022], .025)), caps=[('CHAT0', dict(n=n, typing=t if .28 < t < 1.022 else None), 1)],
-                    air=dict(halos=[((0, 1.5, 2.36), .75, (1, .08, .5), .42 * fl), (H + V((-.03, -.1, .08)), .13, (.5, .75, 1), .5 * (1 - q)), ((0, .6, .1), .8, (.9, .05, .3), .14)], blur=1.6, focus=8.9, sat=1.2), figs=dict(gf=g, riv=r))
-    return upd
 def party(c, y=1.0): banner(c, 'MARRY ME?', BC); balloon(c, -1.45, .9, 2.2, (.8, .07, .1)); balloon(c, -1.2, 1.1, 2.0, (.9, .5, .55)); balloon(c, 1.5, 1.1, 2.15, (.8, .07, .1)); sofa(c, -1.1, 1.0, (.1, .16, .25), 1.2)
 KN = P(lean=2, nk=0, nth=84, nkn=84, fth=-8, fkn=88); CR0 = P(lean=20, nk=-18, nth=95, nkn=125, fth=70, fkn=120); CR1 = P(lean=20, nk=-16, nth=95, nkn=125, fth=70, fkn=120, nsh=30, nel=135, fsh=20, fel=60); UP1 = P(lean=16, nk=-12, nth=92, nkn=120, fth=66, fkn=115, nsh=150, nel=20, fsh=20, fel=50)
 def couple(g, r, x, y, a, z=None):
@@ -104,24 +96,55 @@ def s_dark(c, cam):
         return dict(cam=((0, -8.6, 1.75), mix((0, 0, 1.42), (.14, 0, 1.38), ss((t - 2.1) / 1.8)), K(t, (2.02, 36.), (4.02, 33.5, 'l'))), caps=pop("SHH! SHE'S COMING!", (.5, .13), 1.3, t, 2.05, 3.62),
                     air=dict(halos=[((-.86, -.3, 1.15), .34, (1, .5, .16), .42), (h.J['nh'] + V((.05, 0, .2)), .1, (1, .85, .5), .4 * q), ((-.95, 1.6, 1.7), .28, (.3, .42, 1), .2), ((.5, 1.3, .06), .22, (1, .7, .35), .3 * sh), ((.5, 1.5, 1.2), .5, (1, .75, .4), .42 * ss(d * 1.4))], sat=1.2), figs=dict(hero=h, fr0=f0, fr1=f1, **(dict(gf=g, riv=r) if vis else {})))
     return upd
-def s_caught(c, cam):
-    world((.5, .4, .3), .5); room(c, **LIVE, door=1, window=((.05, .09, .25), 1)); party(c); h, f0, f1, g, r = hero(c), friend(c, 0), friend(c, 1), girl(c), rival(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); ck = group(c, lambda: cake(c, (0, 0, 0), True, 1.0), (0, 0, 0))
-    k1 = light('AREA', (0, -1.5, 3.3), (0, 0, 0), 130, (1, .86, .66), 1.6, c); k2 = light('AREA', (-2, -6, 3), (0, 0, 1), 130, (1, .9, .8), 2, c); cf = conf(c, 150, 4.0, None, 3, [(-1.3, .1, 1.0), (1.35, .1, 1.1)])
+def old(fn, k):
+    def make(c, cam):
+        u = fn(c, cam)
+        def upd(t, a): o = bt(bi(t) + k, B); return u(o, act(o))
+        return upd
+    return make
+def wa(y=100, **q): return [('WA', dict(dict(y=y, name='Girlfriend', heart=True, status='online'), **q), 1)]
+def slide(r, a, b=99, d=420): return K(r, (a, -d), (a + .3, 14., 'o'), (a + .5, 0.), (b, 0.), (b + .5, -d - 160., 'i'))
+def scr(p, loc, tgt, fov): h = 2 * (p[1] - loc[1]) * math.tan(fov * D / 2); return .5 + (p[0] - tgt[0]) / (h * .5625), .5 - (p[2] - tgt[2]) / h
+def phone(c, e=6): m = mat('ph', (.6, .8, 1), e); g = group(c, lambda: box((0, 0, 0), (.1, .02, .18), m, c), (0, 0, 0)); return g, m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
+def s_hook(c, cam):   # ONE thing: he texts her while the surprise hangs behind him
+    world((.3, .25, .3), .5); room(c, **LIVE, door=0, window=((.16, .2, .5), 1.1)); party(c); h = hero(c); ph, em, L = phone(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); light('AREA', (-2, -5, 3.6), (0, 0, 1), 190, (1, .78, .55), 2, c); light('SPOT', (.2, -.6, 3.9), (0, 1.5, 2.5), 90, (1, .72, .5), .3, c, 80)
     def upd(t, a):
-        cf(a); up = K(t, (4.0, 0.), (4.2, 1., 'b'), (5.991, 1.), (6.6, 0.)); sad = K(t, (5.503, 0.), (6.5, 1.)); br = osc(a, .7, 1); dr = K(t, (5.45, 0.), (5.75, 1., 'i'))
-        h.pose(add(KN, lean=K(t, (4.0, -3.), (4.3, 2., 'b'), (5.4, -2.), (6.1, 6.), (7.3, 16.)) + br * .5, nk=K(t, (4.9, 0.), (5.5, -8.), (6.2, 14.), (7.3, 30.))), (-.42, -.55), 0, nh=mix((.08, -.65, 1.0), (-.12, -.7, .62), sad), fh=mix((.04, -.45, .96), (-.05, -.42, .66), sad))
-        t0, zf = 5.503, .035
-        if t < t0: rg(h.J['nh'] + V((.05, .05, .06)))   # the ring box slips on the end of the slow-mo and lands on the next beat
-        else:
-            s = min(1, (t - t0) / (5.991 - t0)); w = t - 5.991; bz = 0 if w < 0 else .13 * abs(math.sin(min(w, .5) / .25 * math.pi)) * (1 if w < .25 else .3) * (w < .5); rg((.13 + .16 * s + .12 * ss(w / .5), -.6 - .25 * s, 1.0 + (zf - 1.0) * s * s + bz), (0, (-200 * s) * D * (1 - 0) + (200 * D if s >= 1 else 0), 0))
-        f0.pose(add(CR0, lean=-10 * up + 6 * sad, nk=10 * sad + 8 * up), (-1.3, -.1), 0, nh=(-.93, -.25, .8 + .16 * up - .08 * sad), fh=(-.91, .05, .8 + .16 * up - .08 * sad)); ck(f0.J['nh'] + V((.07, .15, .04)))
-        f1.pose(mix(CR1, UP1, up) if t < 6.7 else add(CR1, nk=14), (1.38, .35), math.pi)
-        q = K(t, (4.55, 0.), (5.503, 1.), (5.75, 1.25, 'o')); x = .5; ty = K(t, (4.9, 0.), (5.503, .75), (5.8, 1., 'o'))   # she breaks the kiss and covers her mouth, he turns around
-        r.pose(P(lean=5 - 9 * q, nk=12 - 16 * q, nth=3, nkn=5, fth=-6, fkn=6), (x - .17 - .07 * q, 1.05), -math.pi * ty, nh=mix((x + .17, .95, 1.05), (x - .3, .86, .84), q), fh=mix((x + .2, 1.11, 1.2), (x - .2, 1.15, .84), q))
-        g.sway = .25 * (q - .5) * math.exp(-max(0, t - 5.5) * 4); g.pose(P(lean=4 - 13 * q, nk=-14 + 12 * q, nth=-8 + 14 * q, nkn=20 - 10 * q, fth=-10 * q), (x + .17 + .12 * q, 1.05 - .06 * q), math.pi, nh=mix((x - .1, .93, 1.45), (x + .24, .84, 1.38), q), fh=mix((x - .16, 1.15, 1.5), (x + .2, 1.06, 1.36), q))
-        m = 1 - .5 * ss((t - 6.2) / 1.2); k1.data.energy = 130 * m; k2.data.energy = 130 * m
-        return dict(cam=((0, -8.6, 1.75), mix((.1, 0, 1.38), (-.06, 0, 1.24), ss((t - 5.4) / 1.4)), K(t, (4.017, 34.), (4.2, 37., 'o'), (5.45, 36.), (5.991, 35.), (7.5, 33., 'l')) * punch(t, [5.991], .05)), caps=pop('SURPRI...', (.5, .125), 1.7, t, 4.03, 5.5), shake=kick(t, [5.991], .035),
-                    air=dict(halos=[((.5, 1.5, 1.3), .5, (1, .85, .6), .3 * m)], top=.5, gain=.88, sat=1.25 - .45 * ss((t - 5.9) / 1.2), flash=K(t, (4.017, .8), (4.15, 0., 'o'))), figs=dict(hero=h, fr0=f0, fr1=f1, gf=g, riv=r))
+        r = bi(t); yes = K(r, (1.95, 0.), (2.3, 1., 'b'), (3.0, 0.)); q = K(r, (3.1, 0.), (4.0, 1., 's')); br = osc(t, .5, 1); hop = .07 * math.sin(math.pi * max(0, min(1, (r - 2.05) / .7))); tap = .008 * abs(math.sin(t * 24)) * (r < .6)
+        h.pose(P(lean=3 + br * .6 - 5 * yes, nk=K(r, (0, 24.), (1.9, 26.), (2.3, 4., 'b'), (3.2, 6.), (4.0, 20.)), nth=3 + 10 * yes, nkn=5 + 22 * yes * (hop > 0), fth=-5 - 6 * yes, fkn=5 + 20 * yes * (hop > 0)), (-.12, -.3), 0, rz=.868 + hop, nh=mix((.22, -.46, 1.17 + tap), (.1, -.5, .84), q), fh=mix(mix((-.1, .02, .8), (-.12, .05, 1.78), yes), (.3, -.1, 1.12), q))
+        H = h.J['nh']; ph(H + V((.05, -.07, .08)), (0, (-18 - 40 * q) * D, 0)); on = 1 - q; em.default_value = 6 * on; L.data.energy = 6 * on; L.location = H + V((.1, -.2, .22)); rg(h.J['fh'] + V((.07, .0, .06)) if q > .05 else (0, 0, -5))
+        M = [('Working late tonight', 1, '21:47', 2, True)] + ([('Ok babe. Going to sleep', 0, '21:48', 0, True)] if r >= 2 else [])
+        return dict(cam=((0, -8.6, 2.05), (0, 0, 2.05), K(t, (0, 36.5), (3, 34.5, 'l'))), caps=wa(msgs=M, body=268, bar='', typing=t if .6 < r < 2 else None), air=dict(halos=[(H + V((.05, 0, .08)), .16, (.5, .75, 1), .45 * on), (h.J['fh'] + V((.07, 0, .2)), .12, (1, .85, .5), .5 * q), ((0, 1.5, 2.6), .6, (1, .5, .3), .12)], sat=1.2, top=.7), figs=dict(hero=h))
+    return upd
+def s_club(c, cam):   # then ONE thing: where she really is
+    world((.1, .03, .09), .6); club(c); g, r_ = girl(c), rival(c); x, y = .05, -.2; ph, em, L = phone(c, 5); neon = MATS['neon'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; X2 = gait(2, False, .95)[1]
+    def upd(t, a):
+        r = bi(t) - 6; w = min(2, max(0, r)); wp, wx, _ = gait(w, False, .95); q = K(r, (1.75, 0.), (2.25, 1., 's')); sw = osc(t, .55, .6); gx = x + .175 + (X2 - wx); pk = K(r, (.55, 0.), (1.1, 1.))
+        r_.pose(mix(P(lean=-2, nk=-4), P(lean=6 + 1.6 * sw, nk=12 + osc(t, .9, 3), nth=4, nkn=6, fth=-10, fkn=8), q), (x - .185, y), 0, nh=mix((x + .28, y - .2, K(r, (0, .95), (.8, 1.22))), (x + .2, y - .12, 1.02), q), fh=mix((x + .26, y + .2, K(r, (0, .95), (.9, 1.3))), (x + .22, y + .06, 1.18), q))
+        g.sway = .25 * (1 - q) + .1 * sw; kk = K(r, (2.2, 20.), (2.9, 80., 'b')) + 6 * sw
+        g.pose(mix(wp, P(lean=4 + 1.6 * sw, nk=-14 + osc(t, .9, 4, .3), nth=-8, nkn=kk, fth=2, fkn=4), q), (gx + .012 * sw, y), math.pi, nh=mix(mix((gx - .3, y - .18, 1.2), (gx - .05, y - .2, .82), pk), (x - .22, y - .16, 1.36), q), fh=mix((gx - .12, y + .1, .85), (x - .16, y + .1, 1.5), q))
+        on = 1 - pk; H = g.J['nh']; ph(H + V((-.04, -.06, .08)) if on > .03 else (0, 0, -5), (0, 16 * D, 0)); em.default_value = 5 * on; L.data.energy = 4 * on; L.location = H + V((-.1, -.2, .2)); fl = 1 + .1 * math.sin(t * 47) * (math.sin(t * 5) > .6); neon.default_value = 7 * fl
+        return dict(cam=((0, -8.6, 1.6), (0, 0, 1.45), K(r, (0, 34.), (2.2, 32.5), (4, 28.5, 'l')) * punch(t, [bt(8)], .03)), caps=pop('"GOING TO SLEEP"', (.5, .13), 1.45, t, bt(6.15)), air=dict(halos=[((0, 1.5, 2.36), .75, (1, .08, .5), .42 * fl), (H + V((-.04, -.1, .08)), .13, (.5, .75, 1), .45 * on), ((0, .6, .1), .8, (.9, .05, .3), .14)], blur=1.6, focus=8.9, sat=1.2), figs=dict(gf=g, riv=r_))
+    return upd
+CR = Ramps([(bt(14.6), bt(17), .28, bt(17.6))], 50)
+def s_caught(c, cam):   # they see each other: she freezes, pushes him off, "babe, it's a mistake", the ring drops
+    world((.5, .4, .3), .5); room(c, **LIVE, door=1, window=((.05, .09, .25), 1)); party(c); h, f0, f1, g, rv = hero(c), friend(c, 0), friend(c, 1), girl(c), rival(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); ck = group(c, lambda: cake(c, (0, 0, 0), True, 1.0), (0, 0, 0)); wl = S.world.node_tree.nodes['Background'].inputs[1]
+    k1 = light('AREA', (0, -1.5, 3.3), (0, 0, 0), 130, (1, .86, .66), 1.6, c); k2 = light('AREA', (-2, -6, 3), (0, 0, 1), 130, (1, .9, .8), 2, c); cf = conf(c, 150, 0, None, 3, [(-1.3, .1, 1.0), (1.35, .1, 1.1)], CR(bt(13.96))); sb = lambda q: bt(14 + q); W0, W2 = gait(0, False, .95)[1], gait(2, False, .95)[1]
+    def upd(t, a):
+        r = bi(t) - 14; ca = CR(t); cf(ca); br = osc(ca, .7, 1); up = K(r, (0, 0.), (.4, 1., 'b'), (3.4, 1.), (4.4, 0.)); sad = K(r, (6.95, 0.), (8.6, 1.)); hurt = K(r, (1.6, 0.), (2.8, 1.))
+        h.pose(add(KN, lean=K(r, (0, -3.), (.5, 2., 'b'), (1.6, 0.), (2.8, -7.), (7, -5.), (8.4, 7.), (10, 17.)) + br * .5, nk=K(r, (1.4, 0.), (2.2, -8.), (7, -5.), (8.2, 14.), (10, 32.))), (-.42, -.55), 0, nh=mix(mix((.08, -.65, 1.0), (.03, -.67, .93), hurt), (-.12, -.7, .62), sad), fh=mix((.04, -.45, .96), (-.05, -.42, .66), sad))
+        if r < 7: rg(h.J['nh'] + V((.05, .05, .06)))
+        else: s = min(1, (r - 7)); w = (r - 8) * .49; bz = 0 if w < 0 else .13 * abs(math.sin(min(w, .5) / .25 * math.pi)) * (1 if w < .25 else .3) * (w < .5); rg((.08 + .06 * s + .08 * ss(w / .5), -.62 - .27 * s, .99 + (.035 - .99) * s * s + bz), (0, -200 * s * D if s < 1 else 0, 0))
+        f0.pose(add(CR0, lean=-10 * up + 6 * sad, nk=10 * sad + 8 * up), (-1.3, -.1), 0, nh=(-.93, -.25, .8 + .16 * up - .08 * sad), fh=(-.91, .05, .8 + .16 * up - .08 * sad)); ck(f0.J['nh'] + V((.07, .15, .04))); f1.pose(mix(CR1, UP1, max(0, up)), (1.38, .35), math.pi)
+        see = K(r, (1.0, 0.), (1.7, 1.)); push = K(r, (3.0, 0.), (3.35, 1., 'o')); ty = K(r, (1.6, 0.), (2.9, 1.)); bk = K(r, (3.05, 0.), (3.9, 1., 'o')); u = max(0, min(2, r - 4)); wk = u if 0 < u < 2 else 0; gp, gx_, _ = gait(u, False, .95); gone = K(r, (4.0, 0.), (4.6, 1.)); cry = K(r, (8.0, 0.), (8.8, 1.))
+        # he: turns to the room, gets pushed back into the doorway, hands up
+        rv.pose(P(lean=5 - 9 * see - 8 * push * (1 - bk) , nk=12 - 16 * see, nth=3 + 12 * push * (1 - bk), nkn=5 + 12 * push * (1 - bk), fth=-6, fkn=6), (.33 + .34 * bk, 1.05 + .42 * bk), -math.pi * ty, nh=mix(mix((.67, .95, 1.05), (.2, .86, .84), see), (.42 + .1 * bk, 1.1, 1.18), bk), fh=mix(mix((.7, 1.11, 1.2), (.3, 1.15, .84), see), (.5 + .12 * bk, 1.4, 1.14), bk))
+        # she: breaks the kiss, freezes, pushes him off, two steps to the hero with her hand out, then covers her face
+        x0 = .67 + .09 * see * (1 - gone); x1 = x0 - (gx_ - W0) * .24; y1 = mix(1.05, -.12, ss(u / 2)); base = mix(P(lean=4 - 12 * see + 14 * push * (1 - gone), nk=-14 + 14 * see, nth=-8 + 14 * see, nkn=20 - 12 * see, fth=-8 * see), gp, gone if u < 2 else 1); reach = K(r, (4.4, 0.), (5.2, 1., 'b')); base = add(base, lean=7 * reach - 5 * cry, nk=16 * cry + 3 * osc(t, 1.6, 1) * reach)
+        nh = mix(mix((.4, .93, 1.45), (x1 - .16, y1 - .16, 1.34), see), (.42, 1.0, 1.22), push * (1 - gone)); nh = mix(nh, (x1 - .36, y1 - .14, 1.24 + .03 * osc(t, 1.6, 1)), reach); nh = mix(nh, (x1 - .13, y1 - .18, 1.5), cry); fh = mix(mix((.34, 1.15, 1.5), (x1 - .13, y1 + .1, 1.32), see), (.44, 1.14, 1.2), push * (1 - gone)); fh = mix(fh, (x1 - .2, y1 + .12, 1.0), reach); fh = mix(fh, (x1 - .11, y1 + .1, 1.52), cry)
+        g.sway = .2 * (reach - .5) * math.exp(-max(0, r - 5.2)) + .12 * push * (1 - gone); g.pose(base, (x1, y1), math.pi, nh=nh, fh=fh)
+        m = 1 - .5 * ss((r - 8.1) / 1.6); k1.data.energy = 130 * m; k2.data.energy = 130 * m; wl.default_value = .5 * (.55 + .45 * m)
+        return dict(cam=((0, -8.6, 1.75), mix((.1, 0, 1.42), (.02, 0, 1.3), ss((r - 7) / 2)), K(r, (0, 34.), (.4, 37., 'o'), (3, 36.), (5.5, 34.5), (8, 35.), (10, 33., 'l')) * punch(t, [sb(3.1), sb(8)], .045)), shake=kick(t, [sb(8)], .035), caps=pop('SURPRI...', (.5, .125), 1.7, t, sb(.03), sb(2.9)) + pop("BABE, IT'S A MISTAKE", (.5, .125), 1.3, t, sb(4.2), sb(8)),
+                    air=dict(halos=[((.5, 1.5, 1.3), .5, (1, .85, .6), .3 * m)], top=.5, gain=.88, sat=1.25 - .5 * ss((r - 7.9) / 1.6), flash=K(r, (0, .8), (.27, 0., 'o'))), figs=dict(hero=h, fr0=f0, fr1=f1, gf=g, riv=rv))
     return upd
 DROPA = {0: ((-1.25, .55, .02), (90 * D, 0, .4)), 1: ((-.72, 1.46, 2.2), (0, 35 * D, 0)), 2: ((-.5, 1.46, 2.0), (0, 70 * D, 0)), 3: ((.1, .3, .02), (90 * D, 0, -.5)), 4: ((-.4, 1.46, 1.65), (0, 85 * D, 0))}
 WS = [(-1.45, 1.6, 2.4), (-.45, 1.6, 2.4), (.95, -1.5, 0), (-.55, -1.5, 0)]
@@ -161,18 +184,38 @@ def s_pull(c, cam):   # morning, the hand, the drop: one place, one shot
         return dict(cam=((0, -8.6, 1.75), K(t, (10.449, (0, 0, 1.42)), (11.9, (-.06, 0, 1.36)), (12.05, (-.02, 0, 1.5), 'o'), (12.95, (.02, 0, 1.55)), (13.9, (.22, 0, 1.72))), K(t, (10.449, 36.), (11.9, 33.5, 'l'), (12.0, 36.5, 'o'), (12.95, 36.), (13.93, 33.5)) * punch(t, [11.935, 13.421], .06)),
                     caps=pop('GET UP, BRO.', (.6, .13), 1.3, t, 11.05, 11.935), shake=kick(t, [11.935, 13.421], .03), air=dict(shafts=[(WS, (1, .86, .62), .4)], halos=[((-.95, 1.6, 1.7), .34, (1, .9, .72), .25), ((.72, 1.45, 2.65), .24, (1, .3, .25), .5 * let)], top=.6, gain=.95), figs=dict(hero=h, fr0=f))
     return upd
-def s_gym(c, cam):
-    world((.1, .12, .2), .5); gym(c); h = hero(c, far=(.93, .92, .90))
+def s_alone(c, cam):
+    u = s_night(c, cam)
+    def upd(t, a):
+        r = bi(t) - 24; o = K(r, (0, 7.6), (3.5, 9.3, 'l'), (5, 10.4, 'l')); d = u(o, o); (l, g, f) = d['cam']; d['cam'] = ((l[0], l[1], 2.05), (g[0], g[1], 1.98), K(r, (0, 36.), (5, 34., 'l')))
+        d['caps'] = wa(msgs=[("I'm so sorry", 0, '02:14', 0, False)] + ([('Please talk to me', 0, '02:14', 0, False)] if r > 1.8 else []), typing=t if .7 < r <= 1.8 else None, body=268, dy=slide(r, .02)); return d
+    return upd
+MIR = [(-.4, 1.86), (.42, 1.94), (-.42, 1.66), (.42, 1.54), (-.4, 1.34), (.34, 1.22)]
+def s_mirror(c, cam):   # the camera is the mirror: steam, he wipes it, looks himself in the eye
+    world((.12, .2, .2), .5); T = mat('tile', (.2, .36, .35), rough=.6); G = mat('grout', (.13, .25, .25)); box((0, 1.2, 2), (7, .1, 5), T, c, idx=1); [box((0, 1.14, z * .32), (7, .01, .014), G, c, idx=1) for z in range(2, 12)]; [box((x * .32, 1.14, 2), (.014, .01, 5), G, c, idx=1) for x in range(-7, 8)]
+    box((0, -.95, .9), (4, .5, .07), mat('sink', (.72, .78, .76), rough=.4), c); box((0, -.8, .4), (4, .3, .95), mat('sinkb', (.06, .1, .11)), c); box((1.05, 1.1, 1.25), (.55, .06, 1.4), mat('towel', (.6, .55, .45)), c); box((.62, -.95, 1.03), (.1, .1, .2), mat('cup', (.15, .3, .4)), c); [along(new(tube(), mat('br%d' % k, q), c, nid()), (.6 + .04 * k, -.95, 1.05), (.6 + .09 * k, -.97, 1.27), .012) for k, q in enumerate(((.8, .1, .1), (.9, .75, .2)))]
+    F = mat('mfr', (.015, .02, .025)); y = -2.0; [box(p, s, F, c, idx=2) for p, s in (((-1.75, y, 1.5), (1.6, .05, 5)), ((1.75, y, 1.5), (1.6, .05, 5)), ((0, y, 3.3), (4, .05, 1.2)), ((0, y, -.12), (4, .05, 1.2)))]; box((0, y - .05, 2.86), (1.0, .05, .07), mat('tubel', (.85, 1, .97), 7), c, idx=999)
+    h = hero(c, far=(.93, .92, .90)); light('AREA', (0, -2.2, 3.0), (0, -.2, 1.3), 70, (.78, 1, .95), .8, c); light('SPOT', (0, .2, 3.8), (0, -.4, 1), 260, (.7, 1, .93), .3, c, 60)
+    def upd(t, a):
+        r = bi(t) - 36; w = K(r, (.7, 0.), (2.6, 1., 'l')); hd = K(r, (.35, 0.), (.7, 1.), (2.6, 1.), (3.1, 0.)); i = min(int(w * 5), 4); f = w * 5 - i; mx, mz = mix(MIR[i], MIR[i + 1], f); br = osc(t, .45, 1); lk = K(r, (3.2, 0.), (3.9, 1., 's')); gr = K(r, (5, 0.), (5.6, 1.))
+        h.pose(P(lean=16 + br - 3 * lk + 2 * gr, nk=mix(36, -10, lk) + (-14 * hd * (1 - lk)), nth=6, nkn=4, fth=6, fkn=4), (0, -.3), -math.pi / 2, bulk=1.04, nh=mix((-.33, -.82, .98), (mx * .8, -.86, mz * .86 + .12), hd), fh=(.33, -.82, .98))
+        cm = ((0, -8.6, 1.6), (0, 0, K(r, (0, 1.5), (6, 1.42, 'l'))), K(r, (0, 30.), (3, 26., 's'), (6, 20.5, 's')) * punch(t, [bt(40)], .05)); a0 = scr((-.95, y, 2.7), *cm); a1 = scr((.95, y, .48), *cm)
+        return dict(cam=cm, caps=[('FOG', dict(rect=(a0[0], a0[1], a1[0], a1[1]), path=[scr((px, y, pz), *cm) for px, pz in MIR], n=w), K(r, (0, .88), (2.7, .8), (4, .35), (6, .12)))], air=dict(halos=[((0, y, 2.86), .45, (.7, 1, .93), .4)], sat=1.1, top=.75, focus=9.0), figs=dict(hero=h))
+    return upd
+def s_gym(c, cam):   # same hands, same spot: the sink becomes the bar
+    world((.1, .12, .2), .5); gym(c); h = hero(c, far=(.93, .92, .90)); xr = gait(-1, True)[1]
     def bar():
         along(new(tube(), mat('steel', (.7, .72, .78)), c, nid()), (-1.0, 0, 0), (1.0, 0, 0), .02)
         for sg in (-1, 1):
             for x, rr in ((.72, .27), (.82, .27), (.91, .19)): along(new(tube(), mat('pl%d' % int(rr * 100), (.45, .03, .03) if rr > .2 else (.08, .08, .1)), c, nid()), (sg * x, 0, 0), (sg * (x + .07), 0, 0), rr)
-    bp = group(c, bar, (0, 0, 0)); light('SPOT', (0, -1.2, 5.2), (0, -.3, 0), 1100, (1, .92, .8), .12, c, 42); light('AREA', (-3, -5, 3), (0, 0, 1), 80, (.65, .75, 1), 2, c); light('SPOT', (0, -.6, 3.6), (0, 1.6, 2.7), 60, (1, .7, .4), .2, c, 80)
-    along(new(lathe('lampd', [(0, 1), (.4, .75), (1, .12)]), mat('lsh', (.05, .05, .06)), c, nid()), (0, -.3, 3.62), (0, -.3, 3.82), .34); along(new(tube(), mat('bulb', (1, .95, .85), 9), c, 999), (0, -.3, 3.6), (0, -.3, 3.63), .29)
+    bp = group(c, bar, (0, 0, 0)); sp = light('SPOT', (0, -1.2, 5.2), (0, -.3, 0), 1100, (1, .92, .8), .12, c, 50); light('AREA', (-3, -5, 3), (0, 0, 1), 80, (.65, .75, 1), 2, c); light('SPOT', (0, -.6, 3.6), (0, 1.6, 2.7), 60, (1, .7, .4), .2, c, 80)
+    along(new(lathe('lampd', [(0, 1), (.4, .75), (1, .12)]), mat('lsh', (.05, .05, .06)), c, nid()), (0, -.3, 3.62), (0, -.3, 3.82), .34); along(new(tube(), mat('bulb', (1, .95, .85), 9), c, 999), (0, -.3, 3.6), (0, -.3, 3.63), .29); H2, H4 = bt(44), bt(46)
     def upd(t, a):
-        z = K(t, (13.932, 1.31), (14.1, 1.25), (14.42, 1.82, 'b'), (14.6, 1.80), (14.95, 1.30), (15.08, 1.24), (15.395, 1.82, 'b'), (15.95, 1.80)); dip = K(t, (13.932, 6.), (14.1, 24.), (14.3, 0., 'o'), (14.7, 2.), (14.95, 10.), (15.08, 26.), (15.28, 0., 'o')); rat = kick(t, [14.42, 15.395], .02, 11, 7); tr = osc(t, 9, .004) * (z > 1.7)
-        h.pose(P(nth=8 + dip * .5, nkn=dip, fth=8 + dip * .5, fkn=dip, nk=K(t, (13.93, 6.), (14.4, -6.), (15., 6.), (15.4, -8.))), (tr, -.3), -math.pi / 2, bulk=1.12, nh=(-.33, -.4, z), fh=(.33, -.4, z)); bp((tr, -.42, z + .01), (0, rat, 0))
-        return dict(cam=((0, -8.6, 1.75), (0, 0, 1.42), K(t, (13.932, 36.5), (15.9, 34., 'l')) * punch(t, [14.42, 15.395], .06)), caps=pop('DAY 90', (.5, .155), 1.4, t, 13.95), shake=kick(t, [14.42, 15.395], .028),
+        r = bi(t) - 42; z = K(r, (0, .97), (.55, .9), (1.0, 1.36, 'o'), (1.5, 1.25), (2, 1.82, 'b'), (2.4, 1.80), (3.0, 1.30), (3.35, 1.24), (4, 1.82, 'b'), (4.35, 1.80)); dip = K(r, (0, 4.), (.55, 26.), (1.0, 6., 'o'), (1.5, 26.), (1.85, 0., 'o'), (2.5, 2.), (3.0, 10.), (3.35, 26.), (3.8, 0., 'o')); rat = kick(t, [H2, H4], .02, 11, 7); tr = osc(t, 9, .004) * (z > 1.7); ln = K(r, (0, 15.), (.55, 24.), (1.0, 2.))
+        go = K(r, (4.4, 0.), (5.0, 1.)); u = max(-1, r - 6); rp, rx, rz_ = gait(u, True); rx -= xr; yw = -math.pi / 2 * (1 - go); p = mix(P(lean=ln, nth=8 + dip * .5 + ln, nkn=dip, fth=8 + dip * .5 + ln, fkn=dip, nk=K(r, (0, -10.), (.55, -6.), (1, 6.), (2, -6.), (3, 6.), (4, -8.))), rp, go); hy = .3 if r < 4.4 else .3
+        up = lambda s: (s * .33, -.4 - .3 * ss(1 - r) * (r < 1), z); h.pose(p, (tr + rx * go, -.3), yw, rz=None if go < .02 else mix(.868, rz_, go), bulk=1.12, nh=up(-1) if go < .25 else None, fh=up(1) if go < .25 else None)
+        s = max(0, t - bt(46.4)); zb = z + .01 - 4.9 * s * s; tf = math.sqrt((1.81 - .27) / 4.9); zb = zb if s < tf else .27 + .16 * abs(math.sin((s - tf) * 9)) * math.exp(-(s - tf) * 6); bp((tr, -.42 - .3 * ss(1 - r) * (r < 1) - .25 * min(1, s * 3), zb), (0, rat, 0)); cx = (tr + rx * go + .2) * K(r, (4.7, 0.), (6, 1.)); fallhit = bt(46.4) + tf
+        return dict(cam=((cx, -8.6, 1.75), (cx, 0, 1.42), K(r, (0, 21.), (1.3, 36.5), (4, 35.), (6, 36.5)) * punch(t, [H2, H4], .06)), caps=pop('DAY 90', (.5, .155), 1.4, t, bt(42.8)), shake=kick(t, [H2, H4], .028) + kick(t, [fallhit], .02),
                     air=dict(shafts=[([(-.28, -.3, 3.6), (.28, -.3, 3.6), (1.35, -.3, 0), (-1.35, -.3, 0)], (1, .92, .78), .26)], halos=[((0, -.3, 3.6), .24, (1, .92, .75), .6)], top=0), figs=dict(hero=h))
     return upd
 def s_rain(c, cam):
@@ -198,37 +241,36 @@ def s_night_shift(c, cam):
         p = mix(p, P(lean=8, nk=0, nth=22, nkn=14, fth=-20, fkn=10), q); p['lean'] = mix(-7 + osc(u, .5, 1.2), 10, max(0, d)) - 14 * w; p['nk'] = 6 - 14 * w; cr = V((x + .5, -.36, 1.13 + .012 * math.sin(u * 2 * math.pi))); cr = V(mix(tuple(cr), (.72, -.1, .985), max(0, d))) + V((0, 0, .1 * max(0, -d)))
         hz = cr.z - .2; h.pose(p, (x, -.4), 0, bulk=1.15, nh=mix((cr.x - .02, cr.y - .24, hz), (x + .1, -.52, .92), w), fh=mix((cr.x, cr.y + .16, hz), (x + .12, -.3, 1.45), w)); two(cr, (0, (2 * math.sin(u * math.pi) * (1 - q)) * D, 0))
         s = kick(t, [19.876], 6, 2.5, 7); f.pose(P(lean=K(t, (18.39, 24.), (19.2, 10.), (19.876, 14.), (20.3, 2.)) + s, nk=K(t, (18.39, 4.), (19.1, -12.)), nth=20, nkn=26, fth=-14, fkn=10), (1.22, .1), math.pi, nh=(.94, -.22, K(t, (18.39, .74), (19.4, .74), (19.7, 1.0), (20.2, 1.0))), fh=(.94, .12, K(t, (18.39, .74), (19.4, .74), (19.7, 1.0))))
-        cx = K(t, (18.39, -1.0), (19.876, 0., 's')); ks.location.x = cx * .6
+        cx = K(t, (18.39, -1.71), (19.876, 0., 's')); ks.location.x = cx * .6
         return dict(cam=((cx, -8.6, 1.75), (cx + .05, 0, 1.42), K(t, (18.39, 36.), (20.36, 34., 'l')) * punch(t, [19.876], .06)), caps=pop('NIGHT SHIFT', (.5, .09), 1.3, t, 18.42), shake=kick(t, [19.876], .03),
                     air=dict(shafts=[([(cx * .6 - .35, -.3, 4.2), (cx * .6 + .35, -.3, 4.2), (cx * .6 + 1.5, -.3, 0), (cx * .6 - 1.5, -.3, 0)], (.7, .88, 1), .24)], halos=[((0, .95, 3.12), .2, (1, .1, .08), .35)], blur=1.4, focus=9.0, top=.45), figs=dict(hero=h, fr0=f))
     return upd
-def s_truck(c, cam):   # match cut: the same M E, then pull out to what they are painted on
-    world((.75, .55, .5), .6); yard(c); h, f = hero(c), friend(c, 0, False); light('AREA', (-3.5, -4, 3), (0, 0, 1), 280, (1, .86, .72), 1.5, c); crate(c, (-1.05, -.2, .19), .46)
+def s_truck(c, cam):   # last box in, he pulls the side door shut, and the door says whose truck it is
+    world((.75, .55, .5), .6); yard(c); h, f = hero(c), friend(c, 0, False); light('AREA', (-3.5, -4, 3), (0, 0, 1), 280, (1, .86, .72), 1.5, c); X0, y0 = -.45, .44
+    L = [o for o in c.objects if getattr(o.data, 'materials', None) and o.data.materials[0].name.split('.')[0] in ('kM', 'kE', 'cardt', 'ink')]; bpy.context.view_layer.update(); L = [(o, o.matrix_world.copy()) for o in L]; pn = box((X0, .70, 1.56), (1.94, .03, 1.7), mat('panel', (.95, .92, .86), .05), c); dk = box((X0, .685, 1.56), (1.86, .02, 1.6), mat('dark', (.035, .025, .04)), c); ins = []
+    for x, z in ((.18, .95), (.18, 1.32), (-.24, .95), (.2, 1.69), (-.24, 1.32)): b0 = set(c.objects); box((x, .66, z), (.4, .05, .355), mat('crate', (.5, .3, .13), .02, .9), c); box((x, .632, z), (.07, .01, .357), mat('tape', (.75, .6, .38), .02), c); ins += [o for o in c.objects if o not in b0]
+    cr = group(c, lambda: (box((0, 0, 0), (.4, .3, .355), mat('crate', (.5, .3, .13)), c), box((0, -.151, 0), (.07, .004, .357), mat('tape', (.75, .6, .38)), c)), (0, 0, 0)); n0 = gait(0, False)[1]; G3 = gait(3, False)[1]; hit = bt(65); shk = bt(68)
     def upd(t, a):
-        q = K(t, (20.52, 0.), (21.05, 1.04, 's'), (21.3, 1.0)); sl = K(t, (21.05, 0.), (21.362, 1., 'i')); k = kick(t, [21.362], 7, 2.6, 6); br = osc(t, .5, 1)
-        h.pose(P(lean=-3 + k + br, nk=-14 + K(t, (21.5, 0.), (21.8, 10.)), nsh=-8, nel=12, fsh=8, fel=14), (.62, -.5), math.pi, bulk=1.2, nh=(.6, -.68, .95), fh=(.66, -.3, .95))
-        f.pose(P(lean=2 + 6 * sl, nk=-8, nsh=30, nel=20), (1.24, -.3), math.pi, nh=mix((1.0, -.5, 1.66), (.76, -.45, 1.4), sl))
-        return dict(cam=((mix(-.48, 0, q), -8.6, mix(1.86, 1.6, q)), mix((-.48, .67, 1.86), (0, 0, 1.55), q), mix(13.5, 45, q) * punch(t, [21.362], .035) - .9 * ss((t - 21.3) / 1.1)), caps=pop('DAY 900', (.5, .12), 1.4, t, 20.95), shake=kick(t, [21.362], .018),
-                    air=dict(halos=[((-.2, 3.2, 3.3), .9, (1, .62, .25), .22 * max(0, min(1, q))), ((-1.6, -.8, .42), .14, (1, .75, .35), .6), ((1.6, -.8, .42), .14, (1, .75, .35), .6)], top=0, focus=11.5, blur=.7, sat=1.18), figs=dict(hero=h, fr0=f))
+        r = bi(t) - 59; pq = K(r, (.5, 0.), (1.6, 1.)); off = K(r, (3.0, -1.95), (5.7, -.12), (6.0, 0., 'i')); xe = X0 + .94 + off; shut = r >= 6; yy = .665 if shut else y0
+        for o, m in L: o.matrix_world = Matrix.Translation((off, yy - .69, 0)) @ m
+        pn.location = (X0 + off, yy + .03, 1.56); [setattr(o, 'hide_render', shut) for o in ins + cr.objs + [dk]]
+        cp = mix((-.12, -.12, 1.1), (-.66, .66, .95), 0) if False else mix((-.42, -.05, 1.12), (-.66, .62, .95), pq); cr(cp); ts = K(r, (1.7, 0.), (2.7, 1.)); u = max(0, min(3, r - 3)); gp, gx, _ = gait(u, False); wl = mix(-.95, xe + .26, ts)
+        k = kick(t, [hit], 5, 2.6, 6) + kick(t, [shk], 4, 2.6, 6); st = K(r, (6.2, 0.), (6.8, 1.)); sh = K(r, (8.4, 0.), (9, 1., 'i')); hxx = mix(wl, .5, K(r, (6.2, 0.), (7.4, 1.)))
+        p = mix(P(lean=8 * (1 - ts) + 6 * ts, nk=-2, nth=8, fth=-8, nkn=6, fkn=6), gp, 1 if 3 <= r < 6 else 0); p = mix(p, P(lean=-3 + k, nk=-10, nsh=-6, nel=12, nth=5, fth=-5), st)
+        h.pose(p, (hxx, mix(.08, -.1, st)), 0, bulk=1.2, nh=mix(mix((cp[0] + .02, cp[1] - .17, cp[2] - .16), (hxx + .05, -.05, .85), ts), (hxx + .5, -.16, 1.14 + .03 * math.sin(math.pi * 3 * max(0, r - 9))), sh) if r < 6.2 or sh > 0 else mix((hxx + .05, -.05, .85), (hxx + .02, -.2, .84), st), fh=mix(mix((cp[0], cp[1] + .1, cp[2] - .15), (xe - .02, .42, 1.28), ts), (hxx - .02, .1, .84), st))
+        fu = max(0, min(2, r - 6.6)); fp, fx, _ = gait(fu, False, .98); fxx = 1.42 + (gait(2, False, .98)[1] - fx); f.pose(fp if 0 < fu < 2 else P(lean=2 + 3 * sh + k, nk=-6), (fxx, -.08), math.pi, nh=mix((fxx - .06, -.25, .85), (1.02, -.16, 1.14 + .03 * math.sin(math.pi * 3 * max(0, r - 9))), sh), fh=(fxx, .1, .84))
+        return dict(cam=((K(r, (0, -.25), (6, .12)) * (1 - ss((r - 6.4) / 2)), -8.6, 1.6), (K(r, (0, -.25), (6, .12)) * (1 - ss((r - 6.4) / 2)), 0, K(r, (0, 1.42), (6, 1.5), (8.6, 1.55))), K(r, (0, 34.), (6, 32., 's'), (6.4, 32.), (8.8, 45., 's'), (10, 44.)) * punch(t, [hit, shk], .045)), caps=pop('DAY 900', (.5, .12), 1.4, t, bt(65.3)), shake=kick(t, [hit], .03) + kick(t, [shk], .012),
+                    air=dict(halos=[((-.2, 3.2, 3.3), .9, (1, .62, .25), .2), ((-1.6, -.8, .42), .14, (1, .75, .35), .6), ((1.6, -.8, .42), .14, (1, .75, .35), .6)] + ([((-.48, .6, 1.86), .4, (1, .4, .3), .4 * math.exp(-(t - hit) * 3))] if shut else []), top=0, focus=11.5, blur=.7, sat=1.18), figs=dict(hero=h, **(dict(fr0=f) if r > 6 else {})))
     return upd
-def s_door(c, cam):
-    m = front(c); h = Fig('hero', c, tee=OR, shorts=(.03, .035, .07), pants=True, shoes=(.12, .05, .02), emit=.16); pm = mat('ph', (.6, .8, 1), 6); ph = group(c, lambda: box((0, 0, 0), (.1, .02, .18), pm, c), (0, 0, 0)); L = light('POINT', (.16, -.35, 1.42), None, 5, (.5, .72, 1), .05, c); em = pm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
-    def upd(t, a):
-        on = K(t, (22.3, .15), (22.8, .15), (22.86, 1.), (24.12, 1.), (24.2, 0.)); q = K(t, (22.4, 0.), (22.8, 1., 's'), (24.05, 1.), (24.35, 0.)); lk = K(t, (23.847, 0.), (24.0, 1., 'b')); kb = K(t, (24.25, 0.), (24.62, 1.)); br = osc(t, .5, 1)
-        h.pose(P(lean=K(t, (22.4, 1.), (22.9, 4.), (23.85, 3.), (23.98, -5., 'b'), (24.6, 4.)) + .7 * br, nk=mix(mix(8, 28, q), -6, lk), nth=5 + 8 * kb, nkn=4 + 4 * kb, fth=-6 - 6 * kb, fkn=4 + 4 * kb), (-.3 + .05 * kb, -.1), 0, bulk=1.22, nh=mix((-.14, -.3, .8), (.08, -.28, 1.12), q), fh=mix((-.2, .1, .76), (.2, .55, 1.03), kb))
-        ph(h.J['nh'] + V((.04, -.08, .08)), (0, (-18 + 60 * (1 - q)) * D, 0)); em.default_value = 6 * on; L.data.energy = 5 * on; L.location = h.J['nh'] + V((.08, -.07, .3)); fl = 1 - .75 * sum(math.exp(-((t - w) / .07) ** 2) for w in (23.55, 23.72, 24.5))   # feet shuffle behind the door
-        caps = ([('CHAT2', dict(dy=K(t, (22.80, -420.), (22.95, 12., 'o'), (23.04, 0.), (24.1, 0.), (24.35, -480., 'i'))), 1)] if 22.8 < t < 24.35 else []) + pop("shh! he's coming!", (.70, .285), .95, t, 23.80)
-        return dict(cam=((0, -8.6, 1.75), mix((0, 0, 1.42), (.16, 0, 1.36), ss((t - 23.6) / 1.2)), K(t, (22.338, 36.), (23.8, 34.), (24.8, 33., 's'))), caps=caps, air=dict(halos=[((-.02, .9, 1.95), .34, (1, .68, .35), .6), (h.J['nh'] + V((.04, 0, .08)), .15, (.5, .75, 1), .5 * on), ((.75, .95, .05), .35, (1, .55, .2), .35 * fl)], sat=1.18, top=.6), figs=dict(hero=h))
-    return upd
-def s_home(c, cam):
-    world((.6, .5, .38), .55); room(c, wall=(.5, .4, .34), floor=(.33, .17, .1), trim=(.85, .82, .76), door=1, window=((.06, .1, .28), 1), hall=(.05, .08, .2), hall_e=1); banner(c, 'HAPPY B-DAY DAD', [(.95, .55, .08), (.1, .5, .6), (.85, .15, .3)], w=.2, sag=.12); balloon(c, -1.45, .9, 2.1, (.95, .55, .08)); balloon(c, -1.2, 1.1, 1.95, (.1, .5, .6)); balloon(c, 1.5, 1.1, 2.1, (.85, .15, .3))
+def s_home(c, cam):   # started by s_enter, which walks him in
+    world((.6, .5, .38), .55); room(c, wall=(.5, .4, .34), floor=(.33, .17, .1), trim=(.85, .82, .76), door=0, window=((.06, .1, .28), 1), hall=(.05, .08, .2), hall_e=1); banner(c, 'HAPPY B-DAY DAD', [(.95, .55, .08), (.1, .5, .6), (.85, .15, .3)], w=.2, sag=.12); balloon(c, -1.45, .9, 2.1, (.95, .55, .08)); balloon(c, -1.2, 1.1, 1.95, (.1, .5, .6)); balloon(c, 1.5, 1.1, 2.1, (.85, .15, .3))
     h = Fig('hero', c, tee=OR, shorts=(.03, .035, .07), pants=True, shoes=(.12, .05, .02), emit=.16); k = Fig('kid', c, sc=.58, tee=(.08, .35, .75), shorts=(.05, .06, .12), shoes=(.1, .5, .6), hat=(.85, .15, .3)); w = Fig('wife', c, sc=.95, tee=(.1, .45, .4), skirt=(.85, .8, .7), hair=(.75, .45, .12)); f0, f1 = friend(c, 0), friend(c, 1)
     ck = group(c, lambda: cake(c, (0, 0, 0), True, 1.1), (0, 0, 0)); FL = [o for o in ck.objs if o.data.materials[0].name.startswith('flame')]; k1 = light('AREA', (0, -1.5, 3.3), (0, 0, 0), 120, (1, .84, .6), 1.6, c); k2 = light('AREA', (-2, -6, 3), (0, 0, 1), 115, (1, .9, .78), 2, c); cf = conf(c, 150, 24.78, None, 8, [(-1.25, .5, 1.7), (1.4, .4, 1.7)]); wl = S.world.node_tree.nodes['Background'].inputs[1]
     HUG = P(lean=22, nk=8, nth=62, nkn=95, fth=20, fkn=85); FLN = P(lean=-12, nk=-10, nth=-14, nkn=8, fth=14, fkn=6)
     def upd(t, a):
         cf(a); up = K(t, (24.75, 0.), (24.97, 1., 'b')); br = osc(a, 1.0, 1); bob = osc(t, 2.03, .5) + .5; q = K(t, (25.15, 0.), (25.68, 1., 's')); sq = K(t, (25.681, 0.), (25.95, 1., 'b')); off = t >= 27.539; m = K(t, (27.5, 1.), (27.62, .16)); m2 = K(t, (27.2, 1.), (27.5, .6)) * m
         u = K(t, (24.85, 0.), (25.62, 3.4, 'l')); kp, kx, kz = gait(u, True, .58); kx = -.62 + min(kx, .72); arr = K(t, (25.55, 0.), (25.70, 1.))
-        h.pose(mix(mix(P(lean=4), FLN, up), HUG, q), (mix(.62, .52, q), mix(.35, -.2, q)), math.pi, bulk=1.22, nh=mix(mix((.36, .1, .95), (.34, .12, 1.72), up), (mix(.12, .16, sq), -.32, .72), q), fh=mix(mix((.38, .5, .95), (.36, .5, 1.66), up), (mix(.12, .16, sq), 0, .8), q))
+        h.pose(mix(mix(P(lean=4), FLN, up), HUG, q), (mix(.3, .52, q), mix(0, -.2, q)), math.pi / 2 * (1 + ss((t - 24.86) / .28)), bulk=1.22, nh=mix(mix((.2, .1, .85), (.08, -.12, 1.74), up), (mix(.12, .16, sq), -.32, .72), q), fh=mix(mix((.44, .1, .85), (.14, .22, 1.7), up), (mix(.12, .16, sq), 0, .8), q))
         k.pose(mix(kp, P(lean=12, nk=-10, nth=30 + 6 * br, nkn=20, fth=-30, fkn=30), arr), (mix(kx, .1 + .03 * sq, arr), -.35), 0, rz=kz + (.05 * math.sin(math.pi * arr)) if arr < 1 else None, nh=mix((kx + .3, -.5, .95), (.5, -.5, .8), arr), fh=mix((kx + .3, -.2, .98), (.55, -.1, .85), arr))
         wx = K(t, (26.1, 0.), (26.9, 1.)); bl = K(t, (27.0, 0.), (27.3, -.3), (27.5, 1., 'i')); w.sway = .05 * br; w.pose(P(lean=3 + 7 * max(0, bl) - 4 * max(0, -bl) + br, nk=8 * max(0, bl), nth=6 * math.sin(wx * math.pi), fth=-6 * math.sin(wx * math.pi), nsh=60, nel=30), (-.62 + .06 * wx, .25), 0, nh=(-.25 + .06 * wx, .1, 1.0 + .03 * up), fh=(-.25 + .06 * wx, .35, 1.0 + .03 * up)); ck((-.2 + .06 * wx, .2, 1.04 + .03 * up))
         for i, o in enumerate(FL): o.location.z = -5 if off else o.location.z + .006 * math.sin(t * 25 + i)
@@ -237,7 +279,37 @@ def s_home(c, cam):
         return dict(cam=((0, -8.6, 1.75), mix((.05, 0, 1.42), (.08, 0, 1.3), ss((t - 25.7) / 1.8)), K(t, (24.799, 32.5), (24.98, 36.5, 'o'), (25.68, 35.), (27.9, 33., 'l')) * punch(t, [25.681], .05)), caps=pop('SURPRISE!', (.5, .125), 1.9, t, 24.82, 26.7),
                     air=dict(halos=[((-.2 + .06 * wx, .1, 1.35), .22, (1, .7, .3), 0 if off else .4 + .25 * (1 - m2))], top=.55, gain=.85, fade=K(t, (27.62, 1.), (27.93, 0.))), shake=kick(t, [25.681], .02), figs=dict(hero=h, kid=k, wife=w, fr0=f0, fr1=f1))
     return upd
-SHOTS = [('club', s_club), ('flat dark', s_dark), ('flat lit', s_caught), ('flat night', s_night), ('flat morning', s_pull), ('gym', s_gym), ('street', s_rain), ('warehouse', s_night_shift), ('yard', s_truck), ('front door', s_door), ('new home', s_home)]
+EX = V((-.75, -12.5, 0))   # the street side of the wall stands 12.5 m in front of the living room: one camera move goes through the door
+def s_enter(c, cam):
+    hu = s_home(c, cam); inn = list(c.objects); IL = [o for o in inn if o.type == 'LIGHT']; bg = S.world.node_tree.nodes['Background']; col1 = tuple(bg.inputs[0].default_value)
+    W = mat('ext', (.12, .15, .24)); T = mat('t2', (.6, .55, .5)); b0 = set(c.objects); y = 1.0
+    [box(p, s, W, c, idx=1) for p, s in (((-1.375, y + .1, 1.8), (3.25, .1, 4)), ((2.625, y + .1, 1.8), (2.75, .1, 4)), ((.75, y + .1, 3.0), (1.0, .1, 1.6)))]; box((0, -2.4, -.05), (7, 7.2, .1), mat('por', (.1, .11, .16)), c, idx=3); box((0, 3.4, -.06), (7, 4.4, .1), mat('hallf', (.05, .035, .03)), c, idx=3)
+    [box((x, y - .02, 1.14), (.1, .12, 2.34), T, c) for x in (.2, 1.3)]; box((.75, y - .02, 2.3), (1.2, .12, .1), T, c); box((.75, y - .3, .03), (1.2, .6, .06), mat('mat', (.25, .2, .15)), c); box((-.95, y, 1.65), (1.0, .06, 1.1), mat('dw', (.02, .03, .06)), c); [box((x, y - .02, 1.65), (.07, .1, 1.2), T, c) for x in (-1.48, -.42, -.95)]; [box((-.95, y - .02, z), (1.13, .1, .07), T, c) for z in (1.07, 2.23)]
+    box((-.02, y - .12, 1.95), (.13, .13, .24), mat('lamp', (1, .75, .4), 7), c); l1 = light('POINT', (-.02, y - .45, 1.9), None, 32, (1, .72, .4), .08, c); l2 = light('AREA', (-3, -5, 4), (0, 0, 1), 95, (.5, .62, 1), 2, c); bpy.context.view_layer.update()
+    for o in [o for o in c.objects if o not in b0]: o.matrix_world = Matrix.Translation(EX) @ o.matrix_world
+    dr = group(c, lambda: (box((-.5, 0, 1.1), (1.0, .06, 2.2), mat('d2', (.3, .05, .04)), c), at(new(ball(), mat('knob', (.9, .65, .2), .2), c, nid()), (-.89, -.07, 1.02), .045)), (0, 0, 0)); hl = light('SPOT', EX + V((-3, -6, 1.2)), EX + V((0, 1, 1.2)), 0, (1, .93, .8), .2, c, 50); fill = light('AREA', (0, -6, 3), (0, 0, 1), 0, (.45, .55, 1), 1.5, c)
+    h = Fig('hero', c, tee=OR, shorts=(.03, .035, .07), pants=True, shoes=(.12, .05, .02), emit=.16); ph, em, L = phone(c); G2 = gait(2, False)[1]; hide = lambda f: f.pose(P(), (0, 60), 0)
+    def upd(t, a):
+        r = bi(t) - 69; o = bt(bi(t) - 27, B); lit = r >= 8; d = hu(max(o, 24.74) if not lit else o, act(max(o, 24.74) if not lit else o)); cy = K(r, (6.5, -21.1), (8.7, -8.6, 'q')); cx = K(r, (4.5, -.75), (7.2, 0.)); e = 1 - ss((r - 7.6) / .35)
+        l1.data.energy = 32 * e; l2.data.energy = 95 * e; hl.data.energy = 1500 * math.sin(math.pi * max(0, min(1, (r + .3) / 2.0))) ; hl.rotation_euler = (V((K(r, (0, -2.6), (1.7, 2.8, 'l')), 1, 1.3)) - V((-3, -6, 1.2))).to_track_quat('-Z', 'Y').to_euler(); od = K(r, (6.15, 0.), (7.1, 1.75, 's')); dr(EX + V((1.25, 1.0, 0)), (0, 0, -od))
+        if lit: hide(h); ph((0, 0, -5)); L.data.energy = 0; fill.data.energy = 0; bg.inputs[0].default_value = col1; hh = d['figs']['hero']
+        else:
+            for f in d['figs'].values(): f.pose(P(nth=70, nkn=120, fth=70, fkn=120, lean=18), (f.J['hip'].x, f.J['hip'].y), 0 if f.J['hip'].x < 0 else math.pi) if f.name != 'hero' else hide(f)
+            for q in IL: q.data.energy = 0
+            bg.inputs[0].default_value = (.05, .07, .17, 1); bg.inputs[1].default_value = mix(.16, .7, e); fill.location.y = cy; fill.data.energy = 26 * ss((r - 7.0) / .6)
+            u = max(0, min(2, r)); wp, wx, _ = gait(u, False); q = K(r, (1.7, 0.), (2.2, 1., 's'), (5.0, 1.), (5.4, 0.)); lk = K(r, (4.0, 0.), (4.35, 1., 'b')); kb = K(r, (5.45, 0.), (6.0, 1.)); tn = K(r, (6.2, 0.), (7.0, 1.)); on = K(r, (1.7, .1), (2.0, 1.), (5.1, 1.), (5.3, 0.)); br = osc(t, .5, 1)
+            p = mix(wp if 0 < u < 2 else P(), P(lean=mix(4, -4, lk) + .7 * br, nk=mix(28, -8, lk), nth=5, nkn=4, fth=-6, fkn=4), K(r, (1.8, 0.), (2.1, 1.))); s1 = gait(max(0, min(1, (r - 5.2) / .9)), False); p = mix(p, s1[0], math.sin(math.pi * max(0, min(1, (r - 5.2) / .9)))); go = K(r, (6.9, 0.), (7.2, 1.)); p = mix(p, gait(r * 1.0, False)[0], go)
+            hx = -.3 - (G2 - wx) + K(r, (5.2, 0.), (6.1, .25)); hy = -.1 + K(r, (5.2, 0.), (6.1, .28)); hx, hy = mix(hx, .75, tn), mix(hy, .35, tn); cy72 = K(7.2, (6.5, -21.1), (8.7, -8.6, 'q')); wy = hy + EX.y if r < 7.2 else cy + K(r, (7.2, .35 + EX.y - cy72), (8.0, 8.6, 's')); wx_ = mix(hx + EX.x, .3, ss((r - 7.2) / .8))
+            kn = V((1.25, 1.0, 0)) + V((-.89 * math.cos(od), .89 * math.sin(od) - .07, 1.02)) + EX; N_ = lambda a_, b_, z_: (wx_ + a_ * math.cos(tn * math.pi / 2) - b_ * math.sin(tn * math.pi / 2), wy + a_ * math.sin(tn * math.pi / 2) + b_ * math.cos(tn * math.pi / 2), z_)
+            h.pose(p, (wx_, wy), tn * math.pi / 2, bulk=1.22, nh=None if go > .5 else mix(N_(.1, -.2, .84), N_(.38, -.18, 1.12), q), fh=None if go > .5 else mix(N_(-.05, .2, .8), tuple(kn), kb * (1 - go)))
+            H = h.J['nh']; ph(H + V((.04, -.08, .08)) if on > .05 else (0, 0, -5), (0, -18 * D, 0)); em.default_value = 6 * on; L.data.energy = 5 * on; L.location = H + V((.08, -.07, .3)); hh = h
+        far_ = min(1, max(0, (r - 7.2) / 1.0)); tz = 1.42 if not lit else d['cam'][1][2]; tg = (cx if not lit else mix(cx, d['cam'][1][0], ss((r - 8) / .6)), cy + 8.6, tz); fv = 36. if r < 8 else mix(36., d['cam'][2], ss((r - 8.0) / .7)); caps = pop('4 YEARS LATER', (.5, .125), 1.4, t, bt(69.1), bt(71)) if r < 2 else []
+        if 2 <= r < 5.6: caps = wa(y=100, name='My ex', heart=False, col=(110, 116, 130), msgs=[('I miss you', 0, '21:47', 0, False)], dy=slide(r, 2.0, 5.0, 460))
+        if 4.05 <= r < 7: caps = caps + pop("shh! he's coming!", (.66, .285), 1.05, t, bt(73.05))
+        hal = [] if r > 7.9 else [(EX + V((-.02, .9, 1.95)), .34, (1, .68, .35), .6 * e), (EX + V((.75, .95, .05)), .35, (1, .55, .2), .3 * e * (r < 6.3))]; air_ = d['air'] if lit else dict(halos=hal, sat=1.18, top=.6, focus=9.2 if r < 7 else 40.)
+        return dict(cam=((cx, cy, 1.75), tg, fv), caps=caps if not lit else d['caps'], air=air_, shake=d.get('shake', 0) if lit else 0, figs=d['figs'] if lit else dict(hero=h))
+    return upd
+SHOTS = [('flat evening', s_hook), ('club', s_club), ('flat dark', old(s_dark, -6)), ('flat lit', s_caught), ('flat night', s_alone), ('flat morning', old(s_pull, -8)), ('bathroom', s_mirror), ('gym', s_gym), ('street', old(s_rain, -16)), ('warehouse', old(s_night_shift, -16)), ('yard', s_truck), ('new home', s_enter)]
 # ---------- frame loop ----------
 cur = [None, None]
 def shot_at(t): return max(i for i, c in enumerate(CUT) if t >= c - .017)
@@ -250,11 +322,11 @@ def frame(t, rs, spp, draw=None):
     r = upd(t, act(t)); loc, tgt, fov = r['cam']; dc = V(tgt) - V(c0[1]); figs = r['figs']; sm = False
     if t > tp:   # smear + hair drag from the velocity relative to the camera
         for k, f in figs.items():
-            if k in J0: f.sm = V(f.J['head']) - J0[k]['head'] - dc; f.sm = f.sm if f.sm.length < .5 and i != 6 else None; sm = True   # no smear in the rain run: there the CAMERA moves, and a flat head reads as a glitch
+            if k in J0: f.sm = V(f.J['head']) - J0[k]['head'] - dc; f.sm = f.sm if f.sm.length < .5 and SHOTS[i][0] not in ('street', 'new home') else None; sm = True   # no smear in the rain run: there the CAMERA moves, and a flat head reads as a glitch
         if sm: upd(t, act(t))
         for f in figs.values(): f.sm = None
     sh = r.get('shake', 0); L = V(loc) + V((sh * .5, 0, sh)); look(cam, L, V(tgt) + V((sh * .5, 0, sh)), fov, r.get('roll', 0))
-    whip = (tgt[0] - c0[1][0] - (figs['hero'].J['hip'].x - J0['hero']['hip'].x if i == 6 and t > tp else 0)) * 1080 / (2 * 8.6 * math.tan(fov * D / 2) * .5625) if i == 6 else 0
+    whip = (tgt[0] - c0[1][0] - (figs['hero'].J['hip'].x - J0['hero']['hip'].x if t > tp else 0)) * 1080 / (2 * 8.6 * math.tan(fov * D / 2) * .5625) if SHOTS[i][0] == 'street' else 0
     if draw:
         shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r['air'], 'whip': whip}); finish(draw, r['caps'], '')
     return i, r, loc, tgt, fov
@@ -262,7 +334,10 @@ def capbox(caps):
     from PIL import ImageFont
     out = []
     for txt, pos, k in caps:
-        if txt == 'RAIN': continue
+        if txt in ('RAIN', 'FOG'): continue
+        if txt == 'WA':
+            if pos.get('dy', 0) > -5: y0 = pos['y']; out += ['WA ' + m_[0] for m_ in pos['msgs'][:-1]]; out.append(['WA ' + pos['msgs'][-1][0], .11, y0 / 1920, .89, (y0 + 170 + max(pos.get('body', 0), 134 * len(pos['msgs'])) + (112 if pos.get('bar') is not None else 0)) / 1920])
+            continue
         if txt.startswith('CHAT'):
             n = {'CHAT0': 2, 'CHAT': 1, 'CHAT2': 1}[txt]; y0 = {'CHAT0': .06, 'CHAT': .055, 'CHAT2': .10}[txt]
             if not (pos or {}).get('dy', 0) < -5: out.append([txt, .12, y0, .88, y0 + (155 + 115 * n) / 1920])

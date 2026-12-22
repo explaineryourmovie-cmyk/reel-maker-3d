@@ -254,7 +254,7 @@ def s_momend(c, cam):
         for g, x in zip(E, (-.36, -.9)): g((x, -.12, .76) if not eat else AW)
         for g, x in zip(FD, (-.36, -.86)): g((x, -.12, .76) if eat else AW)
         if not eat:
-            lk = K(r, (2.0, 0.), (2.35, 1., 'b')); up = K(r, (3.0, 0.), (3.8, 1.)); u = min(1, max(0, (r - 3.8) / 1.2)); wp, wx, _ = gait(u, False, .14); wx -= gait(0, False, .14)[1]; tn = K(r, (3.2, 0.), (4.0, 1.)); see = K(r, (6.0, 0.), (6.4, 1., 'b'))
+            lk = K(r, (2.75, 0.), (3.1, 1., 'b')); up = K(r, (3.2, 0.), (3.9, 1.)); u = min(1, max(0, (r - 3.8) / 1.2)); wp, wx, _ = gait(u, False, .14); wx -= gait(0, False, .14)[1]; tn = K(r, (3.2, 0.), (4.0, 1.)); see = K(r, (6.0, 0.), (6.4, 1., 'b'))
             p = mix(add(SIT_, lean=10 - 6 * lk, nk=34 - 44 * lk), P(lean=2, nk=0), up); p = mix(p, wp, up * (0 < u < 1)); p = mix(p, P(lean=-5, nk=-8, nth=4, nkn=6, fth=-5, fkn=4), see); p = mix(p, P(lean=10, nk=24, nth=8, nkn=8, fth=-10, fkn=10), hug)
             x = MS + wx + .02 * hug; y_ = mix(-.2, .15, K(r, (3.6, 0.), (5.0, 1.))); z = mix(.6, .868 * .94, up); yaw = math.pi - (math.pi - .25) * tn
             nh = mix((.0, -.36, .84), (x + .05, y_ - .24, .82), up); nh = mix(nh, (x + .3, .5, 1.05), K(r, (4.4, 0.), (5.0, 1.), (5.7, 1.), (6.1, 0.))); fh = mix((.0, -.05, .84), (x - .02, y_ + .22, .84), up); nh = mix(nh, (x + .17, y_ - .1, 1.34), see); fh = mix(fh, (x + .17, y_ + .1, 1.36), see)
@@ -268,7 +268,7 @@ def s_momend(c, cam):
             m.pose(add(SIT_, lean=6 + 2 * br, nk=K(r, (11.2, 0.), (13.4, 4.), (14.2, 14.))), (MS, -.2), math.pi, rz=.6, nh=mix((-.02, -.4, .9 + .22 * bite), (.0, -.36, 1.28), tch), fh=(-.3, .1, .84) if 0 else (-.08, .1, .84)); h.pose(add(SIT_, lean=8 + 2 * br, nk=K(r, (11.2, 6.), (13.4, -4.))), (-1.2, -.15), 0, rz=.6, bulk=1.1, nh=mix((-.98, -.42, .88), (-.62, -.4, .98), tch), fh=(-.98, .1, .86))
         cp = pop('KNOCK KNOCK', (.5, .13), 1.5, t, R.at(t, 1.0), R.at(t, 3.4)) + pop('YES MOM, CHICKEN TODAY', (.5, .13), 1.3, t, R.at(t, 10.2), R.at(t, 13.0)) + pop('CALL YOUR MOM TODAY.', (.5, .13), 1.4, t, R.at(t, 13.0)); kk = kick(t, [R.at(t, 1), R.at(t, 1.5), R.at(t, 2)], .012)
         d = dict(cam=((0, Y, 1.7), (-.45, 0, 1.3), K(r, (13, 28.5), (17, 25.8, 'l'))) if eat else ((0, Y, 1.7), K(r, (0, (-.28, 0, 1.34)), (3, (-.25, 0, 1.36)), (5.4, (.15, 0, 1.42)), (11, (.25, 0, 1.42))), K(r, (0, 26.), (3, 27.), (5.4, 33.), (8, 32.), (11, 26.))), caps=cp, shake=kk, air=dict(halos=[((.5, 1.5, 1.2), .5, (1, .82, .5), .34 * d_ * (not eat)), ((-.4, -.05, 2.33), .2, (1, .75, .4), .4)], sat=(.85 if not eat else 1.25) + .35 * d_ * (not eat), top=.72, blur=.4), figs=dict(mom=m, hero=h) if r > 5.0 else dict(mom=m))
-        if r < 1.9: close(d, (PLT[0], Y, 5.2), (PLT[0], PLT[1], .8), K(r, (1, 5.2), (1.9, 5.8, 'l')), air=dict(sat=.85, top=.8, blur=.4))   # "I'm full": her plate again. the knock shakes it
+        if r < 2.9: close(d, (PLT[0], Y, 5.2), (PLT[0], PLT[1], .8), K(r, (1, 5.2), (2.9, 6.0, 'l')), air=dict(sat=.85, top=.8, blur=.4))   # "I'm full": her plate again. the knock shakes it
         if 8.7 <= r < 10.7: close(d, (.6, Y, 1.5), (.6, 0, 1.28), K(r, (8.7, 17.), (10.7, 14.5, 'l')))   # the hug
         if eat and r < 13: close(d, (-.5, Y, 3.4), (-.61, 0, .92), K(r, (11.2, 11.), (13, 9.6, 'l')), air=dict(sat=1.25, top=.8, blur=.5))
         return d

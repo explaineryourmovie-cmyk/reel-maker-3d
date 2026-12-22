@@ -239,10 +239,10 @@ def s_night_shift(c, cam):
     def upd(t, a):
         u = min(n, max(0, bph(t) - bph(18.39))); p, x, _ = gait(u, False); x = xe - gait(n, False)[1] + x; q = K(t, (19.36, 0.), (19.5, 1.)); d = K(t, (19.45, 0.), (19.62, -.25), (19.876, 1., 'i')); w = K(t, (19.95, 0.), (20.2, 1., 'b'))
         p = mix(p, P(lean=8, nk=0, nth=22, nkn=14, fth=-20, fkn=10), q); p['lean'] = mix(-7 + osc(u, .5, 1.2), 10, max(0, d)) - 14 * w; p['nk'] = 6 - 14 * w; cr = V((x + .5, -.36, 1.13 + .012 * math.sin(u * 2 * math.pi))); cr = V(mix(tuple(cr), (.72, -.1, .985), max(0, d))) + V((0, 0, .1 * max(0, -d)))
-        hz = cr.z - .2; h.pose(p, (x, -.4), 0, bulk=1.15, nh=mix((cr.x - .02, cr.y - .24, hz), (x + .1, -.52, .92), w), fh=mix((cr.x, cr.y + .16, hz), (x + .12, -.3, 1.45), w)); two(cr, (0, (2 * math.sin(u * math.pi) * (1 - q)) * D, 0))
+        hz = cr.z - .2; h.pose(p, (x, -.4), 0, bulk=1.15, nh=mix((cr.x - .02, cr.y - .24, hz), (x + .1, -.52, .92), w), fh=mix((cr.x, cr.y + .16, hz), (x + .12 + .035 * math.sin(a * 7) * w, -.3, 1.45), w)); two(cr, (0, (2 * math.sin(u * math.pi) * (1 - q)) * D, 0))
         s = kick(t, [19.876], 6, 2.5, 7); f.pose(P(lean=K(t, (18.39, 24.), (19.2, 10.), (19.876, 14.), (20.3, 2.)) + s, nk=K(t, (18.39, 4.), (19.1, -12.)), nth=20, nkn=26, fth=-14, fkn=10), (1.22, .1), math.pi, nh=(.94, -.22, K(t, (18.39, .74), (19.4, .74), (19.7, 1.0), (20.2, 1.0))), fh=(.94, .12, K(t, (18.39, .74), (19.4, .74), (19.7, 1.0))))
         cx = K(t, (18.39, -1.71), (19.876, 0., 's')); ks.location.x = cx * .6
-        return dict(cam=((cx, -8.6, 1.75), (cx + .05, 0, 1.42), K(t, (18.39, 36.), (20.36, 34., 'l')) * punch(t, [19.876], .06)), caps=pop('NIGHT SHIFT', (.5, .09), 1.3, t, 18.42), shake=kick(t, [19.876], .03),
+        return dict(cam=((cx, -8.6, 1.75), (cx + .05, 0, 1.42), (K(t, (18.39, 36.), (20.36, 34., 'l'))) * punch(t, [19.876], .06)), caps=pop('NIGHT SHIFT', (.5, .09), 1.3, t, 18.42), shake=kick(t, [19.876], .03),
                     air=dict(shafts=[([(cx * .6 - .35, -.3, 4.2), (cx * .6 + .35, -.3, 4.2), (cx * .6 + 1.5, -.3, 0), (cx * .6 - 1.5, -.3, 0)], (.7, .88, 1), .24)], halos=[((0, .95, 3.12), .2, (1, .1, .08), .35)], blur=1.4, focus=9.0, top=.45), figs=dict(hero=h, fr0=f))
     return upd
 def s_truck(c, cam):   # last box in, he pulls the side door shut, and the door says whose truck it is

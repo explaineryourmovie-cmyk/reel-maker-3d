@@ -70,3 +70,4 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Entering a place = one move through the door: put the street wall in front of the room set and dolly the camera through (marry-me `s_enter`).
 - A wronged character must get a reaction: see, freeze, act, then the consequence. No head smear when the camera itself moves.
 - Recut of a finished reel: `old(fn, k)` replays a v1 shot on the new beat grid.
+- No frozen picture: `max_still` (.5 s) fails when the camera and all characters hold still. Old shots replayed on a longer beat grid run out of motion at their end, so add breathing or a slow push there. In a finished video, check with ffmpeg `freezedetect=n=0.0003:d=0.4`.

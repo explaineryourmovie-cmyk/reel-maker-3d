@@ -59,6 +59,16 @@ def spot(fr): J = fr['figs'][H]; hb = 24 / fr['lens'] * math.dist(fr['cam'], fr[
 for t in Pn.get('match', []):
     a = [fr for fr in D if fr['t'] < t - .017][-1]; b = [fr for fr in D if fr['t'] >= t - .017][0]; pa, pb = spot(a), spot(b); d = math.dist(pa, pb)
     if d > .12: F.append('MATCH CUT at %.2f s: hero jumps %.2f of the frame (x %.2f -> %.2f)' % (t, d, pa[0], pb[0]))
+# frozen picture: camera and every character hold perfectly still
+still = 0; first = 0
+for x, y in zip(D, D[1:] + [None]):
+    mv = 1 if y is None else max([math.dist(x['cam'], y['cam']), math.dist(x['tgt'], y['tgt']), abs(x['lens'] - y['lens']) / 40] + [math.dist(p, y['figs'][n][k]) for n, J in x['figs'].items() if n in y['figs'] for k, p in J.items()])
+    if mv < 3e-4:
+        if not still: first = x['t']
+        still += 1
+    else:
+        if still * dt > Pn.get('max_still', .5): F.append('FROZEN for %.2f s from %.2f s: keep breathing, sway or a slow camera push' % (still * dt, first))
+        still = 0
 for w in Wn: print('WARN', w)
 for f in F: print('FAIL', f)
 print('FIRST-RENDER GATES', 'FAIL' if F else 'PASS'); sys.exit(1 if F else 0)

@@ -46,6 +46,7 @@ def check(D, Pn):
     fl = [not ins(fr['t']) and any(math.dist(fr['cam'], p) < 1.2 for J in fr['figs'].values() for p in J.values()) for fr in D]
     for a, b in segs(fl, D, dt): F.append('CAMERA INSIDE camera is under 1.2 m from a body %.2f-%.2f s' % (a, b))
     # teleporting limbs, sliding feet, feet under the floor
+    edge = [e for k in ('insert', 'closeups') for w in Pn.get(k, []) for e in w[:2]]   # a planned cut-in swaps the picture there, that is a cut and not a glitch
     slide = {n: [False] * len(D) for n in names}; pops, under = {}, {}
     for i in range(1, len(D)):
         a, b = D[i - 1], D[i]
@@ -56,8 +57,8 @@ def check(D, Pn):
             if lo < -.04: under.setdefault(n, []).append(b['t'])
             if n not in a['figs'] or not same(a, b) or dark(b['t']): continue
             I = a['figs'][n]; dc = [b['cam'][q] - a['cam'][q] for q in range(3)]; rel = lambda A, j: [A[j][q] - A['hip'][q] for q in range(3)]
-            m = max([math.dist(rel(I, j), rel(J, j)) for j in J if j in I] + [math.dist([I['hip'][q] + dc[q] for q in range(3)], J['hip']) if math.hypot(*dc) > .2 else math.dist(I['hip'], J['hip'])])
-            if m > .42: pops.setdefault(n, []).append(b['t'])
+            m = max([math.dist(rel(I, j), rel(J, j)) for j in J if j in I] + [min(math.dist([I['hip'][q] + dc[q] for q in range(3)], J['hip']), math.dist(I['hip'], J['hip']))])
+            if m > .42 and not any(abs(b['t'] - e) < .07 for e in edge): pops.setdefault(n, []).append(b['t'])
             g = [math.dist(I[k][:2], J[k][:2]) for k in ('nf', 'ff') if J[k][2] < .085 and I[k][2] < .085]
             slide[n][i] = bool(g) and min(g) > .03 and math.hypot(*dc) < .2 and not free(b['t'])
     for n, ts in pops.items(): F.append('POP a hand, foot or the body of %s jumps over 0.4 m in one frame, %d times, first %.2f s' % (n, len(ts), ts[0]))

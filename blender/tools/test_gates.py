@@ -49,6 +49,8 @@ def video_case(c):
     F, _ = video_check.check(o, post=post); return code, any(f.startswith(code) for f in F), F
 if __name__ == '__main__':
     P = copy.deepcopy(P0); ask(P); F, _, _ = run_gates.judge(dp, P, G0, ST); res = [('the starter reel passes', not F, F)]; F, _, _ = run_gates.judge(dp, {**P, 'human': {}}, G0, ST); res.append(('UNANSWERED', any(f.startswith('UNANSWERED') for f in F), F))
+    X = copy.deepcopy(D0); [mv(J, (0, 0, -.9), ['nh', 'nb']) for J in [f['figs']['hero'] for f in at(X, 5, 5.5)]]; json.dump(X, open(tmp + '/x.json', 'w'))   # same jump: fine on a planned cut-in, a glitch inside one
+    for w, want in (([[5, 5.5]], False), ([[4.5, 6]], True)): F, _, _ = run_gates.judge(tmp + '/x.json', {**P, 'insert': w}, G0, ST); res.append(('POP with cut-in %s' % w, any(f.startswith('POP') for f in F) == want, F))
     acc = {**P, 'hits': P['hits'] + [6.2], 'accept': {'OFF BEAT hit at 6.20': 'late on purpose, comedy beat'}}; F, A, _ = run_gates.judge(dp, acc, G0, ST); res.append(('accept with a reason works', not F and len(A) == 1, F))
     r = subprocess.run([sys.executable, T + '/run_gates.py', tmp], capture_output=True, text=True); res.append(('NO PLAN', 'NO PLAN' in r.stdout and r.returncode == 1, [r.stdout]))
     os.makedirs(tmp + '/r'); [json.dump(x, open(tmp + '/r/' + n, 'w')) for x, n in ((P, 'plan.json'), ({}, 'gates.json'), (json.load(open(ST + '/beats.json')), 'beats.json'))]; r = subprocess.run([sys.executable, T + '/run_gates.py', tmp + '/r', '--dump', dp, '--step', '2'], capture_output=True, text=True); res.append(('STITCHED FRAMES', 'STITCHED FRAMES' in r.stdout, [r.stdout]))

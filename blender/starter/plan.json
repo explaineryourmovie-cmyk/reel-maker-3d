@@ -1,0 +1,67 @@
+{
+ "dur": 16,
+ "max_dur": 30,
+ "hero": "hero",
+ "hook_caption": "I start tomorrow / You said that last year",
+ "hook_figs": 1,
+ "beats": "beats.json",
+ "sets": [
+  [
+   0,
+   4,
+   "bedroom"
+  ],
+  [
+   4,
+   8,
+   "gym"
+  ],
+  [
+   8,
+   13,
+   "street"
+  ],
+  [
+   13,
+   16,
+   "home"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [
+  [
+   9.6,
+   10.5,
+   0.3,
+   10.8
+  ]
+ ],
+ "swings": [
+  10.5
+ ],
+ "hits": [
+  4.5,
+  5.5,
+  6.5,
+  7.5,
+  10.5
+ ],
+ "closeups": [
+  [
+   13,
+   16
+  ]
+ ],
+ "size": [
+  0.18,
+  0.42
+ ],
+ "montage": [
+  [
+   4,
+   13
+  ]
+ ],
+ "max_cut": 5,
+ "human": {}
+}

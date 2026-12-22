@@ -49,13 +49,14 @@ jobs:
         run: |
           set -o pipefail   # without this "| tee" hid every gate FAIL and the render ran anyway
           cd ${{ inputs.reel }}
-          if [ ! -f gates.json ]; then echo "no gates.json in the reel: motion gates skipped"; exit 0; fi
           sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null
           pip install -q bpy==5.3.1 OpenEXR numpy pillow
-          KIT=$GITHUB_WORKSPACE/blender/tools python3 scene.py --dump /tmp/dump.json --frames 0 $(( ${{ inputs.frames }} - 1 )) > /tmp/dump.log 2>&1 || (tail -30 /tmp/dump.log; exit 1)
-          ARGS=$(python3 -c "import json;g=json.load(open('gates.json'));print(' '.join('--%s %s' % (k, v) for k, v in g.items()))")
-          python3 $GITHUB_WORKSPACE/blender/tools/reel_gates.py /tmp/dump.json $ARGS | tee gates_motion.txt
-          if [ -f plan.json ]; then python3 $GITHUB_WORKSPACE/blender/tools/first_render_gates.py /tmp/dump.json plan.json | tee gates_first.txt; fi   # dad-shoes lessons: hook, length, flashes, ramps, swing-back, hero size, on-beat
+          mkdir -p /tmp/g; python3 $GITHUB_WORKSPACE/blender/tools/run_gates.py . --step ${{ inputs.step }} --save_dump /tmp/g/dump.json --stills /tmp/g/stills | tee /tmp/g/gates.txt   # every check in one place: blender/tools/fixes.json
+      - if: always()
+        run: "{ echo '### Checks before the render'; echo '```'; grep -vE '^WARN' /tmp/g/gates.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY || true"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gates, path: /tmp/g, retention-days: 7, if-no-files-found: ignore}
   render:
     needs: [plan, motion-gates]
     runs-on: ubuntu-latest
@@ -80,7 +81,7 @@ jobs:
           p='${{ inputs.reel }}/out/frame_cost.json'; c=None
           if os.path.exists(p):
               try:
-                  j=json.load(open(p)); c=[float(x) for x in j['sec']] if int(j['frames'])==N and len(j['sec'])==N else None
+                  j=json.load(open(p)); c=[float(x) for x in j['sec']] if int(j['frames'])==N and len(j['sec'])==N and j.get('step',1)==${{ inputs.step }} and (j.get('sets') is None or j['sets']==json.load(open('${{ inputs.reel }}/plan.json'))['sets']) else None  # old timings of another cut made one job run 2 h
               except Exception: c=None
           if not c or sum(c)<=0: c=[W if f<H else 1 for f in range(N)]
           T=sum(c);s=[0];acc=0
@@ -121,12 +122,12 @@ jobs:
           R=${{ inputs.reel }}; N=${{ inputs.frames }}; mkdir -p $R/out
           # measured cost per frame (chunk wall seconds / chunk frames) -> next run's split
           python3 -c "
-          import json,glob
+          import json,glob,os
           N=$N; sec=[0.0]*N
           for p in glob.glob('frames/cost-*.json'):
               j=json.load(open(p)); a,b=int(j['a']),min(int(j['b']),N-1)
               for f in range(a,b+1): sec[f]=round(float(j['sec'])/max(1,b-a+1),3)
-          json.dump({'frames':N,'sec':sec},open('$R/out/frame_cost.json','w'))"
+          json.dump({'frames':N,'step':${{ inputs.step }},'sets':json.load(open('$R/plan.json'))['sets'] if os.path.exists('$R/plan.json') else None,'sec':sec},open('$R/out/frame_cost.json','w'))"
           rm -f frames/cost-*.json
           STEP=${{ inputs.step }}; [ "${STEP:-1}" -gt 1 ] && bash blender/tools/post/rife_fill.sh frames $N  # fill the skipped frames (RIFE v4.6)
           [ -f $R/hits.json ] && pip install -q pillow && python3 $R/post_hits.py frames $R/hits.json  # punch impact layer on the fight beats
@@ -142,11 +143,21 @@ jobs:
           if t==0 and os.path.exists('$R/reel.json'): t=float(json.load(open('$R/reel.json')).get('trim',0) or 0)
           print(int(round(t*30)))")
           echo "trim: start at frame $S"
-          ffmpeg -v error -y -framerate 30 -start_number $S -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          # songs mastered too hot are turned down to -14 LUFS (volume only, nothing else changes)
+          I=$(ffmpeg -hide_banner -nostats -i $R/audio.wav -af ebur128 -f null - 2>&1 | grep -oE 'I: +-?[0-9.]+ LUFS' | tail -1 | grep -oE '\-?[0-9.]+' | head -1); G=$(python3 -c "i=float('${I:--14}'); print(round(-14-i,2) if i>-11 else 0)"); echo "song $I LUFS, gain $G dB"
+          ffmpeg -v error -y -framerate 30 -start_number $S -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -af volume=${G}dB -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 1650k -pass 1 -passlogfile /tmp/p -an -f null /dev/null
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 1650k -pass 2 -passlogfile /tmp/p -c:a aac -b:a 96k -movflags +faststart $R/out/final_1080_preview.mp4  # <10 MB, plays in the app
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 3450k -pass 1 -passlogfile /tmp/q -an -f null /dev/null
           ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v 3450k -pass 2 -passlogfile /tmp/q -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart $R/out/final_1080_post.mp4  # ~20 MB post copy
+      - uses: actions/download-artifact@v4
+        with: {name: gates, path: /tmp/g}
+        continue-on-error: true
+      - name: check the finished video
+        run: |
+          R=${{ inputs.reel }}; A=""; [ -f /tmp/g/dump.json ] && [ -f $R/plan.json ] && A="--dump /tmp/g/dump.json --plan $R/plan.json"
+          python3 blender/tools/video_check.py $R/out/final_1080.mp4 $A --post $R/out/final_1080_post.mp4 --preview $R/out/final_1080_preview.mp4 > $R/out/video_check.txt 2>&1 || touch /tmp/video_bad
+          { echo '### Finished video'; echo '```'; cat $R/out/video_check.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
       - name: gates
         env: {GEMINI_KEY: '${{ secrets.GEMINI_KEY }}'}
         run: |
@@ -158,3 +169,5 @@ jobs:
         run: |
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
           git add ${{ inputs.reel }}/out && git commit -m "render ${{ inputs.reel }}" && git pull --rebase && git push
+      - name: red when the finished video has a problem (it is saved anyway)
+        run: '[ ! -f /tmp/video_bad ] || { cat ${{ inputs.reel }}/out/video_check.txt; exit 1; }'

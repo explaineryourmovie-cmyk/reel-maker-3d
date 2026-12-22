@@ -1,4 +1,17 @@
 # Blender stickman reel kit (2026-12-20, from the crowd-cliff remake). Generic: any ref video + our Blender scene.
+
+## START HERE for every new reel (2026-12-22)
+1. `python3 blender/tools/new_reel.py <name> <song> --from <s> --dur <s>` copies `blender/starter`: a small reel that already has every fix (live chat, planted
+   feet, breathing, hands, slow-mo, swing-back, close-up, captions that fit) and passes every check. Never start from an old reel.
+2. Story into `plan.json` (places, times, hits, ramps, swings, close-ups; scene.py READS these) + `scene.py` (`from reelkit import *`, sets in propkit.py).
+   Answer the "human" questions in plan.json honestly: they are the things no program can judge.
+3. `python3 blender/tools/run_gates.py blender/reels/<name> --stills /tmp/s` = all checks + one small still per place. Pair the stills with the ref, show the person.
+4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt).
+Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
+
+**New fix from the person?** Code it in the kit or as a check, add a line to `fixes.json`, add its case to `test_gates.py`, run `fix_audit.py --md FIXES.md`.
+"Blender kit check" goes red if a fix is only written down. The full list: FIXES.md.
+Not covered: whether the story lands, whether a joke is funny, whether the song fits, and anything not in the dump (a prop poking through a wall, ugly light).
 Look base (LOCKED, person loved it): reels/crowd-cliff/blender/hall2.py = Skin+Subsurf stickmen (one template mesh per kind,
 linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink lines from Object Index + Depth passes
 (ink.py, Freestyle fails behind transparent beams), depth haze, render 2x then downscale, AgX Medium High Contrast.

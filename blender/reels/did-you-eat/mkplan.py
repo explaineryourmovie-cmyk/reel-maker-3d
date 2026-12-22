@@ -10,8 +10,13 @@ p['hits'] = [bt(b) for b in (20, 24, 33, 39, 40, 44, 56, 61, 62, 63, 67, 69, 77,
 p['insert'] = [[bt(a) - .02, bt(b) + .02] for a, b in ((4.4, 6.3), (9.0, 10), (13.4, 14.6), (16.4, 20.4), (23.2, 24.9), (32, 36.15), (46, 47.8), (54.2, 55.2), (63.35, 65.3), (66.9, 67.8), (76, 77.9), (83.7, 85.7), (86.2, 88))]
 p['closeups'] = p['insert'][:]
 p['size'] = [.18, .43]; p['montage'] = [[bt(24), bt(76)]]; p['max_cut'] = 5
-# transitions only where the movement on screen carries them (person on v4: some felt like over-trying): he runs right, the camera whips right; the rest are clean cuts on the beat
-p['fx'] = dict(cuts=[[bt(29), 'whip', .4]], bursts=[[bt(24), 1.0], [bt(56), .7]])
+# every effect continues a movement that is already on screen. Match cuts (18, 64) and the calm ones (76) stay clean: the matching shape is the transition
+p['fx'] = dict(cuts=[[bt(a), k, s, why] for a, k, s, why in (
+    (10, 'zoom', .5, 'the push into his phone goes on into her kitchen'), (29, 'whip', .5, 'he runs out to the right, the world runs left'), (35, 'drop', .55, 'the camera falls after his CV into the bin and lands with his shoe in the rain'),
+    (42, 'zoom', .22, 'same sitting pose, the camera creeps in on him'), (47, 'drop', .45, 'his tie falls out of the picture and lands on the floor'), (56, 'zoom', .55, 'he jumps up off the chair on the second drop'),
+    (60, 'whip', .35, 'the pizza goes from his hand to the right'), (69, 'rise', .45, 'both fists fly up, the same arm is up in his room'))],
+    hits=[[bt(b), k] for b, k in ((24, 1.0), (33, .5), (39, [.9, 2]), (40, .4), (44, .5), (56, .9), (61, [.6, -1.2]), (62, [.7, 1.2]), (62.5, [.6, -1.2]), (63, [1.0, 1.6]), (67, .8), (69, .3))],
+    pulse=[[bt(24), bt(42), .02], [bt(56), bt(76), .02]], bursts=[[bt(24), 1.0], [bt(56), .7]])   # no pulse at rock bottom
 p['human'] = json.load(open(H + '/human.json')) if os.path.exists(H + '/human.json') else {}
 p['accept'] = json.load(open(H + '/accept.json')) if os.path.exists(H + '/accept.json') else {}
 json.dump(p, open(H + '/plan.json', 'w'), indent=1)

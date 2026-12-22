@@ -16,7 +16,7 @@ import stickfig
 from stickfig import _me, MATS
 from propkit import *
 from captions import capbox, finish
-from edit_fx import Ramps, swing, punch, EditFX
+from edit_fx import Ramps, swing, punch, stepz, EditFX
 from mathutils import Matrix
 FPS = 30; NOW = dict(t=0.0, act=lambda t: t, breath=True)
 HERO = dict(tee=OR, shorts=(.025, .025, .035), shoes=(.8, .05, .04), emit=.16)   # his one signature colour in every scene

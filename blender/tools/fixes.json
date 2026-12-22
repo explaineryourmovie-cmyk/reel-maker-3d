@@ -821,6 +821,23 @@
    "src": "2026-12-22 19:53",
    "kind": "human",
    "ask": "What does he win, and how many viewers want exactly that?"
+  },
+  {
+   "id": "cut-frame-blur",
+   "fix": "The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back",
+   "src": "marry-me v4, 2026-12-22 21:25",
+   "kind": "auto",
+   "file": "edit_fx.py",
+   "proof": "def moved("
+  },
+  {
+   "id": "fx-reason",
+   "fix": "A transition effect sits only where something on screen already moves that way",
+   "src": "marry-me v4, 2026-12-22 21:25",
+   "kind": "gate",
+   "codes": [
+    "FX REASON"
+   ]
   }
  ]
 }

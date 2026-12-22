@@ -66,6 +66,10 @@ def check(D, Pn):
     for n in names:
         s = [x for x in segs(slide[n], D, dt) if x[1] - x[0] > .2]
         if s: F.append('FEET SLIDE %s skates over the floor %d times, first %.2f-%.2f s: use gait() so the foot stays planted' % (n, len(s), *s[0]))
+    fx = Pn.get('fx') or {}   # v4: strong effects on cuts where nothing moved looked off
+    for c in fx.get('cuts', []):
+        if len(c) < 4 or len(str(c[3])) < 8: F.append('FX REASON the %s at %.2f s says no movement that carries it: [t, kind, strength, "what moves"]' % (c[1], c[0]))
+        if c[2] > .6: F.append('FX REASON the %s at %.2f s has strength %.2f, max 0.60' % (c[1], c[0], c[2]))
     # something new at least every max_dead seconds (crowd reel sagged at 10-22 s)
     ev = {0.0, end} | set(Pn.get('hits', [])) | {a for a, b in Pn.get('insert', [])}; prev = set()
     for i, fr in enumerate(D):

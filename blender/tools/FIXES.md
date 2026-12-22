@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (34)
+## Built into the kit (35)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -38,8 +38,9 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - The beat drop explodes: shock ring, streaks and a dark-to-light break on the exact beat (plan.json fx.bursts) _(marry-me v4)_
 - Nothing looks like a block: soft edges, worn wood and paint, real windows, readable food, glossy glass, every raindrop splashes _(2026-12-22 20:01)_
 - A light panel never shows up as a white square in the picture _(did-you-eat stills v2)_
+- The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back _(marry-me v4, 2026-12-22 21:25)_
 
-## Checked before every render (38)
+## Checked before every render (39)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -79,6 +80,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Sound starts on frame 1 in the plan _(crowd-cliff)_
 - A comment can never swallow a line of the scene _(dad-shoes)_
 - A reel without its plan cannot be rendered _(marry-me)_
+- A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 
 ## Checked on the picture and the finished video (10)
 

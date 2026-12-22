@@ -123,3 +123,9 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Side view hides flat things (tie, paper, phone): turn them toward the camera (Tie.face).
 - Props that change hands: check the arm can reach (about .55 m from the shoulder), else the paper floats. Put the bin or desk where the hand really is.
 - Song words for free: put the path in tools/post/song_words_request.txt and push, answer = *.words.txt. Slowed vocals transcribe badly, trust lines that repeat at two speeds.
+
+## Transitions and beat zooms (2026-12-22, from MARRY ME? v4 -> DID YOU EAT?)
+- Why some v4 cuts looked off: the frame on the cut was sharp and one jump away between two blurred frames; zooms grew into the cut and shrank out of it; strong effects sat where nothing moved. EditFX now blurs that frame and keeps one direction. plan.json fx cuts need a reason (gate FX REASON), strength max .6.
+- Match shapes first (plate -> bowl, CV -> CV): no effect at all there. Else continue the movement: runs right = whip, paper or tie falls = drop, arms up = rise, push into a screen = zoom.
+- The mirror zoom people loved = stepz(r, [(beat, fov), ...]): something must hit on each beat (a fog word, a NO letter), closer each time, last one tightest. One such moment per reel, about 1 s before the turn.
+- Before the full render: motion test (motion_test_request.txt, small and free), then look at 9 frames around every cut and at each hit.

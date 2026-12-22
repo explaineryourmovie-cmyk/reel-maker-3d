@@ -250,7 +250,7 @@ def frame(t, rs, spp, draw=None):
     r = upd(t, act(t)); loc, tgt, fov = r['cam']; dc = V(tgt) - V(c0[1]); figs = r['figs']; sm = False
     if t > tp:   # smear + hair drag from the velocity relative to the camera
         for k, f in figs.items():
-            if k in J0: f.sm = V(f.J['head']) - J0[k]['head'] - dc; f.sm = f.sm if f.sm.length < .5 else None; sm = True
+            if k in J0: f.sm = V(f.J['head']) - J0[k]['head'] - dc; f.sm = f.sm if f.sm.length < .5 and i != 6 else None; sm = True   # no smear in the rain run: there the CAMERA moves, and a flat head reads as a glitch
         if sm: upd(t, act(t))
         for f in figs.values(): f.sm = None
     sh = r.get('shake', 0); L = V(loc) + V((sh * .5, 0, sh)); look(cam, L, V(tgt) + V((sh * .5, 0, sh)), fov, r.get('roll', 0))

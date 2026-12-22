@@ -1,0 +1,23 @@
+# What a song says (faster-whisper, free). Put the audio path in blender/tools/post/song_words_request.txt and push; the answer is saved next to the audio as *.words.txt
+name: Blender song words
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/post/song_words_request.txt']
+permissions: {contents: write}
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null; pip install -q faster-whisper
+      - run: grep -v -E '^\s*(#|$)' blender/tools/post/song_words_request.txt | while IFS= read -r f; do python blender/tools/post/song_words.py "$f" "${f%.*}.words.txt" < /dev/null; done
+      - name: save to branch
+        run: |
+          git config user.name "words-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A '*.words.txt' && git commit -qm "song words [skip ci]" && (git pull -q --rebase --autostash && git push -q) || true

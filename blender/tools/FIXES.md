@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (30)
+## Built into the kit (31)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -34,6 +34,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Cut-ins to a ring, a hand or shoes without smear on the cut _(marry-me)_
 - Hands blend when they let go of something, no jump _(marry-me)_
 - A viewer who knows nothing retells the story from the draft _(marry-me)_
+- Rooms, gyms, streets and warehouses furnish themselves, muted so the characters stay the clearest thing _(2026-12-22)_
 
 ## Checked before every render (38)
 

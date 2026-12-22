@@ -1,10 +1,12 @@
 """Ready sets and props for stickfig reels (2026-12-22, lifted from MARRY ME?). Every function takes a collection c.
 Sets: room(c, **LIVE, door=0..1, window=(rgb, glow)) gym street store yard club front. Put lights yourself with light(); 540x960 frame, camera about 8.6 m away.
+room gym street store furnish themselves (detail.py: shelves, frames, curtains, rug, machines, shops). detail=0 turns it off for one shot.
 Props: sofa seat banner balloon ring cake bottle dumbbell crate confetti phone_prop. group(c, fn, pivot) moves any of them as one object."""
 import bpy, math, os, random
 from stick_stage import *
 from stickfig import _me, MATS
 from mathutils import Matrix
+from detail import dress, pack, CONF as DETAIL
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'MontserratXB.ttf'); V = Vector
 OR = (.9, .2, .03)
 def group(c, fn, pivot):
@@ -15,7 +17,7 @@ def group(c, fn, pivot):
         M = Matrix.Translation(V(p)) @ Euler(rot).to_matrix().to_4x4()
         for o, m in L: o.matrix_world = M @ m
     put.objs = [o for o, _ in L]; return put
-def room(c, wall, floor, trim, door=1.0, hall=(1, .8, .5), hall_e=6, window=None, wallpaper=None):
+def room(c, wall, floor, trim, door=1.0, hall=(1, .8, .5), hall_e=6, window=None, wallpaper=None, detail=None):
     """portrait room: back wall y=1.6, door x .5-1.5, window on the left. door = open amount 0-1"""
     W, F, T = mat('wall', wall, rough=.95), mat('floor', floor, rough=.6), mat('trim', trim)
     y = 1.65
@@ -35,7 +37,7 @@ def room(c, wall, floor, trim, door=1.0, hall=(1, .8, .5), hall_e=6, window=None
     k = V((.99 - .84 * math.cos(a) , y - .84 * math.sin(a), 1.02)); kn_ = new(ball(), mat('knob', (.9, .65, .2), .1), c, nid())
     def setdoor(q):   # 0 closed .. 1 open
         a = q * 100 * D; dr_.location = (.99 - .47 * math.cos(a), y - .02 - .47 * math.sin(a), 1.08); dr_.rotation_euler = (0, 0, a); at(kn_, V((.99 - .84 * math.cos(a), y - .84 * math.sin(a), 1.02)) + V((-.05 * math.sin(a), -.05 * math.cos(a), 0)), .035)
-    setdoor(door); return setdoor
+    dress(c, 'room', amount=detail); setdoor(door); return setdoor
 def sofa(c, x, y, col, w=1.5):
     m = mat('sofa', col, rough=.9); box((x, y, .27), (w, .7, .3), m, c); box((x, y + .3, .6), (w, .2, .6), m, c)
     for s in (-1, 1): box((x + s * w / 2, y, .38), (.17, .74, .52), m, c)
@@ -79,7 +81,7 @@ def confetti(c, n, box_, seed=3):
     for i in range(n): x0, x1, y0, y1, z0, z1 = box_; box((rn.uniform(x0, x1), rn.uniform(y0, y1), rn.uniform(z0, z1)), (.055, .004, .03), mat('cf%d' % (i % 6), C[i % 6], .35), c, rot=[rn.uniform(0, 6) for _ in range(3)], idx=999)
 def crate(c, p, s=.42, rot=0):
     o = box(p, (s, s, s * .8), mat('crate', (.5, .3, .13), .02, .9), c, rot=(0, 0, rot)); box(V(p) + V((0, -.003, 0)), (s * .16, s * 1.0, s * .805), mat('tape', (.75, .6, .38), .02), c, rot=(0, 0, rot), idx=o.pass_index); return o
-def gym(c):
+def gym(c, detail=None):
     box((0, 1.65, 3), (7, .1, 7), mat('gw', (.1, .11, .14), rough=.95), c, idx=1); box((0, 1.58, 1.05), (7, .02, .09), mat('stripe', (.9, .6, .03), .1), c, idx=1); box((0, 0, -.05), (7, 14, .1), mat('gf', (.05, .052, .06), rough=.55), c, idx=3)
     box((.0, 1.58, 2.75), (2.2, .03, .62), mat('sign', (.02, .02, .03)), c); t = text('NO DAYS OFF', (0, 1.55, 2.75), .26, mat('signt', (1, .62, .06), 1.5), c, FONT); t.pass_index = 999
     m = mat('rack', (.3, .04, .04)); [box((x, 1.2, .8), (.07, .3, 1.6), m, c) for x in (-1.65, -.75)]
@@ -87,7 +89,8 @@ def gym(c):
         box((-1.2, 1.2, z), (.95, .3, .05), m, c)
         for k in range(3): dumbbell(c, -1.5 + k * .3, 1.05, z + .11, .07 + .012 * (z < .9), (0, 1, 0))
     along(new(lathe('bag', [(0, .5), (.03, .95), (.5, 1), (.97, .95), (1, .5)]), mat('bag', (.35, .05, .05)), c, nid()), (1.35, .9, .8), (1.35, .9, 1.9), .2); along(new(tube(), mat('chain', (.5, .5, .55)), c, 5), (1.35, .9, 1.9), (1.35, .9, 4.5), .012)
-def street(c, n=7, lamps=(-1.15, 2.6)):
+    dress(c, 'gym', amount=detail)
+def street(c, n=7, lamps=(-1.15, 2.6), detail=None):
     [box((0, 9, .1 + k * .2), (40, .1, .201), mat('ns%d' % k, tuple(a_ * (1 - min(1, k / 26)) + b_ * min(1, k / 26) for a_, b_ in zip((.95, .3, .38), (.09, .07, .27))), .62, ecol=tuple(a_ * (1 - min(1, k / 26)) + b_ * min(1, k / 26) for a_, b_ in zip((.95, .3, .38), (.09, .07, .27)))), c, idx=2) for k in range(60)]; rn = random.Random(4)
     for k in range(n):
         x = -3.6 + k * 1.2; h = rn.uniform(2.2, 4.4); box((x, 6, h / 2), (1.15, 1, h), mat('bld%d' % (k % 3), ((.13, .08, .24), (.16, .095, .27), (.11, .07, .21))[k % 3]), c)
@@ -96,7 +99,8 @@ def street(c, n=7, lamps=(-1.15, 2.6)):
                 if rn.random() < .3 and not (abs(x + q + .15) < .45 and zz in (1, 2, 3)): box((x + q, 5.48, .7 + zz * .55), (.17, .02, .27), mat('win', (1, .62, .3), .75), c, idx=999)
     box((6, 0, -.05), (34, 20, .1), mat('wet', (.045, .05, .075), rough=.16), c, idx=3); box((6, 1.5, .06), (34, 1.4, .14), mat('kerb', (.12, .13, .17), rough=.4), c)
     for x in lamps: along(new(tube(), mat('pole', (.05, .05, .06)), c, nid()), (x, 1.2, 0), (x, 1.2, 3.0), .045); box((x + .28, 1.2, 3.02), (.7, .12, .09), mat('pole', (.05, .05, .06)), c); box((x + .45, 1.15, 2.95), (.3, .1, .05), mat('lmp', (1, .8, .5), 12), c, idx=999); light('SPOT', (x + .45, 1.0, 2.9), (x + .5, -.3, 0), 620, (1, .74, .42), .1, c, 80)
-def store(c, bays=(-1.75, -.05, 1.65)):
+    dress(c, 'street', amount=detail, n=n)
+def store(c, bays=(-1.75, -.05, 1.65), detail=None):
     box((-1, 1.65, 3), (12, .1, 7), mat('ww', (.16, .19, .22), rough=.95), c, idx=1); box((0, 0, -.05), (12, 14, .1), mat('wf', (.2, .2, .21), rough=.5), c, idx=3); m = mat('shelf', (.85, .3, .03))
     for x in bays: box((x, 1.2, 1.35), (.07, .5, 2.7), m, c)
     rn = random.Random(2)
@@ -105,6 +109,7 @@ def store(c, bays=(-1.75, -.05, 1.65)):
         for x in [b + q for b in bays[:-1] for q in (.38, .85, 1.32)]:
             if rn.random() < .85: crate(c, (x + rn.uniform(-.03, .03), 1.1, z + .2), .42 - rn.random() * .08)
     box((0, 1.0, 3.12), (.8, .08, .34), mat('clk', (.01, .01, .015)), c); t = text('02:47', (0, .95, 3.12), .24, mat('red', (1, .06, .04), 3), c, FONT); t.pass_index = 999
+    dress(c, 'store', amount=detail)
 def yard(c):
     for k in range(95):
         w = min(1, max(0, (k - 42) / 26)); col = (1.0 * (1 - w) + .2 * w, .42 * (1 - w) + .12 * w, .2 * (1 - w) + .52 * w); box((0, 9, .2 + k * .13), (20, .1, .131), mat('sk%d' % k, col, .75, ecol=col), c, idx=2)

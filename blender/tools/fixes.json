@@ -754,6 +754,14 @@
    "kind": "auto",
    "file": "blind_viewer.py",
    "proof": "ASK = "
+  },
+  {
+   "id": "set-detail",
+   "fix": "Rooms, gyms, streets and warehouses furnish themselves, muted so the characters stay the clearest thing",
+   "src": "2026-12-22",
+   "kind": "auto",
+   "file": "propkit.py",
+   "proof": "dress(c, 'room'"
   }
  ]
 }

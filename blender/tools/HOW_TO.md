@@ -93,3 +93,11 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Blind viewer: put a draft and the ref link in blender/blind/request.txt and push. blind_viewer.py has a viewer that knows nothing tell both stories back; fix what it finds confusing BEFORE the full render.
 - Now automatic in every kit reel (2026-12-22, from MARRY ME? v3): the edit look runs by itself inside plan.json "montage" (`EditFX.from_plan`; "fx": {...} replaces a part, "fx": false turns it off). `close()` = cut-in without smear, `freehand()` = hands let go in a blend. One chat card for all: chat_card.py (system line = me 2).
 - Render with 18 jobs, not 20: two runners stay free for scheduled jobs.
+
+## Free extra detail (2026-12-22, detail.py, runs by itself)
+- room / gym / street / store in propkit.py furnish themselves from 30-odd free models (blender/tools/packs) and draw planks, wallpaper, bricks and tiles. No AI, no Claude, about the same render time.
+- plan.json: `"detail": 1` (default), `.5` = big pieces only, `0` = off. `"detail_seed": 2` = another furnished version of the same places. One shot: `room(..., detail=0)`.
+- One more prop: `pack(c, 'kenney_furniture/books', (x, y, z), h=.2)`. A new model goes in as a GLB under blender/tools/packs (the full 490 are in project-files assets3d).
+- Rules: props are muted and pulled toward the wall colour, thin ink only, nothing bright behind a head, curtain rod below a banner (z 2.4).
+- Reels that show the gym need the credit "3D gym models: VNB-Leo" in the caption (CC BY 4.0). The rest is CC0.
+- Not used: Infinigen and Poly Haven look realistic, so they would clash with this look.

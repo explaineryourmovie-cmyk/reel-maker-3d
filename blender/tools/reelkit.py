@@ -88,7 +88,7 @@ def dangle(cards, t, amp=5):
 def wa(y=100, **q): return [('WA', dict(dict(y=y, name='Girlfriend', heart=True, status='online', msgs=[]), **q), 1)]
 class Reel:
     def __init__(s, file, shots, max_smear=.5):
-        s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear
+        s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear; DETAIL['amount'] = float(os.environ.get('DETAIL', s.plan.get('detail', 1))); DETAIL['seed'] = s.plan.get('detail_seed', 1)
         s.sets = s.plan['sets']; s.cut = [q[0] for q in s.sets]; miss = [q[2] for q in s.sets if q[2] not in shots]; s.dur = s.plan['dur']
         if miss: sys.exit('plan.json names sets that scene.py does not build: %s' % miss)
         s.act = Ramps([tuple(r) for r in s.plan.get('ramps', [])], s.dur + 1); NOW['act'] = s.act; s.cur = None; s.fx = EditFX.from_plan(s.plan, s.B)

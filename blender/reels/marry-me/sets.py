@@ -147,6 +147,12 @@ def front(c):
     for z in (1.07, 2.23): box((-.95, y - .02, z), (1.13, .1, .07), T, c)
     o = box((-.02, y - .12, 1.95), (.13, .13, .24), mat('lamp', (1, .75, .4), 7), c); light('POINT', (-.02, y - .45, 1.9), None, 32, (1, .72, .4), .08, c)
     light('AREA', (-3, -5, 4), (0, 0, 1), 95, (.5, .62, 1), 2, c)
+# v4: the same sets, furnished by the kit (blender/tools/detail.py). v3 look = env DETAIL=0
+from detail import dress
+def _full(fn, kind):
+    def build(c, *a, seed=1, **k): r = fn(c, *a, **k); dress(c, kind, seed=seed, **(dict(n=a[0]) if kind == 'street' and a else {})); return r
+    return build
+room, gym, street, store = [_full(f_, k_) for f_, k_ in ((room, 'room'), (gym, 'gym'), (street, 'street'), (store, 'store'))]
 def beat(n):
     global S
     for b in (_me, MATS): b.clear()

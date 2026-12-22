@@ -31,9 +31,10 @@ def snap(t, beats): return min(beats, key=lambda b: abs(b - t))
 class EditFX:
     """cuts {time: (kind, strength)} kind = zoom | whip | spin: the picture speeds up into the cut and lands out of it, so the eye is carried across.
     hits {time: strength}: punch + colour split for 4 frames on the beat. pulse (t0, t1, amount, beats): small punch on every beat of the grind.
+    a hit may be (strength, degrees): the picture also kicks sideways. bursts {time: strength}: the drop. A shock ring runs out from the middle and the picture streaks outward.
     Captions are drawn afterwards and stay still. Keep strength <= .3 on a match cut, or the matching pose is lost. No flashes here."""
     PRE, POST = .134, .2
-    def __init__(s, cuts=None, hits=None, pulse=None): s.cuts, s.hits, s.pulse = cuts or {}, hits or {}, pulse
+    def __init__(s, cuts=None, hits=None, pulse=None, bursts=None): s.cuts, s.hits, s.pulse, s.bursts = cuts or {}, hits or {}, pulse, bursts or {}
     @classmethod
     def from_plan(cls, plan, B):
         """every reel gets the edit look without asking: cuts, hits and beat pulse inside the montage (or from the first hit to the last place). The story part stays calm.
@@ -42,7 +43,7 @@ class EditFX:
         if q is False: return cls()
         win = plan.get('montage') or ([[plan['hits'][0], plan['sets'][-1][0]]] if plan.get('hits') else []); inside = lambda t: any(a <= t <= b for a, b in win); kinds = ('zoom', 'whip', 'spin')
         cuts = q.get('cuts', [[c, kinds[i % 3], .6] for i, c in enumerate(x[0] for x in plan['sets'][1:] if inside(x[0]))]); hits = q.get('hits', [[h, .6] for h in plan.get('hits', []) if inside(h)]); p = q.get('pulse', [win[0][0], win[-1][1], .02] if win else None)
-        return cls({t: (k, v) for t, k, v in cuts}, dict(hits), (*p, B) if p else None)
+        return cls({t: (k, v) for t, k, v in cuts}, dict(hits), (*p, B) if p else None, dict(q.get('bursts', [])))
     def at(s, t):
         z, dx, rot, split = 0., 0., 0., 0.
         for c, (kind, k) in s.cuts.items():
@@ -54,14 +55,26 @@ class EditFX:
             else: z += e * .6 * k
             split = max(split, e * .5 * k)
         for h, k in s.hits.items():
-            d = t - h
-            if -.001 <= d < .4: q = math.exp(-d * 13); z += .09 * k * q; split = max(split, k * q)
+            d = t - h; k, tilt = k if isinstance(k, (tuple, list)) else (k, 0)
+            if -.001 <= d < .4: q = math.exp(-d * 13); z += .09 * k * q; rot += tilt * q; split = max(split, k * q)
         if s.pulse and s.pulse[0] <= t < s.pulse[1]:
             d = min((t - b for b in s.pulse[3] if b <= t + .001), default=9); z += s.pulse[2] * math.exp(-max(0, d) * 12)
         return z, dx, rot, split
+    def burst(s, path, d, k):
+        """d = seconds since the drop. Shock ring (bends the picture where it passes) + streaks outward from the middle, gone after .4 s"""
+        import numpy as np
+        from PIL import Image
+        im = Image.open(path).convert('RGB'); W, H = im.size; cx, cy = W * .5, H * .52; q = k * math.exp(-d * 9); n = 20; acc = np.zeros((H, W, 3), np.float32)
+        for i in range(n): m = 1 / (1 + .3 * q * i / n); acc += np.asarray(im.transform((W, H), Image.AFFINE, (m, 0, cx * (1 - m), 0, m, cy * (1 - m)), Image.BILINEAR), np.float32)
+        a = np.asarray(im, np.float32); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); dx, dy = xx - cx, yy - cy; r = np.hypot(dx, dy) + 1e-3
+        e = np.clip((r / W - .12) / .35, 0, 1)[..., None] * min(1, q * 1.6); o = a * (1 - e) + acc / n * e   # the middle stays sharp, so the action reads
+        R = (.08 + d * 3.6) * W; g = np.exp(-((r - R) / (.06 * W)) ** 2) * k * math.exp(-d * 5); s_ = g * .07 * W / r; o = o[np.clip(yy - dy * s_, 0, H - 1).astype(int), np.clip(xx - dx * s_, 0, W - 1).astype(int)] + (g * 46)[..., None]
+        Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(path)
     def apply(s, path, t, dt=1 / 30):
         import numpy as np
         from PIL import Image
+        for b_, k in s.bursts.items():
+            if -.001 <= t - b_ < .4: s.burst(path, t - b_, k)
         a, b = s.at(t), s.at(t + dt * .5); a0 = s.at(t - dt * .5)
         if max(abs(x) for x in a) < .004: return
         im = Image.open(path).convert('RGB'); W, H = im.size; src = np.asarray(im)

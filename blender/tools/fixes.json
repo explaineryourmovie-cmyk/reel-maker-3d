@@ -762,6 +762,14 @@
    "kind": "auto",
    "file": "propkit.py",
    "proof": "dress(c, 'room'"
+  },
+  {
+   "id": "drop-burst",
+   "fix": "The beat drop explodes: shock ring, streaks and a dark-to-light break on the exact beat (plan.json fx.bursts)",
+   "src": "marry-me v4",
+   "kind": "auto",
+   "file": "edit_fx.py",
+   "proof": "def burst("
   }
  ]
 }

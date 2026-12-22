@@ -139,6 +139,14 @@
   [
    37.45416,
    38.17100000000001
+  ],
+  [
+   15.35,
+   16.1
+  ],
+  [
+   16.34,
+   16.86
   ]
  ],
  "size": [
@@ -167,6 +175,7 @@
  "accept": {
   "FEET SLIDE gf": "tiny steps through the door behind the hero, looked at the frames, not visible",
   "FEET SLIDE hero": "he steps over the doorstep while the camera follows, a quarter second",
-  "FEET SLIDE riv": "one small shuffle in the doorway, hidden by confetti"
+  "FEET SLIDE riv": "one small shuffle in the doorway, hidden by confetti",
+  "JERKY CAMERA": "v4, the person asked for a hard edit: the pull on the drop and the zoom on every mirror beat are meant to snap"
  }
 }

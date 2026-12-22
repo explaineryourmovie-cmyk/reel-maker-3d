@@ -101,3 +101,9 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Rules: props are muted and pulled toward the wall colour, thin ink only, nothing bright behind a head, curtain rod below a banner (z 2.4).
 - Reels that show the gym need the credit "3D gym models: VNB-Leo" in the caption (CC BY 4.0). The rest is CC0.
 - Not used: Infinigen and Poly Haven look realistic, so they would clash with this look.
+
+## Drop and zoom edit (2026-12-22, MARRY ME? v4, the person asked for a harder edit)
+- The drop needs contrast BEFORE it: dark, cold, red heat on the beat, cut-in on two hands, picture sinks to black for 3 frames. On the beat: light breaks in, camera rips out from the hands, he is yanked into the air, everything hangs half a beat, then lands on the next beat. Copy `s_drop` in marry-me/scene.py.
+- `bursts` in EditFX / plan.json fx = shock ring + streaks. One per reel at full strength.
+- `stepz(r, [30, 28, 25, 15, 11])` = one harder zoom per beat with a small overshoot. Hits may be `(strength, degrees)` for a sideways kick; alternate the sign.
+- Anything glued to the picture (steam) is painted BEFORE EditFX, only captions after it.

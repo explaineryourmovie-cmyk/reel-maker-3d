@@ -43,3 +43,31 @@ reel_gates.py; any FAIL stops the render. Checks: (1) body overlap (torso segmen
 bphase(t) over beats.json, never a fixed tempo (beats drift up to 5 frames), hip height from run_root (planted stance + flight arc),
 (5) set changes only on ref cuts, (6) code swallowed by a trailing comment (`x = 1  # note; setcam(...)` silently drops the setcam).
 Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightness + crushed-black share per set, camera ease timing.
+
+## Character v2 + first-render kit (2026-12-22, use for EVERY new reel)
+- `stickfig.py`: THE stickman now (crisp capsule joints, grey far limbs, off-white without glow, overlapping clothes, real shoes,
+  one ink id per limb). `stick_stage.py`: render set-up, lights, boxes, text, `shoot()` = render + ink. View transform Standard
+  (AgX made the orange muddy). Ink 9 px at 1080 with inkz 9. Pass index 999 = never outlined (confetti, flames, gems).
+- Set lesson: wall panels must abut exactly. Overlapping coplanar boxes render as black bars, gaps get an ink line.
+- `edit_fx.py`: Ramps (slow-mo; acting on ramp(t), music and captions on real t), swing (camera swing-back), punch, snap.
+- `first_render_gates.py` + `<reel>/plan.json`: hook caption on frame 1, under 30 s, max 1 flash, slow-mo + swing-back present,
+  hits/cuts on the beat, hero size, one steady framing per place, captions safe. Runs in motion-gates before any render.
+- motion-gates used `| tee` without pipefail, so a FAIL never stopped a render. Fixed 2026-12-22.
+
+## Look rules from the ref comparison (2026-12-22, defaults in stick_stage.py / ink.py)
+- Pair every still with the ref's matching shot BEFORE showing it, fix what loses, pair again.
+- Bold outline only on characters (ids >= 1000), thin soft lines on sets and props (`--thin`).
+- `air(png, shafts=, halos=, focus=, blur=, top=)` after `shoot()`: one light shaft or glow per shot, slightly soft background,
+  smoky walls, dark top for captions. Blur stays small (.7-1.6); more washes the set out. Halos on white windows stay under .3.
+- Walls muted and flat, reaching past the top of the frame. The hero keeps ONE signature colour in every scene; nothing big
+  behind him shares it (truck cab, kid's shirt).
+- Outdoor shots need a lit building, trees and a sunset gradient that is visible ABOVE the building, not hidden behind it.
+
+## Story and edit rules from the MARRY ME? feedback (2026-12-22, checked by first_render_gates.py)
+- Hook: one thing at a time (`hook_figs`). First the message, then where she really is.
+- Chat = `('WA', {...})` in marry-me/sets.py `wa_card`: looks like the real app (status, typing, ticks, times, message bar). `min_chat` 1.2 s, captions `min_read` .85 s.
+- Grind cuts are match cuts (`match` in plan.json): same pose, same spot of the frame, action carries on (hands on the sink -> hands on the bar -> runs out -> rain).
+- Entering a place = one move through the door: put the street wall in front of the room set and dolly the camera through (marry-me `s_enter`).
+- A wronged character must get a reaction: see, freeze, act, then the consequence. No head smear when the camera itself moves.
+- Recut of a finished reel: `old(fn, k)` replays a v1 shot on the new beat grid.
+- No frozen picture: `max_still` (.5 s) fails when the camera and all characters hold still. Old shots replayed on a longer beat grid run out of motion at their end, so add breathing or a slow push there. In a finished video, check with ffmpeg `freezedetect=n=0.0003:d=0.4`.

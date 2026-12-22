@@ -2,7 +2,7 @@
 slide in (an: 0-1 per message), change the ticks (1 -> 2), show the dots (typing=seconds) and then the answer. Every message stays readable for 1.2 s.
 q: name, status, heart, col, msgs [(text, me 1 / other 0 / system line 2, time, ticks 0-2, heart)], an, typing, bar, body (fixed height), y, dy. u = frame width / 1080"""
 import math, os
-FI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Inter560.ttf')
+FI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'Inter560.ttf')
 def wa_card(im, q, u):
     """chat that reads like the real app. q: name, status, heart, msgs [(text, me, time, ticks 0/1/2, heart)], typing (seconds or None), bar (typed text or None), y, dy, rows (fixed height)"""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter

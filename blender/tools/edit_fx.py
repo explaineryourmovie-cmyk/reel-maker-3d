@@ -27,10 +27,6 @@ def punch(t, hits, amt=.07, up=.05, down=.35):
         d = t - h; k = max(k, _s((d + up) / up) if -up <= d < 0 else (1 - _s(d / down)) if 0 <= d < down else 0)
     return 1 - amt * k
 def snap(t, beats): return min(beats, key=lambda b: abs(b - t))
-if __name__ == '__main__':
-    r = Ramps([(3, 4, .3, 4.3)], 10); assert abs(r(2) - 2) < .01; assert all(r(i / 30 + 1 / 30) > r(i / 30) for i in range(290)); assert 3.3 < r(4) < 3.45; assert abs((r(9) - r(8)) - 1) < 1e-3
-    assert swing(1, 2) == 0 and swing(2.1, 2) == 1 and swing(3, 2) == 0; assert abs(punch(5, [5]) - .93) < 1e-9; print('edit_fx OK')
-
 # ---------- edit look on the finished frame, before the captions (2026-12-22, "make it look like a crazy edit") ----------
 class EditFX:
     """cuts {time: (kind, strength)} kind = zoom | whip | spin: the picture speeds up into the cut and lands out of it, so the eye is carried across.
@@ -38,6 +34,15 @@ class EditFX:
     Captions are drawn afterwards and stay still. Keep strength <= .3 on a match cut, or the matching pose is lost. No flashes here."""
     PRE, POST = .134, .2
     def __init__(s, cuts=None, hits=None, pulse=None): s.cuts, s.hits, s.pulse = cuts or {}, hits or {}, pulse
+    @classmethod
+    def from_plan(cls, plan, B):
+        """every reel gets the edit look without asking: cuts, hits and beat pulse inside the montage (or from the first hit to the last place). The story part stays calm.
+        plan.json "fx": {"cuts": [[t, kind, strength]], "hits": [[t, strength]], "pulse": [t0, t1, amount]} replaces a part, "fx": false turns it off"""
+        q = plan.get('fx', {})
+        if q is False: return cls()
+        win = plan.get('montage') or ([[plan['hits'][0], plan['sets'][-1][0]]] if plan.get('hits') else []); inside = lambda t: any(a <= t <= b for a, b in win); kinds = ('zoom', 'whip', 'spin')
+        cuts = q.get('cuts', [[c, kinds[i % 3], .6] for i, c in enumerate(x[0] for x in plan['sets'][1:] if inside(x[0]))]); hits = q.get('hits', [[h, .6] for h in plan.get('hits', []) if inside(h)]); p = q.get('pulse', [win[0][0], win[-1][1], .02] if win else None)
+        return cls({t: (k, v) for t, k, v in cuts}, dict(hits), (*p, B) if p else None)
     def at(s, t):
         z, dx, rot, split = 0., 0., 0., 0.
         for c, (kind, k) in s.cuts.items():
@@ -71,3 +76,7 @@ class EditFX:
         o = acc / n; p = int(round(a[3] * 9 * W / 1080))
         if p: o = np.stack([np.roll(o[..., 0], p, 1), o[..., 1], np.roll(o[..., 2], -p, 1)], -1); o[:, :p, 0] = o[:, p:p + 1, 0]; o[:, W - p:, 2] = o[:, W - p - 1:W - p, 2]
         Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(path)
+if __name__ == '__main__':
+    r = Ramps([(3, 4, .3, 4.3)], 10); assert abs(r(2) - 2) < .01; assert all(r(i / 30 + 1 / 30) > r(i / 30) for i in range(290)); assert 3.3 < r(4) < 3.45; assert abs((r(9) - r(8)) - 1) < 1e-3
+    assert swing(1, 2) == 0 and swing(2.1, 2) == 1 and swing(3, 2) == 0; assert abs(punch(5, [5]) - .93) < 1e-9; P_ = dict(sets=[[0, 4, 'a'], [4, 8, 'b'], [8, 12, 'c']], hits=[1, 5], montage=[[4, 12]])
+    f = EditFX.from_plan(P_, [4, 4.5, 5]); assert f.at(2) == (0, 0, 0, 0) and f.at(4.01)[0] > .3 and list(f.hits) == [5]; assert EditFX.from_plan({**P_, 'fx': False}, []).at(4.01)[0] == 0; print('edit_fx OK')

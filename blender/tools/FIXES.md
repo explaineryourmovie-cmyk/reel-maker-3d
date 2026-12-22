@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (25)
+## Built into the kit (30)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -29,6 +29,11 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Chat looks like real WhatsApp: status, ticks, times, typing, message bar _(marry-me)_
 - Big bold white captions that pop in and always fit _(dad-shoes)_
 - Song is cut to be loud on frame 1 and its real beats are found _(crowd-cliff)_
+- Zoom, whip and spin cuts, colour split on hits and a small pulse on every beat, only in the montage _(marry-me)_
+- Chat can show grey app lines such as "You blocked this contact" _(marry-me)_
+- Cut-ins to a ring, a hand or shoes without smear on the cut _(marry-me)_
+- Hands blend when they let go of something, no jump _(marry-me)_
+- A viewer who knows nothing retells the story from the draft _(marry-me)_
 
 ## Checked before every render (38)
 

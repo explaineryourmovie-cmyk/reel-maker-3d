@@ -8,7 +8,7 @@ on:
     inputs:
       reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, default: 'blender/reels/crowd-cliff'}
       frames: {description: 'total frames', required: true, default: '1284'}
-      chunks: {description: 'parallel jobs (max 20)', required: true, default: '20'}
+      chunks: {description: 'parallel jobs (max 20, 18 leaves room for scheduled jobs)', required: true, default: '18'}
       heavy: {description: 'frames below this are slow (hall), 0 = even split (used only when out/frame_cost.json is missing)', required: false, default: '168'}
       heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, default: '3.5'}
       spp: {description: 'samples', required: true, default: '16'}
@@ -21,7 +21,7 @@ on:
     inputs:
       reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, type: string, default: 'blender/reels/crowd-cliff'}
       frames: {description: 'total frames', required: true, type: string, default: '1284'}
-      chunks: {description: 'parallel jobs (max 20)', required: true, type: string, default: '20'}
+      chunks: {description: 'parallel jobs (max 20, 18 leaves room for scheduled jobs)', required: true, type: string, default: '18'}
       heavy: {description: 'frames below this are slow (hall), 0 = even split (used only when out/frame_cost.json is missing)', required: false, type: string, default: '168'}
       heavy_w: {description: 'cost of a heavy frame vs a normal one', required: false, type: string, default: '3.5'}
       spp: {description: 'samples', required: true, type: string, default: '16'}

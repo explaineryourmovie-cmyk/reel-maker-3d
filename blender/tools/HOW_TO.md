@@ -78,7 +78,7 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 
 ## Story and edit rules from the MARRY ME? feedback (2026-12-22, checked by first_render_gates.py)
 - Hook: one thing at a time (`hook_figs`). First the message, then where she really is.
-- Chat = `('WA', {...})` in marry-me/sets.py `wa_card`: looks like the real app (status, typing, ticks, times, message bar). `min_chat` 1.2 s, captions `min_read` .85 s.
+- Chat = `('WA', {...})`, tools/chat_card.py `wa_card`: looks like the real app (status, typing, ticks, times, message bar). `min_chat` 1.2 s, captions `min_read` .85 s.
 - Grind cuts are match cuts (`match` in plan.json): same pose, same spot of the frame, action carries on (hands on the sink -> hands on the bar -> runs out -> rain).
 - Entering a place = one move through the door: put the street wall in front of the room set and dolly the camera through (marry-me `s_enter`).
 - A wronged character must get a reaction: see, freeze, act, then the consequence. No head smear when the camera itself moves.
@@ -91,3 +91,5 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Never switch IK off in one frame: `freehand()` blends held hands into free arms. Stepping figures need a gait while they move, blend walk to stand over .3 beat.
 - Longer story on the same song: play one clean 8-beat loop twice, joined at the best match around the beat. Later shots keep their clock with `late()`.
 - Blind viewer: put a draft and the ref link in blender/blind/request.txt and push. blind_viewer.py has a viewer that knows nothing tell both stories back; fix what it finds confusing BEFORE the full render.
+- Now automatic in every kit reel (2026-12-22, from MARRY ME? v3): the edit look runs by itself inside plan.json "montage" (`EditFX.from_plan`; "fx": {...} replaces a part, "fx": false turns it off). `close()` = cut-in without smear, `freehand()` = hands let go in a blend. One chat card for all: chat_card.py (system line = me 2).
+- Render with 18 jobs, not 20: two runners stay free for scheduled jobs.

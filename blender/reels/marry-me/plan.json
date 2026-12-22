@@ -1,1 +1,172 @@
-{"dur": 45.46666666666667, "max_dur": 46, "hook_caption": "I'm working late tonight / Ok babe. Going to sleep", "hook_figs": 1, "min_read": 0.85, "min_chat": 1.2, "match": [20.828, 23.8, 26.262], "sets": [[0.0, 2.995, "flat evening"], [2.995, 4.946, "club"], [4.946, 6.966, "flat dark"], [6.966, 11.889, "flat lit"], [11.889, 14.373, "flat night"], [14.373, 17.856, "flat morning"], [17.856, 20.828, "bathroom"], [20.828, 23.8, "gym"], [23.8, 26.262, "street"], [26.262, 29.235, "warehouse"], [29.235, 30.721, "jar"], [30.721, 31.719, "alarm"], [31.719, 33.182, "bathroom 2"], [33.182, 38.151, "yard"], [38.151, 45.46666666666667, "new home"]], "flashes": [6.966], "ramps": [[7.266, 8.429, 0.28, 8.729000000000001]], "swings": [25.287], "hits": [10.913, 15.859, 17.345, 21.804, 22.802, 25.287, 27.771, 36.177, 37.64, 43.097], "beats": "beats.json", "hero": "hero", "insert": [[-0.03, 2.42], [10.55671, 12.7606], [17.806, 21.636], [24.24824, 24.80622], [29.205, 36.685], [37.45416, 38.17100000000001]], "size": [0.18, 0.41]}
+{
+ "dur": 45.46666666666667,
+ "max_dur": 46,
+ "hook_caption": "I'm working late tonight / Ok babe. Going to sleep",
+ "hook_figs": 1,
+ "min_read": 0.85,
+ "min_chat": 1.2,
+ "match": [
+  20.828,
+  23.8,
+  26.262
+ ],
+ "sets": [
+  [
+   0.0,
+   2.995,
+   "flat evening"
+  ],
+  [
+   2.995,
+   4.946,
+   "club"
+  ],
+  [
+   4.946,
+   6.966,
+   "flat dark"
+  ],
+  [
+   6.966,
+   11.889,
+   "flat lit"
+  ],
+  [
+   11.889,
+   14.373,
+   "flat night"
+  ],
+  [
+   14.373,
+   17.856,
+   "flat morning"
+  ],
+  [
+   17.856,
+   20.828,
+   "bathroom"
+  ],
+  [
+   20.828,
+   23.8,
+   "gym"
+  ],
+  [
+   23.8,
+   26.262,
+   "street"
+  ],
+  [
+   26.262,
+   29.235,
+   "warehouse"
+  ],
+  [
+   29.235,
+   30.721,
+   "jar"
+  ],
+  [
+   30.721,
+   31.719,
+   "alarm"
+  ],
+  [
+   31.719,
+   33.182,
+   "bathroom 2"
+  ],
+  [
+   33.182,
+   38.151,
+   "yard"
+  ],
+  [
+   38.151,
+   45.46666666666667,
+   "new home"
+  ]
+ ],
+ "flashes": [
+  6.966
+ ],
+ "ramps": [
+  [
+   7.266,
+   8.429,
+   0.28,
+   8.729000000000001
+  ]
+ ],
+ "swings": [
+  25.287
+ ],
+ "hits": [
+  10.913,
+  15.859,
+  17.345,
+  21.804,
+  22.802,
+  25.287,
+  27.771,
+  36.177,
+  37.64,
+  43.097
+ ],
+ "beats": "beats.json",
+ "hero": "hero",
+ "insert": [
+  [
+   -0.03,
+   2.42
+  ],
+  [
+   10.55671,
+   12.7606
+  ],
+  [
+   17.806,
+   21.636
+  ],
+  [
+   24.24824,
+   24.80622
+  ],
+  [
+   29.205,
+   36.685
+  ],
+  [
+   37.45416,
+   38.17100000000001
+  ]
+ ],
+ "size": [
+  0.18,
+  0.41
+ ],
+ "hidden": [
+  [
+   42.1,
+   42.25
+  ]
+ ],
+ "human": {
+  "story-clear": "Blind viewer on the draft: he texts he works late, plans a proposal, she walks in with another man, he falls apart, works for 900 days, owns a truck company, comes home to a family",
+  "hook-stronger": "He types a lie live in the dark, then the lights show a MARRY ME party: why did he lie",
+  "real-life": "Being cheated on by the one you planned a future with, then building a life anyway",
+  "not-a-copy": "Ours: the proposal party, the banner that loses letters until only ME is left, the truck company, the blocked contact, the kid",
+  "reaction": "6.97-11.9 s: confetti hangs in slow-mo, he freezes on one knee, the ring box drops in close-up",
+  "one-cause": "Mirror decision, gym, he runs out into the rain, runs into the night shift, pay goes in the truck jar, alarm, mirror, his own truck",
+  "object-everyone-gets": "The ring box and the MARRY ME banner",
+  "door-entrance": "Yes, he opens the door and the camera follows him through it at 41-42 s",
+  "beats-the-ref": "Still behind: number of comeback moments (ref about 14) and contrast (19.0 vs 18.3)",
+  "song-fits": "Yes, the MP3 the person sent and picked, drop on the pull-up",
+  "person-ok": "Yes, asked for this pass after watching v2 and said go"
+ },
+ "accept": {
+  "FEET SLIDE gf": "tiny steps through the door behind the hero, looked at the frames, not visible",
+  "FEET SLIDE hero": "he steps over the doorstep while the camera follows, a quarter second",
+  "FEET SLIDE riv": "one small shuffle in the doorway, hidden by confetti"
+ }
+}

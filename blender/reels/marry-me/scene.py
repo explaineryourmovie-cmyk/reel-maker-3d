@@ -105,15 +105,18 @@ def old(fn, k):
 def wa(y=100, **q): return [('WA', dict(dict(y=y, name='Girlfriend', heart=True, status='online'), **q), 1)]
 def slide(r, a, b=99, d=420): return K(r, (a, -d), (a + .3, 14., 'o'), (a + .5, 0.), (b, 0.), (b + .5, -d - 160., 'i'))
 def scr(p, loc, tgt, fov): h = 2 * (p[1] - loc[1]) * math.tan(fov * D / 2); return .5 + (p[0] - tgt[0]) / (h * .5625), .5 - (p[2] - tgt[2]) / h
-def phone(c, e=6): m = mat('ph', (.6, .8, 1), e); g = group(c, lambda: box((0, 0, 0), (.1, .02, .18), m, c), (0, 0, 0)); return g, m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
-def s_hook(c, cam):   # ONE thing: he texts her while the surprise hangs behind him
-    world((.3, .25, .3), .5); room(c, **LIVE, door=0, window=((.16, .2, .5), 1.1)); party(c); h = hero(c); ph, em, L = phone(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); light('AREA', (-2, -5, 3.6), (0, 0, 1), 190, (1, .78, .55), 2, c); light('SPOT', (.2, -.6, 3.9), (0, 1.5, 2.5), 90, (1, .72, .5), .3, c, 80)
+def phone(c, e=6): m = mat('ph', (.6, .8, 1), e); g = group(c, lambda: box((0, 0, 0), (.042, .1, .19), m, c), (0, 0, 0)); return g, m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
+def s_hook(c, cam):   # ONE thing: he texts her, alone in the phone light; the lights come on and show the surprise only after her answer
+    world((.3, .25, .3), .5); bg = S.world.node_tree.nodes['Background'].inputs[1]; room(c, **LIVE, door=0, window=((.16, .2, .5), 1.1)); b0 = set(c.objects); party(c); PT = [o for o in c.objects if o not in b0]; h = hero(c); ph, em, L = phone(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); a1 = light('AREA', (-2, -5, 3.6), (0, 0, 1), 190, (1, .78, .55), 2, c); a2 = light('SPOT', (.2, -.6, 3.9), (0, 1.5, 2.5), 90, (1, .72, .5), .3, c, 80); light('SPOT', (.9, -4.2, 2.6), (-.1, -.3, 1.2), 330, (.72, .82, 1), .5, c, 26)
+    T0 = 'Working late tonight'
     def upd(t, a):
-        r = bi(t); yes = K(r, (1.95, 0.), (2.3, 1., 'b'), (3.0, 0.)); q = K(r, (3.1, 0.), (4.0, 1., 's')); br = osc(t, .5, 1); hop = .07 * math.sin(math.pi * max(0, min(1, (r - 2.05) / .7))); tap = .008 * abs(math.sin(t * 24)) * (r < .6)
-        h.pose(P(lean=3 + br * .6 - 5 * yes, nk=K(r, (0, 24.), (1.9, 26.), (2.3, 4., 'b'), (3.2, 6.), (4.0, 20.)), nth=3 + 10 * yes, nkn=5 + 22 * yes * (hop > 0), fth=-5 - 6 * yes, fkn=5 + 20 * yes * (hop > 0)), (-.12, -.3), 0, rz=.868 + hop, nh=mix((.22, -.46, 1.17 + tap), (.1, -.5, .84), q), fh=mix(mix((-.1, .02, .8), (-.12, .05, 1.78), yes), (.3, -.1, 1.12), q))
-        H = h.J['nh']; ph(H + V((.05, -.07, .08)), (0, (-18 - 40 * q) * D, 0)); on = 1 - q; em.default_value = 6 * on; L.data.energy = 6 * on; L.location = H + V((.1, -.2, .22)); rg(h.J['fh'] + V((.07, .0, .06)) if q > .05 else (0, 0, -5))
-        M = [('Working late tonight', 1, '21:47', 2, True)] + ([('Ok babe. Going to sleep', 0, '21:48', 0, True)] if r >= 2 else [])
-        return dict(cam=((0, -8.6, 2.05), (0, 0, 2.05), K(t, (0, 36.5), (3, 34.5, 'l'))), caps=wa(msgs=M, body=268, bar='', typing=t if .6 < r < 2 else None), air=dict(halos=[(H + V((.05, 0, .08)), .16, (.5, .75, 1), .45 * on), (h.J['fh'] + V((.07, 0, .2)), .12, (1, .85, .5), .5 * q), ((0, 1.5, 2.6), .6, (1, .5, .3), .12)], sat=1.2, top=.7), figs=dict(hero=h))
+        r = bi(t); yes = K(r, (2.95, 0.), (3.3, 1., 'b'), (4.0, 0.)); q = K(r, (4.0, 0.), (4.8, 1., 's')); on_ = K(r, (3.95, 0.), (4.35, 1., 's')); m = .2 + .8 * on_; br = osc(t, .5, 1); hop = .06 * math.sin(math.pi * max(0, min(1, (r - 3.05) / .7))); tap = .012 * abs(math.sin(t * 22)) * (r < 1.2)
+        h.pose(P(lean=3 + br * .6 - 5 * yes, nk=K(r, (0, 24.), (2.9, 26.), (3.3, 4., 'b'), (4.0, 6.), (4.8, 20.)), nth=3 + 10 * yes, nkn=5 + 22 * yes * (hop > 0), fth=-5 - 6 * yes, fkn=5 + 20 * yes * (hop > 0)), (-.12, -.3), 0, rz=.868 + hop, nh=mix((.24, -.46, 1.2), (.1, -.5, .84), q), fh=mix(mix((.21, -.12, 1.17 + tap), (.02, .05, 1.78), yes), (.3, -.1, 1.12), q))
+        H = h.J['nh']; ph(H + V((.05, .02, .1)), (0, (-24 - 40 * q) * D, 0)); on = 1 - q; em.default_value = 6 * on; L.data.energy = 7 * on; L.location = H + V((.0, -.2, .24)); rg(h.J['fh'] + V((.09, .0, .08)) if q > .05 else (0, 0, -5))
+        for o in PT: o.hide_render = r < 4.0   # nothing but him until the lights come on
+        a1.data.energy = 190 * m; a2.data.energy = 90 * on_; bg.default_value = .5 * m
+        n = int(K(r, (-.35, 0.), (1.0, len(T0), 'l'))); M = ([(T0, 1, '21:47', 1 if r < 1.75 else 2, True)] if r >= 1.15 else []) + ([('Ok babe. Going to sleep', 0, '21:48', 0, True)] if r >= 2.7 else [])
+        return dict(cam=((0, -8.6, 2.0), (0, 0, K(r, (0, 1.62), (3.8, 1.66), (5.1, 2.05, 's'))), K(r, (0, 28.5), (3.8, 27.2, 'l'), (5.1, 36.2, 's'))), caps=wa(y=100, dy=K(r, (-.12, 230.), (.42, -10., 'o'), (.62, 0.)), msgs=M, an=[K(r, (1.15, 0.), (1.55, 1., 'b')), K(r, (2.7, 0.), (3.1, 1., 'b'))], body=268, bar=(T0[:n] + ('|' if math.sin(t * 20) > -.3 else '')) if r < 1.15 else '', typing=t if 1.9 < r < 2.7 else None), air=dict(halos=[(H + V((.05, 0, .1)), .2, (.5, .75, 1), .55 * on), (h.J['fh'] + V((.09, 0, .2)), .12, (1, .85, .5), .5 * q), ((0, 1.5, 2.6), .6, (1, .5, .3), .12 * on_)], sat=1.2, top=.7), figs=dict(hero=h))
     return upd
 def s_club(c, cam):   # then ONE thing: where she really is
     world((.1, .03, .09), .6); club(c); g, r_ = girl(c), rival(c); x, y = .05, -.2; ph, em, L = phone(c, 5); neon = MATS['neon'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; X2 = gait(2, False, .95)[1]
@@ -122,7 +125,7 @@ def s_club(c, cam):   # then ONE thing: where she really is
         r_.pose(mix(P(lean=-2, nk=-4), P(lean=6 + 1.6 * sw, nk=12 + osc(t, .9, 3), nth=4, nkn=6, fth=-10, fkn=8), q), (x - .185, y), 0, nh=mix((x + .28, y - .2, K(r, (0, .95), (.8, 1.22))), (x + .2, y - .12, 1.02), q), fh=mix((x + .26, y + .2, K(r, (0, .95), (.9, 1.3))), (x + .22, y + .06, 1.18), q))
         g.sway = .25 * (1 - q) + .1 * sw; kk = K(r, (2.2, 20.), (2.9, 80., 'b')) + 6 * sw
         g.pose(mix(wp, P(lean=4 + 1.6 * sw, nk=-14 + osc(t, .9, 4, .3), nth=-8, nkn=kk, fth=2, fkn=4), q), (gx + .012 * sw, y), math.pi, nh=mix(mix((gx - .3, y - .18, 1.2), (gx - .05, y - .2, .82), pk), (x - .22, y - .16, 1.36), q), fh=mix((gx - .12, y + .1, .85), (x - .16, y + .1, 1.5), q))
-        on = 1 - pk; H = g.J['nh']; ph(H + V((-.04, -.06, .08)) if on > .03 else (0, 0, -5), (0, 16 * D, 0)); em.default_value = 5 * on; L.data.energy = 4 * on; L.location = H + V((-.1, -.2, .2)); fl = 1 + .1 * math.sin(t * 47) * (math.sin(t * 5) > .6); neon.default_value = 7 * fl
+        on = 1 - pk; H = g.J['nh']; ph(H + V((-.05, .02, .1)) if on > .03 else (0, 0, -5), (0, 24 * D, 0)); em.default_value = 5 * on; L.data.energy = 4 * on; L.location = H + V((-.1, -.2, .2)); fl = 1 + .1 * math.sin(t * 47) * (math.sin(t * 5) > .6); neon.default_value = 7 * fl
         return dict(cam=((0, -8.6, 1.6), (0, 0, 1.45), K(r, (0, 34.), (2.2, 32.5), (4, 28.5, 'l')) * punch(t, [bt(8)], .03)), caps=pop('"GOING TO SLEEP"', (.5, .13), 1.45, t, bt(6.15)), air=dict(halos=[((0, 1.5, 2.36), .75, (1, .08, .5), .42 * fl), (H + V((-.04, -.1, .08)), .13, (.5, .75, 1), .45 * on), ((0, .6, .1), .8, (.9, .05, .3), .14)], blur=1.6, focus=8.9, sat=1.2), figs=dict(gf=g, riv=r_))
     return upd
 CR = Ramps([(bt(14.6), bt(17), .28, bt(17.6))], 50)
@@ -157,7 +160,7 @@ def s_night(c, cam):
     def upd(t, a):
         dangle(cards, t); on = K(t, (7.4, .35), (7.93, .35), (7.99, 1.), (9.40, 1.), (9.5, 0.)); br = osc(t, .42, 1); q = K(t, (9.3, 0.), (9.75, 1., 's')); sob = osc(t, 2.1, 1.6) * ss((t - 9.6) / .3)
         h.pose(P(lean=K(t, (7.47, 26.), (8.2, 30.), (9.3, 29.), (9.9, 37.)) + br * 1.4 + sob, nk=K(t, (7.47, 24.), (7.99, 20.), (8.6, 34.), (9.9, 46.)), **SIT), (-.42, -.15), 0, rz=.6, nh=mix((.16, -.3, .8 + .01 * br), (.14, -.36, .52), q), fh=mix((.14, .05, .74), (.17, -.02, 1.12), q))
-        ph(h.J['nh'] + V((.08, -.02, .06)), (0, (-20 + 70 * q) * D, 0)); em.default_value = 6 * on; L.data.energy = 13 * on; L.location = h.J['nh'] + V((.12, -.2, .2))
+        ph(h.J['nh'] + V((.05, .03, .1 - .06 * q)), (0, (-24 + 70 * q) * D, 0)); em.default_value = 6 * on; L.data.energy = 13 * on; L.location = h.J['nh'] + V((.12, -.2, .2))
         return dict(cam=((0, -8.6, 1.6), (-.1, 0, 1.47), K(t, (7.477, 35.), (10.45, 33., 'l'))), caps=[('CHAT', dict(dy=K(t, (7.93, -330.), (8.09, 12., 'o'), (8.18, 0.))), 1)] if t > 7.93 else [],
                     air=dict(shafts=[(WS, (.35, .5, 1), .2)], halos=[(h.J['nh'] + V((.08, 0, .06)), .24, (.45, .7, 1), .5 * on), ((-.95, 1.6, 1.7), .3, (.3, .45, 1), .18)], sat=1.2), figs=dict(hero=h))
     return upd
@@ -188,7 +191,7 @@ def s_alone(c, cam):
     u = s_night(c, cam)
     def upd(t, a):
         r = bi(t) - 24; o = K(r, (0, 7.6), (3.5, 9.3, 'l'), (5, 10.4, 'l')); d = u(o, o); (l, g, f) = d['cam']; d['cam'] = ((l[0], l[1], 2.05), (g[0], g[1], 1.98), K(r, (0, 36.), (5, 34., 'l')))
-        d['caps'] = wa(msgs=[("I'm so sorry", 0, '02:14', 0, False)] + ([('Please talk to me', 0, '02:14', 0, False)] if r > 1.8 else []), typing=t if .7 < r <= 1.8 else None, body=268, dy=slide(r, .02)); return d
+        d['caps'] = wa(msgs=[("I'm so sorry", 0, '02:14', 0, False)] + ([('Please talk to me', 0, '02:14', 0, False)] if r > 1.8 else []), an=[1, K(r, (1.8, 0.), (2.2, 1., 'b'))], typing=t if .7 < r <= 1.8 else None, body=268, dy=slide(r, .02)); return d
     return upd
 MIR = [(-.4, 1.86), (.42, 1.94), (-.42, 1.66), (.42, 1.54), (-.4, 1.34), (.34, 1.22)]
 def s_mirror(c, cam):   # the camera is the mirror: steam, he wipes it, looks himself in the eye
@@ -302,7 +305,7 @@ def s_enter(c, cam):
             hx = -.3 - (G2 - wx) + K(r, (5.2, 0.), (6.1, .25)); hy = -.1 + K(r, (5.2, 0.), (6.1, .28)); hx, hy = mix(hx, .75, tn), mix(hy, .35, tn); cy72 = K(7.2, (6.5, -21.1), (8.7, -8.6, 'q')); wy = hy + EX.y if r < 7.2 else cy + K(r, (7.2, .35 + EX.y - cy72), (8.0, 8.6, 's')); wx_ = mix(hx + EX.x, .3, ss((r - 7.2) / .8))
             kn = V((1.25, 1.0, 0)) + V((-.89 * math.cos(od), .89 * math.sin(od) - .07, 1.02)) + EX; N_ = lambda a_, b_, z_: (wx_ + a_ * math.cos(tn * math.pi / 2) - b_ * math.sin(tn * math.pi / 2), wy + a_ * math.sin(tn * math.pi / 2) + b_ * math.cos(tn * math.pi / 2), z_)
             h.pose(p, (wx_, wy), tn * math.pi / 2, bulk=1.22, nh=None if go > .5 else mix(N_(.1, -.2, .84), N_(.38, -.18, 1.12), q), fh=None if go > .5 else mix(N_(-.05, .2, .8), tuple(kn), kb * (1 - go)))
-            H = h.J['nh']; ph(H + V((.04, -.08, .08)) if on > .05 else (0, 0, -5), (0, -18 * D, 0)); em.default_value = 6 * on; L.data.energy = 5 * on; L.location = H + V((.08, -.07, .3)); hh = h
+            H = h.J['nh']; ph(H + V((.05, .02, .1)) if on > .05 else (0, 0, -5), (0, -24 * D, 0)); em.default_value = 6 * on; L.data.energy = 5 * on; L.location = H + V((.08, -.07, .3)); hh = h
         far_ = min(1, max(0, (r - 7.2) / 1.0)); tz = 1.42 if not lit else d['cam'][1][2]; tg = (cx if not lit else mix(cx, d['cam'][1][0], ss((r - 8) / .6)), cy + 8.6, tz); fv = 36. if r < 8 else mix(36., d['cam'][2], ss((r - 8.0) / .7)); caps = pop('4 YEARS LATER', (.5, .125), 1.4, t, bt(69.1), bt(71)) if r < 2 else []
         if 2 <= r < 5.6: caps = wa(y=100, name='My ex', heart=False, col=(110, 116, 130), msgs=[('I miss you', 0, '21:47', 0, False)], dy=slide(r, 2.0, 5.0, 460))
         if 4.05 <= r < 7: caps = caps + pop("shh! he's coming!", (.66, .285), 1.05, t, bt(73.05))
@@ -336,7 +339,7 @@ def capbox(caps):
     for txt, pos, k in caps:
         if txt in ('RAIN', 'FOG'): continue
         if txt == 'WA':
-            if pos.get('dy', 0) > -5: y0 = pos['y']; out += ['WA ' + m_[0] for m_ in pos['msgs'][:-1]]; out.append(['WA ' + pos['msgs'][-1][0], .11, y0 / 1920, .89, (y0 + 170 + max(pos.get('body', 0), 134 * len(pos['msgs'])) + (112 if pos.get('bar') is not None else 0)) / 1920])
+            if pos.get('dy', 0) > -5: y0 = pos['y'] + pos.get('dy', 0); pos = {**pos, 'msgs': pos['msgs'] or [('typing', 1)]}; out += ['WA ' + m_[0] for m_ in pos['msgs'][:-1]]; out.append(['WA ' + pos['msgs'][-1][0], .11, y0 / 1920, .89, (y0 + 170 + max(pos.get('body', 0), 134 * len(pos['msgs'])) + (112 if pos.get('bar') is not None else 0)) / 1920])
             continue
         if txt.startswith('CHAT'):
             n = {'CHAT0': 2, 'CHAT': 1, 'CHAT2': 1}[txt]; y0 = {'CHAT0': .06, 'CHAT': .055, 'CHAT2': .10}[txt]

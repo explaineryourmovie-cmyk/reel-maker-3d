@@ -19,3 +19,11 @@ lands at 12.0 s on the pull-up. Snap every time below to beats.json made from th
 | 27.0 | same | candles blown out -> dark = frame 1 (loop) | | |
 Motion: real mocap (BONES-SEED on the runner) for sit, get up, run, hug; hand keys only for props. No cartoon walks.
 Before the full render: scene.py --dump, gates.json + plan.json, overlap pairs (kiss, hand pull, kid hug) in the hug list, first 5 s test.
+
+## Song status (2026-12-22): NOT locked, waiting for the person's pick
+- A) ref audio: 152 BPM, drop 25.0 s -> start at 13.0 s. May contain the friend's sound effects.
+- B) their MP3 (ref/song.mp3, slowed + reverb, not the ref's track): 123 BPM, silent gap 30.6-31.7 s, bass drop 31.9 s -> use 19.9-47.9 s.
+  The gap before the drop fits the hand reaching out, the drop fits the pull-up.
+## Smears
+SMEAR v1.1.8 bakes fail on Blender 5.3.1 (it writes geometry-node inputs the old way) and it needs keyframed meshes, ours are posed by code.
+Do it in stickfig instead: for 1-2 frames of a fast move, stretch the head / hand / foot along its own velocity.

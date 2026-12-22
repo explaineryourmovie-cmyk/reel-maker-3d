@@ -2,16 +2,15 @@
 """Light judge (2026-12-22): what light does a still have, does it point at the story, and what to change.
 Two parts that check different things:
 1. NUMBERS (no AI, runs anywhere): is the story point the place the eye goes, is the picture flat, does warm fight cool, is white burnt out.
-2. FILM EYE (--vl URL): ShotVL-7B (github.com/Vchitect/ShotBench, Apache-2.0), trained on film shots, names the light type and condition. It is right
-   about 64-70 % of the time on real films and never saw stickmen, so it is a second opinion, NOT a gate.
+2. FILM EYE (--vl URL): ShotVL-7B (github.com/Vchitect/ShotBench, Apache-2.0), trained on film shots, says where the light comes from and what the viewer
+   looks at first. Test on 24 mom reel stills: useful when its answer is NOT your story point (it said "the pot" for the empty plate, "the plate" after the fix).
+   Asked for the light type it only gave bare letters (nearly always the same one), so that is not asked. A second opinion, NOT a gate. About 25 s per still on a free runner.
 usage: python3 light_judge.py stills.json [--vl http://127.0.0.1:8080] [--out notes.md]
 stills.json: [{"name": "her empty plate", "img": "a.png", "focus": [x, y, radius], "want": "lamp pool on the plate, rest dark", "look": "low|high|any", "temp": "warm|cool|mix|any"}]
 focus = the story point in fractions of the frame (radius in frame widths). Every fix names a light from lightkit.py."""
 import base64, io, json, os, sys, urllib.request
 import numpy as np
 from PIL import Image
-LT = 'daylight, artificial light, practical light, moonlight, firelight, overcast, sunny, mixed light, fluorescent, LED'
-LC = 'high contrast, low contrast, silhouette, side light, back light, edge light, top light, underlight, hard light, soft light'
 def load(p, w=270): im = Image.open(p).convert('RGB'); return np.asarray(im.resize((w, round(im.height * w / im.width)), Image.BOX), np.float32) / 255
 def numbers(a, focus):
     lin = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); Y = lin @ np.array([.2126, .7152, .0722], np.float32); H, W = Y.shape; yy, xx = np.mgrid[0:H, 0:W]
@@ -36,11 +35,11 @@ def ask(url, img, q, n=90):
 def main():
     a = sys.argv; arg = lambda k: a[a.index(k) + 1] if k in a else None; base = os.path.dirname(os.path.abspath(a[1])); out = []; bad = 0
     for s in json.load(open(a[1])):
-        p = os.path.join(base, s['img']); n = numbers(load(p), s['focus']); o = notes(n, s); bad += bool(o)
+        p = os.path.join(base, s['img']); n = numbers(load(p), s['focus']); o = notes(n, s); bad += bool(o); i0 = len(out)
         out += ['## %s%s' % (s['name'], '' if o else '  OK'), 'story: %s' % s.get('want', '-'), 'story point %+.1f stops over the room, light-dark range %.1f stops, warm %d%% cool %d%%' % (n['focus_stops'], n['range_stops'], 100 * n['warm'], 100 * n['cool'])] + ['- ' + x for x in o]
         if arg('--vl'):
-            out += ['film eye, light type: ' + ask(arg('--vl'), p, 'What is the lighting type of this shot? Choose from: %s. Answer with the option only.' % LT, 24), 'film eye, light condition: ' + ask(arg('--vl'), p, 'What are the lighting conditions of this shot? Choose one or two from: %s. Answer with the options only.' % LC, 24),
-                    'film eye, critique: ' + ask(arg('--vl'), p, 'You are a cinematographer. In two short sentences: where does the light come from in this shot, and what does it make the viewer look at first?')]
-        out.append(''); 
-    t = '\n'.join(out); arg('--out') and open(arg('--out'), 'w').write(t); print(t); print('LIGHT JUDGE: %d stills need work' % bad)
+            out.append('film eye: ' + ask(arg('--vl'), p, 'You are a cinematographer. In two short sentences: where does the light come from in this shot, and what does it make the viewer look at first?'))
+        print('\n'.join(out[i0:]), flush=True); out.append('')
+
+    t = '\n'.join(out); arg('--out') and open(arg('--out'), 'w').write(t); print('LIGHT JUDGE: %d stills need work' % bad)
 if __name__ == '__main__': main()

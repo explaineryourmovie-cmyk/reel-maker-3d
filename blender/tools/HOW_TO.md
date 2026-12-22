@@ -108,4 +108,4 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - The time in a chat must match the window (18:00 = golden hour, not night). A lit doorway is gold, not lemon: `hall=(1,.5,.2), hall_e=.75`.
 - Wet road: rims and fills need `visible_glossy = False`, else a grey sheen pulls the eye. Smoke halos over white paper stay under .2.
 - Judge: put stills + `stills.json` in blender/light and push; workflow "Blender light judge" writes the notes in its summary. Numbers only: `light_judge.py stills.json`.
-- Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) is a second opinion, not a gate. Always look at the before/after pair yourself.
+- Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) only answers two things well, where the light comes from and what you look at first: if that is not the story point, relight. Not a gate. Always look at the before/after pair yourself.

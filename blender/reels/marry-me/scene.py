@@ -1,4 +1,4 @@
-"""MARRY ME? v2 - the animated reel (41.5 s, 1246 frames). Sets and props live in sets.py, look and character in blender/tools.
+"""MARRY ME? v2 - the animated reel (45.5 s, 1364 frames). Sets and props live in sets.py, look and character in blender/tools.
 render: python3 scene.py --frames A B --spp 12 --rs 2 --out DIR   stills: --times 0.5,3.9   gates: --dump dump.json --frames 0 839
 Every hit, cut and footfall sits on beats.json. Slow-mo = Ramps (acting time `a`), captions and music stay on real time `t`."""
 import sys, os, math, json, random, bisect
@@ -124,7 +124,7 @@ def scr(p, loc, tgt, fov): h = 2 * (p[1] - loc[1]) * math.tan(fov * D / 2); retu
 def phone(c, e=6): m = mat('ph', (.6, .8, 1), e); g = group(c, lambda: box((0, 0, 0), (.042, .1, .19), m, c), (0, 0, 0)); return g, m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
 def s_hook(c, cam):   # ONE thing: he texts her, alone in the phone light; the lights come on and show the surprise only after her answer
     world((.3, .25, .3), .5); bg = S.world.node_tree.nodes['Background'].inputs[1]; room(c, **LIVE, door=0, window=((.16, .2, .5), 1.1)); b0 = set(c.objects); party(c); PT = [o for o in c.objects if o not in b0]; h = hero(c); ph, em, L = phone(c); rg = group(c, lambda: ring(c, (0, 0, 0), 1.45), (0, 0, 0)); a1 = light('AREA', (-2, -5, 3.6), (0, 0, 1), 190, (1, .78, .55), 2, c); a2 = light('SPOT', (.2, -.6, 3.9), (0, 1.5, 2.5), 90, (1, .72, .5), .3, c, 80); light('SPOT', (.9, -4.2, 2.6), (-.1, -.3, 1.2), 330, (.72, .82, 1), .5, c, 26)
-    T0 = 'Working late tonight'
+    T0 = "I'm working late tonight"
     def upd(t, a):
         r = bi(t); yes = K(r, (2.85, 0.), (3.4, 1., 'b'), (4.0, 0.)); q = K(r, (4.0, 0.), (4.8, 1., 's')); on_ = K(r, (3.95, 0.), (4.35, 1., 's')); m = .2 + .8 * on_; br = osc(t, .5, 1); hop = .06 * math.sin(math.pi * max(0, min(1, (r - 3.05) / .7))); tap = .012 * abs(math.sin(t * 22)) * (r < 1.2)
         h.pose(P(lean=3 + br * .6 - 5 * yes, nk=K(r, (0, 24.), (2.9, 26.), (3.3, 4., 'b'), (4.0, 6.), (4.8, 20.)), nth=3 + 10 * yes, nkn=5 + 22 * yes * (hop > 0), fth=-5 - 6 * yes, fkn=5 + 20 * yes * (hop > 0)), (-.12, -.3), 0, rz=.868 + hop, nh=mix((.24, -.46, 1.2), (.1, -.5, .84), q), fh=mix(mix((.21, -.12, 1.17 + tap), (.02, .05, 1.78), yes), (.3, -.1, 1.12), q))
@@ -337,7 +337,7 @@ def s_enter(c, cam):
             H = h.J['nh']; ph(H + V((.05, .02, .1)) if on > .05 else (0, 0, -5), (0, -24 * D, 0)); em.default_value = 6 * on; L.data.energy = 5 * on; L.location = H + V((.08, -.07, .3)); hh = h
         far_ = min(1, max(0, (r - 7.2) / 1.0)); tz = 1.42 if not lit else d['cam'][1][2]; tg = (cx if not lit else mix(cx, d['cam'][1][0], ss((r - 8) / .6)), cy + 8.6, tz); fv = 36. if r < 8 else mix(36., d['cam'][2], ss((r - 8.0) / .7)); caps = pop('4 YEARS LATER', (.5, .125), 1.4, t, bt(69.1), bt(71)) if r < 2 else []
         if 2 <= r < 6.3: caps = wa(y=100, name='My ex', heart=False, col=(110, 116, 130), status='online' if r < 3.3 else 'blocked', msgs=[('I miss you', 0, '21:47', 0, False)] + ([('You blocked this contact', 2, '', 0, False)] if r >= 3.3 else []), an=[1, K(r, (3.3, 0.), (3.65, 1., 'b'))], body=218, dy=slide(r, 2.0, 5.75, 560))
-        if 4.05 <= r < 7: caps = caps + pop("shh! he's coming!", (.66, .335), 1.05, t, bt(73.05))
+        if 4.05 <= r < 7: caps = caps + pop("shh! dad's home!", (.66, .335), 1.05, t, bt(73.05))
         hal = [] if r > 7.9 else [(EX + V((-.02, .9, 1.95)), .34, (1, .68, .35), .6 * e), (EX + V((.75, .95, .05)), .35, (1, .55, .2), .3 * e * (r < 6.3))]; air_ = d['air'] if lit else dict(halos=hal, sat=1.18, top=.6, focus=9.2 if r < 7 else 40.)
         return dict(cam=((cx, cy, 1.75), tg, fv), caps=caps if not lit else d['caps'], air=air_, shake=d.get('shake', 0) if lit else 0, figs=d['figs'] if lit else dict(hero=h))
     return upd

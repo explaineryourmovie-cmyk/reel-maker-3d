@@ -297,7 +297,7 @@ def front_shop(c, b, x, y, w, name, col, rn, fr, ir, sign_e=2.2):
     b.box((dx, y - .03, .76), (dw, .06, 1.36), pt); b.box((dx, y - .065, .95), (dw * .66, .02, .74), gl, r=.002); b.tube((dx - dw * .38, y - .1, .62), (dx - dw * .38, y - .1, .84), .014, metal('brass', (.7, .45, .14), .25, .1), 8)
     N = int(W / .13); a = 26 * D
     for i in range(N):   # striped awning with a scalloped edge
-        m = cloth('awr%s' % str(col), mul(col, 1.3)) if i % 2 else cloth('aww', (.62, .55, .5)); xx = x - W / 2 + (i + .5) * W / N; b.box((xx, y - .42, 1.36), (W / N, .62, .012), m, rot=(a, 0, 0), r=.002); b.box((xx, y - .695, 1.185), (W / N, .012, .085), m, r=.002); b.tube((xx, y - .701, 1.143), (xx, y - .689, 1.143), W / N / 2, m, 12)
+        m = cloth('awr%s' % str(col), mul(col, 1.3)) if i % 2 else cloth('aww', (.62, .55, .5)); xx = x - W / 2 + (i + .5) * W / N; b.box((xx, y - .42, 1.36), (W / N, .62, .012), m, rot=(a, 0, 0), r=.002); b.box((xx, y - .695, 1.185), (W / N, .012, .085), m, r=.002); b.tube((xx, y - .7, 1.143), (xx, y - .69, 1.143), W / N / 2, m, 12)
     [b.tube((x + s * W / 2, y - .12, 1.12), (x + s * W / 2, y - .69, 1.2), .01, ir, 6) for s in (-1, 1)]
     t = text(name, (x, y - .215, 1.55), .2, gloss('sg%s%.1f' % (name, sign_e), (1, .78, .42), .4, sign_e), c, FONT); t.data.extrude = .012; t.pass_index = 999; bpy.context.view_layer.update(); k = min(1, (W - .1) / max(.01, t.dimensions.x)); t.scale = (k, k, k)
 BLK = [((.36, .14, .12), 'brick', 'NOODLES', (.5, .09, .07)), ((.2, .24, .3), 'plaster', None, None), ((.4, .22, .12), 'brick', 'LAUNDRY', (.07, .25, .33)), ((.3, .17, .28), 'plaster', 'BOOKS', (.12, .26, .16)), ((.24, .13, .15), 'brick', None, None), ((.4, .3, .2), 'plaster', 'BAKERY', (.45, .22, .07)), ((.16, .2, .27), 'brick', 'PHARMACY', (.08, .3, .26))]
@@ -426,7 +426,7 @@ def rich_room(c, wall=(.17, .2, .33), stripe=(.12, .15, .27), floor=(.2, .115, .
     if rug:
         a, e = rug; b = Batch(c, 10); ra, re = cloth('ruga%s' % str(a), a, mul(a, 1.8), True), cloth('ruge%s' % str(e), e, None, True)
         for q, (w, d, m) in enumerate(((2.7, 1.3, re), (2.52, 1.14, ra), (2.34, .98, re), (2.26, .92, ra))): b.box((.02, -.7, .004 + .003 * q), (w, d, .006), m, r=.002)
-        for i in range(8): x = -1.0 + i * .29; [b.box((x + s * .035 * k, -.7 + .055 * (3 - k) * t, .018), (.05, .05, .004), re, rot=(0, 0, .785), r=.001) for k in range(4) for s in (-1, 1) for t in (-1, 1)]
+        for i in range(8): x = -1.0 + i * .29; [b.box((x + s * .035 * k, -.7 + .055 * (3 - k) * t, .018), (.05, .05, .004), re, rot=(0, 0, .785), r=.001) for k in range(4) for s in (-1, 1) for t in (-1, 1) if (k or s > 0) and (k < 3 or t > 0)]   # the corner tiles once: two in the same place render black on a processor
         for x in (-1.36, 1.4): [b.tube((x - .04, -1.33 + k * .032, .006), (x + .04, -1.33 + k * .032 + .008 * math.sin(k * 3), .005), .006, re, 5) for k in range(40)]
         b.done()
     return sd

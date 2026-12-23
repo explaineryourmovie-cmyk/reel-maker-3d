@@ -136,3 +136,6 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Match shapes first (plate -> bowl, CV -> CV): no effect at all there. Else continue the movement: runs right = whip, paper or tie falls = drop, arms up = rise, push into a screen = zoom.
 - The mirror zoom people loved = stepz(r, [(beat, fov), ...]): something must hit on each beat (a fog word, a NO letter), closer each time, last one tightest. One such moment per reel, about 1 s before the turn.
 - Before the full render: motion test (motion_test_request.txt, small and free), then look at 9 frames around every cut and at each hit.
+
+## Two renderers, one look (2026-12-23)
+Two surfaces in exactly the same place (rug corner tiles, awning scallops) gave black dots on GitHub's processors and were clean on Kaggle's graphics cards. So: never build two boxes in one place (offset by 1 mm), and never mix frames from both inside one reel without comparing a still of EVERY set (mean difference under .1, look at the difference picture). Everything on Kaggle: `.github/workflows/blender-patch-frames-4.yml` + `patch_request_4.txt` renders any ranges on two machines and stitches them with earlier runs, about 4 to 8 s a frame.

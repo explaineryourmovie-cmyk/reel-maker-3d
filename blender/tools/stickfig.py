@@ -85,7 +85,7 @@ class Fig:
         for k, o in (('n', -sd * .07 * sc * bulk), ('f', sd * .07 * sc * bulk)):
             sh = neck - tor * .06 * sc + o * 1.15; b = p[k + 'sh'] + p['lean'] * .3; el = sh + d(b) * .28 * sc; hn = el + d(b + p[k + 'el']) * .27 * sc
             hp = hip + o * .75; kn = hp + d(p[k + 'th']) * .42 * sc; sa = p[k + 'th'] - p[k + 'kn']; ft = kn + d(sa) * .39 * sc
-            tv = f * math.cos(sa * .55 * D) + up * math.sin(sa * .55 * D); J.update({k + 's': sh, k + 'e': el, k + 'h': hn, k + 'p': hp, k + 'k': kn, k + 'f': ft, k + 't': ft + tv * .13 * sc})
+            ta = p.get(k + 'toe', sa * .55) * D; tv = f * math.cos(ta) + up * math.sin(ta); J.update({k + 's': sh, k + 'e': el, k + 'h': hn, k + 'p': hp, k + 'k': kn, k + 'f': ft, k + 't': ft + tv * .13 * sc})
         z = -min(J['nf'].z, J['ff'].z, J['nk'].z, J['fk'].z, J['nt'].z, J['ft'].z) + .058 * sc if rz is None else rz
         off = Vector((root[0], root[1], z)); J = {k: v + off for k, v in J.items()}
         for k, t in (('n', nh), ('f', fh)):

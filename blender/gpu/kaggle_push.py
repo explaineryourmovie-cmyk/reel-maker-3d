@@ -20,7 +20,7 @@ assert code.count('JOB = {}') == 1
 k = lambda *a: subprocess.run(['kaggle', *a], capture_output=True, text=True)
 p = k('kernels', 'push', '-p', str(d), '-t', '5400')
 print(p.stdout, p.stderr)
-if p.returncode or 'successfully pushed' not in p.stdout:
+if p.returncode or 'successfully' not in p.stdout:
     raise SystemExit('Kaggle refused the job (phone number not verified?)')
 time.sleep(20)  # the status of the version before is shown for a moment
 end, s = time.time() + 5700, ''

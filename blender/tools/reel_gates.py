@@ -39,7 +39,7 @@ if REF:
         if not any(abs(c - r) <= 0.1 for c in cuts): warns.append('ref cut %.2f s has no camera jump in ours (ok only if it is a flash/impact or an in-set cut)' % r)
 # (3) camera smoothness inside shots: acceleration jumps (stop-start keys) above 1.2 m/s^2 per frame change
 acc = np.diff(camb, 2, axis=0) * 900; jerk = np.linalg.norm(np.diff(acc, axis=0), axis=1)
-cutset = set(int(round(c * 30)) for c in cuts + REF + [D[i]['t'] for i in range(1, len(D)) if D[i].get('set') != D[i - 1].get('set')])   # in-set ref cuts (small camera jumps) are cuts too
+cutset = set(int(round(c * 30)) for c in cuts + REF + [D[i]['t'] for i in range(1, len(D)) if D[i].get('set') != D[i - 1].get('set') or D[i].get('sub') != D[i - 1].get('sub')])   # in-set ref cuts (small camera jumps) are cuts too
 spk = [round(float(T[i + 2]), 2) for i in range(len(jerk)) if jerk[i] > 25 and not any(abs(i + 2 - c) <= 3 for c in cutset)]
 if len(spk) > 6: fails.append('JERKY CAMERA %d frames (first %s) - use spline keys' % (len(spk), spk[:6]))
 elif spk: warns.append('camera jerk at %s' % spk)

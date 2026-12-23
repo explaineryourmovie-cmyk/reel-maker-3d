@@ -1,0 +1,39 @@
+# Cheap small test of a whole reel in motion, with the song (540x960, few samples, ~15-25 min, free). For judging cuts, beat hits and movement, never for posting.
+# Start: write "<reel folder> <frames> <samples>" into blender/tools/motion_test_request.txt and push. Result: <reel>/out/motion_test.mp4
+name: Blender motion test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/motion_test_request.txt']
+permissions: {contents: write}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 OpenEXR numpy pillow
+      - name: every 18th frame block
+        run: |
+          read R N S < blender/tools/motion_test_request.txt; i=${{ matrix.chunk }}; mkdir -p frames
+          # blocks of N/54 frames, three per job from different parts of the reel, so slow scenes are shared out
+          for k in 0 1 2; do b=$((i + 18 * k)); (cd $R && python3 scene.py --frames $((N * b / 54)) $((N * (b + 1) / 54 - 1)) --rs 1 --spp $S --out $GITHUB_WORKSPACE/frames | tail -1); done
+      - uses: actions/upload-artifact@v4
+        with: {name: 'mt-${{ matrix.chunk }}', path: frames/*.png, retention-days: 3}
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mt-*', merge-multiple: true, path: frames}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          read R N S < blender/tools/motion_test_request.txt; mkdir -p $R/out; ls frames | wc -l
+          ffmpeg -v error -y -framerate 30 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest -movflags +faststart $R/out/motion_test.mp4
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add $R/out/motion_test.mp4 && git commit -qm "motion test [skip ci]" && git pull -q --rebase && git push -q

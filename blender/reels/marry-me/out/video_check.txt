@@ -1,0 +1,30 @@
+     loudness -14.0 LUFS
+     hero head vs background in flat evening: +173
+     hero head vs background in flat dark: +103
+     hero head vs background in flat lit: +99
+     hero head vs background in flat night: +131
+     hero head vs background in flat morning: +77
+     hero head vs background in bathroom: +151
+     hero head vs background in gym: +131
+     hero head vs background in street: +136
+     hero head vs background in warehouse: +140
+     hero head vs background in bathroom 2: +159
+     hero head vs background in yard: +136
+     hero head vs background in new home: +109
+     brightest tenth in flat evening: 114
+     brightest tenth in club: 68
+     brightest tenth in flat dark: 112
+     brightest tenth in flat lit: 157
+     brightest tenth in flat night: 102
+     brightest tenth in flat morning: 179
+     brightest tenth in bathroom: 147
+     brightest tenth in gym: 85
+     brightest tenth in street: 115
+     brightest tenth in warehouse: 123
+     brightest tenth in jar: 177
+     brightest tenth in alarm: 61
+     brightest tenth in bathroom 2: 149
+     brightest tenth in yard: 231
+     brightest tenth in new home: 111
+FAIL FLASHES 2 white flashes at [6.97, 15.87] s, max 1
+VIDEO CHECK FAIL

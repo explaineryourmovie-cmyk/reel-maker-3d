@@ -6,7 +6,7 @@
 2. Story into `plan.json` (places, times, hits, ramps, swings, close-ups; scene.py READS these) + `scene.py` (`from reelkit import *`, sets in propkit.py).
    Answer the "human" questions in plan.json honestly: they are the things no program can judge.
 3. `python3 blender/tools/run_gates.py blender/reels/<name> --stills /tmp/s` = all checks + one small still per place. Pair the stills with the ref, show the person.
-4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt).
+4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt). plan.json "accept" works for that check too ("FLASHES 2": reason); a red run still saves the video in out/.
    It renders on Kaggle's two free graphics cards (`where` = kaggle, about 11 s a frame per card instead of 154 s, same picture; one GitHub job).
    If Kaggle fails, GitHub's jobs render by themselves. A second reel at the same time: start it with `where` = kaggle2 (its own Kaggle machine) or github. Free allowance 30 h a week,
    resets Saturday 00:00 UTC. Never queue more than one Kaggle render behind the running one: GitHub drops the older waiting one.
@@ -109,6 +109,47 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Rules: props are muted and pulled toward the wall colour, thin ink only, nothing bright behind a head, curtain rod below a banner (z 2.4).
 - Reels that show the gym need the credit "3D gym models: VNB-Leo" in the caption (CC BY 4.0). The rest is CC0.
 - Not used: Infinigen and Poly Haven look realistic, so they would clash with this look.
+
+## Drop and zoom edit (2026-12-22, MARRY ME? v4, the person asked for a harder edit)
+- The drop needs contrast BEFORE it: dark, cold, red heat on the beat, cut-in on two hands, picture sinks to black for 3 frames. On the beat: light breaks in, camera rips out from the hands, he is yanked into the air, everything hangs half a beat, then lands on the next beat. Copy `s_drop` in marry-me/scene.py.
+- `bursts` in EditFX / plan.json fx = shock ring + streaks. One per reel at full strength.
+- `stepz(r, [30, 28, 25, 15, 11])` = one harder zoom per beat with a small overshoot. Hits may be `(strength, degrees)` for a sideways kick; alternate the sign.
+- Anything glued to the picture (steam) is painted BEFORE EditFX, only captions after it.
+
+## Before anything is built, and calmer cuts (2026-12-22, DID YOU EAT?)
+- Order: story on paper -> score against the ref row by row (hook, middle, drop, relatable, ending, shareable), each with its reason and where the ref still wins -> the person sees it -> stills -> their go -> render. A score judges the idea, it does not predict views.
+- MARRY ME? v4 verdict: great, but some transitions tried too hard. Default is a clean cut on the beat. Use a whip or zoom only when a body or object already moves that way, strength .3 to .45, a handful per reel.
+- Every prop must be named at a glance. Test it small (330 px wide still). If it needs a caption to be understood, change the prop.
+- Low point: show it in the same room as the hook, emptier and darker, and let the relationship (a text) get him up, not willpower.
+- New props in propkit.py: noodles, plate, chicken, pizza, cvsheet, bin_, bag, cart, wheel, neon, ashtray, cigarette, Mum. Seen through a phone: `phone_view` in captions.py.
+- Write mkplan.py with beat numbers, not seconds: a new song then only needs a new beats.json and drop beat.
+
+## Rich look, no blocks (2026-12-22, DID YOU EAT? stills v2)
+- `from rich import *` after reelkit. Call rich_room / wet_street style sets instead of plain boxes: soft edges, worn paint, wood grain, real windows with somebody's life behind them. Keep scratches faint, strong ones look like cobwebs.
+- Food must read at 330 px: fork lifting noodles, pack with the name on it, rim pattern on the plate. An empty plate needs its own close-up from above, nothing near it.
+- Rain(c, n) falls, crowns and rings by itself; burst() for a foot or a fall. Pass acting time so slow-mo hangs the drops. Water you see big must be round (_tear, icosphere), low-poly balls look like broken glass.
+- Side view hides flat things (tie, paper, phone): turn them toward the camera (Tie.face).
+- Falling things (2026-12-23, person: "looks fake"): bake them with physics.py (example reels/did-you-eat/bake.py), release at (beat time - F.hit) so the first touch lands on the beat. Commit the json.
+- Breaking mirror (2026-12-23, person on version 1: "cartoonish, just cracking from the middle, no impact"): somebody HITS the glass on the beat (class Punch in reels/did-you-eat/scene.py), shatter.crack() starts at the fist and off the middle, pieces slip and fall per beat, cut kind `shatter` in plan fx = 3D pieces hang one beat in slow motion. Render the last mirror frame once with GLASS_OUT=<reel>. Once per reel. No extra story prop (letter, phone) in the mirror shot. The version the person asked for next (blood, more crazy, more emotion): a punch per beat left and right, class Punch(hurt) for split knuckles, crack(blood=, mem=) for a small smear on the glass and pieces that show a memory, flicker() for the lamp, one hard spot in a dark room. The memory is the reason for the last punch. Keep blood small, Instagram hides gore. Round 3 (after a hard critique): mom in many small pieces did not read, so crack(big=) shows the memory in one or two big clean pieces, no hands over the face, held 2 beats, with one thing happening in it (a tear falls) while everything else stops. Hits grow (pw), the body sways into the hitting side, the head hangs between hits, camera moves in only for that moment, the song goes under water and comes back with the last hit.
+- Into a phone call without a stop (2026-12-23, person: "it gets stuck for 0.1 second"): zoom with even speed on the eye (fov = a * exp(-b * x^2)), save the last frame as hand.jpg + hand.json {c, a}, then caption PHONE with hand=<reel>, k0, k1 carries the same speed on (captions.phone_open). Never cut from a moving camera to a still one.
+- Tears (2026-12-23, person: "dropping from the sky"): a drop starts at the front edge of the face that is on screen, and a close-up of the plate keeps the crying face in the picture (fov 9, not 5).
+- `post=[fn(path)]` in a scene's dict paints on the picture before the edit look, so it moves with the picture.
+- The saddest moment gets one slow camera move without a cut and no effects. Follow the tear.
+- Phone in a hand (2026-12-23, person: "phone holding glitch"): `q = grip(h.J['nh']); ph(q, (0, 24 * D, 0))` and always `held=[('phone', 'hero', 'n', q)]`. Tilt is positive (top leans away from the face), 88 degrees lies on a table. The gate NOT HELD allows .13 for a phone. Thin metal (fork) is drawn without an ink line, a thin line breaks into dots.
+- Props that change hands: check the arm can reach (about .55 m from the shoulder), else the paper floats. Put the bin or desk where the hand really is.
+- Song words for free: put the path in tools/post/song_words_request.txt and push, answer = *.words.txt. Slowed vocals transcribe badly, trust lines that repeat at two speeds.
+
+## Transitions and beat zooms (2026-12-22, from MARRY ME? v4 -> DID YOU EAT?)
+- Why some v4 cuts looked off: the frame on the cut was sharp and one jump away between two blurred frames; zooms grew into the cut and shrank out of it; strong effects sat where nothing moved. EditFX now blurs that frame and keeps one direction. plan.json fx cuts need a reason (gate FX REASON), strength max .6.
+- Match shapes first (plate -> bowl, CV -> CV): no effect at all there. Else continue the movement: runs right = whip, paper or tie falls = drop, arms up = rise, push into a screen = zoom.
+- The mirror zoom people loved = stepz(r, [(beat, fov), ...]): something must hit on each beat (a fog word, a NO letter), closer each time, last one tightest. One such moment per reel, about 1 s before the turn.
+- Before the full render: motion test (motion_test_request.txt, small and free), then look at 9 frames around every cut and at each hit.
+
+## Two renderers, one look (2026-12-23)
+Two surfaces in exactly the same place (rug corner tiles, awning scallops) gave black dots on GitHub's processors and were clean on Kaggle's graphics cards. So: never build two boxes in one place (offset by 1 mm), and never mix frames from both inside one reel without comparing a still of EVERY set (mean difference under .1, look at the difference picture). Everything on Kaggle: `.github/workflows/blender-patch-frames-4.yml` + `patch_request_4.txt` renders any ranges on two machines and stitches them with earlier runs, about 4 to 8 s a frame.
+
+## After the biggest hit, nothing may stand still (2026-12-23)
+Person on the scene after the mirror: "it rised to the peak then stopped at still". The new place must already be moving when we see it, with the SAME body part and direction as the hit (fist through the glass, fist slams the paper on the desk), an event on every beat that gets faster, one shot with the camera closing in, and an exit that carries on (into the bin, out into the rain). A calm talk scene never follows the drop. See s_office in reels/did-you-eat.
 
 ## Light the story (2026-12-22, lightkit.py + light_judge.py, tested on the mom reel stills)
 - Each scene: `dim()` the flat fill, one `pool()` from a lamp you can see onto the story point, a `rim()` from the window or street lamp side, then warm where love or hope is and cold elsewhere. Every light has a story job.

@@ -92,8 +92,8 @@ class Fig:
             if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend, -sd if k == 'n' else sd)
         J['nb'], J['fb'] = J['nh'], J['fh']   # tells first_render_gates.py that this figure has hands
         s.J = J; R = s.R; at(s.head, J['head'], .155 * sc)
-        if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames
-            v = Vector(s.sm); k = min(.4, max(0, v.length - .05) * 2.6)
+        if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames. Kept small: at .4 the head looked squashed (DID YOU EAT? motion test)
+            v = Vector(s.sm); k = min(.14, max(0, v.length - .05) * 2.6)
             if k: q = v.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4(); s.head.matrix_world = Matrix.Translation(J['head'] - v * .25) @ q @ Matrix.Diagonal((.155 * sc * (1 - .3 * k), .155 * sc * (1 - .3 * k), .155 * sc * (1 + k), 1))
         s.neck.put([J['neck'], J['neck'].lerp(J['head'], .5)], R * .8); s.trunk.put([J['hip'], J['neck']], R * 1.05)
         axis = J['neck'] - J['hip']; X = axis.normalized().cross(sd) * -1

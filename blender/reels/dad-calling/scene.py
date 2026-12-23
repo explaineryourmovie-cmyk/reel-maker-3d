@@ -47,6 +47,27 @@ def neon(c, txt, x, y, z, size, col, e, name):
             P_ = [V((x + u * size, y, z + v * size)) for u, v in st]; b_.path(P_, size * .052, g.m, 10); [b_.blob(tuple(q), size * .052, g.m, 8) for q in P_]; [w.tube(q, q + V((0, Y1 - y, 0)), .008, ir, 6) for q in (P_[0], P_[-1])]
         x += size * .98
     b_.done().visible_shadow = False; w.done(); return g
+def pic_gig(name, word, col, seed):
+    """old gig poster: sun-bleached, rain-streaked, a corner torn off"""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    rn = random.Random(seed); W, h = 300, 420; im = Image.new('RGB', (W, h), (178, 168, 150)); d = ImageDraw.Draw(im); F = lambda z: ImageFont.truetype(FONT, z); d.rectangle((14, 14, W - 14, h - 14), fill=col); d.ellipse((60, 70, 240, 250), fill=tuple(int(v * .45) for v in col)); d.polygon([(150, 95), (205, 235), (95, 235)], fill=(196, 184, 160)); d.text((W / 2, 300), word, font=F(50), fill=(214, 204, 180), anchor='mm'); d.text((W / 2, 356), 'CLUB 24  DOORS 10 PM', font=F(18), fill=(196, 184, 160), anchor='mm')
+    for _ in range(60): x = rn.randrange(W); y = rn.randrange(h); d.line((x, y, x + rn.randint(-3, 3), y + rn.randint(20, 120)), fill=tuple(int(v * rn.uniform(.5, .9)) for v in im.getpixel((x, y))), width=rn.randint(1, 3))
+    d.polygon([(W, 0), (W - 70 - seed * 6, 0), (W - 40, 34), (W, 90)], fill=(34, 22, 20)); return picture(name, im.filter(ImageFilter.GaussianBlur(.8)), .5, .02)
+def worn(c, DK, IR):
+    """what is left lying behind a club: stone courses, a barred cellar window with one lamp on, posters, bags, crate, bottles, a gutter pipe that spills"""
+    rn = random.Random(11); b_ = Batch(c, 5); M = [wetstone('blk%d' % i, q, wall=True) for i, q in enumerate(((.125, .125, .145), (.095, .10, .122), (.145, .135, .14), (.08, .085, .105)))]; hh = .205
+    for k in range(6):
+        x = -7.0 + (.27 if k % 2 else 0)
+        while x < RUN * N - .1:
+            w = rn.uniform(.42, .62); z = .01 + hh * (k + .5); top = H - .075 if x + w < .02 else H - RISE * (math.floor(min(x + w, RUN * N - .01) / RUN) + 1) - .055
+            if z + hh / 2 <= top and not (x + w > -1.6 and x < -.6 and k in (2, 3)): b_.box((x + w / 2, Y0 + .012, z), (w - .014, .06 + rn.uniform(0, .022), hh - .014), rn.choice(M), r=.012)
+            x += w
+    b_.done(); b_ = Batch(c); cx = -1.1; b_.box((cx, Y0 - .004, .63), (.92, .02, .36), gloss('cellar', (1, .52, .2), .6, .42, var=.7)); [b_.box((cx + q, Y0 - .02, .63), (.05, .1, .46), DK) for q in (-.48, .48)]; [b_.box((cx, Y0 - .02, .63 + q), (1.04, .11, .05), DK) for q in (-.2, .2)]; [b_.tube((cx - .36 + i * .145, Y0 - .03, .44), (cx - .36 + i * .145, Y0 - .03, .82), .011, IR, 8) for i in range(6)]; b_.done()
+    b_ = Batch(c); bk = gloss('bagb', (.02, .022, .03), .16, bumps=.5); [b_.blob((-3.15 + dx, -1.55 + dy, r * .85), (r, r * .85, r * .95), bk, 14) for dx, dy, r in ((0, 0, .27), (.4, .1, .2), (-.36, -.06, .22), (.1, -.26, .16))]; [b_.tube((-3.15 + dx, -1.55 + dy, z), (-3.13 + dx, -1.55 + dy, z + .09), .03, bk, 8, .012) for dx, dy, z in ((0, 0, .46), (.4, .1, .33))]
+    wd = wood('crate', (.24, .15, .08), 0, rough=.5); X, Y = 2.75, -.25; [b_.box((X, Y + s_ * .17, .05 + k * .095), (.46, .02, .07), wd, r=.004) for s_ in (-1, 1) for k in range(3)]; [b_.box((X + s_ * .22, Y, .05 + k * .095), (.02, .34, .07), wd, r=.004) for s_ in (-1, 1) for k in range(3)]; b_.done()
+    [beer(c, p_, 1.05, k, 0, seed=i) for i, (p_, k) in enumerate((((2.66, -.3, .05), 'green'), ((2.84, -.2, .05), 'amber'), ((-4.35, -.72, H), 'green'), ((-2.35, -1.32, 0), 'amber')))]
+    [card(c, (x, Y1 - .012 - i * .002, H + z), .52, .73, pic_gig('gig%d' % i, w, col, i), rot=(0, a, 0)) for i, (x, z, w, col, a) in enumerate(((.42, 1.35, 'NO SLEEP', (92, 30, 38), .03), (.97, 1.28, 'NIGHT 24', (34, 50, 78), -.05), (-3.45, 1.35, 'LAST CALL', (70, 62, 34), -.03)))]
+    b_ = Batch(c); b_.box((-.42, Y1 - .07, H + 1.62), (.24, .14, .32), metal('meter', (.22, .23, .25), .4, .5)); b_.tube((-.42, Y1 - .05, H + 1.78), (-.42, Y1 - .05, H + 2.55), .016, IR, 8); b_.tube((-.42, Y1 - .05, H + .24), (-.42, Y1 - .05, H + 1.46), .016, IR, 8); b_.path([V((1.55, Y1 - .09, .2)), V((1.55, Y1 - .3, .08))], .055, IR, 12); b_.done()
 def stage(c):
     """a real back entrance: wet brick, steel door, seven stone steps with a rail, one bulb over the door, one neon sign, one street lamp. Nothing else gives light"""
     sky(c, 17, (.055, .06, .11), (.03, .035, .075), (.008, .01, .03), .5, .6); BR = brick('club', (.17, .105, .10), (.09, .085, .09), wet=.55); DK = paint('trim', (.12, .12, .15), (.06, .06, .08), age=.7); IR = metal('ironr', (.05, .055, .07), .32, .45); ST, SW_ = wetstone('land', (.105, .11, .135), .46), wetstone('side', (.10, .10, .12), wall=True)
@@ -57,7 +78,7 @@ def stage(c):
     # landing and steps
     b_ = Batch(c, 5); b_.box((-3.55, (Y0 + Y1) / 2, H / 2 - .03), (7.1, Y1 - Y0 - .02, H - .06), SW_, r=.01); b_.box((-3.54, (Y0 + Y1) / 2 - .02, H - .035), (7.16, Y1 - Y0 + .04, .07), ST, r=.014)
     for i in range(N - 1): z = H - RISE * (i + 1); x = RUN * (i + .5); b_.box((x, (Y0 + Y1) / 2, z / 2 - .02), (RUN, Y1 - Y0 - .02, z - .04), SW_, r=.006); b_.box((x + .012, (Y0 + Y1) / 2 - .015, z - .024), (RUN + .035, Y1 - Y0 + .03, .048), ST, r=.012)
-    [b_.box((-6.6 + i * .9, Y0 + .008, .6), (.012, .01, 1.1), gloss('jnt', (.02, .02, .025), .5), r=.001) for i in range(8)]; b_.done()
+    b_.done()
     b_ = Batch(c); zt = lambda x: H - max(0, x) * RISE / RUN   # hand rail on the wall side
     for x in (-.02, 1.02, 2.05): b_.tube((x, Y1 - .16, zt(x) - .1), (x, Y1 - .16, zt(x) + .86), .02, IR, 10)
     b_.path([V((-.25, Y1 - .16, H + .86)), V((-.02, Y1 - .16, H + .86)), V((2.05, Y1 - .16, zt(2.05) + .86)), V((2.3, Y1 - .16, zt(2.05) + .8))], .026, IR, 12); b_.done()
@@ -68,6 +89,7 @@ def stage(c):
     leaf = group(c, lf, (0, 0, 0))
     b_ = Batch(c); b_.path([V((LAMP.x, Y1, LAMP.z + .16))] + [V((LAMP.x, Y1 - .5 * math.sin(a), LAMP.z + .16 + .16 * math.sin(2 * a))) for a in (.4, .8, 1.2, 1.57)], .016, IR, 10); b_.turn((LAMP.x, LAMP.y, LAMP.z + .02), [(0, .2), (.02, .2), (.11, .08), (.17, .035), (.2, 0)], IR, 24); b_.done(); b_ = Batch(c, 999); b_.blob(tuple(LAMP), (.055, .055, .065), gloss('bulb', (1, .74, .42), .3, 9)); b_.done().visible_shadow = False
     n1 = neon(c, 'CLUB 24', SIGN.x - 1.62, SIGN.y, SIGN.z - .27, .52, RED, 2.7, 'neonA'); b_ = Batch(c, 22); [b_.box((SIGN.x, Y1 - .05, SIGN.z + q), (3.5, .05, .035), IR) for q in (-.17, .18)]; b_.done()
+    worn(c, DK, IR)
     # street: asphalt, kerb, the block across the crossing, one lamp
     rbox((2, -4, -.05), (44, 20, .1), wetstone('road', (.05, .054, .07), .36), c, idx=4, r=0); [block(c, 4.55 + i * 2.35, 2.32, h_, 6.6, 5 + i, mul(co, .55), k_, None, .16, fire=i == 0, idx=30 + i) for i, (h_, co, k_) in enumerate(((6.9, (.24, .24, .3), 'brick'), (5.6, (.2, .22, .28), 'plaster'), (7.6, (.22, .2, .24), 'brick')))]
     b_ = Batch(c, 6); b_.box((6.4, 4.1, .06), (6.0, 4.9, .12), wetstone('pave', (.09, .095, .115), .6), r=.02); b_.done(); wires(c, 4.4, 6.0, 3, 1, 9)
@@ -106,14 +128,14 @@ def s_steps(c, cam):
         pp = V(p_[0]) + up if p_ else V(AWAY); ph(pp, p_[1] if p_ else (0, 0, 0)); em('call').default_value = q.get('scr', 1.05); pl.location = pp + V(q.get('pl', (0, -.16, .03))); pl.data.energy = q.get('ple', 0)
         ph2(*((V(dJ['head']) + V(q['dadcall']), (4 * D, 24 * D, 0)) if q.get('dadcall') else (AWAY,)))
         o_ = q.get('open', 0.); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -o_ * D)); em('inside').default_value = .75 if o_ else 0.
-        E = {**dict(bulb=95, ne=60, nw=22, back=900, dl=0, fill=95), **q.get('E', {})}
+        E = {**dict(bulb=95, ne=60, nw=22, back=1050, dl=0, fill=130), **q.get('E', {})}
         for L, n in ((bulb, 'bulb'), (ne, 'ne'), (nw, 'nw'), (back, 'back'), (dl, 'dl'), (fill, 'fill')): L.data.energy = E[n]
         st['post'][0].data.energy = 260; kl, kt, ke, kc = q.get('key', ((0, 0, 5), (0, 0, 0), 0, COOL)); key.location = V(kl) + up; key.rotation_euler = (V(kt) + up - key.location).to_track_quat('-Z', 'Y').to_euler(); key.data.energy, key.data.color = ke, kc
         loc, tg, fv, ro = q['cam']; loc, tg = V(loc) + up, V(tg) + up; PQ = st['post'][1]
         sm = Storm([(LAMP, WARM_, 1.5), (SIGN + V((-.6, -.2, 0)), RED, .8), (SIGN + V((.8, -.2, 0)), RED, .8), (PQ, COOL, 3.4), (V((.4, 1.5, H + 1.6)), COOL, 1.1)] + ([(V((-1.5, .9, H + 1)), (1, .25, .2), .9)] if o_ else []) + ([(pp, (.5, .72, 1), .1)] if p_ else []), floor, n=q.get('rain', 2600))
         bodies = [(J['head'], .16), (J['ns'], .08)] + ([(dJ['head'], .175), (dJ['fs'], .09)] if dq else []) + ([(bJ['head'], .2)] if bq else []); shock = [((V(q['shock'][2]) + up) if len(q['shock']) > 2 else V(J['nh']), *q['shock'][:2])] if 'shock' in q else ()
         halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5), (SIGN + V((-1.0, 0, 0)), .34, RED, .14), (SIGN + V((.1, 0, 0)), .34, RED, .14), (SIGN + V((1.1, 0, 0)), .3, RED, .14)] + ([(pp, .16, (.4, .62, 1), .16)] if p_ else [])
-        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=q.get('caps', []), air=dict(halos=halos, focus=q.get('focus', 9), blur=q.get('blur', .8), top=.62, sat=.96), pre=[lambda path: sm.paint(path, a + 3, loc, bodies, shock=shock)], post=[q['post']] if 'post' in q else [], figs=figs)
+        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=q.get('caps', []), air=dict(halos=halos, focus=q.get('focus', 9), blur=q.get('blur', .8), top=.66, sat=1.0, gain=1.06), pre=[lambda path: sm.paint(path, a + 3, loc, bodies, shock=shock)], post=[q['post']] if 'post' in q else [], figs=figs)
     return upd
 def bars(k):
     def f(path): import shatter; shatter.lids(path, k)
@@ -125,7 +147,7 @@ STILLS = [
  ('call', -8.5, dict(hero=(dict(lean=8, nk=26, nth=6, nkn=8, fth=-10, fkn=6), (-.36, .84), 0, (-.02, -.36, 1.10), (-.36, .16, .84)), phone=((.05, -.44, 1.22), (-6 * D, 4 * D, 34 * D)), ple=2.4, pl=(-.1, -.02, .12), dad=(dict(lean=4, nk=6, nth=5, nkn=6, fth=-6, fkn=4), (-1.72, .93), 0, (-1.58, .26, 1.49), (-1.86, .7, 1.02)), dy=.55, dadcall=(.035, -.19, -.03), cam=((1.5, -2.35, 1.40), (-.36, -.2, 1.2), 31, 0), focus=3.6, blur=13, E=dict(bulb=170), caps=[("I CAN'T ANSWER.", (.5, .1), 1.4)])),
  ('slip', -4.7, dict(hero=(dict(lean=-20, nk=16, nth=2, nkn=-12, fth=34, fkn=20), (.15, .79), PI, (-.3, -.3, 1.02), (.5, .2, 1.24)), dad=(dict(lean=20, nk=-8, nth=30, nkn=20, fth=-28, fkn=20), (-1.6, .88), 0, (-1.1, -.12, 1.16), (-1.8, .2, .85)), dy=.05, cam=((.95, -2.3, .34), (-.02, 0, .16), 21, -6), shock=(.07, .55, (.13, -.09, .01)), focus=3.4, blur=5, caps=[('"SON?"', (.5, .1), 1.5)])),
  ('fall', -2.2, dict(hero=(dict(lean=-52, nk=16, nth=58, nkn=26, fth=22, fkn=30), (.42, .52), PI, (.35, -.1, 1.32), (1.35, .3, 1.0)), phone=((1.05, -.5, 1.28), (20 * D, 50 * D, -20 * D)), ple=1.6, dad=(dict(lean=44, nk=-26, nth=62, nkn=56, fth=-30, fkn=36), (-1.0, .74), 0, (-.06, -.12, .98), (-1.35, .2, .95)), dy=.04, cam=((2.2, -4.4, .25), (.12, 0, .74), 46, -7), E=dict(back=1200), post=bars(.42), rain=2800)),
- ('grab', .14, dict(hero=(dict(lean=-58, nk=22, nth=52, nkn=18, fth=20, fkn=26), (.50, .46), PI, (.42, -.06, 1.05), (1.4, .3, .7)), dad=(dict(lean=50, nk=-18, nth=44, nkn=40, fth=-26, fkn=14), (-.56, .82), 0, (0, 0, 0), (-.8, .2, .9)), grab=1, fine=1, cam=((.8, -2.7, .78), (.36, -.06, 1.06), 25, -8), key=((1.6, .7, 2.2), (.35, 0, 1.15), 800, COOL), E=dict(fill=40, ne=95), shock=(.07, 1.1), rain=1700, focus=3.4, blur=5)),
+ ('grab', .14, dict(hero=(dict(lean=-58, nk=22, nth=52, nkn=18, fth=20, fkn=26), (.50, .46), PI, (.42, -.06, 1.05), (1.4, .3, .7)), dad=(dict(lean=50, nk=-18, nth=44, nkn=40, fth=-26, fkn=14), (-.56, .82), 0, (0, 0, 0), (-.8, .2, .9)), grab=1, fine=1, cam=((.8, -2.7, .78), (.36, -.06, 1.06), 25, -8), key=((1.6, .7, 2.2), (.35, 0, 1.15), 800, COOL), E=dict(fill=60, ne=95), shock=(.07, 1.1), rain=1700, focus=3.4, blur=5)),
  ('pull', 1.2, dict(hero=(dict(lean=-50, nk=20, nth=36, nkn=10, fth=18, fkn=8), (.48, .50), PI, (.36, -.06, 1.12), (1.2, .28, .55)), dad=(dict(lean=-26, nk=22, nth=48, nkn=52, fth=18, fkn=34), (-.42, .60), 0, (0, 0, 0), (0, 0, 0)), grab=2, cam=((.8, -5.8, .5), (.02, 0, .98), 47, 4), key=((2.8, .9, 2.8), (0, 0, .9), 520, COOL), shock=(.16, .35), rain=2800)),
  ('home', 4.6, dict(hero=(dict(lean=15, nk=22, nth=8, nkn=14, fth=-10, fkn=10), (-.22, .835), PI, (-.5, -.46, 1.02), (-.92, .22, 1.12)), dad=(dict(lean=9, nk=16, nth=10, nkn=12, fth=-8, fkn=8), (-.80, .885), 0, (-.1, -.2, 1.2), (-.05, .25, 1.12)), dy=.16, hy=-.06, cam=((.9, -5.2, 1.5), (-.5, 0, .92), 29, 0), E=dict(bulb=260), caps=[("LET'S GO HOME.", (.5, .82), 1.7)])),
 ]

@@ -56,9 +56,14 @@ class Storm:
                     L.line((A[0] * W, A[1] * H, m[0] * W, m[1] * H), fill=col, width=w); L.line((m[0] * W, m[1] * H, B[0] * W, B[1] * H), fill=tuple(v // 2 for v in col), width=w)
                 else:
                     age = f * T
+                    if age > .55: continue
+                    p = V((x, y, g)); c = s.lit(p + V((0, 0, .1))); X = proj(p)
+                    if vis(p, *X):   # ring running out on the water
+                        q = age / .55; rad = .02 + .15 * q; A, B = proj(p + V((rad, 0, 0))), proj(p + V((0, rad, 0))); ex, ey = abs(A[0] - X[0]) * W, abs(B[1] - X[1]) * H
+                        if ex > 1.5: col = tuple(int(min(150, 255 * v * .75 * (1 - q) ** 1.5)) for v in c); dr[1].ellipse((X[0] * W - ex, X[1] * H - ey, X[0] * W + ex, X[1] * H + ey), outline=col, width=max(1, int(1.6 * u)))
                     if age > .2: continue
-                    p = V((x, y, g)); c = s.lit(p + V((0, 0, .1))); e = age / .2
-                    for m in range(5): an = rn.uniform(0, 6.28); vx = rn.uniform(.15, .55); vz = rn.uniform(.5, 1.25); dot(p + V((math.cos(an) * vx * age, math.sin(an) * vx * age, vz * age - 4.9 * age * age + .004)), rn.uniform(.0016, .0036), 1.25 * (1 - e * .6), c)
+                    e = age / .2
+                    for m in range(6): an = rn.uniform(0, 6.28); vx = rn.uniform(.15, .55); vz = rn.uniform(.6, 1.6); dot(p + V((math.cos(an) * vx * age, math.sin(an) * vx * age, vz * age - 4.9 * age * age + .004)), rn.uniform(.0014, .0036), 1.3 * (1 - e * .6), c)
         for j, (c0, r) in enumerate(bodies):   # rain bursting on heads and shoulders: a thin shimmer along the top edge
             for m in range(16):
                 uu = a * (6 + (m % 5)) + j * .37 + m * .31; k = math.floor(uu); f = uu - k; rn = random.Random(j * 991 + m * 77 + k * 13); an = rn.gauss(0, .75); p = V(c0) + V((math.sin(an) * r, -rn.uniform(0, .6) * r, math.cos(an) * r)); t = f * .16; p += V((math.sin(an) * .5 * t + rn.uniform(-.3, .3) * t, 0, rn.uniform(.3, 1.1) * t - 4.9 * t * t)); dot(p, rn.uniform(.0008, .0022), .8 * (1 - f * .6), s.lit(p))

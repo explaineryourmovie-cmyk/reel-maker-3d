@@ -161,7 +161,7 @@ def s_crowd(c, cam):
     dm = Fig('drm', c, tee=(.05, .05, .07), shorts=(.03, .03, .04), body=(.5, .5, .55), far=(.3, .3, .35)); dm.pose(P(lean=6, nk=10, nth=70, nkn=70, fth=66, fkn=70), (-.75, YS + 3.25), -math.pi / 2, rz=STAGE + .85, nh=(-1.05, YS + 2.95, STAGE + 1.5), fh=(-.35, YS + 2.95, STAGE + 1.65))
     X = -.32; he = Fig('hero', c, **HERO); S0 = V((X + .10, -.12, 2.30)); J = he.pose(P(lean=-4, nk=-14, nth=4, nkn=4, fth=-6, fkn=4), (X, 0), 1.02, nh=(X + .37, -.17, 2.0), fh=(X - .30, -.06, 1.93)); sg = sign(c, 1.16); sg(S0, (-.06, -.045, -.06))
     audience(c, r, rows(r, (.95, 1.55, 2.15, 2.8)), ['up', 'phone', 'fist', 'up', 'heart', 'phone', 'up'], pm, lambda x, y: not (abs(x - X) < .34 and y < 1.2)); audience(c, r, [(-1.12, -.25), (.72, -.05), (1.22, -.55)], ['up', 'fist', 'phone'], pm, start=70); audience(c, r, [(-.60, -2.45), (.66, -2.6)], ['up', 'fist'], pm, start=80, dark=.5)
-    K1 = light('SPOT', (2.3, 1.9, 5.2), (X, 0, 1.6), 420, (1, .74, .46), .10, c, 34, .7); light('SPOT', (-1.9, -3.2, 4.4), (X, -.1, 1.9), 170, (1, .84, .66), .1, c, 26, .6); light('AREA', (-1.6, -4.6, 3.4), (X, 0, 1.4), 34, (.56, .64, 1), 2.2, c).visible_glossy = False
+    K1 = light('SPOT', (2.3, 1.9, 5.2), (X, 0, 1.6), 420, (1, .74, .46), .10, c, 34, .7); light('SPOT', (-1.9, -3.2, 4.4), (X, -.1, 1.9), 170, (1, .84, .66), .1, c, 26, .6); light('AREA', (-1.6, -4.6, 3.4), (X, 0, 1.4), 40, (.56, .64, 1), 2.2, c).visible_glossy = False; [light('SPOT', (q, -1.6, 7.0), (q * .45, 1.7, 1.2), 620, (1, .62, .34), .1, c, 58, .8) for q in (-2.4, 2.6)]   # house lights over the crowd, off as soon as she kisses him
     return dict(cam=((.0, -5.3, 1.95), (.0, 0, 2.62), 51), post=[near_blur], air=dict(focus=7.5, blur=.8, top=.88, sat=1.15, gain=1.12))
 def confetti_(c, n, seed, zone, cols, size=.05):
     r = random.Random(seed); B = [Batch(c, 999) for _ in cols]
@@ -178,7 +178,7 @@ def s_kiss(c, cam):
     light('AREA', (-1.2, -4.8, 3.2), (X, 0, 1.2), 62, (.5, .62, 1), 2, c).visible_glossy = False; light('SPOT', (.6, 2.0, 7.2), (X, -.35, 1.2), 520, (.72, .82, 1), .07, c, 13, .35)
     return dict(cam=((.0, -5.0, 1.45), (.0, 0, 2.30), 51), post=[near_blur], air=dict(focus=7.5, blur=.8, top=.88, sat=1.15, gain=1.12))
 def sec_text(c, J, f, w=.27):
-    u = (V(J['neck']) - V(J['hip'])).normalized(); f = V(f).normalized(); d = u.cross(f); t = text('SECURITY', V(J['hip']).lerp(V(J['neck']), .60) + f * .194, .062, mat('sect', (.95, .93, .85), .25), c, FONT); t.rotation_euler = Matrix((d, u, f)).transposed().to_euler(); t.pass_index = 999; return t
+    u = (V(J['neck']) - V(J['hip'])).normalized(); f = V(f).normalized(); d = u.cross(f); t = text('SECURITY', V(J['hip']).lerp(V(J['neck']), .46) + f * .194 + V((.04, 0, 0)), .052, mat('sect', (.95, .93, .85), .25), c, FONT); t.rotation_euler = Matrix((d, u, f)).transposed().to_euler(); t.pass_index = 999; return t
 def s_no(c, cam):
     r = random.Random(8); world((.10, .13, .28), .32); b, pm, sl = hall(c, 's3.jpg', 'kiss'); YP = YS - .72; X = -.62; WH, BL = (.86, .92, 1), (.3, .46, 1); sl.data.energy = 330
     lamps(c, b, [((-2.4, YS + .2, 8.1), (-1.6, YS + 2.4, STAGE), BL, 500, 22, .12)])

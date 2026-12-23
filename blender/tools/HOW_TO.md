@@ -172,3 +172,11 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Neon = one glass tube per stroke (`neon` in dad-calling/scene.py), never a font outline.
 - A pull has weight when both lean AWAY from each other and the arms make one straight line.
 - The call needs the camera: phone in front and sharp, everything else soft.
+
+## A packed concert that reads at once (2026-12-23, reels/dad-calling-opening, stills only)
+- What is on a screen inside the picture is a real render of the same characters (`feed1`, `feed2` -> s1.jpg, s2.jpg), then hung in the hall with `picture()`. The phones in the crowd show the same picture.
+- `cone()` = light you can see in the haze, only ever from a lamp that is in the picture (`lamps()` puts both there together). It lights nothing itself, the spot next to it does.
+- Full crowd: rows of about 35 `crowdman()`, plus two dark soft heads right in front of the lens (`near_blur`). Lower the arms of everybody who stands between the lens and the story point. Nobody else wears his orange or her red.
+- Mood by light: warm house lights while he is happy, off with the kiss, one hard spot on him for the "no".
+- One hall and one camera axis for three pictures, so the film can push in without a cut.
+- Two threads, one place: one thread owns the set, the other imports it and says what it changed.

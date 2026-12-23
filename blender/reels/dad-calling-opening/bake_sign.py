@@ -11,7 +11,7 @@ STATE = []; I8 = int(tr(8.0) * 30) - 1
 def joints():
     import stick_stage
     c = bpy.data.collections.new('x'); f = Fig('hero', c, **HERO); out = []
-    for i in range(-1, N + 3): r = rt(i / 30); d = hero(r); out.append((lambda J: [tuple(J[k]) for k in ('nh', 'fh', 'head', 'neck', 'hip', 'nk', 'fk', 'ns', 'fs')])(f.pose(P(lean=d['lean'], nk=d['nk'], **legs3(d['hip'], d['F'], d['yaw'])), (d['hip'].x, d['hip'].y), d['yaw'], rz=d['hip'].z, nh=tuple(d['nh']), fh=tuple(d['fh']))))
+    for i in range(-1, N + 3): r = rt(i / 30); d = hero(r); out.append((lambda J: [tuple(J[k]) for k in ('nh', 'fh', 'head', 'neck', 'hip', 'nk', 'fk', 'ns', 'fs')])(f.pose(P(lean=d['lean'], nk=d['nk'], **legs3(d['hip'], d['F'], d['yaw'], 1.0, d['T'])), (d['hip'].x, d['hip'].y), d['yaw'], rz=d['hip'].z, nh=tuple(d['nh']), fh=tuple(d['fh']))))
     return np.array(out)
 def bake(J, imp=(.35, -.2, 2.4), spin=(5., 1.5, 2.), sub=20, stiff=.08, start=None, last=N):
     u = np.linspace(-W / 2, W / 2, NX); v = np.linspace(-HH / 2, HH / 2, NY); U, V_ = np.meshgrid(u, v); P0 = np.stack([U, U * 0, V_], -1); dx, dz = u[1] - u[0], v[1] - v[0]; dt = 1 / 30 / sub

@@ -21,22 +21,23 @@ class Walk:
             s.P[k].append((r, p))
     def foot(s, k, r):
         L = s.P[k]; i = max([j for j, q in enumerate(L) if q[0] <= r] or [0]); a, p = L[i]
-        if i + 1 == len(L): return p.copy(), True
+        if i + 1 == len(L): return p.copy(), True, 0.
         b1, q = L[i + 1]; lift = max(a + s.st, b1 - .62)
-        if r <= lift: return p.copy(), True
-        w = (r - lift) / (b1 - lift); d = (q - p).length; e = w * w * (3 - 2 * w); o = p.lerp(q, e); o.z = min(.30, .05 + .20 * d) * s.kick * math.sin(math.pi * w ** .8); return o, False
-def legs3(hip, F, yaw, sc=1.0, roll=1.0):
-    """thigh and knee angles for the feet F = dict(n=, f=) in the world, whichever way he faces"""
+        if r <= lift: return p.copy(), True, 0.
+        w = (r - lift) / (b1 - lift); d = (q - p).length; e = w * w * (3 - 2 * w); o = p.lerp(q, e); o.z = min(.30, .05 + .20 * d) * s.kick * math.sin(math.pi * w ** .8); return o, False, (-34 * math.sin(2 * math.pi * w) if w < .5 else -14 * math.sin(2 * math.pi * w)) * min(1, d * 2)
+def legs3(hip, F, yaw, sc=1.0, T=None):
+    """thigh, knee and foot angles for the feet F = dict(n=, f=) in the world, whichever way he faces. T = foot pitch in degrees; a planted sole lies flat until the shin leans too far"""
     o = {}; f = front(yaw); A, B = .42 * sc, .39 * sc
     for k in 'nf':
-        d = V(F[k]) - V(hip); dx, dz0 = d.dot(f), d.z + .062 * sc; dz = dz0
-        for _ in range(2):
-            L = min(math.hypot(dx, dz), (A + B) * .998); ph = math.atan2(dx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; toe = math.sin((th - kn) * .55) * .13 * sc; dz = dz0 + max(0, -toe) * roll
-        o[k + 'th'], o[k + 'kn'] = th / D_, kn / D_
+        d = V(F[k]) - V(hip); dx, dz0 = d.dot(f), d.z + .062 * sc; pit = T[k] if T else 0.; heel = 0.
+        for _ in range(4):
+            pt = pit + heel; dz = dz0 + max(0, -math.sin(pt * D_)) * .13 * sc + max(0, math.sin(pt * D_)) * .03 * sc; fx = dx + (.13 * sc * (1 - math.cos(pt * D_)) if pt < 0 else 0)
+            L = min(math.hypot(fx, dz), (A + B) * .9985); ph = math.atan2(fx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; sh = (th - kn) / D_; heel = heel * .5 + .5 * min(0., (sh + 34) * 1.1)
+        o[k + 'th'], o[k + 'kn'], o[k + 'toe'] = th / D_, kn / D_, pt
     return o
 def reach(z, hip, feet, sc=1.0):
     """hip height that every foot on the floor can hold: soft minimum"""
-    for p, down in feet:
+    for p, down, _ in feet:
         if down: q = math.hypot(hip[0] - p.x, hip[1] - p.y); m = math.sqrt(max(.05, (.803 * sc) ** 2 - q * q)) + .062 * sc; z = z - .5 * ((z - m) + math.sqrt((z - m) ** 2 + .0004)) if z > m - .15 else z
     return z
 def jump(r, h=.2, pre=.2):
@@ -52,7 +53,7 @@ HW = Walk(hero_xy, hero_yaw, [(0, 'R'), (0, 'L'), (6.15, 'L'), (6.5, 'R'), (6.85
 def hero(r):
     """returns dict(hip xyz, lean, nk, yaw, feet n f, hands n f, handfree) in the hall. near = his right all the way, he never crosses the angle where the figure swaps sides"""
     x, y = hero_xy(r); yaw = hero_yaw(r); R, L = HW.foot('R', r), HW.foot('L', r); z = .845; air = 0.; kiss = K(r, (3.98, 0.), (4.5, 1.))
-    if r < 4: jz, fz, air = jump(r + 1 if r < 0 else r); z += jz + .022 * (r % 1 > .2); R, L = [(p + V((0, 0, fz)) - front(yaw) * .10 * air * (1, .7)[i], d and not air) for i, (p, d) in enumerate((R, L))]
+    if r < 4: jz, fz, air = jump(r + 1 if r < 0 else r); z += jz + .022 * (r % 1 > .2); R, L = [(p + V((0, 0, fz)) - front(yaw) * .10 * air * (1, .7)[i], d and not air, -26 * air) for i, (p, d, _) in enumerate((R, L))]
     else:
         z += -.07 * math.exp(-(r - 4) * 5) * math.sin(min(math.pi, (r - 4) * 6)) - .035 * K(r, (5.2, 0.), (5.95, 1.), (6.3, .3), (6.6, 0.)) - .05 * K(r, (9.98, 0.), (10.5, 1.), (11.4, 1.), (11.9, .2), (12.3, .4), (16.5, .4), (17.2, 0.)); run = K(r, (6., 0.), (6.4, 1.), (7.8, 1.), (8.1, 0.), (12, 0.), (12.6, 1.), (16.8, 1.), (17.3, 0.)); z += run * .025 * math.sin(2 * math.pi * r / .42)
         z = reach(z, (x, y), [R, L])
@@ -66,7 +67,7 @@ def hero(r):
     nh = Sp(r, (4.0, S0), (4.7, (.387, .03, .93)), (5.35, (.42, .02, .30)), (5.9, (.40, -.06, .12)), (6.5, (.40, -.20, .32)), (7.5, (.42, -.22, .38)), (7.95, (.36, .12, .46)), (8.15, (.38, .34, .78)), (8.6, (.24, .30, .42)), (9.1, (.20, .46, .66)), (9.9, (.18, .47, .68)), (10.2, (.19, .42, .55)), (10.8, (.17, .08, -.03)), (11.45, (.17, .05, -.03)), (11.9, (.40, .10, .42)), (12.4, (.44, .08, .52)), (13.4, (.38, -.02, .40)), (14.4, (.42, .04, .46)), (15.4, (.36, -.02, .40)), (16.6, (.38, .06, .44)), (17.2, (.34, .30, .42)), (17.7, (.22, .42, .38)), (END, (.18, .44, .36)))
     fh = Sp(r, (4.0, S1), (4.7, (-.225, -.24, .92)), (5.2, (-.28, .10, .40)), (5.9, (-.24, .06, .06)), (6.5, (-.30, .22, .34)), (7.5, (-.30, .30, .46)), (7.95, (-.28, .24, .40)), (8.15, (-.32, .36, .70)), (8.6, (-.24, .22, .30)), (9.9, (-.22, .20, .28)), (10.8, (-.17, .06, -.03)), (11.45, (-.17, .05, -.02)), (11.9, (-.42, .16, .44)), (12.4, (-.42, .06, .50)), (13.4, (-.40, .04, .44)), (15.4, (-.40, .0, .42)), (16.6, (-.36, .0, .42)), (17.4, (-.24, -.22, .34)), (END, (-.16, -.30, .30)))
     run = K(r, (6.0, 0.), (6.4, 1.), (7.7, 1.), (8.0, 0.), (12.2, 0.), (12.8, .8), (16.4, .8), (17.1, 0.)); nh, fh = V(arm(*nh)) + f * .10 * b_ * run + u * .05 * b_ * run, V(arm(*fh)) - f * .13 * b_ * run - u * .05 * b_ * run
-    sob = .006 * math.sin(r * 21) * K(r, (10.5, 0.), (10.9, 1.), (11.4, 1.), (11.6, 0.)); return dict(hip=h + V((0, 0, sob)), lean=lean, nk=nk, yaw=yaw, F=dict(n=R[0], f=L[0]), nh=h + nh, fh=h + fh, down=dict(n=R[1], f=L[1]))
+    sob = .006 * math.sin(r * 21) * K(r, (10.5, 0.), (10.9, 1.), (11.4, 1.), (11.6, 0.)); return dict(hip=h + V((0, 0, sob)), lean=lean, nk=nk, yaw=yaw, F=dict(n=R[0], f=L[0]), T=dict(n=R[2], f=L[2]), nh=h + nh, fh=h + fh, down=dict(n=R[1], f=L[1]))
 # ---------- the guard: on his left all the way, then behind him ----------
 def guard_xy(r): return Sp(r, (6.4, (-3.1, 4.0)), (6.9, (-2.75, 3.98)), (7.5, (-1.65, 3.88)), (7.95, (-.98, 3.82)), (8.1, (-.92, 3.80)), (8.5, (-.94, 3.82)), (11.2, (-.94, 3.82)), (11.6, (-.72, 3.96)), (12.0, (-.42, 4.06)), (12.6, (-.22, 3.42)), (13, (-.20, 2.62)), (14, (-.18, .48)), (15, (-.16, -1.74)), (16, (-.14, -3.95)), (16.6, (-.14, -5.24)), (17.1, (-.14, -6.28)), (17.5, (-.20, -7.18)), (17.8, (-.27, -7.86)), (END, (-.28, -8.1)), (19, (-.28, -8.12)))
 def guard_yaw(r): return Sp(r, (7.8, -4.), (8.4, -12.), (11.2, -12.), (11.8, -48.), (12.4, -80.), (16.9, -80.), (17.4, -52.), (17.8, -10.), (END, 0.), (19, 0.)) * D_
@@ -82,9 +83,9 @@ def guard(r, H=None):
         a = K(r, (7.4, 0.), (7.97, 1., 'i')); nh = nh.lerp(o(.12, .62, .42), a).lerp(chest, K(r, (7.8, 0.), (8.0, 1.))); fh = fh.lerp(o(-.3, .10, .1), a)
         pt = K(r, (8.5, 0.), (8.9, 1.), (9.6, 1.), (10.6, 0.)); fh = fh.lerp(h + V((.55, .46, .72)), pt)   # he points up at her: YOU KNOW HIM?
         g = K(r, (11.1, 0.), (11.45, 1.)); fh = fh.lerp(arm_, g); nh = nh.lerp(back_, K(r, (11.55, 0.), (12.0, 1.))); fh = fh.lerp(back_ - right(hero_yaw(r)) * .14 + V((0, 0, -.12)), K(r, (12.2, 0.), (12.8, 1.)))
-    return dict(hip=h, lean=lean, nk=nk, yaw=yaw, F=dict(n=R[0], f=L[0]), nh=nh, fh=fh, down=dict(n=R[1], f=L[1]))
+    return dict(hip=h, lean=lean, nk=nk, yaw=yaw, F=dict(n=R[0], f=L[0]), T=dict(n=R[2], f=L[2]), nh=nh, fh=fh, down=dict(n=R[1], f=L[1]))
 # ---------- on the stage (and therefore on the giant screen): places relative to the spot of the kiss ----------
-def star_x(r): return Sp(r, (1.2, 2.5), (2.2, 1.75), (3.2, .62), (3.75, .33), (4.0, .265), (7.6, .265), (8.6, .40), (11.5, .40), (12.3, .27), (20, .27))
+def star_x(r): return Sp(r, (1.2, 2.5), (2.2, 1.75), (3.2, .62), (3.75, .31), (4.0, .245), (7.6, .245), (8.6, .40), (11.5, .40), (12.3, .27), (20, .27))
 SW = Walk(lambda r: (star_x(r), 0), lambda r: math.pi, [(0, 'R'), (0, 'L')] + [(1.3 + .45 * i, 'RL'[i % 2]) for i in range(6)] + [(4.02, 'R'), (8.2, 'L'), (8.6, 'R'), (11.8, 'L'), (12.2, 'R')], sc=1.05, w=.07, fore=.05)
 def girl_yaw(r): return Sp(r, (2.3, -52.), (3.4, -4.), (3.9, 0.), (7.7, 0.), (8.7, -62.), (11.3, -62.), (12.2, 0.), (20, 0.)) * D_
 def girl_x(r): return Sp(r, (2.6, -.10), (3.6, -.19), (4.0, -.215), (7.7, -.215), (8.6, -.16), (11.4, -.16), (12.2, -.215), (20, -.215))
@@ -94,9 +95,9 @@ def stage_act(r):
     gz = .83 + .018 * sing * bo + .012 * k; h = V((gx, 0, gz)); hd = h + V((f.x * .02, 0, .66)); mic_ = h + f * .30 + q * .02 + V((0, 0, .57 + .01 * bo)); wave = h - q * (.42 + .06 * bo) + f * .12 + V((0, 0, .86 + .05 * math.cos(2 * math.pi * r)))
     kn, kf = h + V((.50, -.16, .54)), h + V((.51, .16, .62)); fl = K(r, (9.55, 0.), (9.9, .25), (10.04, 1.), (10.9, 1.), (11.4, 0.)); nn = h + f * (.26 + .06 * fl) + q * (.02 + .44 * fl) + V((0, 0, .46 + .02 * math.sin(r * 14) * fl)); nf = h - q * .20 + f * .10 + V((0, 0, .14)); nh = mix(mix(tuple(mic_), tuple(kn), k), tuple(nn), no); fh = mix(mix(tuple(wave), tuple(kf), k), tuple(nf), no)
     nh = mix(nh, tuple(h + f * .24 + q * .10 + V((0, 0, .20))), math.sin(math.pi * K(r, (2.5, 0.), (3.9, 1.))) * .6); shk = 26 * math.sin((r - 9.7) * 2 * math.pi * 1.25) * K(r, (9.6, 0.), (9.8, 1.), (10.6, 1.), (11.0, 0.))
-    g = dict(p=dict(lean=-5 * sing + 6 * k + sw * .4 + 2 * no, nk=-5 * sing - 14 * k + 12 * no, **legs3(h, dict(n=(gx + q.x * .06 + f.x * .05, q.y * .06 + f.y * .05, 0), f=(gx - q.x * .06 - f.x * .05, -q.y * .06 - f.y * .05, 0)), gy_, .97)), root=(gx, 0), yaw=gy_, rz=gz, nh=nh, fh=fh, look=gy_ + shk * D_, wind=.06 * bo * sing + .10 * abs(shk) / 26)
+    g = dict(p=dict(lean=-5 * sing + 6 * k + sw * .4 + 2 * no, nk=-5 * sing - 14 * k + 12 * no, **legs3(h, dict(n=(gx + q.x * .06 + f.x * .05, q.y * .06 + f.y * .05, 0), f=(gx - q.x * .06 - f.x * .05, -q.y * .06 - f.y * .05, 0)), gy_,   .97)), root=(gx, 0), yaw=gy_, rz=gz, nh=nh, fh=fh, look=gy_ + shk * D_, wind=.06 * bo * sing + .10 * abs(shk) / 26)
     sx = star_x(r); a, b_ = SW.foot('L', r), SW.foot('R', r); wk = K(r, (1.4, 1.), (3.2, 1.), (3.9, 0.)); z = reach(.90 + .01 * bo, (sx, 0), [a, b_], 1.05); hs = V((sx, 0, z)); s1 = math.sin(2 * math.pi * r / .9); op = wk; na, fa = V((-.10 + .16 * s1, -.2, .10)), V((-.10 - .16 * s1, .2, .10)); aw = K(r, (3.1, 0.), (3.9, 1.)); kn2, kf2 = V((-.465, -.17, .25)), V((-.385, .13, .75)); r2 = K(r, (7.7, 0.), (8.5, 1.), (11.6, 1.), (12.2, 0.)); kn2 = mix(tuple(kn2), (-.30, -.26, .16), r2); kf2 = mix(tuple(kf2), (-.50, .10, .46), r2)
-    s = dict(p=dict(lean=2 + 3 * wk + 6 * k + sw * .5, nk=-2 + 17 * k, **legs3(hs, dict(n=a[0], f=b_[0]), math.pi, 1.05)), root=(sx, 0), yaw=math.pi, rz=z, nh=mix(tuple(hs + na), tuple(hs + V(kn2)), aw), fh=mix(tuple(hs + fa), tuple(hs + V(kf2)), aw)); return g, s
+    s = dict(p=dict(lean=2 + 3 * wk + 6 * k + sw * .5, nk=-2 + 17 * k, **legs3(hs, dict(n=a[0], f=b_[0]), math.pi, 1.05, dict(n=a[2], f=b_[2]))), root=(sx, 0), yaw=math.pi, rz=z, nh=mix(tuple(hs + na), tuple(hs + V(kn2)), aw), fh=mix(tuple(hs + fa), tuple(hs + V(kf2)), aw)); return g, s
 # ---------- camera ----------
 def cam(r):
     """hall coordinates: place, target, lens. One path, it never stops and never jumps"""

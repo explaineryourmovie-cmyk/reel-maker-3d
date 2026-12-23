@@ -93,7 +93,7 @@ def hall(c, feed, mood):
     warm = mood == 'song'; blk = paint('hallw', (.030, .036, .062), (.05, .045, .06), age=.5); ir = metal('iron', (.07, .075, .09), .35, .1); fm, pm = feed_mat(feed, 1.35); sx, sy, sz, sw, sh = SCR; b = Batch(c, 20)
     b.box((0, 10.2, 5), (16, .3, 12), blk, r=.01); [b.box((s * 5.4, 5, 5), (.3, 14, 12), blk, r=.01) for s in (-1, 1)]; b.box((0, 4, 10.2), (16, 16, .2), blk)
     for i in range(-9, 10): b.box((i * .62, 10.0, 5), (.09, .12, 10), blk, r=.01)
-    b.done(); fl = gloss('clubfl', (.022, .024, .034), .28, bumps=.05); rbox((0, 0, -.05), (14, 22, .1), fl, c, idx=3, r=0)
+    b.done(); fl = gloss('clubfl', (.022, .024, .034), .28, bumps=.05); rbox((0, 2.93, -.05), (14, 16.14, .1), fl, c, idx=3, r=0)   # ends at the back door of the hall
     # stage
     b = Batch(c, 21); dk = wood('stagef', (.035, .032, .042), 0, True, .22, .7, .28); b.box((0, YS + 2.4, STAGE - .06), (10.6, 4.9, .12), dk, r=.01); ply = paint('stagep', (.03, .032, .05), (.06, .055, .07), age=.4); b.box((0, YS + 2.5, STAGE / 2 - .06), (10.4, 4.6, STAGE - .1), ply); [b.box((-5 + i * .9, YS + .17, STAGE / 2 - .06), (.03, .05, STAGE - .16), ir) for i in range(13)]; b.box((0, YS - .06, STAGE - .06), (10.6, .03, .13), ir); b.done()
     n = Batch(c, 999); n.box((0, YS - .09, STAGE - .015), (10.6, .02, .022), gloss('edge', (1, .62, .28) if warm else (.45, .66, 1), .3, 2.6)); n.done()

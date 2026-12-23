@@ -26,7 +26,7 @@ class Person:
         s.p = None
         if s.film: j = fid(); s.p = group(c, lambda: (setattr(rbox((0, 0, 0), (.092, .014, .185), gloss('phb', (.02, .02, .03), .2), c, r=.008), 'pass_index', j), card(c, (0, -.0085, 0), .082, .168, pm, idx=j)), (0, 0, 0))
     def pose(s, r):
-        sc, sd = s.sc, s.sd; u = s.x + .10; op = 6.15 + .42 * max(0, s.y) if s.y > .3 else 10.8 + s.late; shv = K(r, (op, 0.), (op + .45, 1., 'b')); L_ = .70 if s.y > .3 else .84; ux = sd * (L_ + abs(u) * max(0, 1 - L_ / 3.0)) if abs(u) < 3 else u; x = -.10 + mix(u, ux, shv); shove = K(r, (op, 0.), (op + .2, 1.), (op + .8, 0.)) * max(0, 1 - abs(u) / 1.2)
+        sc, sd = s.sc, s.sd; u = s.x + .10; op = 6.15 + .42 * max(0, s.y) if s.y > .3 else 10.8 + s.late; shv = K(r, (op, 0.), (op + .45, 1., 'b')); L_ = .80 if s.y > .3 else .84; ux = sd * (L_ + abs(u) * max(0, 1 - L_ / 3.0)) if abs(u) < 3 else u; x = -.10 + mix(u, ux, shv); shove = K(r, (op, 0.), (op + .2, 1.), (op + .8, 0.)) * max(0, 1 - abs(u) / 1.2)
         q = r + s.ph; h0 = .075 * s.a; h1 = .21 * s.a; h = K(r, (3.95, h0), (4.05, h1), (6.3, h1), (7.6 + s.late, .0)) * (1 - shove); h += K(r, (12.6, 0.), (14.5, .05)) * s.a; jz, fz, air_ = jump(q + 9, max(h, .001)) if h > .004 else (0., 0., 0.)
         look_ = K(r, (6.2 + s.late, 0.), (7.4 + s.late, .55), (11.2, .55), (12.2 + s.late, 1.)); yb = 90 - sd * (-8 - 8 * abs(s.w[0]) * 10); yw = (90 + sd * (9 + abs(s.w[0]) * 90 + 46 * look_)) * D_; f, rt_ = front(yw), right(yw); ns = 1 if math.cos(yw) >= 0 else -1
         z = .835 * sc + jz * 1.0 - .02 * abs(math.sin(math.pi * q)) * (h < .02); hip = V((x, s.y, z)); foot = lambda k: hip * 1 + rt_ * k * ns * .08 * sc + V((0, 0, fz - z)) - f * .08 * air_
@@ -62,10 +62,10 @@ class Sheet:
         x = max(0, min(N, (tr(r)) * 30)); i = min(int(x), N - 1); w = x - i; X = X_SIGN[i] * (1 - w) + X_SIGN[i + 1] * w; s.o.data.vertices.foreach_set('co', (X + np.array(O)).astype(np.float32).ravel()); m = 2 if r > STOMP else 0
         if m != s.was: s.o.data.polygons.foreach_set('material_index', [m] * s.n); s.was = m
         s.o.data.update()
-STOMP = 12.2
+STOMP = 12.45
 class Storm2(street.Storm):   # dad's rain, but it knows where he and the guard are now, and it stays outside
     now = {}
-    def paint(s, path, a, cam_, bodies=(), hang=0.0, shock=(), speed=1.0): return super().paint(path, a, Storm2.now['loc'], Storm2.now['bodies'], hang, (), speed) if Storm2.now['wet'] else None
+    def paint(s, path, a, cam_, bodies=(), hang=0.0, shock=(), speed=1.0): return super().paint(path, a, Storm2.now['loc'], Storm2.now['bodies'], hang, (), 1.0) if Storm2.now['wet'] else None
 def rear(c):
     """back wall of the hall with the door they throw him out of, and the crowd barrier"""
     blk = MATS['hallw']; ir = MATS['iron']; b = Batch(c, 29); y = -5.2 + .06; w = .49
@@ -92,7 +92,7 @@ def s_open(c, cam_):
     for q in BE + [B1, B2, FO]: q.p = q.p + O
     gate_ = gate; gate = lambda p, rot: gate_(V(p) + O, rot); leaf = hall_leaf(ch); act = pair(ch); dm = Fig('drm', ch, tee=(.05, .05, .07), shorts=(.03, .03, .04), body=(.5, .5, .55), far=(.3, .3, .35)); cf = Confetti(ch); sh = Sheet(ch)
     X = X0; keep = lambda x, y: not (abs(x - X) < .36 and y < 1.1); ps = [q for q in rows(r_, (.88, 1.38, 1.90, 2.38), .57) if keep(*q)] + [(s * (x + r_.uniform(-.08, .08)), y + r_.uniform(-.12, .12)) for y in (-.15, -.95, -1.75, -2.55, -3.35, -4.2) for s in (-1, 1) for x in (.98, 1.56)]
-    CR = [Person(ch, x, y, i, r_, pm) for i, (x, y) in enumerate(ps)]; HA = list(ch.objects); FD = [None]; IM = {}
+    ps = [] if os.environ.get('NOCROWD') else ps; CR = [Person(ch, x, y, i, r_, pm) for i, (x, y) in enumerate(ps)]; HA = list(ch.objects); FD = [None]; IM = {}
     far = {k: tuple(bsdf(k)['Base Color'].default_value) for k in list(MATS) if any(k == a + 'F' or (k[:-1] in [a + e for e in ('shoe', 'sole', 'slv', 'sh')] and k[-1] == 'f') for a in ('hero', 'boun'))}; near = {k: tuple(bsdf(k[:-1] + ('B' if k[-1] == 'F' else 'n'))['Base Color'].default_value) for k in far}
     def show(L, on, tag=[{}]):
         if tag[0].get(id(L)) != on: [setattr(o, 'hide_render', not on) for o in L]; tag[0][id(L)] = on
@@ -111,8 +111,8 @@ def s_open(c, cam_):
         # ---------- the hall is alive ----------
         kis = K(r, (3.96, 0.), (4.06, 1.), (12.6, 1.), (14.5, .45)); v = r - math.floor(r); beat = math.exp(-5 * v); blast = math.exp(-(r - 4) * 2.2) * (r >= 4)
         if inh:
-            put_act(r, *act, o=(GX + O.x, GY + O.y, STAGE + O.z)); [p.pose(r) for p in CR]; cf.put(r); sh.put(r); q = .10 * abs(math.sin(math.pi * r)); dr = V((-.75, YS + 3.25, STAGE)) + O; dm.pose(P(lean=6 + 3 * math.sin(2 * math.pi * r), nk=10 + 5 * math.sin(2 * math.pi * r), nth=70, nkn=70, fth=66, fkn=70), (dr.x, dr.y), -math.pi / 2 + .02, rz=dr.z + .85, nh=(dr.x - .30, dr.y - .3, dr.z + 1.22 + .38 * (1 - beat)), fh=(dr.x + .40, dr.y - .3, dr.z + 1.22 + .38 * abs(math.sin(math.pi * (r + .5)))))
-            ga = K(r, (7.40, 0.), (7.68, 1., 'o')) * 98 + 9 * math.exp(-(r - 7.68) * 3) * math.sin((r - 7.68) * 8) * (r > 7.68); gate((.60, 2.75, 0), (0, 0, -ga * D)); i = max(0, min(FN - 1, int(t * 15 + 1e-4)))
+            put_act(r, *act, o=(GX + O.x, GY + O.y, STAGE + O.z)); [p.pose(r) for p in CR]; cf.put(r); sh.put(r); q = .10 * abs(math.sin(math.pi * r)); dr = V((-.75, YS + 3.25, STAGE)) + O; dm.pose(P(lean=6 + 3 * math.sin(2 * math.pi * r), nk=10 + 5 * math.sin(2 * math.pi * r), nth=70, nkn=70, fth=66, fkn=70), (dr.x, dr.y), -math.pi / 2 + .02, rz=dr.z + .85, nh=(dr.x - .30, dr.y - .3, dr.z + 1.22 + .34 * abs(math.sin(math.pi * r))), fh=(dr.x + .40, dr.y - .3, dr.z + 1.22 + .38 * abs(math.sin(math.pi * (r + .5)))))
+            ga = K(r, (7.40, 0.), (7.9, 1., 'o')) * 152 + 7 * math.exp(-(r - 7.9) * 3) * math.sin((r - 7.9) * 8) * (r > 7.9); gate((.60, 2.75, 0), (0, 0, -ga * D)); i = max(0, min(FN - 1, int(t * 15 + 1e-4)))
             if FD[0] != i:
                 FD[0] = i
                 for n in ('f', 'p'):

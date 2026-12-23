@@ -13,7 +13,7 @@ def joints():
     c = bpy.data.collections.new('x'); f = Fig('hero', c, **HERO); out = []
     for i in range(-1, N + 3): r = rt(i / 30); d = hero(r); out.append((lambda J: [tuple(J[k]) for k in ('nh', 'fh', 'head', 'neck', 'hip', 'nk', 'fk', 'ns', 'fs')])(f.pose(P(lean=d['lean'], nk=d['nk'], **legs3(d['hip'], d['F'], d['yaw'], 1.0, d['T'])), (d['hip'].x, d['hip'].y), d['yaw'], rz=d['hip'].z, nh=tuple(d['nh']), fh=tuple(d['fh']))))
     return np.array(out)
-def bake(J, imp=(.35, -.2, 2.4), spin=(5., 1.5, 2.), sub=20, stiff=.08, start=None, last=N):
+def bake(J, imp=(.95, -1.85, 3.39), spin=(-3.73, .15, -4.97), sub=20, stiff=.08, start=None, last=N):
     u = np.linspace(-W / 2, W / 2, NX); v = np.linspace(-HH / 2, HH / 2, NY); U, V_ = np.meshgrid(u, v); P0 = np.stack([U, U * 0, V_], -1); dx, dz = u[1] - u[0], v[1] - v[0]; dt = 1 / 30 / sub
     ju = lambda t: (lambda x: (lambda i, w: J[i] * (1 - w) + J[i + 1] * w)(int(x), x - int(x)))(t * 30 + 1)
     j0 = ju(0); nh, fh = j0[0], j0[1]; X = P0 + (nh * .46 + fh * .54) - np.array([.03, .0, VB]) + np.array([0, -.03, 0]); Q = X.copy(); out = []; i0 = 0
@@ -37,7 +37,7 @@ def bake(J, imp=(.35, -.2, 2.4), spin=(5., 1.5, 2.), sub=20, stiff=.08, start=No
             vel = vel + acc * dt; Q = X; X = X + vel * dt
             pins = []
             if r < 8.0: pins.append((hR, j[0], UR))
-            if r < 4.9: pins.append((hL, j[1], UL))
+            if r < 4.65: pins.append((hL, j[1], UL))
             if len(pins) == 2: ex = j[0] - j[1]; ex /= np.linalg.norm(ex)
             for it in range(5):
                 for a, b, L in pairs: c = dist(X[a], X[b], L); X[a] += c; X[b] -= c

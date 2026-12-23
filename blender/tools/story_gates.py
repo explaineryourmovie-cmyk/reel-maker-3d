@@ -95,11 +95,11 @@ def check(D, Pn):
         if mv < .004 and (ch[i][0], ch[i][5:]) == (ch[k][0], ch[k][5:]): F.append('STATIC CHAT the chat at %.2f s just appears, slide it in and type it live' % a)
     fl = segs([(fr.get('flash') or 0) > .25 for fr in D], D, dt)
     if len(fl) > 1: F.append('FLASH COUNT the scene makes %d white flashes, max 1' % len(fl))
-    # props in a hand are really in that hand: fr['held'] = [[prop, figure, 'n' or 'f', [x,y,z]]]
+    # props in a hand are really in that hand (a phone sits inside the fist, propkit.grip): fr['held'] = [[prop, figure, 'n' or 'f', [x,y,z]]]
     bad = {}
     for fr in D:
         for pr, n, k, p in fr.get('held', []):
-            if n in fr['figs'] and math.dist(fr['figs'][n][k + 'h'], p) > .3: bad.setdefault((pr, n), []).append(fr['t'])
+            if n in fr['figs'] and math.dist(fr['figs'][n][k + 'h'], p) > (.13 if pr == 'phone' else .3): bad.setdefault((pr, n), []).append(fr['t'])
     for (pr, n), ts in bad.items(): F.append('NOT HELD %s floats away from the hand of %s on %d frames, first %.2f s' % (pr, n, len(ts), ts[0]))
     if not any(fr['caps'] for fr in D if fr['t'] > end - 2.5): F.append('NO ENDING LINE no words in the last 2.5 s: end on a question or a line people answer')
     return F, W

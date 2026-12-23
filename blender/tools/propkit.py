@@ -149,10 +149,16 @@ def front(c):
     light('AREA', (-3, -5, 4), (0, 0, 1), 95, (.5, .62, 1), 2, c)
 BC = [(.8, .07, .1), (.85, .35, .4)]
 LIVE = dict(wall=(.27, .25, .37), floor=(.2, .125, .1), trim=(.55, .52, .6)); NEW = dict(wall=(.5, .4, .34), floor=(.33, .17, .1), trim=(.85, .82, .76))   # evening flat, warm new home
-def phone(c, e=6):
-    """lit phone seen edge-on: put(pos, rot), glow strength socket, point light. Keep it behind the hand ball (+y)"""
-    m = mat('ph', (.6, .8, 1), e); g = group(c, lambda: box((0, 0, 0), (.042, .1, .19), m, c), (0, 0, 0)); return g, m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
-
+def phone(c, e=6, turn=42):
+    """a real phone: dark body, lit screen turned a little to the viewer so it never reads as a white stick. returns put(pos, rot), glow strength socket, point light.
+    Hold it with put(grip(hand, tilt), (0, tilt, 0)): tilt > 0 leans the top away from him, so the screen looks up at his face. 88 degrees = lying on the table, screen up"""
+    m, k = mat('ph', (.6, .8, 1), e), mat('phb', (.035, .04, .055), rough=.25)
+    def fn():
+        for o in (box((0, 0, 0), (.022, .122, .232), k, c), box((-.0115, 0, .002), (.004, .104, .208), m, c)): o.location = Matrix.Rotation(turn * D, 3, 'Z') @ o.location; o.rotation_euler[2] += turn * D
+    return group(c, fn, (0, 0, 0)), m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -5), None, 0, (.5, .72, 1), .05, c)
+def grip(hand, tilt=.42, up=.07):
+    """where a phone sits in the fist: its lower half is behind the hand ball, so it is held, not floating"""
+    return V(hand) + V((math.sin(tilt) * up + .012, .045, math.cos(tilt) * up))
 # ---------- food and work props (2026-12-22, DID YOU EAT?) ----------
 FOOD = dict(sat=1.1, val=1.0, pull=0)   # food is a story prop, so it keeps its full colour
 def curve(c, pts, r, m, idx=None):

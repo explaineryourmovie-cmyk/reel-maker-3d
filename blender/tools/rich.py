@@ -230,9 +230,9 @@ class Rain:
             if 0 <= t < 1.1:
                 for i in range(n):
                     an = rn.uniform(0, 6.283); vx = rn.uniform(.25, 1) * sp * v * .55; vz = rn.uniform(.45, 1.1) * v; q = p + V((math.cos(an) * vx * t, math.sin(an) * vx * t * .7, vz * t - 4.9 * t * t)); d = V((math.cos(an) * vx, math.sin(an) * vx * .7, vz - 9.8 * t)); rr = r * rn.uniform(.35, 1.1)
-                    if q.z > .003: s._tear(B, Bf, q, rr * .72, rr * 1.1 + min(.05, d.length * .012), d)
-                for q in (0, .1, .2): (t > q) and s._ring(B, Bf, V((p.x, p.y, .006)), (.05 + (t - q) * 1.1 * sp) * min(1, v / 2), .016 * min(1, v / 2) * max(0, 1 - (t - q) / 1.0), 44)
-                if t < .3: s._crown(B, Bf, V((p.x, p.y, .004)), t / .3, 3.4 * sp * v / 2.4, rn)
+                    if q.z > p.z + .003: s._tear(B, Bf, q, rr * .72, rr * 1.1 + min(.05, d.length * .012), d)
+                for q in (0, .1, .2): (t > q) and s._ring(B, Bf, V((p.x, p.y, p.z + .006)), (.05 + (t - q) * 1.1 * sp) * min(1, v / 2), .016 * min(1, v / 2) * max(0, 1 - (t - q) / 1.0), 44)
+                if t < .3: s._crown(B, Bf, V((p.x, p.y, p.z + .004)), t / .3, 3.4 * sp * v / 2.4, rn)
         for o, vs, fs in ((s.o[0], A, Af), (s.o[1], B, Bf)):
             m = o.data.materials[0]; old = o.data; me = bpy.data.meshes.new('rain'); me.from_pydata(vs, [], fs); me.materials.append(m); me.shade_smooth(); o.data = me; bpy.data.meshes.remove(old)
 # ---------- places ----------

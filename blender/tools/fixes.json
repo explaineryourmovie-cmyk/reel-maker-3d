@@ -838,6 +838,15 @@
    "codes": [
     "FX REASON"
    ]
+  },
+  {
+   "id": "phone-in-fist",
+   "fix": "A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand",
+   "src": "did-you-eat, 2026-12-23 02:31",
+   "kind": "gate",
+   "codes": [
+    "NOT HELD"
+   ]
   }
  ]
 }

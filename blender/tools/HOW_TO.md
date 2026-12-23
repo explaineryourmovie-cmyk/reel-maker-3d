@@ -121,6 +121,7 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Food must read at 330 px: fork lifting noodles, pack with the name on it, rim pattern on the plate. An empty plate needs its own close-up from above, nothing near it.
 - Rain(c, n) falls, crowns and rings by itself; burst() for a foot or a fall. Pass acting time so slow-mo hangs the drops. Water you see big must be round (_tear, icosphere), low-poly balls look like broken glass.
 - Side view hides flat things (tie, paper, phone): turn them toward the camera (Tie.face).
+- Phone in a hand (2026-12-23, person: "phone holding glitch"): `q = grip(h.J['nh']); ph(q, (0, 24 * D, 0))` and always `held=[('phone', 'hero', 'n', q)]`. Tilt is positive (top leans away from the face), 88 degrees lies on a table. The gate NOT HELD allows .13 for a phone. Thin metal (fork) is drawn without an ink line, a thin line breaks into dots.
 - Props that change hands: check the arm can reach (about .55 m from the shoulder), else the paper floats. Put the bin or desk where the hand really is.
 - Song words for free: put the path in tools/post/song_words_request.txt and push, answer = *.words.txt. Slowed vocals transcribe badly, trust lines that repeat at two speeds.
 

@@ -40,7 +40,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A light panel never shows up as a white square in the picture _(did-you-eat stills v2)_
 - The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back _(marry-me v4, 2026-12-22 21:25)_
 
-## Checked before every render (39)
+## Checked before every render (40)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -81,6 +81,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A comment can never swallow a line of the scene _(dad-shoes)_
 - A reel without its plan cannot be rendered _(marry-me)_
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
+- A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
 
 ## Checked on the picture and the finished video (10)
 

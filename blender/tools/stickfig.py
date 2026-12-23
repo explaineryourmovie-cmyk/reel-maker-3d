@@ -38,11 +38,30 @@ def along(o, a, b, r, r2=None):
     o.matrix_world = Matrix.Translation(a) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((r, r2 or r, L, 1))
 def at(o, c, r): o.matrix_world = Matrix.Translation(Vector(c)) @ Matrix.Diagonal((r, r, r, 1))
 class Limb:
-    """capsule chain: straight tubes + round joints, all one ink id (no line at the elbow)"""
-    def __init__(s, n, m, col, idx): s.t = [new(tube(), m, col, idx) for _ in range(n - 1)]; s.b = [new(ball(), m, col, idx) for _ in range(n)]
+    """arm, leg, finger: ONE smooth skin with rounded bends (2026-12-23). Before, loose tubes and balls lay in the same place at every joint: a zigzag seam at knees and elbows, "his legs are glitched".
+    tape = (material, joints): the skin up to that joint is wrapped, a little thicker, with a clean edge"""
+    SEG, CAP, BEND = 24, 6, 7
+    def __init__(s, n, m, col, idx, tape=None):
+        s.n, s.tape = n, tape; rings = 2 * s.CAP + 2 + s.BEND * (n - 2) + (2 if tape else 0); S = s.SEG; F = [(j * S + i, j * S + (i + 1) % S, (j + 1) * S + (i + 1) % S, (j + 1) * S + i) for j in range(rings - 1) for i in range(S)] + [tuple(range(S))[::-1], tuple(range((rings - 1) * S, rings * S))]
+        me = bpy.data.meshes.new('limb'); me.from_pydata([(0, 0, 0)] * (rings * S), [], F); me.materials.append(m); me.shade_smooth(); o = bpy.data.objects.new('limb', me); col.objects.link(o); o.pass_index = idx; s.o = o; s.t, s.b = [o], []
+        if tape: me.materials.append(tape[0]); cut = s.CAP + 1 + s.BEND * (tape[1] - 1) + s.BEND // 2 + 1; s.cut = cut; [setattr(q, 'material_index', 1) for q in me.polygons if q.index < cut * S]
     def put(s, pts, r):
-        for o, a, b in zip(s.t, pts, pts[1:]): along(o, a, b, r)
-        for i, (o, p) in enumerate(zip(s.b, pts)): at(o, p, r)
+        P = [Vector(p) for p in pts]; D_ = []
+        for a, b in zip(P, P[1:]): d = b - a; D_.append(d.normalized() if d.length > 1e-6 else (D_[-1] if D_ else Vector((0, 0, 1))))
+        R = []; q = math.pi / 2; n = s.CAP
+        for i in range(n): a = q * (1 - i / n); R.append((P[0] - D_[0] * r * math.sin(a), D_[0], max(r * math.cos(a), r * 1e-3)))
+        R.append((P[0], D_[0], r))
+        for k in range(1, s.n - 1):
+            d0, d1 = D_[k - 1], D_[k]; ang = math.acos(max(-1, min(1, d0.dot(d1)))); c = min(r * (.35 + 1.0 * ang), (P[k] - P[k - 1]).length * .46, (P[k + 1] - P[k]).length * .46); A, B = P[k] - d0 * c, P[k] + d1 * c
+            for j in range(s.BEND): u = j / (s.BEND - 1); t = (d0 * (1 - u) + d1 * u); R.append((A * (1 - u) ** 2 + P[k] * 2 * u * (1 - u) + B * u * u, t.normalized() if t.length > 1e-5 else d1, r))
+        R.append((P[-1], D_[-1], r))
+        for i in range(1, n + 1): a = q * i / n; R.append((P[-1] + D_[-1] * r * math.sin(a), D_[-1], max(r * math.cos(a), r * 1e-3)))
+        if s.tape: k = s.cut; c, t, w = R[k - 1]; R = [(c_, t_, w_ * 1.09) for c_, t_, w_ in R[:k]] + [(c + t * r * .02, t, r * 1.09), (c + t * r * .04, t, r)] + R[k:]
+        S = s.SEG; t0 = R[0][1]; x = t0.orthogonal().normalized(); co = []
+        for c, t, w in R:   # carry the same side round every bend, so the skin never twists
+            x = (x - t * x.dot(t)).normalized(); y = t.cross(x)
+            for i in range(S): a = 2 * math.pi * i / S; v = c + (x * math.cos(a) + y * math.sin(a)) * w; co += v[:]
+        s.o.data.vertices.foreach_set('co', co); s.o.data.update()
 def ik(a, tgt, l1, l2, f, sd, bend, out=None):
     """elbow hangs below / behind the shoulder-hand line in side view whichever way the figure faces; in front or back view it points down and outward"""
     d = Vector(tgt) - a; L = min(d.length, (l1 + l2) * 0.999); u = d.normalized(); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = math.sqrt(max(0, l1 * l1 - x * x))

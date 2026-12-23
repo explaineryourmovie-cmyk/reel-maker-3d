@@ -31,11 +31,14 @@ class Storm:
         c = V(s.amb) * .16
         for q, col, e in s.L: d = (V(q) - p).length_squared; c += V(col) * (e / (.35 + d))
         return c
-    def paint(s, path, a, cam, bodies=(), hang=0.0, shock=()):
-        """a = acting time. bodies = [(centre, radius)] where drops burst. shock = [(origin, age seconds, strength)] a ring of water knocked off by a hit"""
+    def depth(s, path):
+        """in `pre`: remember the depth picture, so paint() can run in `post`, after the camera blur (blurring thin streaks sideways turned them into little boxes)"""
+        import numpy as np; s.z = np.load(path + '.z.npy')
+    def paint(s, path, a, cam, bodies=(), hang=0.0, shock=(), speed=1.0):
+        """a = acting time, speed = how fast it runs (slow motion: streaks shrink to hanging beads). bodies = [(centre, radius)] where drops burst. shock = [(origin, age seconds, strength)] a ring of water knocked off by a hit"""
         import numpy as np
         from PIL import Image, ImageDraw, ImageFilter
-        im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.z.npy'); zh, zw = z.shape[:2]; u = W / 1080; lay = [Image.new('RGB', (W, H)) for _ in range(3)]; dr = [ImageDraw.Draw(q) for q in lay]; cl = V(cam); x0, x1, y0, y1 = s.bx; vel = 8.2; fd = V((-s.sl, 0, -1)).normalized()
+        im = Image.open(path).convert('RGB'); W, H = im.size; z = s.z if getattr(s, 'z', None) is not None else np.load(path + '.z.npy'); zh, zw = z.shape[:2]; u = W / 1080; lay = [Image.new('RGB', (W, H)) for _ in range(3)]; dr = [ImageDraw.Draw(q) for q in lay]; cl = V(cam); x0, x1, y0, y1 = s.bx; vel = 8.2; fd = V((-s.sl, 0, -1)).normalized()
         def vis(p, px, py):
             i, j = int(py * zh), int(px * zw)
             return 0 <= i < zh and 0 <= j < zw and float(z[i, j]) > (p - cl).length * .97
@@ -50,10 +53,11 @@ class Storm:
                 if not back:
                     h = s.top * (1 - f)
                     if h < g: continue
-                    p = V((x + s.sl * (h - g), y, h)); ln = rn.uniform(.22, .46); q = p - fd * ln; A, B = proj(p), proj(q); d = (p - cl).length
+                    p = V((x + s.sl * (h - g), y, h)); ln = rn.uniform(.22, .46) * max(.09, min(1, speed)); q = p - fd * ln; A, B = proj(p), proj(q); d = (p - cl).length
                     if d < .7 or not vis(p, *A): continue
                     c = s.lit(p); near = d < 2.6; k = (.6 if near else 1.7) * rn.uniform(.45, 1.0) * min(1, 6.5 / d); w = max(1, int(round(W * .0042 / d * 1.6 * (2.2 if near else 1)))); col = tuple(int(min(210, 255 * v * k)) for v in c); m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); L = dr[2 if near else 0]
                     L.line((A[0] * W, A[1] * H, m[0] * W, m[1] * H), fill=col, width=w); L.line((m[0] * W, m[1] * H, B[0] * W, B[1] * H), fill=tuple(v // 2 for v in col), width=w)
+                    if speed < .5: m_ = w * .62; L.ellipse((A[0] * W - m_, A[1] * H - m_, A[0] * W + m_, A[1] * H + m_), fill=col)
                 else:
                     age = f * T
                     if age > .55: continue
@@ -70,8 +74,8 @@ class Storm:
         for o, age, k in shock:   # water flung off when something stops dead: thin streaks that fly outwards and fall
             rn = random.Random(5)
             for m in range(int(150 * k)):
-                d = V((rn.gauss(0, 1), rn.gauss(0, .7), rn.gauss(.25, 1))).normalized(); v = rn.uniform(.8, 4.6); e = (1 - math.exp(-5 * age)) / 5; q = lambda t: V(o) + d * (.13 + v * (1 - math.exp(-5 * t)) / 5) - V((0, 0, 4.9 * t * t)); p, p2 = q(age), q(max(0, age - .012 * (1 + (m % 3)))); A, B = proj(p), proj(p2)
-                if vis(p, *A): c = s.lit(p); dd = (p - cl).length; w = max(1, int(round(W * rn.uniform(.002, .009) / dd * 1.7))); dr[1].line((A[0] * W, A[1] * H, B[0] * W, B[1] * H), fill=tuple(int(min(235, 255 * v_ * 1.5 + 14)) for v_ in c), width=w)
+                d = V((rn.gauss(0, 1), rn.gauss(0, .7), rn.gauss(.25, 1))).normalized(); v = rn.uniform(.8, 4.6); e = (1 - math.exp(-5 * age)) / 5; q = lambda t: V(o) + d * (.13 + v * (1 - math.exp(-5 * t)) / 5) - V((0, 0, 4.9 * t * t)); p, p2 = q(age), q(max(0, age - (.012 + .016 * (m % 3)) * max(.15, min(1, speed)))); A, B = proj(p), proj(p2)
+                if vis(p, *A): c = s.lit(p); dd = (p - cl).length; w = max(1, int(round(W * min(.0042, rn.uniform(.002, .009) / dd * 1.1)))); dr[1].line((A[0] * W, A[1] * H, B[0] * W, B[1] * H), fill=tuple(int(min(235, 255 * v_ * 1.5 + 14)) for v_ in c), width=w)
         lay[0] = lay[0].filter(ImageFilter.GaussianBlur(.75 * u)); lay[1] = lay[1].filter(ImageFilter.GaussianBlur(.45 * u)); lay[2] = lay[2].filter(ImageFilter.GaussianBlur(3.2 * u)); A_ = np.asarray(im, np.float32)
         for q in lay: B_ = np.asarray(q, np.float32); A_ = 255 - (255 - A_) * (255 - B_) / 255
         Image.fromarray(np.clip(A_, 0, 255).astype(np.uint8)).save(path)

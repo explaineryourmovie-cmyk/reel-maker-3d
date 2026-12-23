@@ -936,6 +936,37 @@
    "src": "dad-calling round 1 rejected, 2026-12-23 19:24",
    "kind": "human",
    "ask": "In every pull or push: do both bodies show the weight, leaning against each other?"
+  },
+  {
+   "id": "smooth-limbs",
+   "fix": "Arms, legs and fingers are one skin with rounded bends: no seam at knees and elbows",
+   "src": "dad-calling, 2026-12-23 20:05 (\"his legs are glitched\")",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "class Limb:"
+  },
+  {
+   "id": "rain-after-blur",
+   "fix": "Rain is painted after the camera blur; blurred sideways the streaks become little boxes",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "def depth("
+  },
+  {
+   "id": "flat-soles",
+   "fix": "A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts",
+   "src": "dad-calling, 2026-12-23 20:05 (\"his legs are glitched\")",
+   "kind": "auto",
+   "file": "stickfig.py",
+   "proof": "p.get(k + 'toe'"
+  },
+  {
+   "id": "phone-with-fingers",
+   "fix": "A phone held to the lens has a thumb in front and fingers round its edge, and turns with the forearm",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "human",
+   "ask": "Every phone in a close-up: are thumb and fingers round it, and does it move with the forearm?"
   }
  ]
 }

@@ -1,36 +1,36 @@
 {
- "frames": 8,
- "mean": 0.925,
+ "frames": 241,
+ "mean": 1.159,
  "worst": [
   {
-   "frame": 1306,
-   "mean": 0.933,
-   "over16": 1.199,
-   "bright": 0.133
+   "frame": 1346,
+   "mean": 4.874,
+   "over16": 5.878,
+   "bright": 0.122
   },
   {
-   "frame": 1305,
-   "mean": 0.932,
-   "over16": 1.191,
-   "bright": 0.124
+   "frame": 1347,
+   "mean": 4.864,
+   "over16": 5.801,
+   "bright": 0.111
   },
   {
-   "frame": 1303,
-   "mean": 0.93,
-   "over16": 1.189,
-   "bright": 0.124
+   "frame": 1360,
+   "mean": 4.673,
+   "over16": 5.851,
+   "bright": 0.118
   },
   {
-   "frame": 1302,
-   "mean": 0.926,
-   "over16": 1.166,
-   "bright": 0.129
+   "frame": 1348,
+   "mean": 4.535,
+   "over16": 5.323,
+   "bright": 0.094
   },
   {
-   "frame": 1307,
-   "mean": 0.925,
-   "over16": 1.184,
-   "bright": 0.13
+   "frame": 1345,
+   "mean": 4.527,
+   "over16": 5.319,
+   "bright": 0.098
   }
  ]
 }

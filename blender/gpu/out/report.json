@@ -1,1 +1,1 @@
-{"cards": 2, "device": ["OPTIX Tesla T4", "OPTIX Tesla T4"], "frames": 8, "wanted": 8, "install_sec": 97, "total_sec": 150, "sec_per_frame_per_card": 11.17}
+{"cards": 2, "device": ["OPTIX Tesla T4", "OPTIX Tesla T4"], "frames": 241, "wanted": 241, "install_sec": 85, "total_sec": 1380, "sec_per_frame_per_card": 10.63}

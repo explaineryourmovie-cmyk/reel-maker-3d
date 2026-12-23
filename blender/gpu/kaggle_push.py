@@ -14,7 +14,6 @@ A.add_argument('--per_card', type=int, default=2)
 A.add_argument('--piece', type=int, default=60)
 A.add_argument('--name', default='reel gpu render')  # another name = its own machine next to a running render
 A.add_argument('--hours', type=float, default=4.5)
-A.add_argument('--card', default='NvidiaTeslaT4')
 A.add_argument('--queue', type=float, default=15)  # minutes to wait for a free card before GitHub renders instead
 A.add_argument('--whole', action='store_true')  # the whole video, not a few frames for a video that exists
 a = A.parse_args()
@@ -39,7 +38,7 @@ code = (here / 'kaggle_render.py').read_text()
 assert code.count('JOB = {}') == 1
 (d / 'run.py').write_text(code.replace('JOB = {}', 'JOB = ' + repr(job)))
 (d / 'kernel-metadata.json').write_text(json.dumps(dict(id=slug, title=a.name, code_file='run.py', language='python', kernel_type='script', is_private=True,
-                                                        enable_gpu=True, enable_internet=True, machine_shape=a.card)))
+                                                        enable_gpu=True, enable_internet=True, machine_shape='NvidiaTeslaT4')))
 
 
 def k(*c):

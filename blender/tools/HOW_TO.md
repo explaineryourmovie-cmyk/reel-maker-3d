@@ -188,3 +188,16 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Two people hugging: the arm in front belongs to the one nearer the lens, move the bodies .05 to .1 m apart in depth, else the arms cut through each other.
 - Lamps with a point-sized light throw shadows that look like black holes at a step edge: `shadow_soft_size` .3 or more.
 - Black-and-white impact frames: impact.py (2 frames, then speed lines that die in 6).
+
+## A crowd scene in motion without a cut (2026-12-23, reels/dad-calling-opening)
+- `moves.py` holds only movement (who is where on which beat). Scene, sign bake, screen feed and checks all read it, so the picture on the giant screen can never disagree with the stage.
+- `Walk(path, yaw, strikes)` = feet nailed to the floor in any direction, also while the body turns (the leg leans from the hip, `nroll` / `froll` in stickfig). Give the strikes in beats: every step lands on the music. `reach()` lowers the hips softly when a stride is long.
+- Keep a figure's yaw between -89 and 89 degrees for the whole shot: at 90 its near and far side swap in one frame. Blend the grey far side to the body colour when he shows his front or back.
+- `check_motion.py`: every joint of every frame without rendering (1 minute). It finds sliding feet, elbows that flip, hips that drop. Elbow flip = the hand passes the line "down and out" under its shoulder: keep the hand in front.
+- Flexible sign: `bake_sign.py`, a sheet held only where the hands are. Air under a tilted card makes the flutter. Where it lands is searched with many throws, not placed by hand.
+- Fast exit of a crowd: people have an own side and are moved away from the lane, so nobody stands in the lens and the camera can back out through them.
+- Joining another thread's scene: call its own set function at its first frame and overwrite only the bodies. Then light, rain and doors match exactly. Look at both frames side by side.
+- A hall behind a street wall: end its floor at its own door, else two floors lie in one place.
+- Merging a branch that changed github_frames.txt starts a second full render on your branch. Look at the run list after every push and cancel it.
+- A thrown prop (sign, bottle): never tune the throw by hand. Search impulse + spin with a score (crosses no railing, no body, lands face up in the free lane, readable angle); 90 s on 4 cores found one where hand tuning kept cutting through the gate.
+- Two skins in one place (brick on wall panel) give black dots on GitHub. Lay one clean skin 2 mm in front, and hide a borrowed door leaf only when the camera can't see it.

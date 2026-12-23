@@ -26,7 +26,7 @@ class Person:
         s.p = None
         if s.film: j = fid(); s.p = group(c, lambda: (setattr(rbox((0, 0, 0), (.092, .014, .185), gloss('phb', (.02, .02, .03), .2), c, r=.008), 'pass_index', j), card(c, (0, -.0085, 0), .082, .168, pm, idx=j)), (0, 0, 0))
     def pose(s, r):
-        sc, sd = s.sc, s.sd; u = s.x + .10; op = 6.15 + .42 * max(0, s.y) if s.y > .3 else 10.8 + s.late; shv = K(r, (op, 0.), (op + .45, 1., 'b')); L_ = .80 if s.y > .3 else .84; ux = sd * (L_ + abs(u) * max(0, 1 - L_ / 3.0)) if abs(u) < 3 else u; x = -.10 + mix(u, ux, shv); shove = K(r, (op, 0.), (op + .2, 1.), (op + .8, 0.)) * max(0, 1 - abs(u) / 1.2)
+        sc, sd = s.sc, s.sd; u = s.x + .10; op = 6.15 + .42 * max(0, s.y) if s.y > .3 else 10.8 + s.late; shv = K(r, (op, 0.), (op + .45, 1., 'b')); L_ = .87 if s.y > .3 else .84; ux = sd * (L_ + abs(u) * max(0, 1 - L_ / 3.0)) if abs(u) < 3 else u; x = -.10 + mix(u, ux, shv); shove = K(r, (op, 0.), (op + .2, 1.), (op + .8, 0.)) * max(0, 1 - abs(u) / 1.2)
         q = r + s.ph; h0 = .075 * s.a; h1 = .21 * s.a; h = K(r, (3.95, h0), (4.05, h1), (6.3, h1), (7.6 + s.late, .0)) * (1 - shove); h += K(r, (12.6, 0.), (14.5, .05)) * s.a; jz, fz, air_ = jump(q + 9, max(h, .001)) if h > .004 else (0., 0., 0.)
         look_ = K(r, (6.2 + s.late, 0.), (7.4 + s.late, .55), (11.2, .55), (12.2 + s.late, 1.)); yb = 90 - sd * (-8 - 8 * abs(s.w[0]) * 10); yw = (90 + sd * (9 + abs(s.w[0]) * 90 + 46 * look_)) * D_; f, rt_ = front(yw), right(yw); ns = 1 if math.cos(yw) >= 0 else -1
         z = .835 * sc + jz * 1.0 - .02 * abs(math.sin(math.pi * q)) * (h < .02); hip = V((x, s.y, z)); foot = lambda k: hip * 1 + rt_ * k * ns * .08 * sc + V((0, 0, fz - z)) - f * .08 * air_
@@ -62,7 +62,7 @@ class Sheet:
         x = max(0, min(N, (tr(r)) * 30)); i = min(int(x), N - 1); w = x - i; X = X_SIGN[i] * (1 - w) + X_SIGN[i + 1] * w; s.o.data.vertices.foreach_set('co', (X + np.array(O)).astype(np.float32).ravel()); m = 2 if r > STOMP else 0
         if m != s.was: s.o.data.polygons.foreach_set('material_index', [m] * s.n); s.was = m
         s.o.data.update()
-STOMP = 12.5
+STOMP = 12.5; OYC = 2.2 - OY
 class Storm2(street.Storm):   # dad's rain, but it knows where he and the guard are now, and it stays outside
     now = {}
     def paint(s, path, a, cam_, bodies=(), hang=0.0, shock=(), speed=1.0): return super().paint(path, a, Storm2.now['loc'], Storm2.now['bodies'], hang, (), 1.0) if Storm2.now['wet'] else None
@@ -82,24 +82,26 @@ def s_open(c, cam_):
     S.cycles.transparent_max_bounces = 24; r_ = random.Random(12)
     # the street and its light are dad's scene itself, run at its first frame, so the join is exact
     orig, fl0 = street.stage, street.floor; street.stage = lambda q: orig(q, back=False); street.Storm = Storm2; street.floor = lambda x, y: None if y > street.Y1 - .12 else fl0(x, y); cs = coll('street'); su = street.s_steps(cs, cam_); street.stage = orig; CL = dict(zip(su.__code__.co_freevars, [q.cell_contents for q in su.__closure__])); h, bo, secu = CL['h'], CL['bo'], CL['secu']
+    li = Batch(cs, 21); co_ = MATS['corr']; y_ = street.Y1 + 1.0; h_ = street.H; [li.box((-1.5 + q * .484, y_, h_ + 1.03), (.02, 1.97, 1.84), co_, r=.002) for q in (-1, 1)]; li.box((-1.5, y_, h_ + 1.952), (.95, 1.97, .014), co_, r=.002); li.done()   # one clean skin over wall and brick, which lie in one place there (black dots)
     own = set(); walk = lambda q: [own.add(q)] if isinstance(q, bpy.types.Object) else [walk(v) for v in (q.values() if isinstance(q, dict) else q if isinstance(q, (list, tuple)) else vars(q).values() if isinstance(q, Limb) else ())]; [walk(v) for f in (h, bo) for v in vars(f).values()]; own.add(secu); ST = [o for o in cs.objects if o not in own]
     # the hall
     ch = coll('hall'); b, pm, sl = hall(ch, 's1.jpg', 'song'); LS = [o for o in ch.objects if o.type == 'LIGHT']; AM, BL, WH = (1, .72, .42), (.32, .48, 1), (.86, .92, 1); GX, GY = .78, YS + .85
     BE = [Beam(ch, b, (x, YS + .2, 8.1), BL, 22, 'b%d' % i, .2) for i, x in enumerate((-4.0, -2.9, 3.1, 4.1))]; B1 = Beam(ch, b, (1.9, YS + .2, 8.1), AM, 14, 'star', .5); B2 = Beam(ch, b, (-1.4, YS + .2, 8.1), BL, 22, 'back', .16); FO = Beam(ch, b, (-.35, 2.0, 6.95), WH, 16, 'follow', .16)
     b.done(); gate = rear(ch); K1 = light('SPOT', (2.3, 1.9, 5.2), (0, 0, 1.6), 0, (1, .74, .46), .10, ch, 34, .7); K2 = light('SPOT', (-1.9, -3.2, 4.4), (0, 0, 1.9), 0, (1, .84, .66), .1, ch, 26, .6); HL = [light('SPOT', (q, -1.6, 7.0), (q * .45, 1.7, 1.2), 0, (1, .62, .34), .1, ch, 58, .8) for q in (-2.4, 2.6)]; GL = light('SPOT', (2.2, 2.2, 7.0), (GX, GY, STAGE + 1), 0, (1, .78, .58), .06, ch, 19, .4); FI = light('AREA', (-1.2, -4.6, 3.3), (0, 0, 1.3), 0, (.56, .64, 1), 2.1, ch); FI.visible_glossy = False; AI = [light('AREA', (0, y, 6.4), (0, y, 0), 0, (1, .70, .46), 1.6, ch) for y in (-3.6, -.6)]
-    leaf = None; bpy.context.view_layer.update()
+    CE = light('AREA', (0, OYC, .25), (0, OYC, 2), 0, (1, .2, .16), .8, ch); CE.visible_glossy = False   # what the red floor throws back at the corridor ceiling
+    bpy.context.view_layer.update()
     for o in ch.objects: o.matrix_world = Matrix.Translation(O) @ o.matrix_world
     for q in BE + [B1, B2, FO]: q.p = q.p + O
     gate_ = gate; gate = lambda p, rot: gate_(V(p) + O, rot); leaf = hall_leaf(ch); act = pair(ch); dm = Fig('drm', ch, tee=(.05, .05, .07), shorts=(.03, .03, .04), body=(.5, .5, .55), far=(.3, .3, .35)); cf = Confetti(ch); sh = Sheet(ch)
     X = X0; keep = lambda x, y: not (abs(x - X) < .36 and y < 1.1); ps = [q for q in rows(r_, (.88, 1.38, 1.90, 2.38), .57) if keep(*q)] + [(s * (x + r_.uniform(-.08, .08)), y + r_.uniform(-.12, .12)) for y in (-.15, -.95, -1.75, -2.55, -3.35, -4.2) for s in (-1, 1) for x in (.98, 1.56)]
-    ps = [] if os.environ.get('NOCROWD') else ps; CR = [Person(ch, x, y, i, r_, pm) for i, (x, y) in enumerate(ps)]; HA = list(ch.objects); FD = [None]; IM = {}
+    ps = [] if os.environ.get('NOCROWD') else ps; CR = [Person(ch, x, y, i, r_, pm) for i, (x, y) in enumerate(ps)]; HA = [o for o in ch.objects if o not in leaf.objs]; FD = [None]; IM = {}
     far = {k: tuple(bsdf(k)['Base Color'].default_value) for k in list(MATS) if any(k == a + 'F' or (k[:-1] in [a + e for e in ('shoe', 'sole', 'slv', 'sh')] and k[-1] == 'f') for a in ('hero', 'boun'))}; near = {k: tuple(bsdf(k[:-1] + ('B' if k[-1] == 'F' else 'n'))['Base Color'].default_value) for k in far}
     def show(L, on, tag=[{}]):
         if tag[0].get(id(L)) != on: [setattr(o, 'hide_render', not on) for o in L]; tag[0][id(L)] = on
     for q in act[3].g: HA.remove(q)
     def upd(t, a):
         r = rt(t); P_ = lambda p: V(p) + O; loc, tg, fv = cam(r); loc, tg = P_(loc), P_(tg); out_ = loc.y < street.Y1 + .02; stc = loc.y < 3.3; inh = r < 17.2; Hr = hero(r); hp = Hr['hip']
-        sr = su(t - N / 30, t - N / 30) if stc or r < .05 else None; show(ST, stc); show(HA, inh)
+        sr = su(t - N / 30, t - N / 30) if stc or r < .05 else None; show(ST, stc); show(HA, inh); show(leaf.objs, r > 15.5)
         # ---------- him and the guard ----------
         br = .5 * math.sin(2 * math.pi * .37 * t); J = Fig.pose(h, P(lean=Hr['lean'] + br * (r < 15), nk=Hr['nk'], **legs3(hp, Hr['F'], Hr['yaw'], 1.0, Hr['T'])), (hp.x + O.x, hp.y + O.y), Hr['yaw'], rz=hp.z + O.z, nh=tuple(P_(Hr['nh'])), fh=tuple(P_(Hr['fh'])))
         JH = {k: V(v) - O for k, v in J.items()}; G = guard(r, JH); gp = G['hip']; GJ = Fig.pose(bo, P(lean=G['lean'], nk=G['nk'], **legs3(gp, G['F'], G['yaw'], 1.3, G['T'])), (gp.x + O.x, gp.y + O.y), G['yaw'], rz=gp.z + O.z, nh=tuple(P_(G['nh'])), fh=tuple(P_(G['fh'])))
@@ -127,9 +129,10 @@ def s_open(c, cam_):
             hs = K(r, (3.95, 1.), (4.1, .16), (7, .26), (12, .3), (14, .5)); K1.data.energy = 420 * mix(1, .5, kis); turn(K1, hr + V((0, 0, .35))); K2.data.energy = 170 * K(r, (3.9, 1.), (5, .25), (12, .25)); turn(K2, hr + V((0, 0, .5)))
             for L in HL: L.data.energy = 620 * hs
             GL.data.energy = 700 * K(r, (7.5, 0.), (8.8, 1.), (11.5, 1.), (13, .3)); FI.location = V((loc.x - 1.1, max(loc.y + .3, 3.7), O.z + 3.2)); turn(FI, hr); FI.data.energy = K(r, (3.9, 40.), (5, 60.), (8, 48.), (12, 60.), (15.5, 80.), (16.5, 10.))
+            CE.data.energy = 9 * K(r, (13, 0.), (13.6, 1.), (16.4, 1.), (17.1, 0.))
             for L in AI: L.data.energy = 150 * K(r, (11, 0.), (12.6, 1.))
         wk = mix((.10, .13, .27, .27), (.05, .07, .13, .5), K(r, (14.2, 0.), (15.4, 1.))); world(wk[:3], wk[3]); S.cycles.sample_clamp_indirect = 3 if r < 15 else 10
-        Storm2.now = dict(loc=tuple(loc), wet=out_, bodies=[(V(J['head']), .16), (V(J['ns']), .08), (V(GJ['head']), .2)] if J['hip'].y < 1.0 else [])
+        Storm2.now = dict(loc=tuple(loc), wet=loc.y < .15, bodies=[(V(J['head']), .16), (V(J['ns']), .08), (V(GJ['head']), .2)] if J['hip'].y < 1.0 else [])
         # ---------- picture ----------
         w = K(r, (14.6, 0.), (16.2, 1.)); hd = (loc - hr).length if inh else 8.4; A0 = dict(halos=[], focus=7.5 if r < 6 else hd + 2.4, blur=.8, top=.88, sat=1.15, gain=1.12); A1 = sr['air'] if sr else A0; ar = {k: mix(A0[k], A1[k], w) for k in ('focus', 'blur', 'top', 'sat', 'gain')}; ar['halos'] = [(p, q, col, k * w) for p, q, col, k in A1['halos']] if sr and out_ else []
         nb = [lambda path: soft_near(path, min(3.0, hd * .66))] if r < 16.6 else []

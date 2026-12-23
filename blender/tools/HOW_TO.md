@@ -163,3 +163,12 @@ Person on the scene after the mirror: "it rised to the peak then stopped at stil
 - `handkit.py`: hands with fingers (`Grip.wrap`), forearm with boxing tape (`Taped`). Only for shots where the hand is the story. Every finger outlined in the close-up, one outline in the wide (`fine()`), otherwise it looks like a skeleton hand. Bend the hand round the thing it holds, and let the other hand close too.
 - Camera keys with `K()` stop at every key. For a travelling camera use `Sp()` (reelkit): same keys, never stops.
 - A big mirror puddle in the foreground doubles the concert lights and gives him something to sink through.
+
+## The hand grab, ROUND 2 (2026-12-23): what the person rejected in the puddle version, and the rule for each
+The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only: song map, `Sp()`, `handkit`.
+- Nobody goes through the ground as a metaphor. Write WHO CAUSES each step before building anything: shoved -> rings -> ashamed -> heel slips -> falls -> caught -> dragged.
+- Rain and wet ground = `wetkit.py`: `Storm` paints the rain after the render, behind things by depth and bright only near a lamp; `wetstone` + `tick(a)` make rings that bend the reflection. The camera must look down enough (about 20 degrees) or the puddle mirrors only the wall foot.
+- Light only from lamps the viewer sees. Character `emit` .03, not .16, else no shadow lands on them. One strong colour per sad scene.
+- Neon = one glass tube per stroke (`neon` in dad-calling/scene.py), never a font outline.
+- A pull has weight when both lean AWAY from each other and the arms make one straight line.
+- The call needs the camera: phone in front and sharp, everything else soft.

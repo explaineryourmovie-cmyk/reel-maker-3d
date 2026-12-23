@@ -907,6 +907,35 @@
    "src": "dad-calling, 2026-12-23",
    "kind": "human",
    "ask": "Look at the ten frames before the drop: does anything already show what the drop reveals?"
+  },
+  {
+   "id": "cause-per-step",
+   "fix": "Every step of a scene has a visible cause: who or what makes it happen",
+   "src": "dad-calling round 1 rejected, 2026-12-23 19:24",
+   "kind": "human",
+   "ask": "For every step of the scene: who or what on screen causes it?"
+  },
+  {
+   "id": "light-has-source",
+   "fix": "Every light and glow comes from a lamp, sign or screen the viewer can see",
+   "src": "dad-calling round 1 rejected, 2026-12-23 19:24",
+   "kind": "human",
+   "ask": "For each light and glow in every scene: which visible lamp, sign or screen makes it?"
+  },
+  {
+   "id": "reflection-ripples",
+   "fix": "Reflections in wet ground bend with rain rings",
+   "src": "dad-calling round 1 rejected, 2026-12-23 19:24",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "def ripples("
+  },
+  {
+   "id": "pull-has-weight",
+   "fix": "Somebody being pulled hangs back with his weight and is dragged, he never jumps up by himself",
+   "src": "dad-calling round 1 rejected, 2026-12-23 19:24",
+   "kind": "human",
+   "ask": "In every pull or push: do both bodies show the weight, leaning against each other?"
   }
  ]
 }

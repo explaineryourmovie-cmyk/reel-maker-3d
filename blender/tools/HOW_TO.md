@@ -161,5 +161,5 @@ Person on the scene after the mirror: "it rised to the peak then stopped at stil
 - Closing bars = `shatter.lids`, one step per heartbeat. Last frame before the drop saved with GLASS_OUT=1 (glass.jpg), then `lids_burst` breaks it. Works; render that one frame again after every change of the scene.
 - Impact without a freeze: frame 0 light through the slit, frames 1 and 2 two-tone manga pictures (dark on light, then light on dark), from frame 3 colour with speed lines while he is already flying up.
 - `handkit.py`: hands with fingers (`Grip.wrap`), forearm with boxing tape (`Taped`). Only for shots where the hand is the story. Every finger outlined in the close-up, one outline in the wide (`fine()`), otherwise it looks like a skeleton hand. Bend the hand round the thing it holds, and let the other hand close too.
-- Camera keys with `K()` stop at every key. For a travelling camera use `Sp()` (in the scene): same keys, never stops.
+- Camera keys with `K()` stop at every key. For a travelling camera use `Sp()` (reelkit): same keys, never stops.
 - A big mirror puddle in the foreground doubles the concert lights and gives him something to sink through.

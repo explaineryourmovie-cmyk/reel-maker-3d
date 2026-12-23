@@ -884,6 +884,29 @@
    "src": "did-you-eat, 2026-12-23 04:41 and 04:45",
    "kind": "human",
    "ask": "For every tear, crack and splash: what on screen causes it, and does it start exactly there?"
+  },
+  {
+   "id": "camera-never-stops",
+   "fix": "A travelling camera runs through its keys without a stop at each one",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def Sp("
+  },
+  {
+   "id": "hands-with-fingers",
+   "fix": "When a grab is the story, the hands have real fingers that close round the wrist",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "auto",
+   "file": "handkit.py",
+   "proof": "class Grip"
+  },
+  {
+   "id": "no-early-reveal",
+   "fix": "The big hit is not visible before its beat, not even through a narrow gap",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "human",
+   "ask": "Look at the ten frames before the drop: does anything already show what the drop reveals?"
   }
  ]
 }

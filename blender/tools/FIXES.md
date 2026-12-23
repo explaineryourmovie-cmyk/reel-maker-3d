@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (37)
+## Built into the kit (39)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -41,6 +41,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back _(marry-me v4, 2026-12-22 21:25)_
 - Things that fall use baked real physics and touch down on the beat, never a hand-keyed drop _(did-you-eat, 2026-12-23 03:19)_
 - The paper he hands in says JOB APPLICATION, readable from the bin _(did-you-eat, 2026-12-23 03:12)_
+- A travelling camera runs through its keys without a stop at each one _(dad-calling, 2026-12-23)_
+- When a grab is the story, the hands have real fingers that close round the wrist _(dad-calling, 2026-12-23)_
 
 ## Checked before every render (40)
 
@@ -98,7 +100,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (19)
+## Only a person can judge (the plan must answer it) (20)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -119,3 +121,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Which moment is the saddest, how long does it stay, and is it free of edit effects? _(did-you-eat, 2026-12-23 03:17)_
 - At every cut out of a moving camera: does the next shot carry the same speed on? _(did-you-eat, 2026-12-23 04:44)_
 - For every tear, crack and splash: what on screen causes it, and does it start exactly there? _(did-you-eat, 2026-12-23 04:41 and 04:45)_
+- Look at the ten frames before the drop: does anything already show what the drop reveals? _(dad-calling, 2026-12-23)_

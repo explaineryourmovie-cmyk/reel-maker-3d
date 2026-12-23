@@ -115,6 +115,15 @@ def setcard(cd, p, r): o, t, _, _ = cd; o.location = p; o.rotation_euler = r; t.
 def dangle(cards, t, amp=5):
     for i in (1, 2, 4): _, _, p, r = cards[i]; w = osc(t, .45, amp * D, i * .2); setcard(cards[i], V(p) + V((.12 * w, 0, 0)), (r[0], r[1] + w, r[2]))
 def wa(y=100, **q): return [('WA', dict(dict(y=y, name='Girlfriend', heart=True, status='online', msgs=[]), **q), 1)]
+def Sp(r, *ks):
+    """camera path through keys (r, value) without ever stopping at one: K() eases to a halt on every key, that is what reads as a jerky camera"""
+    if isinstance(ks[0][1], tuple): return tuple(Sp(r, *[(q[0], q[1][i]) for q in ks]) for i in range(len(ks[0][1])))
+    X, Y_ = [q[0] for q in ks], [q[1] for q in ks]; n = len(X)
+    if r <= X[0]: return Y_[0]
+    if r >= X[-1]: return Y_[-1]
+    dl = [(Y_[i + 1] - Y_[i]) / (X[i + 1] - X[i]) for i in range(n - 1)]; tn = [dl[0]] + [0 if dl[i - 1] * dl[i] <= 0 else 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / dl[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / dl[i]) for i in range(1, n - 1)] + [dl[-1]]
+    i = max(j for j in range(n - 1) if r >= X[j]); h = X[i + 1] - X[i]; w = (r - X[i]) / h
+    return (2 * w ** 3 - 3 * w * w + 1) * Y_[i] + (w ** 3 - 2 * w * w + w) * h * tn[i] + (3 * w * w - 2 * w ** 3) * Y_[i + 1] + (w ** 3 - w * w) * h * tn[i + 1]
 class Reel:
     def __init__(s, file, shots, max_smear=.5):
         s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear; DETAIL['amount'] = float(os.environ.get('DETAIL', s.plan.get('detail', 1))); DETAIL['seed'] = s.plan.get('detail_seed', 1)

@@ -171,15 +171,6 @@ def s_grab(c, cam):
         caps = pop("I CAN'T LET HIM SEE ME LIKE THIS", (.5, .12), 1.2, t, .1, b(-6.0)) + pop("LET'S GO HOME.", (.5, .7), 1.7, t, b(4.5))
         return dict(cam=(cl, tg, fv), roll=ro, caps=caps, shake=kick(t, [b(0), b(1), b(2)], .05, 19, 7) + kick(t, [b(3), b(4)], .02), air=grade(under), post=[wipe, paint_], figs=dict(hero=h, dad=dad) if r > .6 else dict(hero=h), travel=0 if -1.2 < r < .1 or .1 < r < 1.3 else 1)
     return upd
-def Sp(r, *ks):
-    """camera path through keys (r, value) without ever stopping at one: K() eases to a halt on every key, that is what reads as a jerky camera"""
-    if isinstance(ks[0][1], tuple): return tuple(Sp(r, *[(q[0], q[1][i]) for q in ks]) for i in range(len(ks[0][1])))
-    X, Y_ = [q[0] for q in ks], [q[1] for q in ks]; n = len(X)
-    if r <= X[0]: return Y_[0]
-    if r >= X[-1]: return Y_[-1]
-    dl = [(Y_[i + 1] - Y_[i]) / (X[i + 1] - X[i]) for i in range(n - 1)]; tn = [dl[0]] + [0 if dl[i - 1] * dl[i] <= 0 else 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / dl[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / dl[i]) for i in range(1, n - 1)] + [dl[-1]]
-    i = max(j for j in range(n - 1) if r >= X[j]); h = X[i + 1] - X[i]; w = (r - X[i]) / h
-    return (2 * w ** 3 - 3 * w * w + 1) * Y_[i] + (w ** 3 - 2 * w * w + w) * h * tn[i] + (3 * w * w - 2 * w ** 3) * Y_[i + 1] + (w ** 3 - w * w) * h * tn[i + 1]
 WZ = .3; b = lambda r: DROP + r * .508; bi_ = lambda t: (t - DROP) / .508
 R = Reel(__file__, {'grab': s_grab}, max_smear=.0)
 if __name__ == '__main__': R.main()

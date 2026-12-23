@@ -1,5 +1,0 @@
-     loudness -16.3 LUFS
-     hero head vs background in bedroom: +161
-     brightest tenth in bedroom: 115
-FAIL SOUND LENGTH sound 1.96 s, picture 1.50 s
-VIDEO CHECK FAIL

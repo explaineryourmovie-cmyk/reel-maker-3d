@@ -12,6 +12,7 @@
    resets Saturday 00:00 UTC. Never queue more than one Kaggle render behind the running one: GitHub drops the older waiting one.
    ONE MACHINE PER VIDEO: GitHub draws touching surfaces black (awning edges, rug tiles), Kaggle draws them clean. The machine is written to `<reel>/out/machine.txt`;
    patch on the same one (kaggle_push.py refuses a GitHub video), or render the whole video again on Kaggle.
+   Kaggle has its own line for a free card: usually 0 to 7 minutes, once over 38. After 60 minutes GitHub takes over. "Kaggle status" workflow = what the machines do now.
    Some frames only, from any workflow with the secret KAGGLE_API_TOKEN: `kaggle_push.py --reel R --ranges "0-120 300-360" --spp 12 --out frames` (blender/gpu/).
 Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
 

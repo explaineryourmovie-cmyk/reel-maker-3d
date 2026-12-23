@@ -1,23 +1,28 @@
-"""DAD CALLING, the hand grab (2026-12-23). One camera, zero cuts: he lies in the rain outside the concert and lets dad's call ring, the phone drops into the puddle, he sinks after it through the reflected lights,
-the bars shut on every heartbeat, and on the drop dad's taped hand locks on his wrist, breaks the bars and rips him back out of the puddle.
-r = beats, 0 = the drop. The street (A) and the water below it (U) are two collections; only the one the lens is in renders, and the water line wipes between them while the camera crosses z = 0.
-stills: python3 scene.py --times 1,4.1 --rs 1 --spp 4 --out /tmp/s    numbers: mkplan.py    sound: mix.py"""
+"""DAD CALLING, the hand grab, round 2 (2026-12-23). Every step has a cause: the bouncer throws him out of CLUB 24 -> his phone rings, it is dad -> he is too ashamed and declines -> dad, who was calling from right behind the door, says "SON?" ->
+he spins round, backs away, his heel slips off the wet top step -> he falls backwards down the stairs -> dad runs and grabs his wrist ON THE DROP -> two hard pulls against his whole weight -> into dad's arms.
+KEY STILLS ONLY for now (plan for the person's OK): STILLS below holds one full pose per moment, r = beats, 0 = the drop. No animation yet.
+stills: python3 scene.py --times $(python3 scene.py --keys) --rs 1 --spp 4 --out /tmp/s"""
 import sys, os
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.environ.get('KIT') or os.path.join(HERE, '../../tools'))
+HERE = os.path.dirname(os.path.abspath(__file__)); KIT = os.environ.get('KIT') or os.path.join(HERE, '../../tools')
+sys.path.insert(0, KIT)
 from reelkit import *
 from lightkit import *
 from rich import *
-from stick_stage import shoot, air, proj
-import shatter, fxgrab
+from wetkit import Storm, wetstone, tick
 from handkit import Grip, Taped
-YB = -.4; Z3 = V((0, 0, 1)); DROP = 152 / 30
-def coll_(c, n): q = bpy.data.collections.new(n); c.children.link(q); return q
+DROP = 213 / 30; b = lambda r: DROP + r * .508; bi_ = lambda t: (t - DROP) / .508
+H = 1.33; RUN, N = .34, 7; RISE = H / N; Y0, Y1 = -1.0, 1.2   # landing height, steps going down to the right from x = 0, street at 0
+LAMP = V((-2.3, .72, H + 2.42)); SIGN = V((-.52, 1.04, H + 2.86)); POST = V((4.3, .75, 3.9))
+RED, WARM_, COOL = (1, .09, .14), (1, .66, .34), (.56, .72, 1); PI = math.pi
+def floor(x, y):
+    if y > Y1 - .05 and x < 3.3: return None
+    if y < Y0 or x > RUN * N: return 0.
+    return H if x < 0 else H - RISE * (int(x / RUN) + 1)
 def pic_call():
     """dad's call: old cap, one hand in boxing tape. The same hand comes for him"""
-    from PIL import Image, ImageDraw, ImageFont, ImageFilter
-    W, H = 480, 960; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im); K_ = (18, 16, 22); F = lambda z: ImageFont.truetype(os.path.join(FONTS, 'Inter560.ttf'), z)
-    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(28 + 16 * k), int(54 - 14 * k), int(92 - 40 * k)))
+    from PIL import Image, ImageDraw, ImageFont
+    W, H_ = 480, 960; im = Image.new('RGB', (W, H_)); d = ImageDraw.Draw(im); K_ = (18, 16, 22); F = lambda z: ImageFont.truetype(os.path.join(KIT, 'fonts', 'Inter560.ttf'), z)
+    for y in range(H_): k = y / H_; d.line((0, y, W, y), fill=(int(28 + 16 * k), int(54 - 14 * k), int(92 - 40 * k)))
     d.text((W / 2, 92), 'Dad', font=F(118), fill=(255, 255, 255), anchor='mm'); d.text((W / 2, 188), 'calling...', font=F(52), fill=(190, 210, 230), anchor='mm')
     ph_ = Image.new('RGB', (400, 400), (226, 176, 104)); p = ImageDraw.Draw(ph_); p.rectangle((0, 300, 400, 400), fill=(120, 78, 48)); p.rounded_rectangle((95, 268, 285, 430), 60, fill=(26, 96, 104), outline=K_, width=9)
     p.ellipse((110, 90, 270, 270), fill=(246, 243, 236), outline=K_, width=10); p.pieslice((102, 74, 278, 262), 180, 360, fill=(96, 72, 50), outline=K_, width=9); p.rounded_rectangle((60, 152, 200, 178), 12, fill=(96, 72, 50), outline=K_, width=8)
@@ -26,151 +31,104 @@ def pic_call():
     m = Image.new('L', (400, 400), 0); ImageDraw.Draw(m).ellipse((4, 4, 396, 396), fill=255); im.paste(ph_, (40, 262), m); d.ellipse((42, 264, 438, 660), outline=(240, 244, 250), width=9)
     for x, col, a in ((122, (226, 52, 50), 0), (358, (46, 190, 92), 1)): d.ellipse((x - 74, 756, x + 74, 904), fill=col); d.arc((x - 38, 806, x + 38, 880), 200, 340, fill=(255, 255, 255), width=17) if not a else d.arc((x - 40, 776, x + 36, 852), 60, 200, fill=(255, 255, 255), width=17)
     return picture('call', im, .3, 1.5, .5)
-def dadphone(c):
-    m = pic_call()
-    def fn(): rbox((0, 0, 0), (.185, .024, .37), gloss('phb', (.03, .035, .05), .2), c, r=.02); card(c, (0, -.0135, 0), .165, .335, m)
-    la = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .07, c); la.visible_glossy = False   # else its bulb shows as a white ball in the puddle
-    return group(c, fn, (0, 0, 0)), m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], la
-def pic_screen():
-    """the giant screen on the arena: the star in a red dress in front of the lights"""
-    from PIL import Image, ImageDraw, ImageFilter
-    im = Image.new('RGB', (600, 420), (40, 10, 60)); d = ImageDraw.Draw(im)
-    for i in range(9): x = 30 + i * 68; d.polygon([(x, 0), (x + 14, 0), (x + 90 - i * 18, 420), (x - 60 - i * 6 + 40, 420)], fill=((190, 40, 150), (60, 110, 230), (240, 150, 60))[i % 3])
-    im = im.filter(ImageFilter.GaussianBlur(14)); d = ImageDraw.Draw(im); K_ = (18, 10, 22); d.polygon([(262, 176), (338, 176), (392, 430), (208, 430)], fill=(214, 24, 40), outline=K_); d.line((270, 196, 222, 330), fill=(246, 240, 234), width=22)
-    d.ellipse((252, 78, 348, 174), fill=(246, 240, 234), outline=K_, width=8); d.pieslice((240, 66, 344, 186), 95, 300, fill=(70, 34, 26)); d.line((334, 200, 366, 246, 350, 180), fill=(246, 240, 234), width=22, joint='curve'); d.line((338, 146, 352, 184), fill=K_, width=16); return picture('bigscreen', im, .6, .8)
-def arena(c):
-    """the back street of the concert hall: big screen, neon ribs, lit doors, barriers. Everything that glows is there to be mirrored in the puddle"""
-    sky(c, 15, (.55, .1, .42), (.16, .06, .3), (.02, .025, .1), .55, .5); ground(c, 1.5, 7); b = Batch(c, 20); dk = paint('hall_', (.1, .085, .15), (.05, .04, .08), age=.5); ir = metal('iron', (.06, .065, .08), .4, .3); Y = 7.0
-    b.box((.4, Y + .6, 3.6), (15, 1.2, 7.2), dk, r=.03); b.box((.4, Y - .2, 2.42), (15.2, .8, .16), ir); b.box((.4, Y - .1, 6.9), (15.3, .5, .3), ir)
-    M, C_, G_ = gloss('neM', (1, .1, .55), .4, 5.5), gloss('neC', (.08, .55, 1), .4, 5), gloss('neG', (1, .6, .2), .4, 4.5)
-    for i in range(17): x = -6.4 + i * .85; (abs(x - .4) > 2.7) and b.box((x, Y - .06, 4.6), (.07, .08, 3.7), (M, C_)[i % 2], r=.01)
-    b.box((.4, Y - .1, 4.75), (4.9, .16, 3.5), ir); card(c, (.4, Y - .2, 4.75), 4.7, 3.3, pic_screen())
-    gl = gloss('dooL', (1, .4, .13), .5, .95, var=.5); si = gloss('people', (.05, .02, .05), .9, .02); rn = random.Random(4)
-    for i in range(7):
-        x = -4.9 + i * 1.75; b.box((x, Y - .02, 1.24), (1.42, .04, 2.0), gl, r=.002); [b.box((x + q, Y - .08, 1.24), (.06, .1, 2.05), ir) for q in (-.72, 0, .72)]; b.box((x, Y - .08, 1.55), (1.42, .08, .05), ir)
-        for _ in range(3): q = x + rn.uniform(-.6, .6); h = rn.uniform(.95, 1.2); b.blob((q, Y - .06, h + .12), (.11, .03, .13), si); b.box((q, Y - .06, h - .4), (.27, .03, .86), si, r=.01)
-    for i in range(38): b.blob((-6.8 + i * .39, Y - .64, 2.42), .05, G_, 8)
-    t = text('LIVE TONIGHT', (.4, Y - .66, 2.86), .62, gloss('live', (1, .72, .34), .4, 5), c, FONT); t.data.extrude = .03; t.pass_index = 999
-    for k in range(6):   # crowd barriers on the kerb
-        x = -4.2 + 1.65 * k + (.5 if k > 2 else 0); [b.tube((x, 2.4, z), (x + 1.45, 2.4, z), .022, ir, 8) for z in (.26, 1.02)]; [b.tube((x + q * 1.45 / 9, 2.4, .26), (x + q * 1.45 / 9, 2.4, 1.02), .011, ir, 6) for q in range(10)]; [b.tube((x + q, 2.2, .14), (x + q, 2.6, .14), .02, ir, 6) for q in (.1, 1.35)]
-    b.done(); return lamp(c, 2.15, 1.75, 3.1, 620, (1, .68, .34), -1)
-def puddle(c):
-    g = G('pud', (.012, .015, .03), .02, .8); v = g.pos(True); g.set('Coat Weight', 1.0); g.set('Coat Roughness', .01); g.bump(g.noise(v, 5.0, 2), .12, .01); n = 60; vs = [V((-.1, -1.7, .004))]
-    for i in range(n): a = 2 * math.pi * i / n; q = 1 + .1 * math.sin(3 * a + 1) + .07 * math.sin(5 * a) + .04 * math.sin(9 * a + 2); vs.append(V((-.1 + 2.1 * q * math.cos(a), -1.7 + 2.3 * q * math.sin(a), .004)))
-    me = bpy.data.meshes.new('pud'); me.from_pydata(vs, [], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]); me.materials.append(g.m); o = bpy.data.objects.new('pud', me); o.pass_index = 4; c.objects.link(o); return o
-def ceiling(c):
-    """the surface seen from below: the concert lights broken up by the ripples, black around them"""
-    g = G('ceil', (0, 0, 0), 1, 0, 1); v = g.pos(); X, Y_, _ = g.sep(v)[:3]; w = g.noise(v, 1.6, 3, .55, .8); q = g.vec(g.add(X, g.mul(w, 1.3)), g.add(Y_, g.mul(g.noise(v, 2.1, 2), 1.1)), w)
-    ca = g.m_('SUBTRACT', 1.0, g.ramp(g.edge(q, 1.5), .0, .16)); cb = g.m_('SUBTRACT', 1.0, g.ramp(g.edge(q, 3.4), .0, .1)); f = g.add(g.mul(ca, 1.0), g.add(g.mul(cb, .22), .2))
-    rr = g.m_('SQRT', g.add(g.mul(X, X), g.mul(g.mul(Y_, Y_), .8))); fall = g.m_('POWER', g.m_('SUBTRACT', 1.0, g.ramp(rr, .1, 3.3)), 2.0); col = g.mix(g.ramp(g.noise(v, .7, 2), .42, .58), (1, .16, .6), (.12, .5, 1)); col = g.mix(g.ramp(g.noise(g.scale(v, (1, 1, 1), (1, 0, 0)), .9, 2), .55, .66), col, (1, .66, .28)); col = g.mix(g.m_('SUBTRACT', 1.0, g.ramp(rr, .0, 1.0)), col, (1, .86, .8)); g.set('Emission Color', g.mix(g.mul(g.mul(f, fall), .85), tuple(q / 2 for q in DEEP), col)); g.set('Emission Strength', 2.0)   # far away it fades into the same blue as the water behind him, no edge
-    me = bpy.data.meshes.new('ceil'); me.from_pydata([(-14, -14, 0), (14, -14, 0), (14, 14, 0), (-14, 14, 0)], [], [(3, 2, 1, 0)]); me.materials.append(g.m); o = bpy.data.objects.new('ceil', me); o.pass_index = 3; c.objects.link(o); o.visible_shadow = False
-    k = G('deep', (0, 0, 0), 1, 0, 1); Z = k.sep(k.pos(True))[2]; k.set('Emission Color', k.mix(k.ramp(Z, -3.6, .2), (.002, .004, .014), DEEP)); back = rbox((0, 11, -4), (60, .02, 24), k.m, c, idx=3, r=0); back.visible_shadow = False; return o
-class Bubbles:
-    def __init__(s, c):
-        g = G('bub', (.7, .88, 1), .05, .9, .5); g.set('Emission Color', (.5, .78, 1, 1)); g.set('Alpha', .55); me = bpy.data.meshes.new('bub'); s.o = bpy.data.objects.new('bub', me); s.o.pass_index = 999; me.materials.append(g.m); c.objects.link(s.o); s.o.visible_shadow = False
-    def put(s, P):
-        vs, fs = [], []; [Rain._ball(vs, fs, V(p), q) for p, q in P if q > .001]; m = s.o.data.materials[0]; old = s.o.data; me = bpy.data.meshes.new('bub'); me.from_pydata(vs, [], fs); me.materials.append(m); me.shade_smooth(); s.o.data = me; bpy.data.meshes.remove(old)
-DEEP = (.008, .014, .06)
-R0, R1 = -4.55, .8   # the lens goes under, the lens comes up
-def s_grab(c, cam):
-    A, U = coll_(c, 'above'), coll_(c, 'under'); world((.12, .1, .3), .4); bg = S.world.node_tree.nodes['Background'].inputs
-    LQ, LP = arena(A); puddle(A); rn_ = Rain(A, 430, slant=.1); ce = ceiling(U); bu = Bubbles(U)
-    h = Actor('hero', c, **HERO); dad = Actor('dad', c, sc=1.06, tee=(.03, .24, .27), shorts=(.07, .06, .07), pants=True, shoes=(.2, .1, .05), cap=(.24, .15, .08), emit=.14); tp = Taped(dad, c); gh, gd = Grip('hh', c, MATS['heroB']), Grip('dh', c, MATS['dadB'], wrap=MATS['tape']); h.hand['n'].hide_render = dad.hand['n'].hide_render = True
-    ph, pe, pl = dadphone(c)
-    # street: magenta and blue from the hall behind them, warm lamp on dad's side
-    kA = light('AREA', (-2.2, -5, 3.2), (0, 0, .8), 85, (.62, .66, 1), 2, A); kA.visible_glossy = False; rim(A, (-2.6, 3.4, 3.4), (0, -.4, .8), 900, (1, .22, .66), 48); rB = rim(A, (2.8, 3.2, 3.2), (.3, -.4, 1), 500, (.3, .55, 1), 48); wm = pool(A, (1.7, -1.9, 3.3), (.35, -.4, .9), 0, (1, .7, .4), 60)
-    # water: the lights above are the only thing left, blue edge from behind, a breath of fill so he never gets lost
-    top_ = light('SPOT', (.4, .6, 0), (0, YB, -2), 0, (1, .6, .82), .3, U, 95, .9); rU = light('SPOT', (-2, 2.6, 0), (0, YB, -2), 0, (.2, .5, 1), .2, U, 70); fU = light('AREA', (1.6, -4.5, -2), (0, YB, -2), 26, (.36, .5, 1), 2, U); hit = light('POINT', (0, 0, -9), None, 0, (1, .82, .55), .1, U)
-    rd = random.Random(8); BB = [(rd.uniform(-.55, .55), rd.uniform(-.35, .3), rd.random(), rd.uniform(.5, 1.1), rd.uniform(.006, .02), rd.uniform(0, 6)) for _ in range(120)]; SNOW = [(rd.uniform(-2.2, 2.2), rd.uniform(-2.5, 3), rd.uniform(-6, 1), rd.uniform(.003, .007)) for _ in range(150)]; DROPB = [(rd.uniform(0, 6.28), rd.uniform(.4, 1), rd.uniform(-1, 1), rd.uniform(.008, .03)) for _ in range(90)]
-    act = Ramps([(b(1.12), b(2.0), .1, b(2.06))], 12); ra = lambda r: act(b(r))   # the rain hangs in the air while he does, and lands when he lands
-    a_ = lambda r: ra(r); rn_.burst((.02, YB - .1, 0), a_(.93), 120, 4.6, .032, 1.25, 3); rn_.burst((.1, YB - .2, 0), a_(1.0), 70, 3.2, .02, 2.0, 5); rn_.burst((.3, -.95, 0), a_(-5.98), 34, 2.0, .015, .8, 6); rn_.burst((-.1, YB - .2, 0), a_(-5.35), 40, 1.7, .016, 1.6, 7); rn_.burst((-.12, YB - .12, 0), a_(2.0), 60, 2.9, .022, 1.7, 8); rn_.burst((.12, YB - .2, 0), a_(2.03), 40, 2.4, .02, 1.3, 9)
-    LIE = P(lean=-84, nk=-2, nth=84, nkn=6, fth=98, fkn=34); SINK = P(lean=-104, nk=-22, nth=112, nkn=30, fth=126, fkn=44); LIMP = P(lean=-116, nk=-34, nth=118, nkn=46, fth=134, fkn=58); PULL = P(lean=-20, nk=-26, nth=22, nkn=50, fth=4, fkn=34); AIR = P(lean=6, nk=-22, nth=46, nkn=88, fth=2, fkn=62); LAND = P(lean=26, nk=20, nth=52, nkn=66, fth=26, fkn=62); WEAK = P(lean=13, nk=12, nth=18, nkn=26, fth=-6, fkn=16); HUG = P(lean=15, nk=20, nth=8, nkn=14, fth=-10, fkn=10)
-    REACH = P(lean=62, nk=-34, nth=74, nkn=96, fth=34, fkn=96); HAUL = P(lean=-14, nk=8, nth=28, nkn=30, fth=-14, fkn=10); STAND = P(lean=6, nk=8, nth=10, nkn=12, fth=-8, fkn=6); DHUG = P(lean=9, nk=14, nth=10, nkn=12, fth=-8, fkn=8)
-    def pose_all(r, t):
-        # ---- hero
-        hz = K(r, (-5.55, .1), (-4.5, -.42, 's'), (-3, -1.15, 'l'), (-1, -1.9, 'l'), (0, -2.05, 'l')); sway = .03 * math.sin(r * 1.3) * ss((r + 5) / 1.5); lp = K(r, (-8, LIE), (-5.6, LIE), (-4, SINK), (-.8, LIMP))
-        hipL = V((-.02 + sway, YB, hz))
-        rest = V((-.06, -.62, .5)); drop_ = V((.12, -.86, .06)); up = hipL + V((-.36 + .03 * math.sin(r * 1.7), -.12, .66 + .02 * math.sin(r * 2.3)))
-        Wl = mix(mix(tuple(rest + V((0, 0, .012 * math.sin(r * 9) * (r < -6.6)))), tuple(drop_), K(r, (-6.75, 0.), (-6.1, 1., 'i'))), tuple(up), K(r, (-5.3, 0.), (-3.7, 1.)))
-        W = V(Wl); hip = hipL; p = lp
-        if r >= 0:
-            w0 = V(Wl); W = V(K(r, (0, tuple(w0)), (.07, tuple(w0 + V((.02, 0, -.07))), 'o'), (.86, (.04, -.5, .3), 'i'), (1.3, (.36, -.5, 1.66), 'o'), (1.62, (.4, -.5, 1.7)), (2.0, (.4, -.52, 1.13), 'i'), (2.2, (.4, -.52, 1.06), 'o'), (3, (.42, -.54, 1.14)), (4, (.4, -.6, 1.12), 'i'), (7, (.4, -.6, 1.14))))
-            p = K(r, (0, lp), (.55, PULL), (.95, PULL), (1.3, AIR), (1.7, AIR), (2.0, LAND, 'i'), (2.25, LAND), (3, WEAK), (3.7, WEAK), (4.0, HUG, 'i'), (7, HUG)); L = p['lean'] * D; tor = V((math.sin(L), 0, math.cos(L))); hang = W + V((-.08, .1, -.53)) - tor * .47; hang.y = YB
-            g = K(r, (0, 0.), (.6, 1.)); hip = hipL.lerp(hang, g); gz = K(r, (1.72, 0.), (2.0, 1., 'i')); st = V((K(r, (2, -.1), (3, -.08), (3.7, -.08), (4, .12, 'i'), (4.3, .09)), YB, K(r, (2, .72), (2.2, .64, 'o'), (3, .8), (4, .835)))); hip = hip.lerp(st, gz)
-        fhT = None
-        if r < -5: fhT = hip + V((-.3, .16, .02)) + V((0, 0, max(0, .05 - hip.z)))
-        elif r < 0: fhT = mix(tuple(hip + V((-.3, .16, .05))), tuple(hip + V((-.72 + .03 * math.sin(r * 1.5 + 1), .18, .42))), K(r, (-5, 0.), (-3.4, 1.)))
-        else: fhT = K(r, (0, tuple(hipL + V((-.72, .18, .42)))), (.6, tuple(hip + V((-.36, .15, -.05)))), (1.3, tuple(hip + V((-.45, .1, .5)))), (2, tuple(hip + V((-.38, .1, .22)))), (3.6, tuple(hip + V((-.1, .08, -.02)))), (4.4, (.62, -.12, 1.12)))
-        J = h.pose(p, (hip.x, YB - K(r, (3.5, 0.), (4, .06))), 0, rz=hip.z, nh=tuple(W), fh=tuple(fhT), breath=.55 if r < -5 or r > 2.4 else .1); W = V(J['nh'])
-        # ---- grip frame
-        ax = (V(J['nh']) - V(J['ne'])).normalized(); sd = V((0, 1, 0)).cross(ax).normalized(); fr = ax.cross(sd).normalized(); fr = fr if fr.y < 0 else -fr
-        come = K(r, (-.34, 1.), (0, 0., 'i')); DW = W + sd * .105 + ax * .115 + (ax * 1.5 + sd * .25) * come
-        # ---- dad above the water
-        dx = K(r, (.8, .82), (1.3, .8), (2, .84), (3.6, .84), (4, .7, 'i'), (4.3, .72)); dp = K(r, (.7, REACH), (.92, REACH), (1.4, HAUL, 'o'), (1.8, HAUL), (2.1, STAND), (3.7, STAND), (4.0, DHUG, 'i')); dz = K(r, (.7, .62), (.92, .62), (1.4, .87, 'o'), (7, .885))
-        sh_ = V(J['fs']); bk = V(J['neck']) + V((-.17, .0, -.16)); pat = .07 * max([math.exp(-abs(r - q) * 9) for q in (4.5, 5.5, 6.5)]); dfh = K(r, (.9, (dx + .1, -.1, .5)), (1.4, (dx + .4, -.1, 1.2)), (2.3, (dx + .3, -.1, 1.1)), (3, tuple(sh_ + V((.05, .02, .07))), 'i'), (3.6, tuple(sh_ + V((.03, .02, .07)))), (4.05, tuple(bk + V((-pat, 0, 0))))) if r > .5 else (dx, 0, .6)
-        dJ = dad.pose(dp, (dx, YB + K(r, (3.5, .02), (4, .2))), math.pi, rz=dz, nh=tuple(DW), fh=tuple(dfh))
-        if r >= R1: dw = V(dJ['nh']); ad = (V(dJ['ne']) - dw).normalized()
-        else: dw = DW; ad = (ax * 1.0 + sd * .16).normalized()
-        close_ = K(r, (-.1, 0.), (.02, 1., 'i')); hold = K(r, (.3, 0.), (.62, 1., 'b'))
-        gd.wrap(W, ax, sd, fr, .054, dw, close_, tip=-ax); gh.wrap(dw + ad * .05, ad, -sd, fr, .074, W + ax * .02, hold, tip=(ax * .8 - sd * .25 + fr * .25).normalized(), limp=1)
-        under = R0 < r < R1; tp.put(dw, ad, V(dJ['ne']) if not under else dw + ad * 1.9, V(dJ['ns']) if not under else dw + ad * 2.6, r, r > -.4)
-        return J, dJ, W, ax, sd, hip
-    def mode(under, r):
-        A.hide_render, U.hide_render = under, not under
-        bg[0].default_value = (.03, .05, .2, 1) if under else (.12, .1, .3, 1); bg[1].default_value = .22 if under else .4
-        for o in dad.col.objects: pass
-        for k in dadobj: k.hide_render = under or r < .4
-        for k in tp.objs + gd.objs: k.hide_render = r < -.02
-        dad.hand['n'].hide_render = True; [g_.fine(under and r < .22) for g_ in (gh, gd)]
-    dadobj = [o for L in ([dad.head, dad.tee, dad.pel, dad.cap, dad.brim], dad.neck.t + dad.neck.b, dad.trunk.t + dad.trunk.b, *[dad.arm[k].t + dad.arm[k].b + dad.leg[k].t + dad.leg[k].b + dad.foot[k].t + dad.foot[k].b + dad.sole[k].t + dad.sole[k].b + [dad.strp[k]] + dad.slv[k].t + dad.slv[k].b + dad.sho[k].t + dad.sho[k].b for k in 'nf'], [dad.hand['f']]) for o in L]
-    def camera(r, W, hip, t):
-        hb = max([math.exp(-max(0, r - q) * 6) * (r >= q) for q in (-4, -3, -2, -1)] + [0])
-        if r < 0:
-            loc = Sp(r, (-10, (.5, -5.6, .85)), (-8, (.0, -5.3, .55)), (-6.4, (-.05, -5.1, .48)), (-5.4, (.0, -4.6, .3)), (R0, (.1, -4.4, 0.)), (-3.7, (.35, -4.3, -1.25)), (-1.6, (.75, -3.9, -3.2)), (0, (.5, -3.7, -2.35))); tg = Sp(r, (-10, (-.02, 0, 1.0)), (-8, (-.33, 0, .52)), (-6.7, (-.2, 0, .46)), (-6.0, (-.14, -.3, .3)), (-5.3, (-.17, -.4, .12)), (R0, (-.24, -.4, -.06)), (-3.7, (-.1, -.4, -.75)), (-2.2, (-.12, -.4, -1.5)), (-1, tuple(W)), (0, tuple(W)))
-            fv = Sp(r, (-10, 40.), (-8, 25.), (-6.6, 26.5), (-5.6, 30.), (R0, 34.), (-3.6, 47.), (-2.2, 42.), (-1, 19.), (0, 14.5)) * (1 - .025 * hb); ro = Sp(r, (-5.4, 0.), (-4.6, -1.), (-1, -13.), (0, -15.))
-        else:
-            z = W.z; loc = Sp(r, (0, (.5, -3.7, -2.35)), (.3, (.45, -3.6, -2.6)), (R1, (-.5, -3.9, 0.)), (1.12, (-.85, -4.1, .4)), (2, (-.75, -4.5, .5)), (3, (.1, -4.8, .95)), (4, (.75, -4.9, 1.15)), (7, (1.05, -4.7, 1.2)))
-            tg = K(r, (0, tuple(W)), (.45, tuple(mix(tuple(W), tuple(hip), .3))), (R1, (.1, -.4, .1)), (1.12, (.3, -.4, .95), 'o'), (1.6, (.36, -.4, 1.12)), (2, (.32, -.4, .92), 'i'), (3, (.32, -.4, 1.1)), (4, (.36, -.4, 1.2)), (7, (.38, -.4, 1.26)))
-            fv = K(r, (0, 14.5), (.05, 13.), (.3, 34., 'o'), (R1, 44.), (1.2, 42.), (2, 40.), (2.15, 37., 'o'), (3, 33.), (4, 27., 'i'), (7, 20., 'l')); ro = K(r, (0, -15.), (.12, -22., 'o'), (R1 + .05, 360., 's'), (1.3, 367., 'o'), (2, 356., 'i'), (3, 361.), (4, 360.))
-        return loc, tg, fv, ro
-    NE = dict(neM=5.5, neC=5, neG=4.5, live=5, bigscreen=.8); EM = {k: MATS[k].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'] for k in NE}
-    rest0, ax0 = (-.06, -.62, .5), V((.35, -.3, .88)).normalized()
+def dadphone(c, m, n):
+    def fn(): rbox((0, 0, 0), (.165, .02, .33), gloss(n, (.02, .022, .03), .12), c, r=.018); m and card(c, (0, -.0112, 0), .148, .3, m)
+    return group(c, fn, (0, 0, 0))
+GLYPH = {'C': [[(a_, 'c', .5, .5) for a_ in range(48, 313, 12)]], 'L': [[(.12, 1), (.12, 0), (.72, 0)]], 'U': [[(.1, 1), (.1, .34)] + [(.44 - .34 * math.cos(q * math.pi / 10), .34 - .34 * math.sin(q * math.pi / 10)) for q in range(1, 10)] + [(.78, .34), (.78, 1)]],
+    'B': [[(.1, 0), (.1, 1), (.46, 1)] + [(.46 + .25 * math.sin(q * math.pi / 8), .77 + .23 * math.cos(q * math.pi / 8)) for q in range(1, 8)] + [(.46, .54), (.1, .54)], [(.46, .54)] + [(.5 + .28 * math.sin(q * math.pi / 8), .27 + .27 * math.cos(q * math.pi / 8)) for q in range(1, 8)] + [(.5, 0), (.1, 0)]],
+    '2': [[(.4 - .32 * math.cos(q * math.pi / 10), .68 + .32 * math.sin(q * math.pi / 10)) for q in range(0, 11)] + [(.66, .5), (.08, 0), (.76, 0)]], '4': [[(.62, 0), (.62, 1), (.04, .3), (.84, .3)]]}
+GLYPH['C'] = [[(.46 + .42 * math.cos(q[0] * D), .5 + .5 * math.sin(q[0] * D)) for q in GLYPH['C'][0]]]
+def neon(c, txt, x, y, z, size, col, e, name):
+    """real sign writing: one bent glass tube per stroke, pale hot core, a dark wire holding it off the bricks. x = left edge, z = foot of the letters"""
+    g = G(name, lerp(col, (1, 1, 1), .3), .3, .5, 0); g.set('Emission Color', (*lerp(col, (1, .5, .45), .22), 1)); g.set('Emission Strength', e); b_ = Batch(c, 999); w = Batch(c, 22); ir = metal('ironr', (.05, .055, .07), .32, .45)
+    for ch in txt:
+        if ch == ' ': x += size * .45; continue
+        for st in GLYPH[ch]:
+            P_ = [V((x + u * size, y, z + v * size)) for u, v in st]; b_.path(P_, size * .052, g.m, 10); [b_.blob(tuple(q), size * .052, g.m, 8) for q in P_]; [w.tube(q, q + V((0, Y1 - y, 0)), .008, ir, 6) for q in (P_[0], P_[-1])]
+        x += size * .98
+    b_.done().visible_shadow = False; w.done(); return g
+def stage(c):
+    """a real back entrance: wet brick, steel door, seven stone steps with a rail, one bulb over the door, one neon sign, one street lamp. Nothing else gives light"""
+    sky(c, 17, (.055, .06, .11), (.03, .035, .075), (.008, .01, .03), .5, .6); BR = brick('club', (.17, .105, .10), (.09, .085, .09), wet=.55); DK = paint('trim', (.12, .12, .15), (.06, .06, .08), age=.7); IR = metal('ironr', (.05, .055, .07), .32, .45); ST, SW_ = wetstone('land', (.105, .11, .135), .46), wetstone('side', (.10, .10, .12), wall=True)
+    b_ = Batch(c, 20); b_.box((-2.0, Y1 + .5, 5.0), (10.6, 1, 10.0), BR, r=.02); b_.box((-2.0, Y1 - .03, H + .12), (10.6, .07, .24), DK); b_.box((-2.0, Y1 - .05, H + 4.5), (10.7, .16, .12), DK); b_.box((-2.0, Y1 - .03, H + 4.36), (10.62, .09, .07), DK)
+    for i in range(5):   # dark upstairs windows
+        x = -5.4 + i * 1.85; b_.box((x, Y1 - .01, H + 5.6), (.8, .06, 1.3), gloss('wdark', (.012, .016, .03), .06)); [b_.box((x + q, Y1 - .05, H + 5.6), (.05, .07, 1.36), DK) for q in (-.42, 0, .42)]; [b_.box((x, Y1 - .05, H + q), (.9, .09, .06), DK) for q in (4.94, 5.6, 6.27)]
+    b_.tube((1.55, Y1 - .09, .1), (1.55, Y1 - .09, 9.5), .055, IR, 12); [b_.tube((1.55, Y1 - .09, z), (1.55, Y1 - .09, z + .07), .072, IR, 12) for z in (1.6, 3.4, 5.2)]; b_.box((-4.3, Y1 - .12, H + 2.2), (.5, .22, .7), metal('acm', (.2, .21, .23), .45, .5)); b_.path([V((-4.3, Y1 - .06, H + 2.55)), V((-4.3, Y1 - .06, H + 3.6)), V((SIGN.x - 1.3, Y1 - .06, H + 3.6))], .018, IR); b_.done()
+    # landing and steps
+    b_ = Batch(c, 5); b_.box((-3.55, (Y0 + Y1) / 2, H / 2 - .03), (7.1, Y1 - Y0 - .02, H - .06), SW_, r=.01); b_.box((-3.54, (Y0 + Y1) / 2 - .02, H - .035), (7.16, Y1 - Y0 + .04, .07), ST, r=.014)
+    for i in range(N - 1): z = H - RISE * (i + 1); x = RUN * (i + .5); b_.box((x, (Y0 + Y1) / 2, z / 2 - .02), (RUN, Y1 - Y0 - .02, z - .04), SW_, r=.006); b_.box((x + .012, (Y0 + Y1) / 2 - .015, z - .024), (RUN + .035, Y1 - Y0 + .03, .048), ST, r=.012)
+    [b_.box((-6.6 + i * .9, Y0 + .008, .6), (.012, .01, 1.1), gloss('jnt', (.02, .02, .025), .5), r=.001) for i in range(8)]; b_.done()
+    b_ = Batch(c); zt = lambda x: H - max(0, x) * RISE / RUN   # hand rail on the wall side
+    for x in (-.02, 1.02, 2.05): b_.tube((x, Y1 - .16, zt(x) - .1), (x, Y1 - .16, zt(x) + .86), .02, IR, 10)
+    b_.path([V((-.25, Y1 - .16, H + .86)), V((-.02, Y1 - .16, H + .86)), V((2.05, Y1 - .16, zt(2.05) + .86)), V((2.3, Y1 - .16, zt(2.05) + .8))], .026, IR, 12); b_.done()
+    # doorway: dirty red light from inside, a steel leaf that opens to the left and hides dad
+    b_ = Batch(c, 21); DX = -1.5; inn = gloss('inside', (.62, .05, .06), .8, .55, var=.6); b_.box((DX, Y1 - .005, H + .98), (.98, .03, 1.96), inn, r=.002); [b_.box((DX + q, Y1 - .06, H + 1.0), (.09, .16, 2.06), DK) for q in (-.54, .54)]; b_.box((DX, Y1 - .06, H + 2.03), (1.2, .18, .1), DK); b_.done()
+    LM = paint('leaf', (.10, .135, .15), (.05, .06, .07), age=.9)
+    def lf(): b2 = Batch(c); b2.box((.49, 0, .98), (.98, .06, 1.94), LM, r=.01); b2.box((.49, -.036, .5), (.86, .014, .5), IR); b2.tube((.86, -.07, .85), (.86, -.07, 1.15), .016, IR); [b2.blob((x, -.034, z), .012, IR, 6) for x in (.05, .93) for z in (.1, .7, 1.3, 1.88)]; b2.done()
+    leaf = group(c, lf, (0, 0, 0))
+    b_ = Batch(c); b_.path([V((LAMP.x, Y1, LAMP.z + .16))] + [V((LAMP.x, Y1 - .5 * math.sin(a), LAMP.z + .16 + .16 * math.sin(2 * a))) for a in (.4, .8, 1.2, 1.57)], .016, IR, 10); b_.turn((LAMP.x, LAMP.y, LAMP.z + .02), [(0, .2), (.02, .2), (.11, .08), (.17, .035), (.2, 0)], IR, 24); b_.done(); b_ = Batch(c, 999); b_.blob(tuple(LAMP), (.055, .055, .065), gloss('bulb', (1, .74, .42), .3, 9)); b_.done().visible_shadow = False
+    n1 = neon(c, 'CLUB 24', SIGN.x - 1.62, SIGN.y, SIGN.z - .27, .52, RED, 2.7, 'neonA'); b_ = Batch(c, 22); [b_.box((SIGN.x, Y1 - .05, SIGN.z + q), (3.5, .05, .035), IR) for q in (-.17, .18)]; b_.done()
+    # street: asphalt, kerb, the block across the crossing, one lamp
+    rbox((2, -4, -.05), (44, 20, .1), wetstone('road', (.05, .054, .07), .36), c, idx=4, r=0); [block(c, 4.55 + i * 2.35, 2.32, h_, 6.6, 5 + i, mul(co, .55), k_, None, .16, fire=i == 0, idx=30 + i) for i, (h_, co, k_) in enumerate(((6.9, (.24, .24, .3), 'brick'), (5.6, (.2, .22, .28), 'plaster'), (7.6, (.22, .2, .24), 'brick')))]
+    b_ = Batch(c, 6); b_.box((6.4, 4.1, .06), (6.0, 4.9, .12), wetstone('pave', (.09, .095, .115), .6), r=.02); b_.done(); wires(c, 4.4, 6.0, 3, 1, 9)
+    return dict(leaf=leaf, neon=n1, post=lamp(c, POST.x, POST.y, POST.z, 0, COOL, -1))
+def rect(L, w, h): L.data.shape = 'RECTANGLE'; L.data.size, L.data.size_y = w, h; L.visible_glossy = False; return L
+def s_steps(c, cam):
+    world((.05, .07, .13), .5); st = stage(c); h = Actor('hero', c, **{**HERO, 'emit': .03}); dad = Actor('dad', c, sc=1.06, tee=(.05, .2, .22), shorts=(.06, .055, .06), pants=True, shoes=(.16, .09, .05), cap=(.22, .14, .08), emit=.03); bo = Actor('boun', c, sc=1.3, tee=(.03, .03, .04), shorts=(.03, .03, .04), pants=True, shoes=(.05, .05, .06), emit=.02)
+    for k, m in MATS.items():   # soaked: cloth and skin catch the light, that is what makes them sit in the rain
+        if k[:4] in ('hero', 'dadB', 'dadt', 'dads', 'dadc', 'boun'): q = m.node_tree.nodes['Principled BSDF'].inputs; q['Roughness'].default_value = .42; q['Specular IOR Level'].default_value = .45
+    gd, gh, gd2 = Grip('dh', c, MATS['dadB'], wrap=mat('tape', (.95, .7, .36), .03)), Grip('hh', c, MATS['heroB']), Grip('dh2', c, MATS['dadB']); tp = Taped(dad, c); ph = dadphone(c, pic_call(), 'phA'); ph2 = dadphone(c, None, 'phB'); em = lambda n: MATS[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    # light: only what the picture shows. bulb over the door, neon, street lamp from behind, the door when it is open, the phone
+    bulb = light('SPOT', tuple(LAMP - V((0, .02, .08))), (LAMP.x + .9, -.2, H), 0, WARM_, .035, c, 150, .5); ne = rect(light('AREA', (SIGN.x + .05, SIGN.y - .05, SIGN.z), (SIGN.x + .4, -2.2, 0), 0, RED, .5, c), 3.2, .4); nw = rect(light('AREA', (SIGN.x + .05, SIGN.y - .12, SIGN.z), (SIGN.x + .05, 3, SIGN.z), 0, RED, .5, c), 3.2, .3)
+    back = light('SPOT', (POST.x - .45, POST.y + .15, POST.z - .3), (0, 0, H + .5), 0, COOL, .06, c, 70, .5); dl = light('AREA', (-1.5, Y1 - .1, H + 1.0), (-.7, -2, H + .3), 0, (1, .2, .16), .8, c); pl = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .05, c); fill = light('AREA', (1.5, -7, 5), (0, 0, 1.6), 0, (.5, .62, 1), 4, c); key = light('SPOT', (0, 0, -9), (0, 0, 0), 0, COOL, .05, c, 50, .6)
+    for L in (back, dl, pl, fill, key): L.visible_glossy = False
+    AWAY = (0, 0, -40); up = V((0, 0, H))
+    def wrist(J, k, x):   # frame of a hand that closes round the wrist J[kh], from the side dad stands on (x)
+        w = V(J[k + 'h']); ax = (w - V(J[k + 'e'])).normalized(); sd = V((0, 1, 0)).cross(ax).normalized(); sd = sd if sd.dot(V((x, 0, H + 1.1)) - w) > 0 else -sd; fr = ax.cross(sd).normalized(); return w, ax, sd, (fr if fr.y < 0 else -fr)
     def upd(t, a):
-        r = bi_(t); J, dJ, W, ax, sd, hip = pose_all(r, t); under = R0 < r < R1; loc, tg, fv, ro = camera(r, W, hip, t); cz = loc[2]
-        # phone: in his hand, slips, splashes, sinks beside him, dies on the last heartbeat
-        hand_ = W + ax * .27 + V((.01, -.2, 0)); fallk = K(r, (-6.45, 0.), (-6.0, 1., 'i')); pz = K(r, (-6, 0.), (-4.6, -.55, 'o'), (-1, -2.35, 'l'), (0, -2.8, 'l'))
-        if r < -6.45: pp, rot = hand_, (-6 * D, 4 * D, 0)
-        elif r < -6: q0 = V(rest0) + ax0 * .27 + V((.01, -.2, 0)); pp = q0.lerp(V((.3, -.95, .02)), fallk); rot = mix((-6 * D, 4 * D, 0), (-60 * D, 50 * D, 20 * D), fallk)
-        else: pp = V((.3 + .1 * ss((r + 6) / 3), -.95 + .35 * ss((r + 6) / 2), pz)); rot = mix((-60 * D, 50 * D, 20 * D), (-8 * D + .15 * math.sin(r), 24 * D + .3 * math.sin(r * .9), -.25), ss((r + 6) / 2.2))
-        if r > .3: pp = V((0, 0, -30))
-        buzz = math.sin(t * 160) * (1 if (t * 1.25) % 1 < .55 else 0); pp = V(pp) + V((.0035 * buzz * (r < -2), 0, 0)); ph(pp, rot); on = K(r, (-2.0, 1.), (-1.75, .0, 'i')) if r > -2 else 1; pe.default_value = (1.55 + .25 * abs(buzz)) * on + .01; pl.location = pp + V((-.03, -.22, .04)); pl.data.energy = (3.2 if r < -6 else 9 if under else 4) * on
-        # lights
-        dive = K(r, (R0, 0.), (-1, 1.)); go = K(r, (0, 0.), (R1, 1., 'i')); hb = max([math.exp(-max(0, r - q) * 5) * (r >= q) for q in (-4, -3, -2, -1)] + [0]); lum = (1 - .62 * dive) * (1 + .25 * hb) if r < 0 else .5 + 1.3 * go + 1.4 * math.exp(-r * 7)
-        ce.location = (0, mix(.4, 3.6, dive) if r < 0 else mix(3.6, .2, go), 0); sc_ = mix(1.0, .62, dive) if r < 0 else mix(.62, 1.35, go); ce.scale = (sc_, sc_, 1)
-        for o, e, dz_ in ((top_, 520, 2.3), (rU, 640, 1.2)): o.location.z = hip.z + dz_; o.rotation_euler = (V((0, YB, hip.z)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.data.energy = e * lum
-        fU.location.z = hip.z - .3; fU.data.energy = mix(30, 16, dive) if r < 0 else 34; hit.location = W + V((.25, -.5, .25)); hit.data.energy = 20 * math.exp(-max(0, r) * 5) * (r >= -.02)
-        bt_ = 1 + .9 * max([math.exp(-(r - q) * 4.5) * (r >= q) for q in range(1, 8)] + [0]); [EM[k].__setattr__('default_value', v * bt_) for k, v in NE.items()]   # the hall lights hit every beat after the pull
-        wm.data.energy = 400 * K(r, (.7, 0.), (1.2, 1.)); LQ.data.energy = 620
-        # water and air
-        rn_.put(ra(r), 0, [(J['head'], .165), (J['ns'], .08)] + ([(dJ['head'], .17), (dJ['fs'], .09)] if r > .6 else [])) if not under or abs(cz) < .3 else None
-        if under or abs(cz) < .3:
-            B = []; rs = r if r < 0 else r * 3.2
-            for i, (x, y, ph0, v, q, w) in enumerate(BB): u = (ph0 + (r + 6) * v * .33) % 1; src = V(J['head']) if i % 3 == 0 else V(J['hip']) if i % 3 == 1 else W; B.append((src + V((x * (.3 + u) + .05 * math.sin(9 * u + w), y, u * 2.4 - .05)) - (V((0, 0, 2.6 * u * ss(r / .6))) if r > 0 else V((0, 0, 0))), q * min(1, u * 6) * (.35 if r < -5.2 else 1)))
-            B += [((x, y, z), q * .55) for x, y, z, q in SNOW]
-            if r > -.34: B += [(W + V((math.cos(an) * k * (.12 + 1.5 * max(0, r) ** .6), -.1 + .25 * y, math.sin(an) * k * (.12 + 1.3 * max(0, r) ** .6) + .3 * (r < 0))), q * (1.1 if r >= 0 else .5)) for an, k, y, q in DROPB]
-            bu.put([q for q in B if q[0][2] < -.01])
-        mode(under, r)
-        def grade(u):
-            if u: q = W if r > -.4 else V(J['head']); s0 = ce.location; e = lum; return dict(shafts=[((V((s0.x - w + k, s0.y - 1, 0)), V((s0.x + w + k, s0.y - 1, 0)), V((k * 2.3 + w * 3.2, YB, hip.z - 1.2)), V((k * 2.3 - w * 3.2, YB, hip.z - 1.2))), col, .17 * e) for k, w, col in ((-.85, .06, (1, .3, .7)), (-.5, .12, (1, .45, .8)), (-.1, .07, (.95, .8, 1)), (.2, .14, (.8, .8, 1)), (.62, .06, (.4, .6, 1)), (.95, .1, (.25, .55, 1)))], halos=[(pp, .2, (.4, .65, 1), .5 * on)] + ([(W, .5, (1, .82, .55), .9 * math.exp(-r * 6))] if r >= 0 else []), focus=7.5, blur=1.2, top=.9, sat=1.25)
-            return dict(shafts=[([(LP.x - .1, 1.7, LP.z), (LP.x + .1, 1.7, LP.z), (LP.x + .7, .8, 0), (LP.x - .9, .8, 0)], (1, .72, .42), .2)], halos=[(LP, .24, (1, .72, .42), .6), ((.4, 6.4, 2.9), .55, (1, .5, .3), .16), ((-4, 6.8, 4.5), .5, (1, .12, .6), .2), ((4.6, 6.8, 4.5), .5, (.1, .5, 1), .2)] + ([(pp, .2, (.45, .7, 1), .35 * on)] if r < -5.6 else []), focus=6.2, blur=1.0, top=.72, sat=1.22)
-        def wipe(path):   # half in, half out: the other side of the surface is rendered too and the water line runs over the lens
-            if abs(cz) >= WZ or not (-5.2 < r < -4 or .5 < r < 1): return
-            mode(not under, r); l2 = (loc[0], loc[1], .03 if under else -.03); look(cam, l2, tg, fv, ro); q = path + '.o.png'; shoot(q, ink=9 if S['W'] > 540 else 5, inkz=9); air(q, **grade(not under)); fxgrab.waterline(path, q, under, cz / WZ, t); os.remove(q); mode(under, r); look(cam, loc, tg, fv, ro)
-        def paint_(path): fxgrab.apply(path, r, t, HERE, proj(W), proj(W + ax * .3), under)
-        cl = (loc[0], loc[1], (min(cz, -.03) if under else max(cz, .03)))
-        caps = pop("I CAN'T LET HIM SEE ME LIKE THIS", (.5, .12), 1.2, t, .1, b(-6.0)) + pop("LET'S GO HOME.", (.5, .7), 1.7, t, b(4.5))
-        return dict(cam=(cl, tg, fv), roll=ro, caps=caps, shake=kick(t, [b(0), b(1), b(2)], .05, 19, 7) + kick(t, [b(3), b(4)], .02), air=grade(under), post=[wipe, paint_], figs=dict(hero=h, dad=dad) if r > .6 else dict(hero=h), travel=0 if -1.2 < r < .1 or .1 < r < 1.3 else 1)
+        r = bi_(t); q = min(STILLS, key=lambda q: abs(q[1] - r))[2]; tick(a + 3); hq = q['hero']; hx, hz = hq[1]; dq, bq, grab, p_ = q.get('dad'), q.get('boun'), q.get('grab'), q.get('phone')
+        J = h.pose(P(**hq[0]), (hx, q.get('hy', 0.)), hq[2], rz=H + hz, nh=tuple(V(hq[3]) + up), fh=tuple(V(hq[4]) + up), breath=0); figs = dict(hero=h)
+        if dq:
+            nh_, fh_ = V(dq[3]) + up, V(dq[4]) + up
+            if grab: w, ax, sd, fr = wrist(J, 'n', dq[1][0]); nh_ = w + sd * .105 + ax * .09; fh_ = (w - ax * .13 + sd * .09 + V((0, .05, 0))) if grab == 2 else fh_
+            dJ = dad.pose(P(**dq[0]), (dq[1][0], q.get('dy', .02)), dq[2], rz=H + dq[1][1], nh=tuple(nh_), fh=tuple(fh_), breath=0); figs['dad'] = dad
+        else: dJ = dad.pose(P(), (0, 0), 0, rz=-40)
+        bJ = bo.pose(P(**bq[0]), (bq[1][0], q.get('by', .1)), bq[2], rz=H + bq[1][1], nh=tuple(V(bq[3]) + up), fh=tuple(V(bq[4]) + up), breath=0) if bq else bo.pose(P(), (0, 0), 0, rz=-40)
+        [g.fine(q.get('fine', 0) and g is gd) for g in (gd, gh, gd2)]
+        for o in gd.objs + gh.objs: o.hide_render = not grab
+        for o in gd2.objs: o.hide_render = grab != 2
+        h.hand['n'].hide_render = dad.hand['n'].hide_render = bool(grab); dad.hand['f'].hide_render = grab == 2
+        if grab:
+            dw = V(dJ['nh']); ad = (V(dJ['ne']) - dw).normalized(); gd.wrap(w, ax, sd, fr, .054, dw, 1, tip=-ax); s2 = (-sd + ad * sd.dot(ad)).normalized(); f2 = ad.cross(s2).normalized(); f2 = f2 if f2.y < 0 else -f2; gh.wrap(dw + ad * .06, ad, s2, f2, .066, w + ax * .02, 1, tip=ax)
+            if grab == 2: gd2.wrap(w - ax * .14, ax, sd, fr, .054, V(dJ['fh']), 1, tip=-ax)
+        if dq: dw = V(dJ['nh']); tp.put(dw, (V(dJ['ne']) - dw).normalized(), V(dJ['ne']), V(dJ['ns']), r)
+        for o in tp.objs: o.hide_render = not dq
+        pp = V(p_[0]) + up if p_ else V(AWAY); ph(pp, p_[1] if p_ else (0, 0, 0)); em('call').default_value = q.get('scr', 1.05); pl.location = pp + V(q.get('pl', (0, -.16, .03))); pl.data.energy = q.get('ple', 0)
+        ph2(*((V(dJ['head']) + V(q['dadcall']), (4 * D, 24 * D, 0)) if q.get('dadcall') else (AWAY,)))
+        o_ = q.get('open', 0.); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -o_ * D)); em('inside').default_value = .75 if o_ else 0.
+        E = {**dict(bulb=95, ne=60, nw=22, back=900, dl=0, fill=95), **q.get('E', {})}
+        for L, n in ((bulb, 'bulb'), (ne, 'ne'), (nw, 'nw'), (back, 'back'), (dl, 'dl'), (fill, 'fill')): L.data.energy = E[n]
+        st['post'][0].data.energy = 260; kl, kt, ke, kc = q.get('key', ((0, 0, 5), (0, 0, 0), 0, COOL)); key.location = V(kl) + up; key.rotation_euler = (V(kt) + up - key.location).to_track_quat('-Z', 'Y').to_euler(); key.data.energy, key.data.color = ke, kc
+        loc, tg, fv, ro = q['cam']; loc, tg = V(loc) + up, V(tg) + up; PQ = st['post'][1]
+        sm = Storm([(LAMP, WARM_, 1.5), (SIGN + V((-.6, -.2, 0)), RED, .8), (SIGN + V((.8, -.2, 0)), RED, .8), (PQ, COOL, 3.4), (V((.4, 1.5, H + 1.6)), COOL, 1.1)] + ([(V((-1.5, .9, H + 1)), (1, .25, .2), .9)] if o_ else []) + ([(pp, (.5, .72, 1), .1)] if p_ else []), floor, n=q.get('rain', 2600))
+        bodies = [(J['head'], .16), (J['ns'], .08)] + ([(dJ['head'], .175), (dJ['fs'], .09)] if dq else []) + ([(bJ['head'], .2)] if bq else []); shock = [((V(q['shock'][2]) + up) if len(q['shock']) > 2 else V(J['nh']), *q['shock'][:2])] if 'shock' in q else ()
+        halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5), (SIGN + V((-1.0, 0, 0)), .34, RED, .14), (SIGN + V((.1, 0, 0)), .34, RED, .14), (SIGN + V((1.1, 0, 0)), .3, RED, .14)] + ([(pp, .16, (.4, .62, 1), .16)] if p_ else [])
+        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=q.get('caps', []), air=dict(halos=halos, focus=q.get('focus', 9), blur=q.get('blur', .8), top=.62, sat=.96), pre=[lambda path: sm.paint(path, a + 3, loc, bodies, shock=shock)], post=[q['post']] if 'post' in q else [], figs=figs)
     return upd
-WZ = .3; b = lambda r: DROP + r * .508; bi_ = lambda t: (t - DROP) / .508
-R = Reel(__file__, {'grab': s_grab}, max_smear=.0)
+def bars(k):
+    def f(path): import shatter; shatter.lids(path, k)
+    return f
+# one full moment each: (name, beat, dict(who=(pose, (hip x, hip height), yaw, near hand, far hand), cam=(loc, tgt, fov, roll), light E)). Heights count from the landing
+STILLS = [
+ ('shove', -12.4, dict(hero=(dict(lean=34, nk=-20, nth=58, nkn=46, fth=-34, fkn=40), (-.28, .74), 0, (.37, -.16, 1.22), (-.68, .15, 1.28)), boun=(dict(lean=22, nk=-6, nth=34, nkn=22, fth=-26, fkn=6), (-1.42, 1.0), 0, (-.54, -.12, 1.32), (-.56, .1, 1.2)), by=.2, open=105, E=dict(dl=70, bulb=110),
+   dad=(dict(lean=3, nk=6, nth=4, nkn=6, fth=-4, fkn=4), (-2.62, .93), 0, (-2.5, .28, 1.5), (-2.75, .7, 1.02)), dy=.55, dadcall=(.035, -.19, -.03), cam=((.9, -8.4, 3.3), (-.72, 0, .42), 50, 0), caps=[('GET OUT.', (.5, .1), 1.5)])),
+ ('call', -8.5, dict(hero=(dict(lean=8, nk=26, nth=6, nkn=8, fth=-10, fkn=6), (-.36, .84), 0, (-.02, -.36, 1.10), (-.36, .16, .84)), phone=((.05, -.44, 1.22), (-6 * D, 4 * D, 34 * D)), ple=2.4, pl=(-.1, -.02, .12), dad=(dict(lean=4, nk=6, nth=5, nkn=6, fth=-6, fkn=4), (-1.72, .93), 0, (-1.58, .26, 1.49), (-1.86, .7, 1.02)), dy=.55, dadcall=(.035, -.19, -.03), cam=((1.5, -2.35, 1.40), (-.36, -.2, 1.2), 31, 0), focus=3.6, blur=13, E=dict(bulb=170), caps=[("I CAN'T ANSWER.", (.5, .1), 1.4)])),
+ ('slip', -4.7, dict(hero=(dict(lean=-20, nk=16, nth=2, nkn=-12, fth=34, fkn=20), (.15, .79), PI, (-.3, -.3, 1.02), (.5, .2, 1.24)), dad=(dict(lean=20, nk=-8, nth=30, nkn=20, fth=-28, fkn=20), (-1.6, .88), 0, (-1.1, -.12, 1.16), (-1.8, .2, .85)), dy=.05, cam=((.95, -2.3, .34), (-.02, 0, .16), 21, -6), shock=(.07, .55, (.13, -.09, .01)), focus=3.4, blur=5, caps=[('"SON?"', (.5, .1), 1.5)])),
+ ('fall', -2.2, dict(hero=(dict(lean=-52, nk=16, nth=58, nkn=26, fth=22, fkn=30), (.42, .52), PI, (.35, -.1, 1.32), (1.35, .3, 1.0)), phone=((1.05, -.5, 1.28), (20 * D, 50 * D, -20 * D)), ple=1.6, dad=(dict(lean=44, nk=-26, nth=62, nkn=56, fth=-30, fkn=36), (-1.0, .74), 0, (-.06, -.12, .98), (-1.35, .2, .95)), dy=.04, cam=((2.2, -4.4, .25), (.12, 0, .74), 46, -7), E=dict(back=1200), post=bars(.42), rain=2800)),
+ ('grab', .14, dict(hero=(dict(lean=-58, nk=22, nth=52, nkn=18, fth=20, fkn=26), (.50, .46), PI, (.42, -.06, 1.05), (1.4, .3, .7)), dad=(dict(lean=50, nk=-18, nth=44, nkn=40, fth=-26, fkn=14), (-.56, .82), 0, (0, 0, 0), (-.8, .2, .9)), grab=1, fine=1, cam=((.8, -2.7, .78), (.36, -.06, 1.06), 25, -8), key=((1.6, .7, 2.2), (.35, 0, 1.15), 800, COOL), E=dict(fill=40, ne=95), shock=(.07, 1.1), rain=1700, focus=3.4, blur=5)),
+ ('pull', 1.2, dict(hero=(dict(lean=-50, nk=20, nth=36, nkn=10, fth=18, fkn=8), (.48, .50), PI, (.36, -.06, 1.12), (1.2, .28, .55)), dad=(dict(lean=-26, nk=22, nth=48, nkn=52, fth=18, fkn=34), (-.42, .60), 0, (0, 0, 0), (0, 0, 0)), grab=2, cam=((.8, -5.8, .5), (.02, 0, .98), 47, 4), key=((2.8, .9, 2.8), (0, 0, .9), 520, COOL), shock=(.16, .35), rain=2800)),
+ ('home', 4.6, dict(hero=(dict(lean=15, nk=22, nth=8, nkn=14, fth=-10, fkn=10), (-.22, .835), PI, (-.5, -.46, 1.02), (-.92, .22, 1.12)), dad=(dict(lean=9, nk=16, nth=10, nkn=12, fth=-8, fkn=8), (-.80, .885), 0, (-.1, -.2, 1.2), (-.05, .25, 1.12)), dy=.16, hy=-.06, cam=((.9, -5.2, 1.5), (-.5, 0, .92), 29, 0), E=dict(bulb=260), caps=[("LET'S GO HOME.", (.5, .82), 1.7)])),
+]
+if __name__ == '__main__' and '--keys' in sys.argv: print(','.join('%.3f' % (round(b(q[1]) * 30) / 30) for q in STILLS)); sys.exit()
+R = Reel(__file__, {'steps': s_steps}, max_smear=.0)
 if __name__ == '__main__': R.main()

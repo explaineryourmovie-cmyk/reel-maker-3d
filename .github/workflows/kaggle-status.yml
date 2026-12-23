@@ -1,4 +1,5 @@
 # What are the Kaggle machines doing? State, end of the log and the free hours left. Renders nothing. Push any change to blender/gpu/status_request.txt.
+# A line "stop reel gpu render" (or "stop reel gpu render 2", "stop reel gpu test") there stops that machine first.
 name: Kaggle status
 on:
   workflow_dispatch:
@@ -12,9 +13,11 @@ jobs:
     steps:
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
+      - uses: actions/checkout@v4
       - run: pip install -q kaggle==2.2.6
       - env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
         run: |
+          grep '^stop ' blender/gpu/status_request.txt | cut -c6- | while read N; do python3 blender/gpu/kaggle_stop.py "$N" < /dev/null; done
           U=$(python3 -c "from kaggle.api.kaggle_api_extended import KaggleApi; a=KaggleApi(); a.authenticate(); print(a.get_config_value('username'))" | tail -1)
           date -u
           for s in reel-gpu-render reel-gpu-render-2 reel-gpu-test; do

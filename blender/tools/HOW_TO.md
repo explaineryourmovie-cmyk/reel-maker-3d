@@ -11,6 +11,14 @@ what the new reel does better than it in the hook, the drop, the middle and the 
    Answer the "human" questions in plan.json honestly: they are the things no program can judge.
 3. `python3 blender/tools/run_gates.py blender/reels/<name> --stills /tmp/s` = all checks + one small still per place. Pair the stills with the ref, show the person.
 4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt). plan.json "accept" works for that check too ("FLASHES 2": reason); a red run still saves the video in out/.
+   It renders on Kaggle's two free graphics cards (`where` = kaggle, about 11 s a frame per card instead of 154 s, same picture; one GitHub job).
+   If Kaggle fails, GitHub's jobs render by themselves. A second reel at the same time: start it with `where` = kaggle2 (its own Kaggle machine) or github. Free allowance 30 h a week,
+   resets Saturday 00:00 UTC. Never queue more than one Kaggle render behind the running one: GitHub drops the older waiting one.
+   ONE MACHINE PER VIDEO: GitHub draws touching surfaces black (awning edges, rug tiles), Kaggle draws them clean. The machine is written to `<reel>/out/machine.txt`;
+   patch on the same one (kaggle_push.py refuses a GitHub video), or render the whole video again on Kaggle.
+   Kaggle has its own line for a free card: usually 0 to 7 minutes, once over an hour (about 14:00 India time). After 15 minutes GitHub takes over. "Kaggle status" workflow = what the machines do now, and it can stop one.
+   Kaggle allows two GPU sessions, waiting ones included: a cancelled render must be stopped there too (kaggle_stop.py, "Blender render" does it by itself).
+   Some frames only, from any workflow with the secret KAGGLE_API_TOKEN: `kaggle_push.py --reel R --ranges "0-120 300-360" --spp 12 --out frames` (blender/gpu/).
 Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
 
 **New fix from the person?** Code it in the kit or as a check, add a line to `fixes.json`, add its case to `test_gates.py`, run `fix_audit.py --md FIXES.md`.

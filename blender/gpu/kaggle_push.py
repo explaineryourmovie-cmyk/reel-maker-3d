@@ -13,10 +13,15 @@ A.add_argument('--sha', default='')
 A.add_argument('--per_card', type=int, default=2)
 A.add_argument('--piece', type=int, default=60)
 A.add_argument('--name', default='reel gpu render')  # another name = its own machine next to a running render
-A.add_argument('--hours', type=float, default=5)
+A.add_argument('--hours', type=float, default=4.5)
+A.add_argument('--queue', type=float, default=15)  # minutes to wait for a free card before GitHub renders instead
+A.add_argument('--whole', action='store_true')  # the whole video, not a few frames for a video that exists
 a = A.parse_args()
 here = pathlib.Path(__file__).resolve().parent
 head = subprocess.check_output(['git', '-C', str(here), 'rev-parse', 'HEAD'], text=True).strip()
+made = pathlib.Path(a.reel, 'out', 'machine.txt')
+if not a.whole and made.exists() and made.read_text().strip() == 'github':  # GitHub draws touching surfaces black (awnings, rug), Kaggle clean: mixed frames change the look
+    raise SystemExit('This video was rendered on GitHub. One machine per video: patch it on GitHub or render all of it on Kaggle')
 ranges = [[int(x) for x in r.split('-')] for r in a.ranges.split()]
 env = {k: os.environ[k] for k in ('FRAME_STEP', 'FRAME_KEEP') if os.environ.get(k)}
 job = dict(repo=os.environ['GITHUB_REPOSITORY'], tool_sha=head, sha=a.sha or head, reel=a.reel.strip('/'), ranges=ranges, spp=a.spp, per_card=a.per_card, piece=a.piece, env=env)
@@ -45,7 +50,7 @@ print(p.stdout, p.stderr)
 if p.returncode or 'successfully' not in p.stdout:
     raise SystemExit('Kaggle refused the job')
 time.sleep(20)  # the status of the version before is shown for a moment
-end, old = time.time() + a.hours * 3600 + 300, ''
+t0, end, old = time.time(), time.time() + a.hours * 3600 + a.queue * 60, ''
 while time.time() < end:
     s = (k('kernels', 'status', slug).stdout or '').strip().lower()
     if s != old:
@@ -53,6 +58,9 @@ while time.time() < end:
     old = s
     if any(w in s for w in ('complete', 'error', 'cancel')):
         break
+    if 'queued' in s and time.time() - t0 > a.queue * 60:
+        print(k('kernels', 'delete', slug, '-y').stdout)  # or it would start later and use up free hours
+        raise SystemExit('No free card at Kaggle for %d minutes' % a.queue)
     time.sleep(30)
 print(k('kernels', 'logs', slug).stdout[-6000:])
 print(k('kernels', 'output', slug, '-p', a.out, '-o').stderr[-500:])

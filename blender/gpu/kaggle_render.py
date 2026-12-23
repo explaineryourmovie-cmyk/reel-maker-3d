@@ -24,7 +24,17 @@ def piece(card, a, b, slot, log):
            '--frames', str(a), str(b), '--rs', '2', '--spp', str(JOB['spp']), '--out', f'{W}/frames']
     last, tail = None, []
     p = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    beat = [time.time()]
+
+    def watch():  # a piece without a sign of life for 15 minutes is stopped and tried again
+        while p.poll() is None:
+            if time.time() - beat[0] > 900:
+                p.kill()
+            time.sleep(5)
+
+    threading.Thread(target=watch, daemon=True).start()
     for line in p.stdout:
+        beat[0] = time.time()
         tail = (tail + [line.rstrip()])[-25:]
         if line.startswith('DEVICE'):
             log['device'] = line[7:].strip()

@@ -1,0 +1,4 @@
+     loudness -16.3 LUFS
+     hero head vs background in bedroom: +161
+     brightest tenth in bedroom: 116
+VIDEO CHECK PASS

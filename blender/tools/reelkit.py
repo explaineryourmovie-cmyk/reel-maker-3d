@@ -7,7 +7,7 @@ A reel folder holds plan.json (times, captions rules, ramps, swings, hits, sets)
         return upd
     if __name__ == '__main__': Reel(__file__, {'bedroom': s_room, ...}).main()
 t = real time (music, captions, camera), a = acting time (slow-mo applied). r = beats since the shot began comes from R.beat(t).
-upd may also return: air (see stick_stage.air), shake, roll, flash, held=[(prop name, figure name, 'n' or 'f', world pos)] so the gates can see the prop is in the hand.
+upd may also return: air (see stick_stage.air), pre=[fn(path)] (runs while the depth picture still exists, wetkit.Storm needs it), post=[fn(path)], shake, roll, flash, held=[(prop name, figure name, 'n' or 'f', world pos)] so the gates can see the prop is in the hand.
 Built in, nothing to remember: breathing, planted feet via gait(), smear only while the camera is still, captions drawn last and always fitted,
 cuts, ramps, swings and the edit look (EditFX.from_plan) read from plan.json (so the plan the gates check is the reel that renders)."""
 import sys, os, math, json, random, bisect
@@ -157,7 +157,7 @@ class Reel:
         if draw:
             whip = 0
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
+            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
         return i, r
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
         for q in filter(None, os.environ.get('CARRY', '').split(',')):

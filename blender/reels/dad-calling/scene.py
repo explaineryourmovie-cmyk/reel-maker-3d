@@ -29,7 +29,8 @@ def pic_call():
 def dadphone(c):
     m = pic_call()
     def fn(): rbox((0, 0, 0), (.185, .024, .37), gloss('phb', (.03, .035, .05), .2), c, r=.02); card(c, (0, -.0135, 0), .165, .335, m)
-    return group(c, fn, (0, 0, 0)), m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .07, c)
+    la = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .07, c); la.visible_glossy = False   # else its bulb shows as a white ball in the puddle
+    return group(c, fn, (0, 0, 0)), m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], la
 def pic_screen():
     """the giant screen on the arena: the star in a red dress in front of the lights"""
     from PIL import Image, ImageDraw, ImageFilter
@@ -84,7 +85,7 @@ def s_grab(c, cam):
     act = Ramps([(b(1.12), b(2.0), .1, b(2.06))], 12); ra = lambda r: act(b(r))   # the rain hangs in the air while he does, and lands when he lands
     a_ = lambda r: ra(r); rn_.burst((.02, YB - .1, 0), a_(.93), 120, 4.6, .032, 1.25, 3); rn_.burst((.1, YB - .2, 0), a_(1.0), 70, 3.2, .02, 2.0, 5); rn_.burst((.3, -.95, 0), a_(-5.98), 34, 2.0, .015, .8, 6); rn_.burst((-.1, YB - .2, 0), a_(-5.35), 40, 1.7, .016, 1.6, 7); rn_.burst((-.12, YB - .12, 0), a_(2.0), 60, 2.9, .022, 1.7, 8); rn_.burst((.12, YB - .2, 0), a_(2.03), 40, 2.4, .02, 1.3, 9)
     LIE = P(lean=-84, nk=-2, nth=84, nkn=6, fth=98, fkn=34); SINK = P(lean=-104, nk=-22, nth=112, nkn=30, fth=126, fkn=44); LIMP = P(lean=-116, nk=-34, nth=118, nkn=46, fth=134, fkn=58); PULL = P(lean=-20, nk=-26, nth=22, nkn=50, fth=4, fkn=34); AIR = P(lean=6, nk=-22, nth=46, nkn=88, fth=2, fkn=62); LAND = P(lean=26, nk=20, nth=52, nkn=66, fth=26, fkn=62); WEAK = P(lean=13, nk=12, nth=18, nkn=26, fth=-6, fkn=16); HUG = P(lean=15, nk=20, nth=8, nkn=14, fth=-10, fkn=10)
-    REACH = P(lean=62, nk=-34, nth=74, nkn=96, fth=20, fkn=70); HAUL = P(lean=-14, nk=8, nth=28, nkn=30, fth=-14, fkn=10); STAND = P(lean=6, nk=8, nth=10, nkn=12, fth=-8, fkn=6); DHUG = P(lean=9, nk=14, nth=10, nkn=12, fth=-8, fkn=8)
+    REACH = P(lean=62, nk=-34, nth=74, nkn=96, fth=34, fkn=96); HAUL = P(lean=-14, nk=8, nth=28, nkn=30, fth=-14, fkn=10); STAND = P(lean=6, nk=8, nth=10, nkn=12, fth=-8, fkn=6); DHUG = P(lean=9, nk=14, nth=10, nkn=12, fth=-8, fkn=8)
     def pose_all(r, t):
         # ---- hero
         hz = K(r, (-5.55, .1), (-4.5, -.42, 's'), (-3, -1.15, 'l'), (-1, -1.9, 'l'), (0, -2.05, 'l')); sway = .03 * math.sin(r * 1.3) * ss((r + 5) / 1.5); lp = K(r, (-8, LIE), (-5.6, LIE), (-4, SINK), (-.8, LIMP))
@@ -105,13 +106,13 @@ def s_grab(c, cam):
         ax = (V(J['nh']) - V(J['ne'])).normalized(); sd = V((0, 1, 0)).cross(ax).normalized(); fr = ax.cross(sd).normalized(); fr = fr if fr.y < 0 else -fr
         come = K(r, (-.34, 1.), (0, 0., 'i')); DW = W + sd * .105 + ax * .115 + (ax * 1.5 + sd * .25) * come
         # ---- dad above the water
-        dx = K(r, (.8, .82), (1.3, .8), (2, .84), (3.6, .84), (4, .7, 'i'), (4.3, .72)); dp = K(r, (.7, REACH), (.92, REACH), (1.32, HAUL, 'o'), (1.8, HAUL), (2.1, STAND), (3.7, STAND), (4.0, DHUG, 'i')); dz = K(r, (.7, .46), (.92, .46), (1.32, .86, 'o'), (7, .885))
+        dx = K(r, (.8, .82), (1.3, .8), (2, .84), (3.6, .84), (4, .7, 'i'), (4.3, .72)); dp = K(r, (.7, REACH), (.92, REACH), (1.4, HAUL, 'o'), (1.8, HAUL), (2.1, STAND), (3.7, STAND), (4.0, DHUG, 'i')); dz = K(r, (.7, .62), (.92, .62), (1.4, .87, 'o'), (7, .885))
         sh_ = V(J['fs']); bk = V(J['neck']) + V((-.17, .0, -.16)); pat = .07 * max([math.exp(-abs(r - q) * 9) for q in (4.5, 5.5, 6.5)]); dfh = K(r, (.9, (dx + .1, -.1, .5)), (1.4, (dx + .4, -.1, 1.2)), (2.3, (dx + .3, -.1, 1.1)), (3, tuple(sh_ + V((.05, .02, .07))), 'i'), (3.6, tuple(sh_ + V((.03, .02, .07)))), (4.05, tuple(bk + V((-pat, 0, 0))))) if r > .5 else (dx, 0, .6)
         dJ = dad.pose(dp, (dx, YB + K(r, (3.5, .02), (4, .2))), math.pi, rz=dz, nh=tuple(DW), fh=tuple(dfh))
         if r >= R1: dw = V(dJ['nh']); ad = (V(dJ['ne']) - dw).normalized()
         else: dw = DW; ad = (ax * 1.0 + sd * .16).normalized()
         close_ = K(r, (-.1, 0.), (.02, 1., 'i')); hold = K(r, (.3, 0.), (.62, 1., 'b'))
-        gd.wrap(W, ax, sd, fr, .054, dw, close_, tip=-ax); gh.wrap(dw + ad * .05, ad, -sd, fr, .066, W + ax * .02, hold, tip=(ax * .8 - sd * .25 + fr * .25).normalized(), limp=1)
+        gd.wrap(W, ax, sd, fr, .054, dw, close_, tip=-ax); gh.wrap(dw + ad * .05, ad, -sd, fr, .071, W + ax * .02, hold, tip=(ax * .8 - sd * .25 + fr * .25).normalized(), limp=1)
         under = R0 < r < R1; tp.put(dw, ad, V(dJ['ne']) if not under else dw + ad * 1.9, V(dJ['ns']) if not under else dw + ad * 2.6, r, r > -.4)
         return J, dJ, W, ax, sd, hip
     def mode(under, r):
@@ -119,16 +120,16 @@ def s_grab(c, cam):
         bg[0].default_value = (.03, .05, .2, 1) if under else (.12, .1, .3, 1); bg[1].default_value = .22 if under else .4
         for o in dad.col.objects: pass
         for k in dadobj: k.hide_render = under or r < .4
-        for k in tp.objs + gd.objs: k.hide_render = r < -.4
+        for k in tp.objs + gd.objs: k.hide_render = r < -.02
         dad.hand['n'].hide_render = True; [g_.fine(under and r < .22) for g_ in (gh, gd)]
     dadobj = [o for L in ([dad.head, dad.tee, dad.pel, dad.cap, dad.brim], dad.neck.t + dad.neck.b, dad.trunk.t + dad.trunk.b, *[dad.arm[k].t + dad.arm[k].b + dad.leg[k].t + dad.leg[k].b + dad.foot[k].t + dad.foot[k].b + dad.sole[k].t + dad.sole[k].b + [dad.strp[k]] + dad.slv[k].t + dad.slv[k].b + dad.sho[k].t + dad.sho[k].b for k in 'nf'], [dad.hand['f']]) for o in L]
     def camera(r, W, hip, t):
         hb = max([math.exp(-max(0, r - q) * 6) * (r >= q) for q in (-4, -3, -2, -1)] + [0])
         if r < 0:
-            loc = K(r, (-10, (.5, -5.6, .85)), (-8, (.0, -5.3, .55)), (-6.4, (-.05, -5.1, .48)), (-5.4, (.0, -4.6, .3)), (R0, (.1, -4.4, 0.)), (-3.7, (.35, -4.3, -1.25)), (-1.6, (.75, -3.9, -3.2)), (0, (.5, -3.7, -2.35))); tg = K(r, (-10, (-.02, 0, 1.0)), (-8, (-.33, 0, .52)), (-6.7, (-.3, 0, .48)), (-6.0, (-.26, -.4, .3)), (-5.3, (-.28, -.4, .12)), (R0, (-.24, -.4, -.06)), (-3.7, (-.1, -.4, -.75)), (-2.2, (-.12, -.4, -1.5)), (-1, tuple(W)), (0, tuple(W)))
-            fv = K(r, (-10, 40.), (-8, 23.5), (-6.6, 22.), (-5.6, 27.), (R0, 34.), (-3.6, 47.), (-2.2, 42.), (-1, 19.), (0, 14.5)) * (1 - .025 * hb); ro = K(r, (-5.4, 0.), (-1, -13.), (0, -15.))
+            loc = Sp(r, (-10, (.5, -5.6, .85)), (-8, (.0, -5.3, .55)), (-6.4, (-.05, -5.1, .48)), (-5.4, (.0, -4.6, .3)), (R0, (.1, -4.4, 0.)), (-3.7, (.35, -4.3, -1.25)), (-1.6, (.75, -3.9, -3.2)), (0, (.5, -3.7, -2.35))); tg = Sp(r, (-10, (-.02, 0, 1.0)), (-8, (-.33, 0, .52)), (-6.7, (-.2, 0, .46)), (-6.0, (-.14, -.3, .3)), (-5.3, (-.17, -.4, .12)), (R0, (-.24, -.4, -.06)), (-3.7, (-.1, -.4, -.75)), (-2.2, (-.12, -.4, -1.5)), (-1, tuple(W)), (0, tuple(W)))
+            fv = Sp(r, (-10, 40.), (-8, 25.), (-6.6, 26.5), (-5.6, 30.), (R0, 34.), (-3.6, 47.), (-2.2, 42.), (-1, 19.), (0, 14.5)) * (1 - .025 * hb); ro = Sp(r, (-5.4, 0.), (-4.6, -1.), (-1, -13.), (0, -15.))
         else:
-            z = W.z; loc = K(r, (0, (.5, -3.7, -2.35)), (.3, (.45, -3.6, -2.6)), (R1, (-.5, -3.9, 0.), 'i'), (1.12, (-1.05, -4.1, .42), 'o'), (2, (-.75, -4.5, .5)), (3, (.1, -4.8, .95)), (4, (.75, -4.9, 1.15)), (7, (1.05, -4.7, 1.2), 'l'))
+            z = W.z; loc = Sp(r, (0, (.5, -3.7, -2.35)), (.3, (.45, -3.6, -2.6)), (R1, (-.5, -3.9, 0.)), (1.12, (-.85, -4.1, .4)), (2, (-.75, -4.5, .5)), (3, (.1, -4.8, .95)), (4, (.75, -4.9, 1.15)), (7, (1.05, -4.7, 1.2)))
             tg = K(r, (0, tuple(W)), (.45, tuple(mix(tuple(W), tuple(hip), .3))), (R1, (.1, -.4, .1)), (1.12, (.3, -.4, .95), 'o'), (1.6, (.36, -.4, 1.12)), (2, (.32, -.4, .92), 'i'), (3, (.32, -.4, 1.1)), (4, (.36, -.4, 1.2)), (7, (.38, -.4, 1.26)))
             fv = K(r, (0, 14.5), (.05, 13.), (.3, 34., 'o'), (R1, 44.), (1.2, 42.), (2, 40.), (2.15, 37., 'o'), (3, 33.), (4, 27., 'i'), (7, 20., 'l')); ro = K(r, (0, -15.), (.12, -22., 'o'), (R1 + .05, 360., 's'), (1.3, 367., 'o'), (2, 356., 'i'), (3, 361.), (4, 360.))
         return loc, tg, fv, ro
@@ -149,7 +150,7 @@ def s_grab(c, cam):
         for o, e, dz_ in ((top_, 520, 2.3), (rU, 640, 1.2)): o.location.z = hip.z + dz_; o.rotation_euler = (V((0, YB, hip.z)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.data.energy = e * lum
         fU.location.z = hip.z - .3; fU.data.energy = mix(30, 16, dive) if r < 0 else 34; hit.location = W + V((.25, -.5, .25)); hit.data.energy = 20 * math.exp(-max(0, r) * 5) * (r >= -.02)
         bt_ = 1 + .9 * max([math.exp(-(r - q) * 4.5) * (r >= q) for q in range(1, 8)] + [0]); [EM[k].__setattr__('default_value', v * bt_) for k, v in NE.items()]   # the hall lights hit every beat after the pull
-        wm.data.energy = 520 * K(r, (.7, 0.), (1.2, 1.)); LQ.data.energy = 620
+        wm.data.energy = 400 * K(r, (.7, 0.), (1.2, 1.)); LQ.data.energy = 620
         # water and air
         rn_.put(ra(r), 0, [(J['head'], .165), (J['ns'], .08)] + ([(dJ['head'], .17), (dJ['fs'], .09)] if r > .6 else [])) if not under or abs(cz) < .3 else None
         if under or abs(cz) < .3:
@@ -170,6 +171,15 @@ def s_grab(c, cam):
         caps = pop("I CAN'T LET HIM SEE ME LIKE THIS", (.5, .12), 1.2, t, .1, b(-6.0)) + pop("LET'S GO HOME.", (.5, .7), 1.7, t, b(4.5))
         return dict(cam=(cl, tg, fv), roll=ro, caps=caps, shake=kick(t, [b(0), b(1), b(2)], .05, 19, 7) + kick(t, [b(3), b(4)], .02), air=grade(under), post=[wipe, paint_], figs=dict(hero=h, dad=dad) if r > .6 else dict(hero=h), travel=0 if -1.2 < r < .1 or .1 < r < 1.3 else 1)
     return upd
+def Sp(r, *ks):
+    """camera path through keys (r, value) without ever stopping at one: K() eases to a halt on every key, that is what reads as a jerky camera"""
+    if isinstance(ks[0][1], tuple): return tuple(Sp(r, *[(q[0], q[1][i]) for q in ks]) for i in range(len(ks[0][1])))
+    X, Y_ = [q[0] for q in ks], [q[1] for q in ks]; n = len(X)
+    if r <= X[0]: return Y_[0]
+    if r >= X[-1]: return Y_[-1]
+    dl = [(Y_[i + 1] - Y_[i]) / (X[i + 1] - X[i]) for i in range(n - 1)]; tn = [dl[0]] + [0 if dl[i - 1] * dl[i] <= 0 else 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / dl[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / dl[i]) for i in range(1, n - 1)] + [dl[-1]]
+    i = max(j for j in range(n - 1) if r >= X[j]); h = X[i + 1] - X[i]; w = (r - X[i]) / h
+    return (2 * w ** 3 - 3 * w * w + 1) * Y_[i] + (w ** 3 - 2 * w * w + w) * h * tn[i] + (3 * w * w - 2 * w ** 3) * Y_[i + 1] + (w ** 3 - w * w) * h * tn[i + 1]
 WZ = .3; b = lambda r: DROP + r * .508; bi_ = lambda t: (t - DROP) / .508
 R = Reel(__file__, {'grab': s_grab}, max_smear=.0)
 if __name__ == '__main__': R.main()

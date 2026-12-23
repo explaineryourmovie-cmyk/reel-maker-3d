@@ -154,3 +154,12 @@ Person on the scene after the mirror: "it rised to the peak then stopped at stil
 - Wet road: rims and fills need `visible_glossy = False`, else a grey sheen pulls the eye. Smoke halos over white paper stay under .2.
 - Judge: put stills + `stills.json` in blender/light and push; workflow "Blender light judge" writes the notes in its summary. Numbers only: `light_judge.py stills.json`.
 - Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) only answers two things well, where the light comes from and what you look at first: if that is not the story point, relight. Not a gate. Always look at the before/after pair yourself.
+
+## The hand grab, one shot without a cut (2026-12-23, reels/dad-calling, 8.6 s test clip)
+- Map the song first and let IT choose the staging: the bass of FALL FROM THE SKY PT.2 dies at 32.8 s and comes back at 35.135 s. He goes under water exactly when the bass goes, so the hush sounds like water in his ears, and the hand lands with the bass.
+- Two worlds in one shot: two collections (street, water), only the one the lens is in renders, and `fxgrab.waterline` wipes between them with a wavy line while the camera really crosses z = 0. Not a hidden cut, one path of one camera.
+- Closing bars = `shatter.lids`, one step per heartbeat. Last frame before the drop saved with GLASS_OUT=1 (glass.jpg), then `lids_burst` breaks it. Works; render that one frame again after every change of the scene.
+- Impact without a freeze: frame 0 light through the slit, frames 1 and 2 two-tone manga pictures (dark on light, then light on dark), from frame 3 colour with speed lines while he is already flying up.
+- `handkit.py`: hands with fingers (`Grip.wrap`), forearm with boxing tape (`Taped`). Only for shots where the hand is the story. Every finger outlined in the close-up, one outline in the wide (`fine()`), otherwise it looks like a skeleton hand. Bend the hand round the thing it holds, and let the other hand close too.
+- Camera keys with `K()` stop at every key. For a travelling camera use `Sp()` (in the scene): same keys, never stops.
+- A big mirror puddle in the foreground doubles the concert lights and gives him something to sink through.

@@ -36,4 +36,4 @@ jobs:
           read R N S < blender/tools/motion_test_request.txt; mkdir -p $R/out; ls frames | wc -l
           ffmpeg -v error -y -framerate 30 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest -movflags +faststart $R/out/motion_test.mp4
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
-          git add $R/out/motion_test.mp4 && git commit -qm "motion test [skip ci]" && git pull -q --rebase && git push -q
+          git add $R/out/motion_test.mp4 && git commit -qm "motion test [skip ci]"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 4; done

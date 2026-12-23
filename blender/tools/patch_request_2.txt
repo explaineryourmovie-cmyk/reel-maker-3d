@@ -1,4 +1,4 @@
 blender/reels/did-you-eat 1456 12 51248231511
-130-334 396-529
+396-529 130-334
 
-second try, with the harder mirror
+mirror round 3, on Kaggle

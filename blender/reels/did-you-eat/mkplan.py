@@ -15,7 +15,7 @@ p['fx'] = dict(cuts=[[bt(a), k, s, why] for a, k, s, why in (
     (33, 'shatter', .5, 'his last punch goes through the glass, it hangs for one beat and day 1 is behind it'), (39, 'drop', .6, 'the camera falls after his application into the bin and lands with his shoe in the rain'),
     (46, 'zoom', .4, 'the camera keeps pushing in on him while he sits there, street or waiting room, same pose'), (51, 'drop', .6, 'his tie falls out of the picture and lands on the floor beside the falling bottle'), (60, 'zoom', .6, 'he jumps up off the chair on the second drop'),
     (64, 'whip', .5, 'the pizza goes from his hand to the right'), (68, 'zoom', .55, 'his poster slams the door and the push goes on through it to the application on the boss his desk'), (73, 'rise', .6, 'both fists fly up, the same arm is up in his room'))],
-    hits=[[bt(b), k] for b, k in ((28, [1.2, -1.5]), (29, [.8, 1.6]), (30, [.9, -1.6]), (30.5, [.7, 1.4]), (31, [1., -1.8]), (31.5, [.9, 1.8]), (33, 1.1), (37, .5), (43, [.9, 2]), (44, .4), (48, .5), (60, .9), (65, [.6, -1.2]), (65.5, [.6, 1.2]), (66, [.7, -1.2]), (67, [1.1, 1.8]), (71, .8), (73, .3))],
+    hits=[[bt(b), k] for b, k in ((28, [1., -1.5]), (29, [.7, 1.4]), (29.5, [.8, -1.5]), (30, [.95, 1.7]), (30.5, [1.2, -2.]), (33, 1.3), (37, .5), (43, [.9, 2]), (44, .4), (48, .5), (60, .9), (65, [.6, -1.2]), (65.5, [.6, 1.2]), (66, [.7, -1.2]), (67, [1.1, 1.8]), (71, .8), (73, .3))],
     pulse=[[bt(33), bt(46), .02], [bt(60), bt(80), .02]], bursts=[[bt(28), .45], [bt(60), .7]])   # no pulse at rock bottom, none on mom
 p['human'] = json.load(open(H + '/human.json')) if os.path.exists(H + '/human.json') else {}
 p['accept'] = json.load(open(H + '/accept.json')) if os.path.exists(H + '/accept.json') else {}

@@ -31,6 +31,23 @@ def cells(seed=4):
     o2 = []
     for P in out: x, y = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P); o2.append((math.hypot(x, y), P))
     _C[seed] = o2; return o2
+def pane(im, c, unit, big):
+    """one or two big clean pieces that show a memory, so it reads at once (person 2026-12-23: mom in many small pieces was hard to recognise). They glow by themselves, everything else goes dark.
+    big = dict(pic=picture, box=(x0, y0, x1, y1), polys=[(points, amount 0-1, dx, dy)], tear=(x, y, size) or None, dim=0-1). box, points and shifts in metres from the hit, y down; the tear in 0-1 of the picture"""
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = im.size; u = W / 1080; sc = unit * W; X = lambda p: (c[0] * W + p[0] * sc, c[1] * H + p[1] * sc); x0, y0, x1, y1 = big['box']
+    if big.get('dim'): im = im.point(lambda v: int(v * (1 - big['dim'])))
+    pic = Image.open(big['pic']).convert('RGB'); pw, ph = pic.size
+    if big.get('tear'):
+        tx, ty, tz = big['tear']; tx, ty, tz = tx * pw, ty * ph, tz * pw; lay = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(lay); d.ellipse((tx - tz, ty - tz, tx + tz, ty + tz), fill=255); d.polygon([(tx - tz * .9, ty - tz * .4), (tx, ty - tz * 2.6), (tx + tz * .9, ty - tz * .4)], fill=255); pic.paste((24, 34, 48), (0, 0), lay.filter(ImageFilter.MaxFilter(5))); pic.paste((150, 212, 250), (0, 0), lay); ImageDraw.Draw(pic).ellipse((tx - tz * .55, ty - tz * .5, tx, ty + tz * .1), fill=(255, 255, 255))
+    for P, k, dx, dy in big['polys']:
+        if k <= 0: continue
+        Q = [X((x + dx, y + dy)) for x, y in P]; (ax, ay), (bx, by) = X((x0 + dx, y0 + dy)), X((x1 + dx, y1 + dy)); m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon(Q, fill=int(255 * min(1, k))); sh = m.filter(ImageFilter.GaussianBlur(16 * u)).point(lambda v: int(v * .8)); im.paste((4, 6, 10), (int(6 * u), int(12 * u)), sh)
+        fx, fy = pw / (bx - ax), ph / (by - ay); t = pic.transform((W, H), Image.AFFINE, (fx, 0, -ax * fx, 0, fy, -ay * fy), Image.BILINEAR); g = 1 + .9 * max(0, 1 - k) + .12; t = t.point(lambda v: min(255, int(v * g))); im.paste(t, (0, 0), m)
+        d = ImageDraw.Draw(im); n = len(Q); mx, my = sum(q[0] for q in Q) / n, sum(q[1] for q in Q) / n
+        for i in range(n):   # ground edge: light where it faces the lamp, dark on the other side
+            a, b = Q[i], Q[(i + 1) % n]; up = (a[1] + b[1]) / 2 - my + ((a[0] + b[0]) / 2 - mx) * .5 < 0; d.line((a, b), fill=(222, 238, 248) if up else (120, 146, 162), width=max(1, int((4.2 if up else 3) * u * min(1, k))))
+    return im
 def _chips(im, X, u, t, hits, seed=2):
     """little splinters that spray away from the hit and fall"""
     from PIL import ImageDraw
@@ -44,11 +61,11 @@ def _chips(im, X, u, t, hits, seed=2):
             if s > life: continue
             f = lambda q: (math.cos(a) * (r0 + v * q * (1 - .5 * q)), math.sin(a) * (r0 + v * q * (1 - .5 * q)) + 3.2 * q * q); p, p0 = f(s), f(max(0, s - .018)); al = int(255 * min(1, (life - s) / .15) * (.55 + .45 * math.sin(sp * s * 2)))
             q0, q1 = X(p0), X(p); e = X((p[0] + sz * math.cos(sp * s), p[1] + sz * math.sin(sp * s))); g = X((p[0] - sz * .8 * math.sin(sp * s), p[1] + sz * .5 * math.cos(sp * s))); d.polygon([q0, e, q1, g], fill=(br, min(255, br + 8), 255, max(30, al)))
-def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 9, 0), mem=None, blood=()):
+def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 9, 0), mem=None, blood=(), big=None, through=False):
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
     if t < 0 or reach <= 0: return
-    im = Image.open(path).convert('RGB'); W, H = im.size; u = W / 1080; X = lambda p: (c[0] * W + p[0] * unit * W, c[1] * H + p[1] * unit * W); C = cells(seed); rn = random.Random(seed + 1)
+    im = Image.open(path).convert('RGB'); im = pane(im, c, unit, big) if big and through else im; W, H = im.size; u = W / 1080; X = lambda p: (c[0] * W + p[0] * unit * W, c[1] * H + p[1] * unit * W); C = cells(seed); rn = random.Random(seed + 1)
     ids = Image.new('I', (W, H), 0); d = ImageDraw.Draw(ids); T = [(0, 0, 0, 0, 1, 0, 1., 0, 0, 0, 0)]; drop = []
     for i, (r, P) in enumerate(C):
         q = [rn.uniform(-1, 1) for _ in range(6)]; e = rn.random(); f_ = rn.random(); on = min(1, max(0, (reach - r) / (.12 + .1 * r)) + .0); Q = [X(p) for p in P]
@@ -85,6 +102,7 @@ def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 
         oy = 4.9 * s * s * unit * W; an = q[2] * 5 * s; k = 1 + .25 * s; x = [(mx + ((p[0] - mx) * math.cos(an) - (p[1] - my) * math.sin(an)) * k + q[0] * .2 * s * W * unit, my + oy + ((p[0] - mx) * math.sin(an) + (p[1] - my) * math.cos(an)) * k * max(.35, math.cos(3 * s))) for p in Q]
         if min(p[1] for p in x) > H: continue
         m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon(x, fill=255); g = .8 + .45 * q[4]; im.paste(tuple(int(z * .3) for z in (20, 26, 34)), (int(5 * u), int(8 * u)), m.filter(ImageFilter.GaussianBlur(3 * u)).point(lambda v: v // 2)); t_ = old.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -oy)).point(lambda v: min(255, int(v * g + 14))); im.paste(t_, (0, 0), m); ImageDraw.Draw(im).line(x + [x[0]], fill=(196, 218, 232), width=max(1, int(1.6 * u)))
+    im = pane(im, c, unit, big) if big and not through else im   # through = the last hit breaks the big pieces too
     _chips(im, X, u, t, hits); im.save(path); G = os.environ.get('GLASS_OUT')
     if G: im.save(G + '/glass.jpg', quality=94); json.dump(dict(c=list(c), unit=unit, seed=seed), open(G + '/glass.json', 'w'))
 def _time(d, hold): return d if d < .075 else .075 + (d - .075) * .2 if d < hold else .075 + (hold - .075) * .2 + (d - hold) * .2 + 3.4 * (d - hold) ** 2   # bang, slow motion for one beat, then everything flies off

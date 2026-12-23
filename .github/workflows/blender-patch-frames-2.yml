@@ -1,4 +1,4 @@
-# Second patch that may be pushed while the first one is still rendering: same request format in blender/tools/patch_request_2.txt. Its stitch waits for the run it builds on.
+# Patch frames on Kaggle's free graphics cards. May be pushed while the first one is still rendering: same request format in blender/tools/patch_request_2.txt. Its stitch waits for the run it builds on.
 name: Blender patch frames 2
 on:
   workflow_dispatch:
@@ -6,32 +6,23 @@ on:
     paths: ['blender/tools/patch_request_2.txt']
 permissions: {contents: write, actions: read}
 jobs:
-  render:
+  render:   # on Kaggle's two free graphics cards (about 14 times faster per frame than a GitHub job), one kernel per range
     runs-on: ubuntu-latest
-    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    timeout-minutes: 200
+    concurrency: {group: gpu-render, cancel-in-progress: false}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 OpenEXR numpy pillow
-      - run: |
-          mkdir -p new; { read R N S ID; read RANGES; } < blender/tools/patch_request_2.txt
-          python3 -c "
-          import json,sys
-          F=[f for r in '$RANGES'.split() for f in range(int(r.split('-')[0]),int(r.split('-')[1])+1)]; i=${{ matrix.chunk }}; a=None
-          try:   # measured seconds per scene in the last full run, so all jobs end together
-              j=json.load(open('$R/out/frame_cost.json')); c=j['sec']; nm=lambda S,f: [q[2] for q in S if f/30>=q[0]-.017][-1]; A={}
-              for k,x in enumerate(c): A.setdefault(nm(j['sets'],k),[]).append(x)
-              S=json.load(open('$R/plan.json'))['sets']; M=sum(c)/len(c); w=[sum(A[nm(S,f)])/len(A[nm(S,f)]) if nm(S,f) in A else M*1.1 for f in F]
-          except Exception as x_: print('even split', x_, file=sys.stderr); w=[1]*len(F)
-          T=sum(w); q=0; P=[]
-          for f,x in zip(F,w): P+=[f]*(int((q+x/2)/T*18)==i); q+=x
-          for x,y in zip(P,P[1:]+[None]):
-              a=x if a is None else a
-              if y!=x+1: print(a,x); a=None" > /tmp/parts
-          cat /tmp/parts; while read A B; do (cd $R && python3 scene.py --frames $A $B --rs 2 --spp $S --out $GITHUB_WORKSPACE/new < /dev/null | tail -1); done < /tmp/parts
+      - run: pip install -q kaggle==2.2.6 numpy pillow
+      - env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: |
+          { read R N S ID; read RANGES; } < blender/tools/patch_request_2.txt; mkdir -p new; which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }; git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for q in $RANGES; do for try in 1 2; do python3 blender/gpu/kaggle_push.py $GITHUB_REPOSITORY $GITHUB_SHA $GITHUB_SHA $R ${q%-*} ${q#*-} $S gpu_$q < /dev/null && break || [ $try = 1 ]; done; cat gpu_$q/report.json; mv gpu_$q/f?????.png new/
+          mkdir -p $R/out; A=${q%-*}; ffmpeg -v error -y -framerate 30 -start_number $A -i new/f%05d.png -ss $(python3 -c "print($A/30)") -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart $R/out/part_$q.mp4 || true   # each part can be watched as soon as it is ready
+          git add $R/out gpu_$q/report.json; git mv -f gpu_$q/report.json $R/out/gpu_$q.json; git commit -qm "part $q rendered [skip ci]" && git pull -q --rebase && git push -q || true; done; ls new | wc -l
       - uses: actions/upload-artifact@v4
-        with: {name: 'new-${{ matrix.chunk }}', path: new/*.png, retention-days: 3, if-no-files-found: ignore}
+        with: {name: new-0, path: new/*.png, retention-days: 3, if-no-files-found: error}
   stitch:
     needs: render
     runs-on: ubuntu-latest

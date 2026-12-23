@@ -14,9 +14,10 @@ A.add_argument('--per_card', type=int, default=2)
 A.add_argument('--piece', type=int, default=60)
 A.add_argument('--name', default='reel gpu render')  # another name = its own machine next to a running render
 A.add_argument('--hours', type=float, default=4.5)
-A.add_argument('--queue', type=float, default=60)  # minutes to wait for a free card before giving up, then the workflow lets GitHub render
+A.add_argument('--queue', type=float, default=0)  # minutes to wait for a free card before GitHub renders instead: 60 for a whole video (still faster), 15 for a few frames
 A.add_argument('--whole', action='store_true')  # the whole video, not a few frames for a video that exists
 a = A.parse_args()
+a.queue = a.queue or (60 if a.whole else 15)
 here = pathlib.Path(__file__).resolve().parent
 head = subprocess.check_output(['git', '-C', str(here), 'rev-parse', 'HEAD'], text=True).strip()
 made = pathlib.Path(a.reel, 'out', 'machine.txt')

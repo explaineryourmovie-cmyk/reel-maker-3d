@@ -112,7 +112,7 @@ def s_grab(c, cam):
         if r >= R1: dw = V(dJ['nh']); ad = (V(dJ['ne']) - dw).normalized()
         else: dw = DW; ad = (ax * 1.0 + sd * .16).normalized()
         close_ = K(r, (-.1, 0.), (.02, 1., 'i')); hold = K(r, (.3, 0.), (.62, 1., 'b'))
-        gd.wrap(W, ax, sd, fr, .054, dw, close_, tip=-ax); gh.wrap(dw + ad * .05, ad, -sd, fr, .071, W + ax * .02, hold, tip=(ax * .8 - sd * .25 + fr * .25).normalized(), limp=1)
+        gd.wrap(W, ax, sd, fr, .054, dw, close_, tip=-ax); gh.wrap(dw + ad * .05, ad, -sd, fr, .074, W + ax * .02, hold, tip=(ax * .8 - sd * .25 + fr * .25).normalized(), limp=1)
         under = R0 < r < R1; tp.put(dw, ad, V(dJ['ne']) if not under else dw + ad * 1.9, V(dJ['ns']) if not under else dw + ad * 2.6, r, r > -.4)
         return J, dJ, W, ax, sd, hip
     def mode(under, r):

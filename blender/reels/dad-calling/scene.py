@@ -71,7 +71,7 @@ def worn(c, DK, IR):
 def stage(c, back=True):
     """a real back entrance: wet brick, steel door, seven stone steps with a rail, one bulb over the door, one neon sign, one street lamp. Nothing else gives light"""
     sky(c, 17, (.055, .06, .11), (.03, .035, .075), (.008, .01, .03), .5, .6); BR = brick('club', (.17, .105, .10), (.09, .085, .09), wet=.55); DK = paint('trim', (.12, .12, .15), (.06, .06, .08), age=.7); IR = metal('ironr', (.05, .055, .07), .32, .45); ST, SW_ = wetstone('land', (.105, .11, .135), .46), wetstone('side', (.10, .10, .12), wall=True)
-    b_ = Batch(c, 20); [b_.box(q, w_, BR, r=.004) for q, w_ in (((-4.64, Y1 + .5, 5.0), (5.32, 1, 10.0)), ((1.14, Y1 + .5, 5.0), (4.32, 1, 10.0)), ((-1.5, Y1 + .5, (H + 1.96 + 10) / 2), (.96, 1, 10 - H - 1.96)), ((-1.5, Y1 + .5, H / 2 - .01), (.96, 1, H - .02)))]; b_.box((-2.0, Y1 - .03, H + .12), (10.6, .07, .24), DK); b_.box((-2.0, Y1 - .05, H + 4.5), (10.7, .16, .12), DK); b_.box((-2.0, Y1 - .03, H + 4.36), (10.62, .09, .07), DK)
+    b_ = Batch(c, 20); [b_.box(q, w_, BR, r=.004) for q, w_ in (((-4.64, Y1 + .5, 5.0), (5.32, 1, 10.0)), ((1.14, Y1 + .5, 5.0), (4.32, 1, 10.0)), ((-1.5, Y1 + .5, (H + 1.96 + 10) / 2), (.96, 1, 10 - H - 1.96)), ((-1.5, Y1 + .5, H / 2 - .01), (.96, 1, H - .02)))]; b_.box((-4.67, Y1 - .03, H + .12), (5.26, .07, .24), DK); b_.box((1.17, Y1 - .03, H + .12), (4.26, .07, .24), DK); b_.box((-2.0, Y1 - .05, H + 4.5), (10.7, .16, .12), DK); b_.box((-2.0, Y1 - .03, H + 4.36), (10.62, .09, .07), DK)
     for i in range(5):   # dark upstairs windows
         x = -5.4 + i * 1.85; b_.box((x, Y1 - .01, H + 5.6), (.8, .06, 1.3), gloss('wdark', (.012, .016, .03), .06)); [b_.box((x + q, Y1 - .05, H + 5.6), (.05, .07, 1.36), DK) for q in (-.42, 0, .42)]; [b_.box((x, Y1 - .05, H + q), (.9, .09, .06), DK) for q in (4.94, 5.6, 6.27)]
     b_.tube((1.55, Y1 - .09, .1), (1.55, Y1 - .09, 9.5), .055, IR, 12); [b_.tube((1.55, Y1 - .09, z), (1.55, Y1 - .09, z + .07), .072, IR, 12) for z in (1.6, 3.4, 5.2)]; b_.box((-4.3, Y1 - .12, H + 2.2), (.5, .22, .7), metal('acm', (.2, .21, .23), .45, .5)); b_.path([V((-4.3, Y1 - .06, H + 2.55)), V((-4.3, Y1 - .06, H + 3.6)), V((SIGN.x - 1.3, Y1 - .06, H + 3.6))], .018, IR); b_.done()
@@ -120,9 +120,9 @@ def dad_at(r):
     F_ = Sp(r, (-13.98, (-.10, .15, .1)), (-6.4, (-.10, .15, .1)), (-5.9, (.1, .15, .2)), (-4.6, (.0, .15, .1)), (-3.3, (.42, .15, .36)), (-2, (-.3, .15, .22)), (0, (-.34, .18, .16)), (.12, (.0, .17, -.06)), (.3, (.34, .16, -.12)))
     return hip, lean, nk, y, nf, ff, ho + V(N_), ho + V(F_)
 def boun_at(r):
-    x = Sp(r, (-13.98, -1.78), (-13.1, -1.36), (-12.6, -1.38), (-12.1, -1.46), (-11.3, -1.5), (-10, -1.5)); y = K(r, (-13.98, .3), (-13.1, .16), (-12.4, .2), (-11.2, .98)); yaw = K(r, (-12.5, 0.), (-11.7, 1.35)); lean = Sp(r, (-13.98, 10.), (-13.1, 27.), (-12.5, 12.), (-11.8, 4.), (-10, 4.))
-    nf = steps(r, -1.75, [(-14.1, -13.5, -1.12, 0), (-12.4, -11.95, -1.42, 0), (-11.5, -11.1, -1.48, 0)]); ff = steps(r, -2.02, [(-12.8, -12.3, -1.6, 0), (-11.95, -11.55, -1.54, 0)]); h_ = V((x, y, 1.05)); k = K(r, (-12.9, 1.), (-12.2, 0.)); push = K(r, (-13.98, .45), (-13.15, 1., 'i'))
-    hz = K(r, (-13.98, 1.05), (-13.1, .99), (-12.3, 1.09)); return (x, hz), lean, y, yaw, nf, ff, h_ + V(mix((.12, -.25, -.02), (.5 + .42 * push, -.28, .34), k)), h_ + V(mix((-.12, .2, -.02), (.48 + .42 * push, -.06, .26), k))
+    x = Sp(r, (-13.98, -1.78), (-13.1, -1.36), (-12.6, -1.38), (-12.1, -1.46), (-11.3, -1.5), (-10, -1.5)); y = K(r, (-13.98, .3), (-13.1, .16), (-12.4, .2), (-11.35, .85), (-10.1, 2.6)); yaw = K(r, (-12.5, 0.), (-11.7, 1.35)); lean = Sp(r, (-13.98, 10.), (-13.1, 27.), (-12.5, 12.), (-12.0, 5.), (-11.35, 44.), (-9.5, 44.))
+    nf = steps(r, -1.75, [(-14.1, -13.5, -1.12, 0), (-12.4, -11.95, -1.42, 0), (-11.5, -11.1, -1.48, 0)]); ff = steps(r, -2.02, [(-12.8, -12.3, -1.6, 0), (-11.95, -11.55, -1.54, 0)]); go = math.sin((r + 12.1) * 7.4) * (-12.1 < r < -9.9); nf = (nf[0], nf[1] + .11 * max(0, go), nf[2] - 24 * max(0, go)); ff = (ff[0], ff[1] + .11 * max(0, -go), ff[2] - 24 * max(0, -go)); h_ = V((x, y, 1.05 - .2 * K(r, (-11.9, 0.), (-11.35, 1.)))); k = K(r, (-12.9, 1.), (-12.2, 0.)); push = K(r, (-13.98, .45), (-13.15, 1., 'i'))
+    hz = K(r, (-13.98, 1.05), (-13.1, .99), (-12.3, 1.09), (-12.0, 1.09), (-11.35, .97)); return (x, hz), lean, y, yaw, nf, ff, h_ + V(mix((.12, -.25, -.02), (.5 + .42 * push, -.28, .34), k)), h_ + V(mix((-.12, .2, -.02), (.48 + .42 * push, -.06, .26), k))
 HUG = (-.2, -.26, 1.19)   # dad's taped hand on his son's back, measured by --hug
 def cam_at(r):
     L = Sp(r, (-13.98, (.9, -8.4, 3.3)), (-12.2, (1.15, -7.1, 2.75)), (-10.4, (1.5, -3.9, 1.75)), (-9.0, (1.5, -2.38, 1.41)), (-7.3, (1.40, -2.18, 1.36)), (-6.0, (1.15, -2.55, .95)), (-4.95, (.96, -2.35, .36)), (-4.35, (1.0, -2.3, .26)), (-3.4, (1.7, -3.2, .02)), (-2.2, (2.15, -4.1, .18)), (-1.0, (1.55, -3.3, .55)), (0, (.8, -2.7, .78)), (.3, (.86, -3.0, .72)), (1, (1.0, -4.7, .5)), (2, (.7, -5.3, .55)), (3, (.62, -5.1, 1.05)), (4, (.7, -4.7, 1.3)), (5.2, (.55, -3.7, 1.42)), (6.2, (.16, -2.1, 1.36)), (7.1, (-.06, -1.15, 1.3)))
@@ -139,9 +139,9 @@ def s_steps(c, cam):
     gd, gh, gd2 = Grip('dh', c, MATS['dadB'], wrap=mat('tape', (.95, .7, .36), .03)), Grip('hh', c, MATS['heroB']), Grip('dh2', c, MATS['dadB']); tp = Taped(dad, c); ph = dadphone(c, pic_call(), 'phA'); ph2 = dadphone(c, None, 'phB'); em = lambda n: MATS[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     # light: only what the picture shows. bulb over the door, neon, street lamp from behind, the door when it is open, the phone
     bulb = light('SPOT', tuple(LAMP - V((0, .02, .08))), (LAMP.x + .9, -.2, H), 0, WARM_, .035, c, 150, .5); ne = rect(light('AREA', (SIGN.x + .05, SIGN.y - .05, SIGN.z), (SIGN.x + .4, -2.2, 0), 0, RED, .5, c), 3.2, .4); nw = rect(light('AREA', (SIGN.x + .05, SIGN.y - .12, SIGN.z), (SIGN.x + .05, 3, SIGN.z), 0, RED, .5, c), 3.2, .3)
-    back = light('SPOT', (POST.x - .45, POST.y + .15, POST.z - .3), (0, 0, H + .5), 0, COOL, .3, c, 70, .5); dl = light('AREA', (-1.5, Y1 - .1, H + 1.0), (-.7, -2, H + .3), 0, (1, .2, .16), .8, c); pl = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .05, c); fill = light('AREA', (1.5, -7, 5), (0, 0, 1.6), 0, (.5, .62, 1), 4, c); key = light('SPOT', (0, 0, -9), (0, 0, 0), 0, COOL, .05, c, 50, .6)
+    back = light('SPOT', (POST.x - .45, POST.y + .15, POST.z - .3), (0, 0, H + .5), 0, COOL, .7, c, 70, .5); dl = light('AREA', (-1.5, Y1 - .1, H + 1.0), (-.7, -2, H + .3), 0, (1, .2, .16), .8, c); pl = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .05, c); fill = light('AREA', (1.5, -7, 5), (0, 0, 1.6), 0, (.5, .62, 1), 4, c); key = light('SPOT', (0, 0, -9), (0, 0, 0), 0, COOL, .05, c, 50, .6)
     for L in (back, dl, pl, fill, key): L.visible_glossy = False
-    st['post'][0].data.shadow_soft_size = .4   # a lamp with a sharp point of light threw his shoe on the step edge as a black hole
+    st['post'][0].data.shadow_soft_size = .7   # a lamp with a sharp point of light threw his shoe on the step edge as a black hole
     secu = text('SECURITY', (0, 0, 0), .06, mat('sect', (.95, .93, .85), .25), c, FONT); secu.pass_index = 999; red = light('AREA', (-1.5, Y1 + 1.0, H + 1.88), (-1.5, Y1 + 1.0, H), 0, (1, .16, .14), .7, c); red.visible_glossy = False
     def grip_(): b2 = Batch(c); sk = MATS['heroB']; P_ = [V((-.098, .02, -.105)), V((-.088, -.02, -.085)), V((-.05, -.03, -.055))]; b2.path(P_, .021, sk, 12); [b2.blob(tuple(q), .021, sk, 12) for q in P_]; b2.done(); [(b3.path([V((.07, .03, z)), V((.092, .004, z)), V((.082, -.02, z + .004))], .018, sk, 10), [b3.blob(q, .018, sk, 10) for q in ((.092, .004, z), (.082, -.02, z + .004))], b3.done()) for z in (-.115, -.073, -.031, .011) for b3 in (Batch(c),)]
     thumb = group(c, grip_, (0, 0, 0))
@@ -159,7 +159,7 @@ def s_steps(c, cam):
             w, ax, sd, fr = wrist(J, 'n', dh[0]); g_ = w + sd * .105 + ax * .09; back_ = V(J['neck']) + V((.10, -.24, -.17)); hug = K(r, (2.72, 0.), (3.2, 1.)); dnh = g_.lerp(back_, hug) - up; two = w - ax * .13 + sd * .09 + V((0, .05, 0)); dfh = (dfh + up).lerp(two, K(r, (.2, 0.), (.5, 1.))).lerp(V(J['neck']) + V((.12, .16, -.28)), K(r, (2.6, 0.), (3.05, 1.))) - up
         elif r >= 3.6: pat = .05 * max(math.exp(-abs(r - q) * 8) for q in (4, 5, 6)); dnh = V(J['neck']) + V((.10 + pat, -.24, -.17)) - up; dfh = V(J['neck']) + V((.12, .16, -.28)) - up
         dp = legs(dh, dnf, dff, 0., 1.06); dJ = dad.pose(P(lean=dl_, nk=dn, **dp), (dh[0], dy), 0, rz=H + dh[1], nh=tuple(dnh + up), fh=tuple(dfh + up), breath=0); figs['dad'] = dad
-        bz = r < -10.9
+        bz = r < -9.95
         if bz: bh, bl, by_, byw, bnf, bff, bn, bf = boun_at(r); bJ = bo.pose(P(lean=bl, nk=-4, **legs(bh, bnf, bff, byw, 1.3)), (bh[0], by_), byw, rz=H + bh[1], nh=tuple(bn + up), fh=tuple(bf + up), breath=0)
         else: bJ = bo.pose(P(), (0, 0), 0, rz=-40); secu.location = AWAY
         if bz:
@@ -175,9 +175,9 @@ def s_steps(c, cam):
         if rest: fw = (dw - V(dJ['ne'])).normalized(); fw = (fw * .5 + V((.8, .25, -.1))).normalized(); gd.lay(dw + fw * .05 + V((0, -.01, 0)), fw, (.25, -1, 0), dw, curl=.5)
         tp.put(dw, (V(dJ['ne']) - dw).normalized(), V(dJ['ne']), V(dJ['ns']), r)
         # phones: his rings in his hand, is lowered still ringing, flies when he slips. Dad's is at his ear until he hears that ringing behind him
-        buzz = math.sin(t * 150) * ((t * 1.25) % 1 < .55); show = -10.75 < r < .8
+        buzz = math.sin(t * 150) * ((t * 1.25) % 1 < .55); show = -11.15 < r < .8
         def held(J): fa = V(J['nh']) - V(J['ne']); an = math.atan2(fa.x, fa.z); q = an - CALL; return V(J['nh']) + Matrix.Rotation(q, 3, 'Y') @ V((.07, -.075, .115)) - up, (-6 * D, 4 * D + q, 0.)
-        if r < REL or rel[0] is None: pp, rot = held(J)
+        if r < REL or rel[0] is None: pp, rot = held(J); pp = pp + V((-.2, .2, .04)) * K(r, (-11.0, 1.), (-10.5, 0.))   # out of his pocket
         if r >= REL:
             if rel[0] is None:
                 hh, lh, nh_, yh, nfh, ffh, qn, qf = hero_at(REL); J2 = h.pose(P(lean=lh, nk=nh_, **legs(hh, nfh, ffh, yh, 1.0)), (hh[0], 0), yh, rz=H + hh[1], nh=tuple(qn + up), fh=tuple(qf + up), breath=0); rel[0] = held(J2); J = h.pose(P(lean=lean, nk=nk, **lp), (hip[0], K(r, (2.4, 0.), (3.1, -.06))), yaw, rz=H + hip[1], nh=tuple(nh + up), fh=tuple(fh + up), breath=0)
@@ -190,7 +190,7 @@ def s_steps(c, cam):
         # the door: open until the guard is back inside, slams on beat -10
         o_ = K(r, (-11.3, 105.), (-10.0, 0., 'i')); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -(o_ + 3 * math.exp(-(r + 10) * 5) * math.sin((r + 10) * 14) * (r > -10)) * D)); em('inside').default_value = .75 * min(1, o_ / 30)
         bt = 1 + .55 * max([math.exp(-(r - q) * 4) * (r >= q) for q in range(0, 8)] + [0]); quiet = K(r, (-4.8, 1.), (-4.1, .62), (-.05, .55), (0., 1., 'l')); go = K(r, (-1, 0.), (0, 1.))
-        bulb.data.energy = 150; ne.data.energy = 60 * bt * quiet; nw.data.energy = 22 * bt * quiet; back.data.energy = 1050; dl.data.energy = 60 * min(1, o_ / 60); red.data.energy = 26 * min(1, o_ / 30); fill.data.energy = 130 * (.6 + .4 * quiet); st['post'][0].data.energy = 260; st['neon'].b.inputs['Emission Strength'].default_value = 2.7 * (.75 + .25 * quiet) * (.8 + .2 * bt)
+        bulb.data.energy = 150; ne.data.energy = 60 * bt * quiet; nw.data.energy = 22 * bt * quiet; back.data.energy = 1050; dl.data.energy = 60 * min(1, o_ / 60); red.data.energy = 26 * min(1, o_ / 30); fill.data.energy = 130 * (.6 + .4 * quiet) * (1 + 1.3 * K(r, (-5.6, 0.), (-4.9, 1.), (-3.8, 1.), (-3, 0.))); st['post'][0].data.energy = 260; st['neon'].b.inputs['Emission Strength'].default_value = 2.7 * (.75 + .25 * quiet) * (.8 + .2 * bt)
         key.location = V((2.4, .75, 2.6)) + up; key.rotation_euler = (V((.1, 0, .95)) + up - key.location).to_track_quat('-Z', 'Y').to_euler(); key.data.energy = 480 * go; key.data.color = COOL
         loc, tg, fv, ro = cam_at(r); loc, tg = V(loc) + up, V(tg) + up; PQ = st['post'][1]; W3 = [(LAMP, WARM_, 1.5), (SIGN + V((-.6, -.2, 0)), RED, .8 * bt), (SIGN + V((.8, -.2, 0)), RED, .8 * bt), (PQ, COOL, 3.4), (V((.4, 1.5, H + 1.6)), COOL, 1.1)] + ([(V((-1.5, .9, H + 1)), (1, .25, .2), .9)] if o_ > 20 else []) + ([(pp, (.5, .72, 1), .1)] if show else [])
         sm = Storm(W3, floor, n=2700); bodies = [(J['head'], .16), (J['ns'], .08), (dJ['head'], .175), (dJ['fs'], .09)] + ([(bJ['head'], .2)] if bz else []); sh = []
@@ -198,7 +198,7 @@ def s_steps(c, cam):
             age = (R.act(t) - R.act(b(r0))) if r0 < -.5 else t - b(r0)
             if 0 <= age < .42: sh.append((V(p) + up, age + .02, k * (1 - age / .45)))
         hit(-12.95, (-.68, -.1, .02), .25); hit(-12.35, (-.46, 0, .02), .2); hit(-11.65, (-.27, -.1, .02), .25); hit(-4.55, (.13, -.09, .02), .7); hit(0, tuple(W - up), 1.1); hit(.06, (-.08, -.05, .02), .5); hit(1, tuple(W - up), .45); hit(2, tuple(W - up), .55); hit(2.35, (-.02, -.05, .02), .3); hit(3.02, (-.45, -.1, 1.15), .4)
-        spd = max(0., min(1., (R.act(t) - R.act(t - 1 / 30)) * 30)); pre = [sm.depth]; rain = lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh, speed=spd)
+        spd = 1. if t < 2 / 30 else max(0., min(1., (R.act(t) - R.act(t - 1 / 30)) * 30)); pre = [sm.depth]; rain = lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh, speed=spd)
         halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5)] + [(SIGN + V((x, 0, 0)), .33, RED, .14 * bt * quiet) for x in (-1.0, .1, 1.1)] + ([(pp, .16, (.4, .62, 1), .16)] if show else [])
         blur = Sp(r, (-13.98, .8), (-10.6, 2.), (-9.2, 13.), (-7.2, 13.), (-6, 5.), (-4.8, 5.), (-3.6, 2.), (-2.2, .9), (-1, 3.), (0, 5.), (.4, 3.), (1, .8), (7, .8)); focus = (loc - V((tg.x, -.1, tg.z))).length + mix(1.0, .75, ss((r + 11) / 2)) if r < 1 else 9
         caps = pop('GET OUT.', (.5, .80), 1.5, t, b(-13.1), b(-11)) + pop("I CAN'T ANSWER.", (.5, .1), 1.4, t, b(-9.0), b(-6.7)) + pop('"SON?"', (.5, .1), 1.6, t, b(-6), b(-4.35)) + pop("LET'S GO HOME.", (.5, .82), 1.7, t, b(4.0), b(6.1))

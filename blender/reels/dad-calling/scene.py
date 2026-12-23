@@ -198,7 +198,7 @@ def s_steps(c, cam):
             age = (R.act(t) - R.act(b(r0))) if r0 < -.5 else t - b(r0)
             if 0 <= age < .42: sh.append((V(p) + up, age + .02, k * (1 - age / .45)))
         hit(-12.95, (-.68, -.1, .02), .25); hit(-12.35, (-.46, 0, .02), .2); hit(-11.65, (-.27, -.1, .02), .25); hit(-4.55, (.13, -.09, .02), .7); hit(0, tuple(W - up), 1.1); hit(.06, (-.08, -.05, .02), .5); hit(1, tuple(W - up), .45); hit(2, tuple(W - up), .55); hit(2.35, (-.02, -.05, .02), .3); hit(3.02, (-.45, -.1, 1.15), .4)
-        spd = max(0., min(1., (R.act(t) - R.act(t - 1 / 30)) * 30)); pre = [sm.depth]; rain = lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh, speed=spd)
+        spd = 1. if t < 2 / 30 else max(0., min(1., (R.act(t) - R.act(t - 1 / 30)) * 30)); pre = [sm.depth]; rain = lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh, speed=spd)
         halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5)] + [(SIGN + V((x, 0, 0)), .33, RED, .14 * bt * quiet) for x in (-1.0, .1, 1.1)] + ([(pp, .16, (.4, .62, 1), .16)] if show else [])
         blur = Sp(r, (-13.98, .8), (-10.6, 2.), (-9.2, 13.), (-7.2, 13.), (-6, 5.), (-4.8, 5.), (-3.6, 2.), (-2.2, .9), (-1, 3.), (0, 5.), (.4, 3.), (1, .8), (7, .8)); focus = (loc - V((tg.x, -.1, tg.z))).length + mix(1.0, .75, ss((r + 11) / 2)) if r < 1 else 9
         caps = pop('GET OUT.', (.5, .80), 1.5, t, b(-13.1), b(-11)) + pop("I CAN'T ANSWER.", (.5, .1), 1.4, t, b(-9.0), b(-6.7)) + pop('"SON?"', (.5, .1), 1.6, t, b(-6), b(-4.35)) + pop("LET'S GO HOME.", (.5, .82), 1.7, t, b(4.0), b(6.1))

@@ -114,34 +114,58 @@ def bathroom(c):
     b = Batch(c, 999); b.tube((-.42, MY - .1, 3.08), (.42, MY - .1, 3.08), .03, gloss('mtube', (.95, .97, 1), .3, 1.)); b.done(); [rbox((x, MY - .08, 3.08), (.05, .09, .09), metal('mcl', (.3, .3, .32), .3), c, idx=5) for x in (-.45, .45)]
     ph_ = pinned2(c, (.6, MY - .05, 1.98), .27, .34, pic_family('famm'), -.09); return ph_
 def pinned2(c, p, w, h, m, a): o = card(c, p, w, h, m, rot=(0, a, 0), curl=.1); rbox((p[0], p[1] - .012, p[2] + h * .47), (.1, .006, .035), gloss('tape', (.75, .68, .45), .5), c, rot=(0, .15, 0)); return o
-IMP = (-.20, MY, 1.40); IMP2 = (-.03, MY, 1.36)   # where his fists meet the glass: beside his face first, the last one straight at us
+IMP, IMPR, IMP2 = (-.21, MY, 1.40), (.25, MY, 1.29), (-.03, MY, 1.36)   # where his fists meet the glass: left, right, and the last one straight at us
 class Punch:
-    """the fist that comes at the glass: a ball and a forearm that get bigger towards the viewer, because the long lens would hide the depth"""
-    def __init__(s, c, h): s.h = h; m = h.head.data.materials[0]; s.arm, s.fist = new(tube(), m, c, 61), new(ball(), m, c, 62); s.el = new(ball(), m, c, 61)
-    def reach(s, imp, sh): k = (sh[1] - .5 - Y) / (MY - Y); return tuple(V((0, Y, CZ)) + (V(imp) - V((0, Y, CZ))) * k)   # the hand seen on the same spot as the hit
-    def put(s, k, e, imp, big=.75):   # k = which arm, e = 0 hidden .. 1 on the glass
-        if e < .02: [setattr(o, 'location', AW) or setattr(o, 'scale', (.001,) * 3) for o in (s.arm, s.fist, s.el)]; return
-        J = s.h.J; a, h = J[k + 'e'], J[k + 'h']; q = mix(tuple(h), (imp[0], MY + .12, imp[2]), e); r = .077 * (1 + big * e); at(s.fist, q, r); along(s.arm, a, q, .056, .056); d = V(q) - a; L = max(d.length, 1e-4)
-        s.arm.matrix_world = Matrix.Translation(a) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((.056 * (1 + .6 * big * e), .056 * (1 + .6 * big * e), L, 1)); at(s.el, a, .056 * (1 + .6 * big * e))
+    """a fist that comes at the glass: ball and forearm get bigger towards the viewer, because the long lens would hide the depth. hurt 0-1 = red knuckles"""
+    def __init__(s, c, h, k):
+        s.h, s.k = h, k; m = h.hand[k].data.materials[0]; i = 61 if k == 'n' else 64; s.arm, s.el, s.fist = new(tube(), m, c, i), new(ball(), m, c, i), new(ball(), m, c, i + 1); bl = gloss('blood', (.42, .008, .012), .18); s.bl = [new(ball(), bl, c, 999) for _ in range(6)]
+    def reach(s, imp): k = (-.35 - .5 - Y) / (MY - Y); return tuple(V((0, Y, CZ)) + (V(imp) - V((0, Y, CZ))) * k)   # the hand seen on the same spot as the hit
+    def put(s, e, imp, big=.75, hurt=0.):   # e = 0 hidden .. 1 on the glass
+        J = s.h.J; a, h = J[s.k + 'e'], J[s.k + 'h']; q, r = V(h), .078
+        if e < .02: [o.__setattr__('matrix_world', Matrix.Translation(AW)) for o in (s.arm, s.fist, s.el)]
+        else:
+            q = V(mix(tuple(h), (imp[0], MY + .12, imp[2]), e)); r = .077 * (1 + big * e); w = .056 * (1 + .6 * big * e); at(s.fist, q, r); d = q - a; s.arm.matrix_world = Matrix.Translation(a) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((w, w, max(d.length, 1e-4), 1)); at(s.el, a, w)
+        for i, (o, (x, z, g)) in enumerate(zip(s.bl, ((-.42, .3, .3), (-.1, .42, .34), (.24, .36, .28), (.5, .16, .22), (.08, .06, .17), (-.3, -.08, .13)))):   # split knuckles
+            n = V((x, -math.sqrt(1 - x * x - z * z), z)); k = g * min(1, hurt * 1.6 - i * .12) * (1 - .5 * e * (big > 1)); o.matrix_world = Matrix.Translation(q + n * r * (.985 - .2 * k)) @ n.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((r * k, r * k * .8, r * .24 * k ** .5, 1)) if k > .03 else Matrix.Translation(AW)
 CZ = 1.6
-def s_mirror(c, cam):   # person 2026-12-23: version 1 was cartoonish, cracks from the middle and nothing hit the glass; no job letter in here. Now he punches it himself, twice, and the third goes through
+def flicker(t, hits, quiet=None):
+    """a dying lamp: every hit flares, drops out for two frames, stutters back. quiet = (from, to): it buzzes low"""
+    f = int(round(t * 30)); k = 1.
+    for h in hits:
+        n = f - int(math.ceil((h - .017) * 30))
+        if 0 <= n < 9: k = (1.75, 1.5, .12, .05, .9, .3, 1.15, .6, 1.)[n]
+    if quiet and quiet[0] <= t < quiet[1]: k = min(k, (.5, .42, .12, .46, .38, .5, .08, .1, .44, .3, .5)[f % 11] * (1 - .55 * (t - quiet[0]) / (quiet[1] - quiet[0])))
+    return k
+def s_mirror(c, cam):
+    """person 2026-12-23: cartoonish at first, then "not hard enough, more crazy, more emotion, blood on his hands, light flicker, limelight on him, better shadows".
+    A punch on every beat, left and right, one hard light on him in a dark room, his big shadow on the wall. He stops, the lamp nearly dies, and the broken pieces show mom crying. That is what he smashes through"""
     import shatter
-    bathroom(c); h = hero(c); pu = Punch(c, h); T0 = b_(28); cold = light('AREA', (-1.7, -1.9, 2.6), (0, -.3, 1.5), 30, (.42, .56, 1), .7, c); tb_ = light('AREA', (0, -2.15, 3.0), (0, -.2, 1.3), 0, (.85, .95, 1), .7, c); top_ = light('SPOT', (.1, .5, 3.5), (0, -.35, 1.2), 90, (.55, .68, 1), .2, c, 55); sun = light('SPOT', (2.3, -2.4, 2.9), (-.2, .3, 1.3), 0, (1, .68, .36), .1, c, 48); wl = S.world.node_tree.nodes['Background'].inputs[1]; em = ems('mtube')
+    bathroom(c); h = hero(c); PL_, PR_ = Punch(c, h, 'n'), Punch(c, h, 'f'); T0 = b_(28); cold = light('AREA', (-1.7, -1.9, 2.6), (0, -.3, 1.5), 30, (.42, .56, 1), .7, c); em = ems('mtube'); wl = S.world.node_tree.nodes['Background'].inputs[1]
+    lime = light('SPOT', (.12, -1.5, 3.7), (0, -.3, 1.15), 0, (1, .95, .86), .05, c, 27); lime.data.spot_blend = .25; foot = light('SPOT', (-.75, -1.93, 1.12), (.1, -.2, 1.62), 0, (.4, .55, 1), .03, c, 75); rm = [light('SPOT', (x, .95, 2.5), (0, -.3, 1.35), 0, q, .1, c, 50) for x, q in ((1.5, (.45, .62, 1)), (-1.5, (.45, .62, 1)))]; drops = [new(ball(), gloss('blood', (.42, .008, .012), .18), c, 999) for _ in range(3)]
+    front = light('SPOT', (0, -3.2, 1.75), (0, -1.6, 1.38), 0, (1, .96, .9), .25, c, 42); front.visible_glossy = False   # reaches the fists on the glass
+    LB, RB = (2, 4, 5, 6.91), (3, 4.5, 5.5); HT = [b_(26 + b) for b in (2, 3, 4, 4.5, 5, 5.5)]; MEM = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mem.jpg')
     def upd(t, a):
-        r = R.beat(t); on = r >= 2 - 1e-3 or t >= T0 - .017; s = max(0, t - T0); fl = math.exp(-s * 3) if on else 0; lk = K(r, (.5, 0.), (1.4, 1., 's')); br = osc(t, .8, 1.6) * K(r, (0, .5), (3, 1.3)); day = K(r, (2.0, 0.), (6.5, 1.)); dr = r if r < 2 - 1e-3 or on else 2
-        # the same fist: back, hit on the beat, stay on the glass for a moment, drop. 28, again 30, and on 33 straight through at us
-        hit = lambda b, hold: K(dr, (b - .75, 0.), (b - .3, -1., 's'), (b - .22, -1.), (b - .03, 1., 'i'), (b + hold, 1.), (b + hold + .4, 0., 's')); LH = hit(2, .55) if r < 3.2 else hit(4, .6) if r < 5.2 else K(dr, (6.05, 0.), (6.5, -1., 's'), (6.62, -1.), (6.88, 1., 'i')); I1 = IMP2 if r > 5.2 else IMP
-        bk, fw = max(0, -LH), max(0, LH); tr = .006 * math.sin(t * 95) * (r > 2)
-        rest = lambda x: (x, -.84, .98 + tr); wind = lambda x: (x * 1.25, -.42, 1.16)
-        def hand(x, v, imp): return mix(rest(x), wind(x), -v) if v < 0 else mix(rest(x), pu.reach(imp, (0, -.35)), v)
-        tw = 10 * fw
-        h.pose(P(lean=mix(mix(17, 9, lk), 5, 1 if on else 0) - 5 * bk + 13 * fw + br, nk=mix(mix(38, 2, lk), 8, 1 if on else 0) - 6 * fw, nth=5, nkn=4, fth=5, fkn=4), (.012 * tw * .4, -.3 - .1 * fw), -math.pi / 2, bulk=1.05, nh=hand(-.33, LH, I1), fh=rest(.33))
-        pu.put('n', fw, I1, 2.3 if r > 5.2 else .75)
-        cold.data.energy = 26 + 10 * day; tb_.data.energy = (78 + 120 * fl) * on; em.default_value = 14 * on * (1 - .5 * (s < .5 and int(t * 30) % 5 == 3)) + .08; top_.data.energy = 70 + 130 * on; sun.data.energy = 1100 * day; wl.default_value = .22 + .3 * on
-        z = K(r, (1.95, h.J['head'].z - .02 if r < 1.96 else 1.56), (6.2, 1.5)); cm = ((0, Y, CZ), (0, 0, z), stepz(r, [(0, 8.6), (2, 12.2), (3, 16.), (4, 20.5), (5, 25.), (6, 28.5)]) * (1 - .2 * K(r, (6.7, 0.), (7, 1., 'i')))); cc = scr(IMP, *cm); u_ = scr((IMP[0] + 1, MY, IMP[2]), *cm)[0] - cc[0]
-        T_ = lambda b: b_(26 + b) - T0; reach = K(r, (1.96, .0), (2.04, .5, 'l'), (2.14, .95, 'o'), (3, 1.), (3.08, 1.3, 'o'), (4, 1.25), (4.1, 2.2, 'o'), (5, 2.3), (5.1, 3., 'o'), (6, 3.), (6.1, 5., 'o')) if on else 0
-        slip = K(r, (2, .28), (3, .3), (3.12, .45, 'b'), (4, .45), (4.1, .72, 'b'), (5, .72), (5.12, .85, 'b'), (6, .85), (6.12, 1., 'b'))
-        return dict(cam=cm, caps=pop('NOT ANYMORE.', (.5, .14), 1.7, t, R.at(t, .2), R.at(t, 1.96)), shake=kick(t, [T0], .05) + kick(t, [b_(30)], .04) + kick(t, [b_(q) for q in (29, 31, 32)], .012), flash=K(t, (T0, .3), (T0 + .07, 0., 'o')) if on else 0, post=[lambda p: shatter.crack(p, cc, u_, s if on else -1, reach, slip, [(0, 130, 1.), (T_(3), 25, .4), (T_(4), 110, .9), (T_(5), 25, .4), (T_(6), 35, .5)], [T_(3), T_(4), T_(4) + .1, T_(5), T_(6)], keep=(-IMP[0] * .8, IMP[2] - 1.62, .2))], air=dict(halos=[((0, MY - .1, 3.08), .4, (.8, .93, 1), .35 * on)], shafts=[([(2.2, -1.9, 2.9), (2.2, -1.9, 2.2), (-.9, .9, .9), (-.9, .9, 1.7)], (1, .7, .4), .16 * day)], sat=.8 + .4 * day * on + .1 * on, top=.75, blur=.4, focus=9.0), figs=dict(hero=h))
+        r = R.beat(t); on = r >= 2 - 1e-3 or t >= T0 - .017; s = max(0, t - T0); lk = K(r, (.5, 0.), (1.4, 1., 's')); dr = r if r < 2 - 1e-3 or on else 2; st = K(r, (5.72, 0.), (6.05, 1.), (6.5, 1.), (6.72, 0.)); fin = r > 6.2
+        hit = lambda b, hold, pre=.62: K(dr, (b - pre, 0.), (b - pre * .45, -1., 's'), (b - .16, -1.), (b - .03, 1., 'i'), (b + hold, 1.), (b + hold + .24, 0., 's'))
+        LH = hit(2, .3, .75) if r < 3 else hit(4, .1) if r < 4.37 else hit(5, .12) if r < 5.6 else K(dr, (6.3, 0.), (6.56, -1., 's'), (6.64, -1.), (6.87, 1., 'i')); RH = hit(3, .22) if r < 3.7 else hit(4.5, .06, .5) if r < 4.86 else hit(5.5, .1, .5); I1 = IMP2 if fin else IMP
+        L_, R_ = max(0, LH), max(0, RH); bk, fw = max(0, -LH, -RH), max(L_, R_); tr = .009 * math.sin(t * 95) * (r > 2); sob = osc(t, 1.15, 5.) * st
+        rest = lambda x: (x, -.84, .98 + tr); wind = lambda x: (x * 1.3, -.36, 1.2)
+        def hand(p, x, v, imp): return mix(rest(x), wind(x), -v) if v < 0 else mix(rest(x), p.reach(imp), v)
+        h.pose(P(lean=mix(mix(17, 9, lk), 6, 1 if on else 0) - 7 * bk + 14 * fw + 23 * st + sob + osc(t, .8, 1.2), nk=mix(mix(38, 2, lk), 8, 1 if on else 0) - 8 * fw + 34 * st + .8 * sob - (14 * K(r, (6.6, 0.), (6.8, 1.)) if fin else 0), nth=5, nkn=4, fth=5, fkn=4), (.03 * (R_ - L_), -.3 - .1 * fw), -math.pi / 2 + .25 * L_ + .08 * R_, bulk=1.05, nh=hand(PL_, -.33, LH, I1), fh=hand(PR_, .33, RH, IMPR))
+        nl, nr = sum(r >= b - .02 for b in LB), sum(r >= b - .02 for b in RB); PL_.put(L_, I1, 2.3 if fin else .75, min(.75, .24 * nl) if nl else 0); PR_.put(R_, IMPR, .75, min(.7, .26 * nr) if nr else 0)
+        for i, (o, b) in enumerate(zip(drops, (5.9, 6.12, 6.36))): H_ = h.J['nh' if i != 1 else 'fh']; d_ = t - b_(26 + b); z_ = H_.z - .07 - 4.9 * d_ * d_; o.matrix_world = Matrix.Translation((H_.x + .02 * i, H_.y - .09, z_)) @ Matrix.Diagonal((.011, .011, .017, 1)) if d_ > 0 and z_ > .45 else Matrix.Translation(AW)
+        fk = flicker(t, HT, (b_(31.7), b_(32.72))) * on; fk = .03 if 6.72 < r < 6.86 else 2. if r >= 6.86 else fk   # black, then the last hit
+        cold.data.energy = 26 * (1 - .75 * on) + 5 * on; lime.data.energy = 620 * fk; front.data.energy = 20 * fk; foot.data.energy = 14 * (.35 + .65 * fk) * on; em.default_value = 11 * fk + .06; wl.default_value = .22 - .09 * on; [setattr(q.data, 'energy', 260 * (.5 + .5 * fk) * on) for q in rm]
+        z = K(r, (1.95, h.J['head'].z - .02 if r < 1.96 else 1.56), (3, 1.56), (6.2, 1.66)); cm = ((0, Y, CZ), (0, 0, z), stepz(r, [(0, 8.6), (2, 11.6), (3, 14.), (4, 16.6), (5, 19.), (6, 21.5)]) * (1 - .22 * K(r, (6.62, 0.), (7, 1., 'i')))); sc_ = lambda q: scr(q, *cm); cc, c2 = sc_(IMP), sc_(IMPR); u_ = sc_((IMP[0] + 1, MY, IMP[2]))[0] - cc[0]; bd = sc_((0, -.3, 1.32)); bw_ = sc_((1, -.3, 1.32))[0] - bd[0]
+        T_ = lambda b: b_(26 + b) - T0; reach = K(r, (1.96, .0), (2.04, .5, 'l'), (2.14, .95, 'o'), (3, 1.), (4, 1.1), (4.08, 2., 'o'), (5, 2.1), (5.08, 5., 'o')) if on else 0; rc2 = K(r, (2.97, 0.), (3.06, .5, 'l'), (4.48, .55), (4.56, .8, 'o'), (5.48, .85), (5.56, 1.2, 'o'))
+        slip = K(r, (2, .3), (3, .32), (3.1, .5, 'b'), (4, .5), (4.1, .72, 'b'), (5, .74), (5.12, .9, 'b'), (5.5, .9), (5.6, 1., 'b')); mm = K(r, (4.95, 0.), (5.05, .22), (5.5, .24), (5.6, .5), (5.95, .55), (6.1, 1.)); bl = lambda I, L, x: [((q[0] - I[0]) * 1. + dx, dz, z_, s - T_(b)) for q, (b, dx, dz, z_) in ((I, k) for k in L)]
+        B1 = bl(IMP, ((3.97, .004, .0, .02), (4.97, -.012, .012, .032)), 0) if r > 3.9 else (); B2 = bl(IMPR, ((4.47, .0, .0, .02), (5.47, .01, .008, .03)), 0) if r > 4.4 else ()
+        def glass(p):
+            if not on: return
+            if rc2 > 0: shatter.crack(p, c2, u_, s - T_(3), rc2, slip * .6, [(0, 90, .9), (T_(4.5) - T_(3), 60, .8), (T_(5.5) - T_(3), 90, .9)], seed=11, blood=B2)
+            shatter.crack(p, cc, u_, s, reach, slip, [(0, 150, 1.1), (T_(4), 120, 1.), (T_(5), 120, 1.), (T_(6), 25, .4)], [T_(3), T_(4), T_(4.5), T_(5), T_(5.5)], keep=(-IMP[0] * .8, IMP[2] - 1.62, .2), blood=B1, mem=(MEM, mm, (bd[0], bd[1], bw_ * .30, bw_ * .56 * .72), .2) if mm > 0 else None)
+        cone = [([(.05, -1.3, 3.5), (.2, -1.3, 3.5), (.72, -.2, .7), (-.62, -.2, .7)], (.95, .97, 1), .22 * min(1.4, fk))]
+        return dict(cam=cm, caps=pop('NOT ANYMORE.', (.5, .14), 1.7, t, R.at(t, .2), R.at(t, 1.96)), shake=kick(t, [T0], .075) + kick(t, HT[1:], .055) + .004 * math.sin(t * 60) * st, flash=K(t, (T0, .3), (T0 + .07, 0., 'o')) if on else 0, post=[glass], air=dict(halos=[((0, MY - .1, 3.08), .4, (.8, .93, 1), .3 * min(1.3, fk))], shafts=cone if on else [], sat=.8 + .35 * on, top=.8, blur=.4, focus=9.0), figs=dict(hero=h))
     return upd
 # ---------- the office ----------
 def office(c, gold=0.0):

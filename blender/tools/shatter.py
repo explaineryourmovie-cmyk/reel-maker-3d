@@ -44,7 +44,7 @@ def _chips(im, X, u, t, hits, seed=2):
             if s > life: continue
             f = lambda q: (math.cos(a) * (r0 + v * q * (1 - .5 * q)), math.sin(a) * (r0 + v * q * (1 - .5 * q)) + 3.2 * q * q); p, p0 = f(s), f(max(0, s - .018)); al = int(255 * min(1, (life - s) / .15) * (.55 + .45 * math.sin(sp * s * 2)))
             q0, q1 = X(p0), X(p); e = X((p[0] + sz * math.cos(sp * s), p[1] + sz * math.sin(sp * s))); g = X((p[0] - sz * .8 * math.sin(sp * s), p[1] + sz * .5 * math.cos(sp * s))); d.polygon([q0, e, q1, g], fill=(br, min(255, br + 8), 255, max(30, al)))
-def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 9, 0)):
+def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 9, 0), mem=None, blood=()):
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
     if t < 0 or reach <= 0: return
@@ -55,7 +55,7 @@ def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 
         if max(p[0] for p in Q) < -40 or min(p[0] for p in Q) > W + 40 or max(p[1] for p in Q) < -40 or min(p[1] for p in Q) > H + 40 or on <= 0: continue
         mx, my = X((sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))); near = 1 / (1 + 1.4 * r); s = (.35 + .65 * slip) * on; sc = unit * W
         fall = None
-        if .1 < r < .75 and f_ < .3 and falls and min(math.hypot(p[0] - keep[0], p[1] - keep[1]) for p in P + [((mx - c[0] * W) / sc, (my - c[1] * H) / sc)]) > keep[2]:
+        if .1 < r < .75 and f_ < .3 and falls and not ((my - c[1] * H) / sc < keep[1] and min(p[0] for p in P) < keep[0] + keep[2] and max(p[0] for p in P) > keep[0] - keep[2]) and min(math.hypot(p[0] - keep[0], p[1] - keep[1]) for p in P + [((mx - c[0] * W) / sc, (my - c[1] * H) / sc)]) > keep[2]:
             k = int(f_ / .3 * len(falls)); fall = t - falls[k]
             if fall > 0: drop.append((i, fall, q, Q, mx, my))
         hole = 1 if fall is not None and fall > 0 else 0; d.polygon(Q, fill=len(T)); sz = max(20 * u, max(abs(p[0] - mx) + abs(p[1] - my) for p in Q))
@@ -63,12 +63,23 @@ def crack(path, c, unit, t, reach, slip=0., hits=(), falls=(), seed=4, keep=(9, 
     I = np.asarray(ids).astype(np.int32); T = np.array(T, np.float32); a = np.asarray(im, np.float32); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); V_ = T[I]; dx, dy = xx - V_[..., 0], yy - V_[..., 1]; act = I > 0
     sx = np.where(act, V_[..., 0] + dx * V_[..., 4] - dy * V_[..., 5] + V_[..., 2], xx); sy = np.where(act, V_[..., 1] + dy * V_[..., 4] + dx * V_[..., 5] + V_[..., 3], yy); src = a[np.clip(sy, 0, H - 1).astype(int), np.clip(sx, 0, W - 1).astype(int)]
     b = src * np.where(act, V_[..., 6] + dx * V_[..., 7] + dy * V_[..., 8], 1)[..., None] + (np.maximum(0, V_[..., 6] - 1.08) * 90 * act)[..., None]
+    if mem and mem[1] > 0:   # (picture, amount 0-1, (x, y, rx, ry) on screen that stays free, shift up): the pieces show a memory instead of him. It glows by itself, so it stays when the light goes out
+        mi = np.asarray(Image.open(mem[0]).convert('RGB').resize((W, H)), np.float32); kx, ky, krx, kry = mem[2]; rs = np.random.RandomState(8).rand(len(T) + 1); cxn, cyn = T[:, 0] / W, T[:, 1] / H; fr = ((cxn - kx) / krx) ** 2 + ((cyn - ky) / kry) ** 2; al = np.clip((mem[1] * 1.35 - rs[:len(T)]) * 6, 0, 1) * (fr > 1) * np.clip((.6 - cyn) * 14, 0, 1); al[0] = 0
+        ms = mi[np.clip(sy + mem[3] * H, 0, H - 1).astype(int), np.clip(sx, 0, W - 1).astype(int)] * np.clip(V_[..., 6], .8, 1.3)[..., None] * 1.12; al = al[I][..., None] * .93; b = b * (1 - al) + ms * al
     hole = V_[..., 10] > 0; sh_ = np.asarray(Image.fromarray(((~hole) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9 * u)), np.float32) / 255; sh_ = np.roll(sh_, (int(7 * u), int(7 * u)), (0, 1)); gn = .94 + .06 * np.sin((xx - c[0] * W) / (unit * W) * 190 + 3 * np.sin((yy - c[1] * H) / (unit * W) * 5)); b[hole] = (np.array((44, 37, 35), np.float32) * (gn * (1 - .85 * sh_))[..., None])[hole]   # the board behind the mirror, in the shadow of the glass around it
     def edge(w, sg): return I != np.roll(I, (sg * w, sg * w), (0, 1))
     w1 = max(1, int(round(1.6 * u))); w2 = max(1, int(round(2.6 * u))); hi = edge(w1, 1) * V_[..., 9]; dk = edge(w2, -1).astype(np.float32); hi[:3] = hi[:, :3] = 0; dk[-6:] = dk[:, -6:] = 0
     sm = lambda m, s_: np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s_ * u)), np.float32)[..., None] / 255
     b = b * (1 - .72 * sm(dk, .7)); h_ = sm(hi, .6); b = b * (1 - .5 * h_) + np.array((205, 226, 240), np.float32) * h_ * .95 + np.array((120, 160, 190), np.float32) * sm(hi, 5) * .35
     rr = np.hypot(xx - c[0] * W, yy - c[1] * H) / (unit * W); gr = np.random.RandomState(5).rand(H // 3 + 1, W // 3 + 1); gr = np.kron(gr, np.ones((3, 3)))[:H, :W]; cr = np.clip(1 - rr / (.05 + .05 * gr), 0, 1)[..., None] * min(1, reach * 4); b = b * (1 - .75 * cr) + np.array((206, 222, 232), np.float32) * cr * (.45 + .4 * gr[..., None])   # crushed white glass where it was hit
+    if blood:   # (x, y, size, seconds since) in metres from the hit: a small smear and a few slow drips, on the glass
+        m = Image.new('L', (W, H), 0); dm = ImageDraw.Draw(m)
+        for h, (bx, by, sz, tb) in enumerate(blood):
+            if tb < 0: continue
+            q = random.Random(40 + h); g = min(1, .55 + tb * 3); ra = [sz * g * q.uniform(.55, 1.15) for _ in range(14)]; dm.polygon([X((bx + ra[k] * math.cos(k * .4488), by + ra[k] * .85 * math.sin(k * .4488))) for k in range(14)], fill=235)
+            for _ in range(11): a_, d_ = q.uniform(0, 6.283), sz * q.uniform(1.1, 2.9) * g; z = sz * q.uniform(.04, .15); cx_, cy_ = X((bx + d_ * math.cos(a_), by + d_ * math.sin(a_))); z *= unit * W; dm.ellipse((cx_ - z, cy_ - z, cx_ + z, cy_ + z), fill=220)
+            for _ in range(3): x_ = bx + sz * q.uniform(-.6, .6); ln = sz * q.uniform(1.2, 4.2) * (1 - math.exp(-max(0, tb - .1) * q.uniform(.8, 1.8))); w_ = sz * q.uniform(.09, .15) * unit * W; (x1, y1), (x2, y2) = X((x_, by)), X((x_, by + sz * .5 + ln)); dm.rectangle((x1 - w_ * .7, y1, x1 + w_ * .7, y2), fill=215); dm.ellipse((x2 - w_, y2 - w_, x2 + w_, y2 + w_ * 1.4), fill=235)
+        m = np.asarray(m.filter(ImageFilter.GaussianBlur(1.3 * u)), np.float32)[..., None] / 255; lum = b.mean(2, keepdims=True) / 255; b = b * (1 - .86 * m) + np.array((150, 10, 14), np.float32) * m * (.42 + .5 * lum)
     im = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)); old = Image.fromarray(a.astype(np.uint8))
     for i, s, q, Q, mx, my in drop:   # pieces that let go: tip forward, slide down
         oy = 4.9 * s * s * unit * W; an = q[2] * 5 * s; k = 1 + .25 * s; x = [(mx + ((p[0] - mx) * math.cos(an) - (p[1] - my) * math.sin(an)) * k + q[0] * .2 * s * W * unit, my + oy + ((p[0] - mx) * math.sin(an) + (p[1] - my) * math.cos(an)) * k * max(.35, math.cos(3 * s))) for p in Q]

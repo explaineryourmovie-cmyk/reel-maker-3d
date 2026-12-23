@@ -96,5 +96,38 @@
   "pulse": [],
   "cuts": []
  },
- "human": {}
+ "human": {
+  "story-clear": "He cheers for his singer girlfriend with a sign, she kisses the star on the giant screen, he runs to her, a guard stops him, she says she does not know him, he is thrown out into the rain.",
+  "hook-stronger": "Packed concert, a jumping boy, a sign that says who she is and an arrow to her. Two seconds later she kisses somebody else.",
+  "real-life": "Being proud of somebody in public and being denied by them.",
+  "not-a-copy": "Own hall, own characters, one camera from the crowd to the street without a cut.",
+  "reaction": "Beat 4 to 6: he lands and stands still while everybody else jumps, the sign sinks.",
+  "one-cause": "No grind here. Kiss makes him run, running makes the guard stop him, her NO makes the guard throw him out.",
+  "object-everyone-gets": "The hand-painted sign THATS MY GIRL. It drops, flies, gets a boot print.",
+  "door-entrance": "He leaves through two doors in one move, camera backs away in front of him.",
+  "beats-the-ref": "Checked by eye next to mom reel frames for the stills, the moving comparison is still open.",
+  "song-fits": "Same song as the mom reel, chosen by the person, other part of it.",
+  "person-ok": "They saw the four stills, said peak and asked for the whole video overnight.",
+  "cuts-natural": "There is no cut in this part, last frame is the first frame of the next scene.",
+  "ending-comment": "This is only the opening, the ending belongs to the last part of the reel.",
+  "score-first": "Not scored by us, the person judges the pictures themselves.",
+  "prop-purpose": "Sign says love, phones say everybody films it, barrier gate says he goes too far, screen shows the kiss.",
+  "win-people-want": "Nothing is won here, this is the loss that starts the story.",
+  "calm-on-sad": "Beat 10 to 11.5 after NO: he hangs his head, camera nearly still, only the hit on the word itself.",
+  "cut-keeps-speed": "No cuts, the camera path has no stop and joins the next part at rest.",
+  "drop-has-source": "Confetti comes from four cannons at the stage edge, rain starts only outside the door.",
+  "no-early-reveal": "The star walks in on the screen from beat 2.3, that is the wanted build up to the kiss.",
+  "cause-per-step": "Kiss, he runs, gate, guard, question, NO, turned round, pushed down the aisle, out of the door.",
+  "light-has-source": "Moving heads on the truss, screen, blinders, edge neon, one follow lamp, red lamps in the corridor, bulb, neon and street lamp outside.",
+  "pull-has-weight": "Guard leans into his back with both hands, he runs with his chest pushed forward.",
+  "phone-with-fingers": "No phone in close-up here, the crowd phones are small and in the hand."
+ },
+ "accept": {
+  "HOOK frame 1 has no caption": "the sign in his hands is the caption on frame 1",
+  "HOOK shows": "a packed concert is the hook, he stays the brightest",
+  "EDIT no slow-mo": "slow motion belongs to the fall in the next part",
+  "EDIT no camera swing-back": "the person asked for one fluid camera without slips",
+  "ONE PLACE": "hall, corridor and street are one set in one camera move",
+  "NO ENDING LINE": "only the first nine seconds of the reel, the ending comes later"
+ }
 }

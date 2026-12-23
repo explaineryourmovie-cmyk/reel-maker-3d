@@ -62,7 +62,7 @@ class Sheet:
         x = max(0, min(N, (tr(r)) * 30)); i = min(int(x), N - 1); w = x - i; X = X_SIGN[i] * (1 - w) + X_SIGN[i + 1] * w; s.o.data.vertices.foreach_set('co', (X + np.array(O)).astype(np.float32).ravel()); m = 2 if r > STOMP else 0
         if m != s.was: s.o.data.polygons.foreach_set('material_index', [m] * s.n); s.was = m
         s.o.data.update()
-STOMP = 12.45
+STOMP = 12.5
 class Storm2(street.Storm):   # dad's rain, but it knows where he and the guard are now, and it stays outside
     now = {}
     def paint(s, path, a, cam_, bodies=(), hang=0.0, shock=(), speed=1.0): return super().paint(path, a, Storm2.now['loc'], Storm2.now['bodies'], hang, (), 1.0) if Storm2.now['wet'] else None
@@ -112,7 +112,7 @@ def s_open(c, cam_):
         kis = K(r, (3.96, 0.), (4.06, 1.), (12.6, 1.), (14.5, .45)); v = r - math.floor(r); beat = math.exp(-5 * v); blast = math.exp(-(r - 4) * 2.2) * (r >= 4)
         if inh:
             put_act(r, *act, o=(GX + O.x, GY + O.y, STAGE + O.z)); [p.pose(r) for p in CR]; cf.put(r); sh.put(r); q = .10 * abs(math.sin(math.pi * r)); dr = V((-.75, YS + 3.25, STAGE)) + O; dm.pose(P(lean=6 + 3 * math.sin(2 * math.pi * r), nk=10 + 5 * math.sin(2 * math.pi * r), nth=70, nkn=70, fth=66, fkn=70), (dr.x, dr.y), -math.pi / 2 + .02, rz=dr.z + .85, nh=(dr.x - .30, dr.y - .3, dr.z + 1.22 + .34 * abs(math.sin(math.pi * r))), fh=(dr.x + .40, dr.y - .3, dr.z + 1.22 + .38 * abs(math.sin(math.pi * (r + .5)))))
-            ga = K(r, (7.40, 0.), (7.9, 1., 'o')) * 152 + 7 * math.exp(-(r - 7.9) * 3) * math.sin((r - 7.9) * 8) * (r > 7.9); gate((.60, 2.75, 0), (0, 0, -ga * D)); i = max(0, min(FN - 1, int(t * 15 + 1e-4)))
+            ga = K(r, (7.46, 0.), (7.92, 1., 'o')) * 152 + 7 * math.exp(-(r - 7.92) * 3) * math.sin((r - 7.92) * 8) * (r > 7.92); gate((.60, 2.75, 0), (0, 0, -ga * D)); i = max(0, min(FN - 1, int(t * 15 + 1e-4)))
             if FD[0] != i:
                 FD[0] = i
                 for n in ('f', 'p'):
@@ -133,7 +133,7 @@ def s_open(c, cam_):
         # ---------- picture ----------
         w = K(r, (14.6, 0.), (16.2, 1.)); hd = (loc - hr).length if inh else 8.4; A0 = dict(halos=[], focus=7.5 if r < 6 else hd + 2.4, blur=.8, top=.88, sat=1.15, gain=1.12); A1 = sr['air'] if sr else A0; ar = {k: mix(A0[k], A1[k], w) for k in ('focus', 'blur', 'top', 'sat', 'gain')}; ar['halos'] = [(p, q, col, k * w) for p, q, col, k in A1['halos']] if sr and out_ else []
         nb = [lambda path: soft_near(path, min(3.0, hd * .66))] if r < 16.6 else []
-        caps = pop('"YOU KNOW HIM?"', (.5, .12), 1.15, t, tr(8.45), tr(11.45)) + pop('"NO."', (.50, .182), 2.0, t, tr(10), tr(11.45)); shake = kick(t, [tr(4)], .05, 15, 8) + kick(t, [tr(8)], .065, 17, 8) + kick(t, [tr(10)], .02) + kick(t, [tr(12)], .035, 15, 8) + kick(t, [tr(7.42)], .02) + sum(kick(t, [tr(q)], .008) for q in (0, 1, 2, 3, 13, 14, 15, 16)); roll = Sp(r, (6, 0.), (7.6, -1.6), (8.2, 1.2), (9, 0.), (11.5, 0.), (12.2, 2.0), (13.2, -1.4), (14.4, 1.2), (15.8, -.8), (17, 0.), (END, 0.))
+        caps = pop('"YOU KNOW HIM?"', (.5, .12), 1.15, t, tr(8.4), tr(11.62)) + pop('"NO."', (.50, .182), 2.0, t, tr(10), tr(11.62)); shake = kick(t, [tr(4)], .05, 15, 8) + kick(t, [tr(8)], .065, 17, 8) + kick(t, [tr(10)], .02) + kick(t, [tr(12)], .035, 15, 8) + kick(t, [tr(7.5)], .02) + sum(kick(t, [tr(q)], .008) for q in (0, 1, 2, 3, 13, 14, 15, 16)); roll = Sp(r, (6, 0.), (7.6, -1.6), (8.2, 1.2), (9, 0.), (11.5, 0.), (12.2, 2.0), (13.2, -1.4), (14.4, 1.2), (15.8, -.8), (17, 0.), (END, 0.))
         return dict(cam=(tuple(loc), tuple(tg), fv), roll=roll, caps=caps, shake=shake, air=ar, pre=nb + (sr['pre'] if sr and out_ else []), post=[sr['post'][0]] if sr and out_ else [], figs=dict(hero=h, guard=bo), travel=1, blur_y=hr.y if inh else 0)
     return upd
 def soft_near(dst, z0, px=8):

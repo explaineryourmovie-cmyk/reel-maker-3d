@@ -104,7 +104,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (24)
+## Only a person can judge (the plan must answer it) (25)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -130,3 +130,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - For each light and glow in every scene: which visible lamp, sign or screen makes it? _(dad-calling round 1 rejected, 2026-12-23 19:24)_
 - In every pull or push: do both bodies show the weight, leaning against each other? _(dad-calling round 1 rejected, 2026-12-23 19:24)_
 - Every phone in a close-up: are thumb and fingers round it, and does it move with the forearm? _(dad-calling, 2026-12-23)_
+- Did dot_check.py run on the finished clip and did somebody look at the frames it lists? _(dad-calling, 2026-12-23)_

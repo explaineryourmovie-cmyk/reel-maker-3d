@@ -967,6 +967,13 @@
    "src": "dad-calling, 2026-12-23",
    "kind": "human",
    "ask": "Every phone in a close-up: are thumb and fingers round it, and does it move with the forearm?"
+  },
+  {
+   "id": "dot-on-head",
+   "fix": "No small black dot on a white head for a single frame (ink.py heals lone pixels, dot_check.py lists what is left)",
+   "src": "dad-calling, 2026-12-23",
+   "kind": "human",
+   "ask": "Did dot_check.py run on the finished clip and did somebody look at the frames it lists?"
   }
  ]
 }

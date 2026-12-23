@@ -11,6 +11,9 @@ if '--fid' in sys.argv:
     k = [k for k in P if '.fid' in k]
     if k: idx = idx * 1e6 + np.round(np.asarray(P[k[0]], np.float64))
 z = np.minimum(np.asarray(P['ViewLayer.Depth.Z'], np.float32), 1e4)
+def lone(x, tol):   # one pixel that fits none of its 8 neighbours while those agree = a ray slipped through a mesh point. It would become a black dot on a head for one frame
+    N = np.stack([np.roll(x, (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]); m = np.sort(N, 0)[4]; same = (np.abs(N - m) <= tol * np.abs(m) + 1e-9).sum(0) >= 7; return same & (np.abs(x - m) > tol * np.abs(m) + 1e-9), m
+bad, mi = lone(idx, 0); idx = np.where(bad, mi, idx); bz, mz = lone(z, .025); z = np.where((bz | bad) & (mz < 1e3), mz, z).astype(np.float32)
 if '--zout' in sys.argv: np.save(sys.argv[sys.argv.index('--zout') + 1], z[::4, ::4])
 ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
 for ax in (0, 1):

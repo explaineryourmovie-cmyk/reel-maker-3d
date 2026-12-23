@@ -180,4 +180,5 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Slow motion = `ramps` in plan.json; give `Storm.paint` the speed, then the rain hangs as beads.
 - Two people hugging: the arm in front belongs to the one nearer the lens, move the bodies .05 to .1 m apart in depth, else the arms cut through each other.
 - Lamps with a point-sized light throw shadows that look like black holes at a step edge: `shadow_soft_size` .3 or more.
+- A black dot on a white head for ONE frame = a ray slipped through a mesh point (fixed in ink.py). On every finished clip: `python3 blender/tools/dot_check.py clip.mp4`, look at the listed frames; a single bad frame is repaired with ffmpeg `delogo` (enable='eq(n,197)'), no new render.
 - Black-and-white impact frames: impact.py (2 frames, then speed lines that die in 6).

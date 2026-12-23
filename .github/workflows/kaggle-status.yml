@@ -1,0 +1,24 @@
+# What are the Kaggle machines doing? State, end of the log and the free hours left. Renders nothing. Push any change to blender/gpu/status_request.txt.
+name: Kaggle status
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/gpu/status_request.txt']
+permissions: {contents: read}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q kaggle==2.2.6
+      - env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: |
+          U=$(python3 -c "from kaggle.api.kaggle_api_extended import KaggleApi; a=KaggleApi(); a.authenticate(); print(a.get_config_value('username'))" | tail -1)
+          date -u
+          for s in reel-gpu-render reel-gpu-render-2 reel-gpu-test; do
+            echo "== $s"; timeout 40 kaggle kernels status $U/$s || true
+            timeout 40 kaggle kernels logs $U/$s 2>&1 | tail -c 2500 || true; echo
+          done
+          kaggle quota

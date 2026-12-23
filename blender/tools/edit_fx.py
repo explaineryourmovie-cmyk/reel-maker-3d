@@ -33,13 +33,14 @@ def stepz(r, L):
     i = max(n for n, q in enumerate(L) if n == 0 or r >= q[0]); f = r - L[i][0]; p = L[max(0, i - 1)][1]; return (L[i][1] + (p - L[i][1]) * math.exp(-f * 11) * math.cos(f * 8)) * (1 - .022 * max(0, f))
 class EditFX:
     """cuts {time: (kind, strength)}: the picture speeds up into the cut and lands out of it IN THE SAME DIRECTION, so the eye is carried across.
+      shatter = the old picture is a mirror and bursts at the viewer (shatter.py), once per reel.
       zoom = push through (old shot grows, new shot grows into place) | whip / whipl = the world runs left / right | drop / rise = the camera falls / jumps | spin
     hits {time: strength}: punch + colour split for 4 frames on the beat. pulse [(t0, t1, amount)] + beats: small punch on every beat of the grind.
     a hit may be (strength, degrees): the picture also kicks sideways. bursts {time: strength}: the drop. A shock ring runs out from the middle and the picture streaks outward.
     Captions are drawn afterwards and stay still. Keep strength <= .3 on a match cut, or the matching pose is lost. No flashes here.
     MARRY ME? v4 looked off at some cuts for 3 reasons, all fixed here (2026-12-22): the frame ON the cut was sharp between blurred ones and sat at the far end of the move (a one-frame jump);
     a zoom grew into the cut and shrank out of it (bounce); strong effects sat on cuts where nothing moved (whip from a still mirror to a parked truck, spin on a jar). So now: blur on every frame, one direction, and only cuts named in plan.json with a reason"""
-    PRE, POST = .167, .267
+    PRE, POST = .167, .267; dir = '.'
     def __init__(s, cuts=None, hits=None, pulse=None, beats=(), bursts=None):
         if pulse and not isinstance(pulse[0], (list, tuple)): beats = pulse[3] if len(pulse) > 3 else beats; pulse = [pulse[:3]]   # old reels: one (t0, t1, amount, beats)
         on = lambda q: {math.ceil((c - .017) * 30 - 1e-6) / 30: v for c, v in (q or {}).items()}; s.cuts, s.hits, s.bursts = on(cuts), on(hits), on(bursts)   # the first frame that really shows the new shot (Reel.shot switches .017 s early)
@@ -58,6 +59,7 @@ class EditFX:
         for c, (kind, k) in s.cuts.items():
             d = t - c + 1e-5; side = -1 if d < 0 else 1
             if not -s.PRE <= d < s.POST: continue
+            if kind == 'shatter': continue   # the pieces of the old picture are the whole effect
             e = (1 + d / s.PRE) ** 2.4 if d < 0 else (1 - d / s.POST) ** 3
             if kind == 'whip': dx += side * e * k * .9
             elif kind == 'whipl': dx -= side * e * k * .9
@@ -91,6 +93,8 @@ class EditFX:
     def apply(s, path, t, dt=1 / 30):
         import numpy as np
         from PIL import Image
+        for c, (kind, _) in s.cuts.items():
+            if kind == 'shatter' and -1e-4 <= t - c < .5: import shatter; shatter.burst(path, s.dir, max(0, t - c) + .012)
         for b_, k in s.bursts.items():
             if -1e-4 <= t - b_ < .4: s.burst(path, max(0, t - b_), k)
         a0, a, b = s.moved(t, dt)

@@ -172,3 +172,12 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Neon = one glass tube per stroke (`neon` in dad-calling/scene.py), never a font outline.
 - A pull has weight when both lean AWAY from each other and the arms make one straight line.
 - The call needs the camera: phone in front and sharp, everything else soft.
+
+## Animating one long shot (2026-12-23, dad-calling/scene.py: hero_at, dad_at, cam_at, legs, steps)
+- Everything is a function of the beat r. Bodies: `Sp()` keys for hip, lean, neck, hands. Feet: `steps(r, start, [(lifts, lands, x, height)])` puts them on world places, `legs(hip, nf, ff, yaw, scale)` bends knee and foot to reach them. Nothing slides. Standing hips at .86 (scale 1), lower looks like broken knees.
+- Hand paths must go AROUND the shoulder, never through it: through it the elbow flips in one frame. Check without rendering: `scene.py --dump d.json` and list every joint that moves more than .2 m in a frame (8 seconds for 10 s of film).
+- A thing in the hand is one rigid piece with the forearm; let go = start its flight from exactly that place and angle.
+- Slow motion = `ramps` in plan.json; give `Storm.paint` the speed, then the rain hangs as beads.
+- Two people hugging: the arm in front belongs to the one nearer the lens, move the bodies .05 to .1 m apart in depth, else the arms cut through each other.
+- Lamps with a point-sized light throw shadows that look like black holes at a step edge: `shadow_soft_size` .3 or more.
+- Black-and-white impact frames: impact.py (2 frames, then speed lines that die in 6).

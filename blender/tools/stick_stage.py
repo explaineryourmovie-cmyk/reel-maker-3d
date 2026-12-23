@@ -21,10 +21,12 @@ def light(kind, loc, tgt, e, col, size, c, ang=60, blend=.6):
     if kind == 'AREA': L.size = size
     else: L.shadow_soft_size = size
     if kind == 'SPOT': L.spot_size = ang * D; L.spot_blend = blend
-    o = bpy.data.objects.new('l', L); o.location = loc; c.objects.link(o)
+    o = bpy.data.objects.new('l', L); o.location = loc; c.objects.link(o); o.visible_camera = False
     if tgt: o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     return o
+BEVEL = [0]   # rich.py turns this on: every box gets cut edges and real metres for its texture, so nothing reads as a block
 def box(c0, s, m, c, rot=(0, 0, 0), idx=None):
+    if BEVEL[0]: from rich import rbox; return rbox(c0, s, m, c, rot, idx, r=min(.012, .18 * min(abs(q) for q in s)))
     if 'cube' not in _me:
         v = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]; me = bpy.data.meshes.new('cube'); me.from_pydata(v, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]); _me['cube'] = me
     o = new(_me['cube'], m, c, nid() if idx is None else idx); o.location = c0; o.scale = s; o.rotation_euler = rot; return o

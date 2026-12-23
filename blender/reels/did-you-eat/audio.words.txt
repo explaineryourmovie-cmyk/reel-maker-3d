@@ -1,0 +1,40 @@
+== speed 1.00 transcribe, language en 0.59, others [('en', 0.5867700576782227), ('km', 0.09470223635435104), ('la', 0.09116653352975845), ('nn', 0.055037662386894226)]
+  0.0-  4.1 logprob -0.60 no-speech 0.54 | I'm falling in my dream
+  4.1- 12.2 logprob -0.60 no-speech 0.54 | I'm falling to the sky
+ 12.2- 20.7 logprob -0.60 no-speech 0.54 | I'm falling to the sky
+ 20.7- 28.3 logprob -0.60 no-speech 0.54 | I'm falling to the sky
+ 30.0- 60.0 logprob -0.56 no-speech 0.48 | We'll be right back.
+== speed 1.00 translate, language en 0.59, others [('en', 0.5867700576782227), ('km', 0.09470223635435104), ('la', 0.09116653352975845), ('nn', 0.055037662386894226)]
+  0.0-  6.0 logprob -0.44 no-speech 0.54 | Where can I go in my dreams?
+  6.0-  9.0 logprob -0.44 no-speech 0.54 | Where can I go?
+  9.0- 13.0 logprob -0.44 no-speech 0.54 | Down, falling to the sky
+ 17.0- 21.0 logprob -0.44 no-speech 0.54 | Down, falling to the sky
+ 25.0- 29.0 logprob -0.44 no-speech 0.54 | Down, falling to the sky
+ 30.0- 60.0 logprob -0.74 no-speech 0.48 | Thanks for watching!
+== speed 1.20 transcribe, language en 0.65, others [('en', 0.6499830484390259), ('km', 0.10935219377279282), ('nn', 0.05258151516318321), ('la', 0.037891000509262085)]
+  0.0- 12.6 logprob -0.56 no-speech 0.57 | Now I'm falling into the sky
+ 12.6- 20.7 logprob -0.56 no-speech 0.57 | Now I'm falling into the sky
+ 20.7- 28.8 logprob -0.56 no-speech 0.57 | Now I'm falling into the sky
+ 28.8- 64.8 logprob -0.64 no-speech 0.43 | We'll see you next time.
+== speed 1.20 translate, language en 0.65, others [('en', 0.6499830484390259), ('km', 0.10935219377279282), ('nn', 0.05258151516318321), ('la', 0.037891000509262085)]
+  0.0-  6.0 logprob -0.38 no-speech 0.57 | Where did I go in my dreams?
+  6.0-  8.4 logprob -0.38 no-speech 0.57 | Where did I go?
+  8.4- 12.0 logprob -0.38 no-speech 0.57 | Now I'm falling to the sky
+ 16.8- 20.4 logprob -0.38 no-speech 0.57 | Now I'm falling to the sky
+ 25.2- 28.8 logprob -0.38 no-speech 0.57 | Now I'm falling to the sky
+ 28.8- 64.8 logprob -0.81 no-speech 0.43 | Thanks for watching!
+== speed 1.35 transcribe, language en 0.55, others [('en', 0.5525389909744263), ('km', 0.17004188895225525), ('nn', 0.057685140520334244), ('ja', 0.02434956096112728)]
+  0.0-  8.4 logprob -0.38 no-speech 0.63 | Where did I go? In my dreams, where did I go?
+  9.1- 12.4 logprob -0.38 no-speech 0.63 | Now I'm falling to the sky
+ 12.4- 20.7 logprob -0.38 no-speech 0.63 | Now I'm falling to the sky
+ 20.7- 28.8 logprob -0.38 no-speech 0.63 | Now I'm falling to the sky
+ 28.8- 36.8 logprob -0.38 no-speech 0.63 | Now I'm falling to the sky
+ 40.5- 43.8 logprob -1.04 no-speech 0.49 | Yeah, we're falling in love
+== speed 1.35 translate, language en 0.55, others [('en', 0.5525389909744263), ('km', 0.17004188895225525), ('nn', 0.057685140520334244), ('ja', 0.02434956096112728)]
+  0.0-  5.4 logprob -0.29 no-speech 0.63 | Where did I go in my dreams?
+  5.4-  8.1 logprob -0.29 no-speech 0.63 | Where did I go?
+  8.1- 12.2 logprob -0.29 no-speech 0.63 | Now I'm falling to the sky
+ 16.2- 20.2 logprob -0.29 no-speech 0.63 | Now I'm falling to the sky
+ 24.3- 28.4 logprob -0.29 no-speech 0.63 | Now I'm falling to the sky
+ 32.4- 36.5 logprob -0.29 no-speech 0.63 | Now I'm falling to the sky
+ 40.5- 43.2 logprob -1.00 no-speech 0.49 | Thank you for watching!

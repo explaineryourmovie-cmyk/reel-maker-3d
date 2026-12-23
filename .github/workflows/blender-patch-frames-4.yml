@@ -1,0 +1,59 @@
+# Renders all frame ranges of blender/tools/patch_request_4.txt on two Kaggle machines side by side and stitches them with the frames of earlier runs.
+#   line 1 = <reel folder> <number of frames> <samples>
+#   line 2 = <run id>:<artifact name> of earlier frames, separated by spaces, or empty (later ones win)
+#   line 3 = ranges for machine 1, line 4 = ranges for machine 2, such as 0-129 335-395 (an empty line = that machine stays free)
+name: Blender patch frames 4
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/patch_request_4.txt']
+permissions: {contents: write, actions: read}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy: {fail-fast: false, matrix: {include: [{m: 1, group: gpu-render, machine: reel gpu render}, {m: 2, group: gpu-render-2, machine: reel gpu render 2}]}}
+    concurrency: {group: '${{ matrix.group }}', cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q kaggle==2.2.6 numpy pillow
+      - env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: |
+          { read R N S; read OLD; read R1; read R2; } < blender/tools/patch_request_4.txt; Q="$R1"; [ ${{ matrix.m }} = 1 ] || Q="$R2"
+          [ -n "$Q" ] || { echo "nothing to do on this machine"; exit 0; }
+          for try in 1 2; do python3 blender/gpu/kaggle_push.py --reel $R --ranges "$Q" --spp $S --out new --name "${{ matrix.machine }}" && break || [ $try = 1 ]; done
+          ls new/f?????.png | wc -l; head -c 500 new/report.json
+          mkdir -p part; which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for q in $Q; do A=${q%-*}; ffmpeg -v error -y -framerate 30 -start_number $A -i new/f%05d.png -ss $(python3 -c "print($A/30)") -i $R/audio.wav -frames:v $((${q#*-}-A+1)) -map 0:v -map 1:a -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart part/part_$q.mp4; done || true   # every range can be watched as soon as it is ready
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p $R/out; cp part/*.mp4 $R/out/; git add $R/out; git commit -qm "parts rendered [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done || true
+      - uses: actions/upload-artifact@v4
+        with: {name: 'new-${{ matrix.m }}', path: 'new/f*.png', retention-days: 3, if-no-files-found: ignore}
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          { read R N S; read OLD; } < blender/tools/patch_request_4.txt; mkdir -p frames
+          for q in $OLD; do gh run download ${q%%:*} -R $GITHUB_REPOSITORY -n ${q#*:} -D old_$q; find old_$q -name 'f?????.png' -exec mv -f {} frames/ \;; rm -rf old_$q; done; ls frames | wc -l
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'new-*', merge-multiple: true, path: frames}
+      - run: "{ read R N S; } < blender/tools/patch_request_4.txt; test $(ls frames/f*.png | wc -l) = $N || { echo '::error::frames are missing'; exit 1; }"
+      - uses: actions/upload-artifact@v4
+        with: {name: frames-all, path: 'frames/*.png', retention-days: 3, compression-level: 0}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; pip install -q opencv-contrib-python-headless numpy pillow
+          { read R N S; read OLD; } < blender/tools/patch_request_4.txt; mkdir -p $R/out; echo "frames: $(ls frames/f*.png | wc -l) of $N"
+          I=$(ffmpeg -hide_banner -nostats -i $R/audio.wav -af ebur128 -f null - 2>&1 | grep -oE 'I: +-?[0-9.]+ LUFS' | tail -1 | grep -oE '\-?[0-9.]+' | head -1); G=$(python3 -c "i=float('${I:--14}'); print(round(-14-i,2) if i>-11 else 0)")
+          ffmpeg -v error -y -framerate 30 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -af volume=${G}dB -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          two() { ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v $1 -pass 1 -passlogfile /tmp/$3 -an -f null /dev/null; ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v $1 -pass 2 -passlogfile /tmp/$3 -pix_fmt yuv420p -c:a aac -b:a $2 -movflags +faststart $R/out/$4; }
+          two $(python3 -c "print(int(74000/($N/30)-110))")k 96k p final_1080_preview.mp4; two $(python3 -c "print(int(158000/($N/30)-140))")k 128k q final_1080_post.mp4
+          python3 blender/tools/video_check.py $R/out/final_1080.mp4 --plan $R/plan.json --post $R/out/final_1080_post.mp4 --preview $R/out/final_1080_preview.mp4 > $R/out/video_check.txt 2>&1 || true; cat $R/out/video_check.txt
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          cp -r $R/out /tmp/done; git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; cp /tmp/done/* $R/out/; git add $R/out && git commit -qm "patched render [skip ci]" && git pull -q --rebase && git push -q

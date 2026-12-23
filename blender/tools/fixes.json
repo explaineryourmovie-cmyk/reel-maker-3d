@@ -762,6 +762,128 @@
    "kind": "auto",
    "file": "propkit.py",
    "proof": "dress(c, 'room'"
+  },
+  {
+   "id": "drop-burst",
+   "fix": "The beat drop explodes: shock ring, streaks and a dark-to-light break on the exact beat (plan.json fx.bursts)",
+   "src": "marry-me v4",
+   "kind": "auto",
+   "file": "edit_fx.py",
+   "proof": "def burst("
+  },
+  {
+   "id": "cuts-natural",
+   "fix": "Transitions never show off: each cut is carried by a movement or an object and lands on the beat",
+   "src": "marry-me v4",
+   "kind": "human",
+   "ask": "Which movement or object carries each cut, and which cuts have no effect at all?"
+  },
+  {
+   "id": "ending-comment",
+   "fix": "The ending makes people comment or send it to someone",
+   "src": "2026-12-22",
+   "kind": "human",
+   "ask": "What will people write or who will they send it to after the last line?"
+  },
+  {
+   "id": "score-first",
+   "fix": "Score the idea against the ref row by row before stills or renders, and say where the ref wins",
+   "src": "2026-12-22",
+   "kind": "human",
+   "ask": "Where does the ref still win in the idea score, and did the person see it?"
+  },
+  {
+   "id": "no-blocks",
+   "fix": "Nothing looks like a block: soft edges, worn wood and paint, real windows, readable food, glossy glass, every raindrop splashes",
+   "src": "2026-12-22 20:01",
+   "kind": "auto",
+   "file": "rich.py",
+   "proof": "class Rain"
+  },
+  {
+   "id": "lights-unseen",
+   "fix": "A light panel never shows up as a white square in the picture",
+   "src": "did-you-eat stills v2",
+   "kind": "auto",
+   "file": "stick_stage.py",
+   "proof": "o.visible_camera = False"
+  },
+  {
+   "id": "prop-purpose",
+   "fix": "Every object, shadow and zoom has a story reason; sad scenes stay beautiful while they lose colour",
+   "src": "2026-12-22 20:01",
+   "kind": "human",
+   "ask": "Name the story job of the props in each scene, and what each zoom leads to"
+  },
+  {
+   "id": "win-people-want",
+   "fix": "The win is one most viewers want themselves (a job, a first salary), not a niche business",
+   "src": "2026-12-22 19:53",
+   "kind": "human",
+   "ask": "What does he win, and how many viewers want exactly that?"
+  },
+  {
+   "id": "cut-frame-blur",
+   "fix": "The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back",
+   "src": "marry-me v4, 2026-12-22 21:25",
+   "kind": "auto",
+   "file": "edit_fx.py",
+   "proof": "def moved("
+  },
+  {
+   "id": "fx-reason",
+   "fix": "A transition effect sits only where something on screen already moves that way",
+   "src": "marry-me v4, 2026-12-22 21:25",
+   "kind": "gate",
+   "codes": [
+    "FX REASON"
+   ]
+  },
+  {
+   "id": "phone-in-fist",
+   "fix": "A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand",
+   "src": "did-you-eat, 2026-12-23 02:31",
+   "kind": "gate",
+   "codes": [
+    "NOT HELD"
+   ]
+  },
+  {
+   "id": "falls-with-physics",
+   "fix": "Things that fall use baked real physics and touch down on the beat, never a hand-keyed drop",
+   "src": "did-you-eat, 2026-12-23 03:19",
+   "kind": "auto",
+   "file": "physics.py",
+   "proof": "class Fall"
+  },
+  {
+   "id": "paper-title",
+   "fix": "The paper he hands in says JOB APPLICATION, readable from the bin",
+   "src": "did-you-eat, 2026-12-23 03:12",
+   "kind": "auto",
+   "file": "rich.py",
+   "proof": "'JOB', 'APPLICATION'"
+  },
+  {
+   "id": "calm-on-sad",
+   "fix": "No edit effects and no quick cuts on the saddest moment, one slow camera move",
+   "src": "did-you-eat, 2026-12-23 03:17",
+   "kind": "human",
+   "ask": "Which moment is the saddest, how long does it stay, and is it free of edit effects?"
+  },
+  {
+   "id": "cut-keeps-speed",
+   "fix": "A camera that is moving at a cut keeps moving after it at the same speed, no 0.1 s stop",
+   "src": "did-you-eat, 2026-12-23 04:44",
+   "kind": "human",
+   "ask": "At every cut out of a moving camera: does the next shot carry the same speed on?"
+  },
+  {
+   "id": "drop-has-source",
+   "fix": "Tears, cracks and drops start where they come from: the face, the fist, the hand",
+   "src": "did-you-eat, 2026-12-23 04:41 and 04:45",
+   "kind": "human",
+   "ask": "For every tear, crack and splash: what on screen causes it, and does it start exactly there?"
   }
  ]
 }

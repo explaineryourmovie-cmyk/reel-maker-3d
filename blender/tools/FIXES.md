@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (31)
+## Built into the kit (37)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -35,8 +35,14 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Hands blend when they let go of something, no jump _(marry-me)_
 - A viewer who knows nothing retells the story from the draft _(marry-me)_
 - Rooms, gyms, streets and warehouses furnish themselves, muted so the characters stay the clearest thing _(2026-12-22)_
+- The beat drop explodes: shock ring, streaks and a dark-to-light break on the exact beat (plan.json fx.bursts) _(marry-me v4)_
+- Nothing looks like a block: soft edges, worn wood and paint, real windows, readable food, glossy glass, every raindrop splashes _(2026-12-22 20:01)_
+- A light panel never shows up as a white square in the picture _(did-you-eat stills v2)_
+- The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back _(marry-me v4, 2026-12-22 21:25)_
+- Things that fall use baked real physics and touch down on the beat, never a hand-keyed drop _(did-you-eat, 2026-12-23 03:19)_
+- The paper he hands in says JOB APPLICATION, readable from the bin _(did-you-eat, 2026-12-23 03:12)_
 
-## Checked before every render (38)
+## Checked before every render (40)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -76,6 +82,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Sound starts on frame 1 in the plan _(crowd-cliff)_
 - A comment can never swallow a line of the scene _(dad-shoes)_
 - A reel without its plan cannot be rendered _(marry-me)_
+- A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
+- A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
 
 ## Checked on the picture and the finished video (10)
 
@@ -90,7 +98,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (11)
+## Only a person can judge (the plan must answer it) (19)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -103,3 +111,11 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Next to the ref, shot by shot: which shots still lose? _(marry-me, crowd-cliff)_
 - Does the song fit the mood, and is it the one the person picked? _(marry-me)_
 - Did the person see the stills or plan and say go? _(standing rule)_
+- Which movement or object carries each cut, and which cuts have no effect at all? _(marry-me v4)_
+- What will people write or who will they send it to after the last line? _(2026-12-22)_
+- Where does the ref still win in the idea score, and did the person see it? _(2026-12-22)_
+- Name the story job of the props in each scene, and what each zoom leads to _(2026-12-22 20:01)_
+- What does he win, and how many viewers want exactly that? _(2026-12-22 19:53)_
+- Which moment is the saddest, how long does it stay, and is it free of edit effects? _(did-you-eat, 2026-12-23 03:17)_
+- At every cut out of a moving camera: does the next shot carry the same speed on? _(did-you-eat, 2026-12-23 04:44)_
+- For every tear, crack and splash: what on screen causes it, and does it start exactly there? _(did-you-eat, 2026-12-23 04:41 and 04:45)_

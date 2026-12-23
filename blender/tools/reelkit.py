@@ -16,7 +16,7 @@ import stickfig
 from stickfig import _me, MATS
 from propkit import *
 from captions import capbox, finish
-from edit_fx import Ramps, swing, punch, EditFX
+from edit_fx import Ramps, swing, punch, stepz, EditFX
 from mathutils import Matrix
 FPS = 30; NOW = dict(t=0.0, act=lambda t: t, breath=True)
 HERO = dict(tee=OR, shorts=(.025, .025, .035), shoes=(.8, .05, .04), emit=.16)   # his one signature colour in every scene
@@ -91,7 +91,7 @@ class Reel:
         s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear; DETAIL['amount'] = float(os.environ.get('DETAIL', s.plan.get('detail', 1))); DETAIL['seed'] = s.plan.get('detail_seed', 1)
         s.sets = s.plan['sets']; s.cut = [q[0] for q in s.sets]; miss = [q[2] for q in s.sets if q[2] not in shots]; s.dur = s.plan['dur']
         if miss: sys.exit('plan.json names sets that scene.py does not build: %s' % miss)
-        s.act = Ramps([tuple(r) for r in s.plan.get('ramps', [])], s.dur + 1); NOW['act'] = s.act; s.cur = None; s.fx = EditFX.from_plan(s.plan, s.B)
+        s.act = Ramps([tuple(r) for r in s.plan.get('ramps', [])], s.dur + 1); NOW['act'] = s.act; s.cur = None; s.fx = EditFX.from_plan(s.plan, s.B); s.fx.dir = s.dir if hasattr(s, 'dir') else '.'
     def bi(s, t): B = s.B; i = min(max(bisect.bisect_right(B, t) - 1, 0), len(B) - 2); return i + (t - B[i]) / (B[i + 1] - B[i])   # time -> beat number
     def bt(s, b): B = s.B; i = min(max(int(math.floor(b)), 0), len(B) - 2); return B[i] + (b - i) * (B[i + 1] - B[i])              # beat number -> time
     def shot(s, t): return max(i for i, c in enumerate(s.cut) if t >= c - .017)
@@ -119,13 +119,13 @@ class Reel:
         if draw:
             whip = 0
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
+            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); [q(draw) for q in r.get('post', [])]; s.fx.apply(draw, t); finish(draw, r.get('caps', []))
         return i, r
     def dump(s, frames):
         out = []
         for f in frames:
             t = f / FPS; i, r = s.frame(t, 1, 1); loc, tgt, fov = r['cam']
-            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])]))
+            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], sub=r.get('sub', 0), caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])]))
         return out
     def main(s):
         av = sys.argv; arg = lambda k, d=None: av[av.index(k) + 1] if k in av else d; N = int(round(s.dur * FPS))

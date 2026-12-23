@@ -1,7 +1,7 @@
 """DAD CALLING, the hand grab, round 2 (2026-12-23). Every step has a cause: the bouncer throws him out of CLUB 24 -> his phone rings, it is dad -> he is too ashamed and declines -> dad, who was calling from right behind the door, says "SON?" ->
 he spins round, backs away, his heel slips off the wet top step -> he falls backwards down the stairs -> dad runs and grabs his wrist ON THE DROP -> two hard pulls against his whole weight -> into dad's arms.
-KEY STILLS ONLY for now (plan for the person's OK): STILLS below holds one full pose per moment, r = beats, 0 = the drop. No animation yet.
-stills: python3 scene.py --times $(python3 scene.py --keys) --rs 1 --spp 4 --out /tmp/s"""
+One camera, zero cuts. Everything is keyed in beats: r = beats, 0 = the drop. Feet are placed in the world and the legs follow (legs()), so nobody slides. x to the right, heights count from the landing.
+stills: python3 scene.py --beats=-13.5,-9,-4.5,.2 --rs 1 --spp 4 --out /tmp/s    the approved key pictures: stills_scene.py"""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); KIT = os.environ.get('KIT') or os.path.join(HERE, '../../tools')
 sys.path.insert(0, KIT)
@@ -107,50 +107,114 @@ def s_steps(c, cam):
     AWAY = (0, 0, -40); up = V((0, 0, H))
     def wrist(J, k, x):   # frame of a hand that closes round the wrist J[kh], from the side dad stands on (x)
         w = V(J[k + 'h']); ax = (w - V(J[k + 'e'])).normalized(); sd = V((0, 1, 0)).cross(ax).normalized(); sd = sd if sd.dot(V((x, 0, H + 1.1)) - w) > 0 else -sd; fr = ax.cross(sd).normalized(); return w, ax, sd, (fr if fr.y < 0 else -fr)
+    # ---------- who is where, in beats ----------
+    def hero_at(r):
+        hip = Sp(r, (-13.98, (-1.12, .76)), (-13, (-.86, .74)), (-12, (-.52, .78)), (-11.2, (-.33, .82)), (-10.6, (-.37, .84)), (-6.2, (-.36, .84)), (-5.5, (-.26, .83)), (-4.5, (.13, .79)), (-3.5, (.22, .70)), (-2.2, (.38, .58)), (0, (.50, .46)), (.25, (.56, .385)), (.6, (.52, .43)), (.85, (.52, .43)), (1.15, (.36, .60)), (1.5, (.42, .555)), (1.85, (.42, .55)), (2.25, (.10, .79)), (2.65, (-.06, .85)), (3.0, (-.2, .82)), (3.4, (-.22, .835)), (9, (-.22, .835)))
+        lean = Sp(r, (-13.98, 22.), (-13.1, 40.), (-12.3, 32.), (-11.4, 16.), (-10.9, -5.), (-10.3, 7.), (-7, 9.), (-6.1, 6.), (-5.7, 0.), (-5.2, -3.), (-4.5, -20.), (-3.4, -32.), (-2.2, -46.), (0, -58.), (.25, -65.), (.6, -56.), (.85, -56.), (1.15, -38.), (1.5, -45.), (1.85, -45.), (2.25, -4.), (2.65, 13.), (3.0, 21.), (3.4, 15.), (9, 15.))
+        nk = Sp(r, (-13.98, -30.), (-13, -34.), (-12, -14.), (-11, 8.), (-10.2, 10.), (-9.4, 26.), (-7, 28.), (-6.2, 22.), (-5.85, -8.), (-5.2, 2.), (-4.5, 14.), (-2.2, 18.), (0, 26.), (.12, 8.), (.35, 34.), (.85, 20.), (1.1, 6.), (1.4, 28.), (1.85, 16.), (2.2, 2.), (3, 16.), (3.5, 24.), (9, 26.))
+        yaw = K(r, (-6.0, 0.), (-5.35, PI, 's'))   # he spins round at "SON?"
+        nf = steps(r, -1.0, [(-13.5, -12.95, -.68, 0), (-12.2, -11.65, -.27, 0), (-5.95, -5.6, -.30, 0), (-5.2, -4.62, .125, 0)]); ff = steps(r, -1.36, [(-14.2, -13.55, -1.0, 0), (-13.0, -12.35, -.46, 0), (-11.55, -11.1, -.44, 0), (-5.75, -5.3, -.16, 0)])
+        if r > -4.5: nf = Sp(r, (-4.5, (.125, 0.)), (-3.9, (.20, -.05)), (-3.2, (.25, -RISE)), (-3, (.25, -RISE)), (1.9, (.24, -RISE)), (2.1, (.12, .06)), (2.35, (-.02, 0.)), (2.62, (-.03, 0.)), (2.8, (-.10, .05)), (3.0, (-.16, 0.)), (9, (-.16, 0.)))
+        if r > -4.5: ff = Sp(r, (-4.5, (-.16, 0.)), (-3.4, (-.15, .03)), (-2.2, (-.14, .16)), (-.8, (-.07, .06)), (0, (-.045, 0.)), (2.2, (-.045, 0.)), (2.4, (-.18, .07)), (2.65, (-.32, 0.)), (9, (-.33, 0.)))
+        o = lambda *k: V(hip3) + V(Sp(r, *k)); hip3 = (hip[0], 0, hip[1]); shiver = .006 * math.sin(r * 23) * (-11 < r < -6)
+        N_ = [(-13.98, (.44, -.18, .36)), (-13.1, (.52, -.16, .5)), (-12.2, (.36, -.22, .58)), (-11.4, (.3, -.28, .22)), (-10.7, (.12, -.26, -.03)), (-9.7, (.34, -.36, .25)), (-7.0, (.34, -.36, .26)), (-6.3, (.16, -.26, .02)), (-5.7, (-.02, -.26, .04)), (-5.2, (-.24, -.3, .2)), (-4.5, (-.44, -.26, .34)), (-3.4, (-.32, -.16, .66)), (-2.2, (-.10, -.1, .80)), (-1, (-.07, -.06, .70)), (0, (-.08, -.06, .59))]
+        F_ = [(-13.98, (-.3, .16, .3)), (-13.1, (-.42, .15, .55)), (-12.3, (-.1, .16, .5)), (-11.5, (.35, .16, .4)), (-10.9, (.2, .16, .2)), (-10.2, (.0, .16, .0)), (-6.2, (.0, .16, .0)), (-5.7, (.02, .2, .02)), (-5.2, (.1, .2, .2)), (-4.5, (.35, .2, .45)), (-3.4, (.62, .24, .60)), (-2.2, (.9, .3, .5)), (0, (.88, .3, .26)), (.25, (.74, .3, -.12)), (.7, (.72, .28, .0)), (1.15, (.70, .28, .2)), (1.5, (.72, .28, .0)), (2.2, (.3, .22, .45)), (2.7, (-.35, .24, .42)), (3.05, (-.68, .24, .30)), (9, (-.70, .24, .29))]
+        if r < 0: nh = o(*N_) + V((0, 0, shiver))
+        else: nh = V(Sp(r, (0, (.42, -.06, 1.05)), (.08, (.455, -.06, 1.0)), (.25, (.50, -.06, .93)), (.6, (.45, -.06, 1.0)), (.85, (.45, -.06, 1.0)), (1.15, (.16, -.06, 1.14)), (1.5, (.24, -.06, 1.08)), (1.85, (.25, -.06, 1.07)), (2.25, (-.16, -.08, 1.2)), (2.65, (-.44, -.2, 1.14)), (3.05, (-.86, -.30, 1.06)), (3.4, (-.96, -.28, 1.03)), (9, (-.96, -.28, 1.05))))
+        return hip, lean, nk, yaw, nf, ff, nh, o(*F_)
+    def dad_at(r):
+        hip = Sp(r, (-13.98, (-2.62, .90)), (-9.6, (-2.62, .90)), (-8.6, (-2.15, .895)), (-7.6, (-1.74, .90)), (-6.2, (-1.72, .90)), (-4.6, (-1.70, .885)), (-4.0, (-1.60, .82)), (-3, (-1.28, .85)), (-2, (-.95, .82)), (-1, (-.70, .82)), (0, (-.54, .81)), (.25, (-.40, .74)), (.6, (-.38, .66)), (.85, (-.40, .61)), (1.15, (-.29, .66)), (1.5, (-.26, .62)), (1.85, (-.27, .58)), (2.25, (-.58, .70)), (2.65, (-.80, .83)), (3.05, (-.88, .87)), (3.5, (-.80, .885)), (9, (-.80, .885)))
+        lean = Sp(r, (-13.98, 4.), (-9.6, 4.), (-8.6, 9.), (-7.5, 4.), (-6.4, 5.), (-6.0, 13.), (-4.7, 8.), (-3.9, 27.), (-2.2, 40.), (-1, 46.), (0, 50.), (.25, 55.), (.6, 35.), (.85, 35.), (1.15, -17.), (1.5, -4.), (1.85, 5.), (2.25, -25.), (2.65, -9.), (3.05, -9.), (3.5, 9.), (9, 9.))
+        nk = Sp(r, (-13.98, 4.), (-9.6, 6.), (-7, 4.), (-6.7, 18.), (-6.2, -8.), (-4.6, 2.), (-3.8, -18.), (0, -20.), (.25, -24.), (.7, 4.), (1.15, 20.), (1.5, 6.), (2.2, 24.), (3, 10.), (3.6, 16.), (9, 18.))
+        y = K(r, (-9.4, .58), (-7.6, .5), (-4.4, .46), (-2.0, .06), (3.0, .06), (3.5, .16))
+        nf = steps(r, -2.56, [(-9.5, -8.85, -2.02, 0), (-8.2, -7.6, -1.64, 0), (-3.7, -1.5, -.24, 0), (2.38, 2.75, -.74, 0)], slide=(0, .32, .17)); ff = steps(r, -2.70, [(-8.9, -8.2, -1.86, 0), (-4.5, -3.3, -1.12, 0), (-1.5, -.35, -.95, 0), (.32, .72, -.56, 0), (2.0, 2.36, -1.0, 0)])
+        ho = V((hip[0], y, hip[1])); N_ = Sp(r, (-13.98, (.10, -.27, .585)), (-7, (.10, -.27, .585)), (-6.3, (.27, -.3, .1)), (-5.9, (.44, -.24, .32)), (-4.6, (.38, -.22, .22)), (-3.4, (.05, -.2, .08)), (-2.2, (.72, -.16, .34)), (-1.0, (.62, -.12, .24)), (0, (.8, -.1, .3)))
+        F_ = Sp(r, (-13.98, (-.10, .15, .1)), (-6.4, (-.10, .15, .1)), (-5.9, (.1, .15, .2)), (-4.6, (.0, .15, .1)), (-3.3, (.42, .15, .36)), (-2, (-.3, .15, .22)), (0, (-.34, .18, .16)), (.3, (.2, .16, .3)))
+        return hip, lean, nk, y, nf, ff, ho + V(N_), ho + V(F_)
+    def boun_at(r):
+        x = Sp(r, (-13.98, -1.78), (-13.1, -1.36), (-12.6, -1.38), (-12.1, -1.46), (-11.3, -1.5), (-10, -1.5)); y = K(r, (-13.98, .3), (-13.1, .16), (-12.4, .2), (-11.2, .98)); yaw = K(r, (-12.5, 0.), (-11.7, 1.35)); lean = Sp(r, (-13.98, 10.), (-13.1, 27.), (-12.5, 12.), (-11.8, 4.), (-10, 4.))
+        nf = steps(r, -1.75, [(-14.1, -13.5, -1.12, 0), (-12.4, -11.95, -1.42, 0), (-11.5, -11.1, -1.48, 0)]); ff = steps(r, -2.02, [(-12.8, -12.3, -1.6, 0), (-11.95, -11.55, -1.54, 0)]); h_ = V((x, y, .99)); k = K(r, (-12.9, 1.), (-12.2, 0.)); push = K(r, (-13.98, .45), (-13.15, 1., 'i'))
+        return (x, .99), lean, y, yaw, nf, ff, h_ + V(mix((.12, -.25, -.02), (.5 + .42 * push, -.28, .34), k)), h_ + V(mix((-.12, .2, -.02), (.48 + .42 * push, -.06, .26), k))
+    def cam_at(r):
+        L = Sp(r, (-13.98, (.9, -8.4, 3.3)), (-12.2, (1.15, -7.1, 2.75)), (-10.4, (1.5, -3.9, 1.75)), (-9.0, (1.5, -2.38, 1.41)), (-7.3, (1.40, -2.18, 1.36)), (-6.0, (1.15, -2.55, .95)), (-4.95, (.96, -2.35, .36)), (-4.35, (1.0, -2.3, .26)), (-3.4, (1.7, -3.2, .02)), (-2.2, (2.15, -4.1, .18)), (-1.0, (1.55, -3.3, .55)), (0, (.8, -2.7, .78)), (.3, (.86, -3.0, .72)), (1, (1.0, -4.7, .5)), (2, (.7, -5.3, .55)), (3, (.62, -5.1, 1.05)), (4, (.8, -5.0, 1.35)), (7, (.95, -4.6, 1.5)))
+        T = Sp(r, (-13.98, (-.72, 0, .42)), (-12.2, (-.52, 0, .66)), (-10.4, (-.42, -.12, 1.06)), (-9.0, (-.36, -.2, 1.2)), (-7.3, (-.33, -.2, 1.2)), (-6.0, (-.28, -.1, .72)), (-4.95, (-.02, 0, .17)), (-4.35, (.05, 0, .16)), (-3.4, (.12, 0, .48)), (-2.2, (.14, 0, .76)), (-1.0, (.33, -.06, 1.02)), (0, (.36, -.06, 1.06)), (.3, (.40, -.06, .97)), (1, (.10, 0, .92)), (2, (-.02, 0, .98)), (3, (-.36, 0, 1.06)), (4, (-.48, 0, 1.0)), (7, (-.50, 0, 1.06)))
+        f = Sp(r, (-13.98, 50.), (-12.2, 45.), (-10.4, 36.), (-9.0, 31.), (-7.3, 29.), (-6.0, 36.), (-4.95, 25.), (-4.35, 24.), (-3.4, 41.), (-2.2, 46.), (-1.0, 32.), (0, 22.)) if r < 0 else Sp(r, (0, 22.), (.1, 20.), (.35, 33.), (1, 44.), (2, 46.), (3, 38.), (4, 32.), (7, 26.))
+        ro = Sp(r, (-6.4, 0.), (-4.9, -5.), (-3.4, -6.), (-2.2, -7.), (0, -9.)) if r < 0 else Sp(r, (0, -9.), (.12, -12.), (.4, 3.), (1, 5.), (1.9, 3.), (2.3, -4.), (3, -1.), (4, 0.), (7, 0.))
+        for q, k in ((1, .07), (2, .09), (3, .05), (4, .035), (5, .02), (6, .02)): f *= 1 - k * math.exp(-(r - q) * 6) * (r >= q)
+        for q in (-4, -3, -2, -1): f *= 1 - .022 * math.exp(-(r - q) * 6) * (r >= q)   # the heartbeat is in the lens too
+        return L, T, f, ro
+    REL = -4.15   # the phone leaves his hand
+    def hand_phone(r): hd = hero_at(r)[6]; return hd + V((.07, -.08, .12))
     def upd(t, a):
-        r = bi_(t); q = min(STILLS, key=lambda q: abs(q[1] - r))[2]; tick(a + 3); hq = q['hero']; hx, hz = hq[1]; dq, bq, grab, p_ = q.get('dad'), q.get('boun'), q.get('grab'), q.get('phone')
-        J = h.pose(P(**hq[0]), (hx, q.get('hy', 0.)), hq[2], rz=H + hz, nh=tuple(V(hq[3]) + up), fh=tuple(V(hq[4]) + up), breath=0); figs = dict(hero=h)
-        if dq:
-            nh_, fh_ = V(dq[3]) + up, V(dq[4]) + up
-            if grab: w, ax, sd, fr = wrist(J, 'n', dq[1][0]); nh_ = w + sd * .105 + ax * .09; fh_ = (w - ax * .13 + sd * .09 + V((0, .05, 0))) if grab == 2 else fh_
-            dJ = dad.pose(P(**dq[0]), (dq[1][0], q.get('dy', .02)), dq[2], rz=H + dq[1][1], nh=tuple(nh_), fh=tuple(fh_), breath=0); figs['dad'] = dad
-        else: dJ = dad.pose(P(), (0, 0), 0, rz=-40)
-        bJ = bo.pose(P(**bq[0]), (bq[1][0], q.get('by', .1)), bq[2], rz=H + bq[1][1], nh=tuple(V(bq[3]) + up), fh=tuple(V(bq[4]) + up), breath=0) if bq else bo.pose(P(), (0, 0), 0, rz=-40)
-        [g.fine(q.get('fine', 0) and g is gd) for g in (gd, gh, gd2)]
+        r = bi_(t); tick(a + 3); figs = {}
+        hip, lean, nk, yaw, nf, ff, nh, fh = hero_at(r); wob = .5 * math.sin(r * 1.9)
+        lp = legs(hip, nf, ff, yaw, 1.0); J = h.pose(P(lean=lean + wob * (r < -5), nk=nk, **lp), (hip[0], K(r, (2.4, 0.), (3.1, -.06))), yaw, rz=H + hip[1], nh=tuple(nh + up), fh=tuple(fh + up), breath=0); figs['hero'] = h; W = V(J['nh'])
+        grab = 0 if r < -.02 or r > 2.72 else 2 if r > .5 else 1; dh, dl_, dn, dy, dnf, dff, dnh, dfh = dad_at(r)
+        if grab or -.02 <= r < 3.6:
+            w, ax, sd, fr = wrist(J, 'n', dh[0]); g_ = w + sd * .105 + ax * .09; back_ = V(J['neck']) + V((.12, -.2, -.17)); hug = K(r, (2.72, 0.), (3.2, 1.)); dnh = g_.lerp(back_, hug) - up; two = w - ax * .13 + sd * .09 + V((0, .05, 0)); dfh = (dfh + up).lerp(two, K(r, (.2, 0.), (.5, 1.))).lerp(V(J['neck']) + V((.12, .16, -.28)), K(r, (2.6, 0.), (3.05, 1.))) - up
+        elif r >= 3.6: pat = .05 * max(math.exp(-abs(r - q) * 8) for q in (4, 5, 6)); dnh = V(J['neck']) + V((.12 + pat, -.2, -.17)) - up; dfh = V(J['neck']) + V((.12, .16, -.28)) - up
+        dp = legs(dh, dnf, dff, 0., 1.06); dJ = dad.pose(P(lean=dl_, nk=dn, **dp), (dh[0], dy), 0, rz=H + dh[1], nh=tuple(dnh + up), fh=tuple(dfh + up), breath=0); figs['dad'] = dad
+        bz = r < -10.9
+        if bz: bh, bl, by_, byw, bnf, bff, bn, bf = boun_at(r); bJ = bo.pose(P(lean=bl, nk=-4, **legs(bh, bnf, bff, byw, 1.3)), (bh[0], by_), byw, rz=H + bh[1], nh=tuple(bn + up), fh=tuple(bf + up), breath=0)
+        else: bJ = bo.pose(P(), (0, 0), 0, rz=-40)
+        [g.fine(g is gd and grab and r < .7) for g in (gd, gh, gd2)]
         for o in gd.objs + gh.objs: o.hide_render = not grab
         for o in gd2.objs: o.hide_render = grab != 2
-        h.hand['n'].hide_render = dad.hand['n'].hide_render = bool(grab); dad.hand['f'].hide_render = grab == 2
+        h.hand['n'].hide_render = dad.hand['n'].hide_render = bool(grab); dad.hand['f'].hide_render = grab == 2; dw = V(dJ['nh'])
         if grab:
-            dw = V(dJ['nh']); ad = (V(dJ['ne']) - dw).normalized(); gd.wrap(w, ax, sd, fr, .054, dw, 1, tip=-ax); s2 = (-sd + ad * sd.dot(ad)).normalized(); f2 = ad.cross(s2).normalized(); f2 = f2 if f2.y < 0 else -f2; gh.wrap(dw + ad * .06, ad, s2, f2, .066, w + ax * .02, 1, tip=ax)
+            ad = (V(dJ['ne']) - dw).normalized(); gd.wrap(w, ax, sd, fr, .054, dw, K(r, (-.02, .7), (.04, 1.)), tip=-ax); s2 = (-sd + ad * sd.dot(ad)).normalized(); f2 = ad.cross(s2).normalized(); f2 = f2 if f2.y < 0 else -f2; gh.wrap(dw + ad * .06, ad, s2, f2, .066, w + ax * .02, K(r, (.05, .35), (.3, 1.)), tip=ax)
             if grab == 2: gd2.wrap(w - ax * .14, ax, sd, fr, .054, V(dJ['fh']), 1, tip=-ax)
-        if dq: dw = V(dJ['nh']); tp.put(dw, (V(dJ['ne']) - dw).normalized(), V(dJ['ne']), V(dJ['ns']), r)
-        for o in tp.objs: o.hide_render = not dq
-        pp = V(p_[0]) + up if p_ else V(AWAY); ph(pp, p_[1] if p_ else (0, 0, 0)); em('call').default_value = q.get('scr', 1.05); pl.location = pp + V(q.get('pl', (0, -.16, .03))); pl.data.energy = q.get('ple', 0)
-        ph2(*((V(dJ['head']) + V(q['dadcall']), (4 * D, 24 * D, 0)) if q.get('dadcall') else (AWAY,)))
-        o_ = q.get('open', 0.); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -o_ * D)); em('inside').default_value = .75 if o_ else 0.
-        E = {**dict(bulb=95, ne=60, nw=22, back=1050, dl=0, fill=130), **q.get('E', {})}
-        for L, n in ((bulb, 'bulb'), (ne, 'ne'), (nw, 'nw'), (back, 'back'), (dl, 'dl'), (fill, 'fill')): L.data.energy = E[n]
-        st['post'][0].data.energy = 260; kl, kt, ke, kc = q.get('key', ((0, 0, 5), (0, 0, 0), 0, COOL)); key.location = V(kl) + up; key.rotation_euler = (V(kt) + up - key.location).to_track_quat('-Z', 'Y').to_euler(); key.data.energy, key.data.color = ke, kc
-        loc, tg, fv, ro = q['cam']; loc, tg = V(loc) + up, V(tg) + up; PQ = st['post'][1]
-        sm = Storm([(LAMP, WARM_, 1.5), (SIGN + V((-.6, -.2, 0)), RED, .8), (SIGN + V((.8, -.2, 0)), RED, .8), (PQ, COOL, 3.4), (V((.4, 1.5, H + 1.6)), COOL, 1.1)] + ([(V((-1.5, .9, H + 1)), (1, .25, .2), .9)] if o_ else []) + ([(pp, (.5, .72, 1), .1)] if p_ else []), floor, n=q.get('rain', 2600))
-        bodies = [(J['head'], .16), (J['ns'], .08)] + ([(dJ['head'], .175), (dJ['fs'], .09)] if dq else []) + ([(bJ['head'], .2)] if bq else []); shock = [((V(q['shock'][2]) + up) if len(q['shock']) > 2 else V(J['nh']), *q['shock'][:2])] if 'shock' in q else ()
-        halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5), (SIGN + V((-1.0, 0, 0)), .34, RED, .14), (SIGN + V((.1, 0, 0)), .34, RED, .14), (SIGN + V((1.1, 0, 0)), .3, RED, .14)] + ([(pp, .16, (.4, .62, 1), .16)] if p_ else [])
-        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=q.get('caps', []), air=dict(halos=halos, focus=q.get('focus', 9), blur=q.get('blur', .8), top=.66, sat=1.0, gain=1.06), pre=[lambda path: sm.paint(path, a + 3, loc, bodies, shock=shock)], post=[q['post']] if 'post' in q else [], figs=figs)
+        tp.put(dw, (V(dJ['ne']) - dw).normalized(), V(dJ['ne']), V(dJ['ns']), r)
+        # phones: his rings in his hand, is lowered still ringing, flies when he slips. Dad's is at his ear until he hears that ringing behind him
+        buzz = math.sin(t * 150) * ((t * 1.25) % 1 < .55); show = -10.75 < r < .8
+        if r < REL: k = K(r, (-7.0, 0.), (-6.3, 1.)); pp = nh + V(mix((.07, -.08, .12), (.0, -.09, -.02), k)); rot = mix((-6 * D, 4 * D, 34 * D), (-8 * D, 78 * D * (1 if r < -5.7 else 1), 10 * D), k)
+        else: p0 = hero_at(REL)[6] + V((.0, -.09, -.02)); pp = V(Sp(r, (REL, tuple(p0)), (-3.4, (.02, -.42, 1.2)), (-2.2, (1.0, -.5, 1.30)), (-1, (1.35, -.5, 1.05)), (0, (1.6, -.5, .5)), (.8, (1.9, -.5, -1.1)))) if r > REL else p0; rot = Sp(r, (REL, (-8 * D, 78 * D, 10 * D)), (-2.2, (20 * D, 50 * D, -20 * D)), (0, (60 * D, -40 * D, -60 * D)), (.8, (200 * D, -160 * D, -80 * D)))
+        pp = (V(pp) + up + V((.003 * buzz, 0, 0))) if show else V(AWAY); ph(pp, rot); em('call').default_value = 1.05; pl.location = pp + V((-.08, -.1, .1)); pl.data.energy = (2.2 + .3 * buzz) * show
+        if r < -7: q2 = V(dJ['head']) + V((.035, -.19, -.03)); r2 = (4 * D, 24 * D, 0)
+        elif r < -4.4: q2 = V(dJ['nh']).lerp(V(dJ['nh']) + V((.03, -.08, .1)), 1); e2 = V(dJ['head']) + V((.035, -.19, -.03)); q2 = e2.lerp(q2, K(r, (-7, 0.), (-6.6, 1.))); r2 = mix((4 * D, 24 * D, 0), (0, 60 * D, 0), K(r, (-7, 0.), (-6.4, 1.)))
+        else: k = K(r, (-4.4, 0.), (-2.9, 1., 'i')); q2 = (V(dad_at(-4.4)[6]) + V((.03, -.08, .1))).lerp(V((-1.2, -.35, .02)), k) + up; r2 = mix((0, 60 * D, 0), (90 * D, 60 * D, 0), k)
+        ph2(q2, r2)
+        # the door: open until the guard is back inside, slams on beat -10
+        o_ = K(r, (-11.3, 105.), (-10.0, 0., 'i')); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -(o_ + 3 * math.exp(-(r + 10) * 5) * math.sin((r + 10) * 14) * (r > -10)) * D)); em('inside').default_value = .75 * min(1, o_ / 30)
+        bt = 1 + .55 * max([math.exp(-(r - q) * 4) * (r >= q) for q in range(0, 8)] + [0]); quiet = K(r, (-4.8, 1.), (-4.1, .62), (-.05, .55), (0., 1., 'l')); go = K(r, (-1, 0.), (0, 1.))
+        bulb.data.energy = 150; ne.data.energy = 60 * bt * quiet; nw.data.energy = 22 * bt * quiet; back.data.energy = 1050; dl.data.energy = 70 * min(1, o_ / 60); fill.data.energy = 130 * (.6 + .4 * quiet); st['post'][0].data.energy = 260; st['neon'].b.inputs['Emission Strength'].default_value = 2.7 * (.75 + .25 * quiet) * (.8 + .2 * bt)
+        key.location = V((2.4, .75, 2.6)) + up; key.rotation_euler = (V((.1, 0, .95)) + up - key.location).to_track_quat('-Z', 'Y').to_euler(); key.data.energy = 480 * go; key.data.color = COOL
+        loc, tg, fv, ro = cam_at(r); loc, tg = V(loc) + up, V(tg) + up; PQ = st['post'][1]; W3 = [(LAMP, WARM_, 1.5), (SIGN + V((-.6, -.2, 0)), RED, .8 * bt), (SIGN + V((.8, -.2, 0)), RED, .8 * bt), (PQ, COOL, 3.4), (V((.4, 1.5, H + 1.6)), COOL, 1.1)] + ([(V((-1.5, .9, H + 1)), (1, .25, .2), .9)] if o_ > 20 else []) + ([(pp, (.5, .72, 1), .1)] if show else [])
+        sm = Storm(W3, floor, n=2700); bodies = [(J['head'], .16), (J['ns'], .08), (dJ['head'], .175), (dJ['fs'], .09)] + ([(bJ['head'], .2)] if bz else []); sh = []
+        def hit(r0, p, k, n=5):
+            age = (R.act(t) - R.act(b(r0))) if r0 < -.5 else t - b(r0)
+            if 0 <= age < .42: sh.append((V(p) + up, age + .02, k * (1 - age / .45)))
+        hit(-12.95, (-.68, -.1, .02), .25); hit(-12.35, (-.46, 0, .02), .2); hit(-11.65, (-.27, -.1, .02), .25); hit(-4.55, (.13, -.09, .02), .7); hit(0, tuple(W - up), 1.1); hit(.06, (-.08, -.05, .02), .5); hit(1, tuple(W - up), .45); hit(2, tuple(W - up), .55); hit(2.35, (-.02, -.05, .02), .3); hit(3.02, (-.45, -.1, 1.15), .4)
+        pre = [lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh)]
+        halos = [(LAMP, .16, WARM_, .5), (PQ, .15, COOL, .5)] + [(SIGN + V((x, 0, 0)), .33, RED, .14 * bt * quiet) for x in (-1.0, .1, 1.1)] + ([(pp, .16, (.4, .62, 1), .16)] if show else [])
+        blur = Sp(r, (-13.98, .8), (-10.6, 2.), (-9.2, 13.), (-7.2, 13.), (-6, 5.), (-4.8, 5.), (-3.6, 2.), (-2.2, .9), (-1, 3.), (0, 5.), (.4, 3.), (1, .8), (7, .8)); focus = (loc - V((tg.x, -.1, tg.z))).length + mix(1.0, .75, ss((r + 11) / 2)) if r < 1 else 9
+        caps = pop('GET OUT.', (.5, .1), 1.5, t, b(-13.1), b(-11)) + pop("I CAN'T ANSWER.", (.5, .1), 1.4, t, b(-9.0), b(-6.7)) + pop('"SON?"', (.5, .1), 1.6, t, b(-6), b(-4.5)) + pop("LET'S GO HOME.", (.5, .82), 1.7, t, b(4.5))
+        pq = proj  # screen place of the wrist is only known after look(): the post step asks for it
+        def edit(path):
+            import impact; impact.apply(path, r, proj(W), S['W'])
+        shake = kick(t, [b(0)], .06, 19, 7) + kick(t, [b(1), b(2)], .04, 17, 8) + kick(t, [b(3)], .02) + kick(t, [b(-10)], .012) + kick(t, [b(-13.1)], .02)
+        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=caps, shake=shake, air=dict(halos=halos, focus=focus, blur=blur, top=.66, sat=1.0, gain=1.06 * (.9 + .1 * quiet)), pre=pre, post=[edit], figs=figs, travel=0 if -.1 < r < .1 else 1)
     return upd
-def bars(k):
-    def f(path): import shatter; shatter.lids(path, k)
-    return f
-# one full moment each: (name, beat, dict(who=(pose, (hip x, hip height), yaw, near hand, far hand), cam=(loc, tgt, fov, roll), light E)). Heights count from the landing
-STILLS = [
- ('shove', -12.4, dict(hero=(dict(lean=34, nk=-20, nth=58, nkn=46, fth=-34, fkn=40), (-.28, .74), 0, (.37, -.16, 1.22), (-.68, .15, 1.28)), boun=(dict(lean=22, nk=-6, nth=34, nkn=22, fth=-26, fkn=6), (-1.42, 1.0), 0, (-.54, -.12, 1.32), (-.56, .1, 1.2)), by=.2, open=105, E=dict(dl=70, bulb=110),
-   dad=(dict(lean=3, nk=6, nth=4, nkn=6, fth=-4, fkn=4), (-2.62, .93), 0, (-2.5, .28, 1.5), (-2.75, .7, 1.02)), dy=.55, dadcall=(.035, -.19, -.03), cam=((.9, -8.4, 3.3), (-.72, 0, .42), 50, 0), caps=[('GET OUT.', (.5, .1), 1.5)])),
- ('call', -8.5, dict(hero=(dict(lean=8, nk=26, nth=6, nkn=8, fth=-10, fkn=6), (-.36, .84), 0, (-.02, -.36, 1.10), (-.36, .16, .84)), phone=((.05, -.44, 1.22), (-6 * D, 4 * D, 34 * D)), ple=2.4, pl=(-.1, -.02, .12), dad=(dict(lean=4, nk=6, nth=5, nkn=6, fth=-6, fkn=4), (-1.72, .93), 0, (-1.58, .26, 1.49), (-1.86, .7, 1.02)), dy=.55, dadcall=(.035, -.19, -.03), cam=((1.5, -2.35, 1.40), (-.36, -.2, 1.2), 31, 0), focus=3.6, blur=13, E=dict(bulb=170), caps=[("I CAN'T ANSWER.", (.5, .1), 1.4)])),
- ('slip', -4.7, dict(hero=(dict(lean=-20, nk=16, nth=2, nkn=-12, fth=34, fkn=20), (.15, .79), PI, (-.3, -.3, 1.02), (.5, .2, 1.24)), dad=(dict(lean=20, nk=-8, nth=30, nkn=20, fth=-28, fkn=20), (-1.6, .88), 0, (-1.1, -.12, 1.16), (-1.8, .2, .85)), dy=.05, cam=((.95, -2.3, .34), (-.02, 0, .16), 21, -6), shock=(.07, .55, (.13, -.09, .01)), focus=3.4, blur=5, caps=[('"SON?"', (.5, .1), 1.5)])),
- ('fall', -2.2, dict(hero=(dict(lean=-52, nk=16, nth=58, nkn=26, fth=22, fkn=30), (.42, .52), PI, (.35, -.1, 1.32), (1.35, .3, 1.0)), phone=((1.05, -.5, 1.28), (20 * D, 50 * D, -20 * D)), ple=1.6, dad=(dict(lean=44, nk=-26, nth=62, nkn=56, fth=-30, fkn=36), (-1.0, .74), 0, (-.06, -.12, .98), (-1.35, .2, .95)), dy=.04, cam=((2.2, -4.4, .25), (.12, 0, .74), 46, -7), E=dict(back=1200), post=bars(.42), rain=2800)),
- ('grab', .14, dict(hero=(dict(lean=-58, nk=22, nth=52, nkn=18, fth=20, fkn=26), (.50, .46), PI, (.42, -.06, 1.05), (1.4, .3, .7)), dad=(dict(lean=50, nk=-18, nth=44, nkn=40, fth=-26, fkn=14), (-.56, .82), 0, (0, 0, 0), (-.8, .2, .9)), grab=1, fine=1, cam=((.8, -2.7, .78), (.36, -.06, 1.06), 25, -8), key=((1.6, .7, 2.2), (.35, 0, 1.15), 800, COOL), E=dict(fill=60, ne=95), shock=(.07, 1.1), rain=1700, focus=3.4, blur=5)),
- ('pull', 1.2, dict(hero=(dict(lean=-50, nk=20, nth=36, nkn=10, fth=18, fkn=8), (.48, .50), PI, (.36, -.06, 1.12), (1.2, .28, .55)), dad=(dict(lean=-26, nk=22, nth=48, nkn=52, fth=18, fkn=34), (-.42, .60), 0, (0, 0, 0), (0, 0, 0)), grab=2, cam=((.8, -5.8, .5), (.02, 0, .98), 47, 4), key=((2.8, .9, 2.8), (0, 0, .9), 520, COOL), shock=(.16, .35), rain=2800)),
- ('home', 4.6, dict(hero=(dict(lean=15, nk=22, nth=8, nkn=14, fth=-10, fkn=10), (-.22, .835), PI, (-.5, -.46, 1.02), (-.92, .22, 1.12)), dad=(dict(lean=9, nk=16, nth=10, nkn=12, fth=-8, fkn=8), (-.80, .885), 0, (-.1, -.2, 1.2), (-.05, .25, 1.12)), dy=.16, hy=-.06, cam=((.9, -5.2, 1.5), (-.5, 0, .92), 29, 0), E=dict(bulb=260), caps=[("LET'S GO HOME.", (.5, .82), 1.7)])),
-]
-if __name__ == '__main__' and '--keys' in sys.argv: print(','.join('%.3f' % (round(b(q[1]) * 30) / 30) for q in STILLS)); sys.exit()
+def legs(hip, nf, ff, yaw, sc):
+    """thigh and knee angles that put both ankles on their world places (x, height above the landing), so planted feet never slide"""
+    o = {}; s = 1 if math.cos(yaw) >= 0 else -1; k_ = max(.05, abs(math.cos(yaw))); A, B = .42 * sc, .39 * sc
+    for k, (x, z) in (('n', nf), ('f', ff)):
+        dx, dz = (x - hip[0]) * s * k_, z + .062 * sc - hip[1]
+        for _ in range(2):
+            L = min(math.hypot(dx, dz), (A + B) * .998); ph = math.atan2(dx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; toe = math.sin((th - kn) * .55) * .13 * sc; dz = z + .062 * sc + max(0, -toe) - hip[1]
+        o[k + 'th'], o[k + 'kn'] = th / D, kn / D
+    return o
+def steps(r, x0, S_, slide=None, h=.11):
+    """one foot: planted at x0, then for each (lifts, lands, x, z) an arc to the next place. slide = (from, to, metres): it skids while it carries weight"""
+    x, z = x0, 0.
+    for a, b1, x1, z1 in S_:
+        if r >= b1: x, z = x1, z1
+        elif r > a: w = (r - a) / (b1 - a); e = ss(w); x, z = x + (x1 - x) * e, z + (z1 - z) * e + h * math.sin(math.pi * w); break
+        else: break
+    if slide and r > slide[0] and x == S_[-2][2]: x += slide[2] * (1 - (1 - min(1, (r - slide[0]) / (slide[1] - slide[0]))) ** 2)
+    return (x, z)
+if __name__ == '__main__':
+    for i_, q in enumerate(sys.argv):
+        if q.startswith('--beats='): sys.argv[i_:i_ + 1] = ['--times', ','.join('%.4f' % (round(b(float(v)) * 30) / 30) for v in q[8:].split(','))]
 R = Reel(__file__, {'steps': s_steps}, max_smear=.0)
 if __name__ == '__main__': R.main()

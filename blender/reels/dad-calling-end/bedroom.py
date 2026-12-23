@@ -2,6 +2,7 @@
 One camera, no cut: gloves -> up with the glove -> to the wet window -> the key falls into the buyer's hand on beat 29 -> dad walks off under the street lamp -> back into the room -> the glove hits the lens on beat 32.
 Light: bedside lamp (warm, inside), street lamp (cold, outside), a little night sky. Nothing else."""
 from common import *
+from hitfx import Blood
 from scooter import scooter
 WX0, WX1, WZ0, WZ1, WY = -.62, 1.02, .98, 2.42, 1.6      # window opening, inner face of the wall
 GX, GY, GZ = -.02, .34, .515                              # the box with the gloves on the bed
@@ -86,7 +87,7 @@ def s_bedroom(c, cam):
     for k, m in MATS.items():   # the people outside are soaked, he is dry
         if k[:4] in ('dadB', 'dadt', 'dads', 'dadc', 'buyB', 'buyt', 'buys'): q = m.node_tree.nodes['Principled BSDF'].inputs; q['Roughness'].default_value = .42; q['Specular IOR Level'].default_value = .45
     col_ = Limb(5, MATS['dadtee'], c, dad.tee.pass_index)   # turned-up collar
-    W1, W2, DW, DW2 = Wrap(c), Wrap(c), Wrap(c, 9), Wrap(c, 9); G1, G2 = Glove(c), Glove(c, name='glove'); K1 = Keys(c); sc_ = scooter(c); sc_((.98, SY, 0), (0, 0, PI))
+    W1, W2, DW, DW2 = Wrap(c), Wrap(c), Wrap(c, 9), Wrap(c, 9); BL1, BL2 = Blood(c, W1.p.pass_index), Blood(c, W2.p.pass_index); G1, G2 = Glove(c), Glove(c, name='glove'); K1 = Keys(c); sc_ = scooter(c); sc_((.98, SY, 0), (0, 0, PI))
     sg = group(c, lambda: (rbox((0, .008, 0), (.50, .012, .30), cloth('board', (.42, .27, .14)), c, r=.004), card(c, (0, 0, 0), .49, .29, pic_sold())), (0, 0, .15)); st = Limb(3, gloss('strg', (.55, .5, .4), .8), c, 999)
     tag = group(c, lambda: (rbox((0, .004, -.046), (.078, .004, .112), mat('tagb', (.8, .78, .7)), c, r=.001), card(c, (0, 0, -.046), .076, .11, pic_tag())), (0, 0, 0)); ts = Limb(2, MATS['strg'], c, 999)
     # rain on the pane: beads that stay and a few that run down, each with a wet trail
@@ -113,7 +114,7 @@ def s_bedroom(c, cam):
     HY = .30; PUNCH = CAM1 + (V((-.26, .12, 1.28)) - CAM1).normalized() * .215
     def upd(t, a):
         r = rr(t); tick(a + 3); figs = dict(hero=h, dad=dad)
-        pz, hip, yaw, nh, fh, gp, lk = hero(r); J = h.pose(pz, (hip[0], HY), yaw, rz=hip[1], nh=nh, fh=fh, breath=.3); W1.put(J['nh'], J['ne']); W2.put(J['fh'], J['fe']); late = r > 29.5
+        pz, hip, yaw, nh, fh, gp, lk = hero(r); J = h.pose(pz, (hip[0], HY), yaw, rz=hip[1], nh=nh, fh=fh, breath=.3); W1.put(J['nh'], J['ne']); W2.put(J['fh'], J['fe']); BL1.put(J['nh'], J['ne'], 0 if r > 29.5 else .95); BL2.put(J['fh'], J['fe'], 0 if r > 29.5 else .8); late = r > 29.5
         for k in 'nf': h.hand[k].hide_render = True
         # the pair of gloves: resting in the box, one lifted; later both on his fists
         rest2 = V((GX + .150, GY + .05, GZ + .055)); d2 = V((.93, -.30, .10)).normalized()
@@ -124,7 +125,7 @@ def s_bedroom(c, cam):
         if late: tag(AW); ts.put([V(AW)] * 2, .001)
         else: p0 = gp - d_ * .10 + V((.01, -.082, 0)); p1 = p0 + V((.035 * math.sin(tw) + .01, -.03, -.05)); ts.put([p0, p1], .0028); tag(p1, (-.5 * (1 - lk) - .06, tw * .6, .12))
         # dad: holds the key out, lets go on 28.72 so it lands on beat 29, stands a moment, turns away from us, walks. every foot stays where it lands
-        sx = DX; yw = K(r, (29.28, 0.), (29.64, PI)); S1 = [(29.18, 29.62, sx + .02, 0.), (30.08, 30.66, sx - .78, 0.), (31.22, 31.80, sx - 1.62, 0.)]; S2 = [(29.50, 30.06, sx - .36, 0.), (30.64, 31.24, sx - 1.20, 0.), (31.78, 32.4, sx - 2.0, 0.)]
+        sx = DX; yw = K(r, (29.12, 0.), (29.80, PI)); S1 = [(29.18, 29.62, sx + .02, 0.), (30.08, 30.66, sx - .78, 0.), (31.22, 31.80, sx - 1.62, 0.)]; S2 = [(29.50, 30.06, sx - .36, 0.), (30.64, 31.24, sx - 1.20, 0.), (31.78, 32.4, sx - 2.0, 0.)]
         fa, fb = steps(r, sx + .09, S1, h=.07), steps(r, sx - .08, S2, h=.07); hx = K(r, (29.2, sx), (29.6, sx - .04)) if r < 29.6 else Sp(r, (29.6, sx - .04), (30.08, sx - .22), (30.66, sx - .60), (31.24, sx - 1.0), (31.8, sx - 1.42), (32.4, sx - 1.8)); w = K(r, (29.4, 0.), (30.0, 1.)); bob = .018 * w * math.cos((r - 30.08) / .58 * 2 * PI); dh = (hx, .905 - .018 * w - bob)
         gv = K(r, (26, 1.), (29.02, 1.), (29.56, 0.)); pd = P(lean=K(r, (28.6, 9.), (29.4, 6.), (30.1, 13.)), nk=K(r, (28.6, 8.), (29.3, 12.), (30.1, 30.)), **legs(dh, fa, fb, yw, 1.06)); hp = V((HX, SY - .34, 1.24)); sw = math.sin((r - 30.08) / 1.16 * 2 * PI) * 13 * w; s0 = P_free(dad, pd, dh, yw, sw)
         nhd = mix(tuple(s0[0]), tuple(hp + V((-.06, 0, .225))), gv); dJ = dad.pose(pd, (dh[0], DY), yw, rz=dh[1], nh=nhd, fh=tuple(s0[1]), breath=.3); DW.put(dJ['nh'], dJ['ne'], 1.06); DW2.put(dJ['fh'], dJ['fe'], 1.06)
@@ -145,7 +146,7 @@ def s_bedroom(c, cam):
         out = K(r, (27.9, 0.), (28.5, 1.), (30.9, 1.), (31.4, 0.)); sm = Storm([(PQ, COLD_, 2.6), (V((.4, 7.6, 2.4)), COLD_, .7), (V((0, 3.2, 2.2)), COLD_, .35)], lambda x, y: .12 if y > 7.1 else 0., box=(-3.4, 3.2, 2.0, 8.6), n=2300); bodies = [(dJ['head'], .17), (dJ['fs'], .08), (bJ['head'], .16), (bJ['ns'], .08)]
         rf.data.energy = 24 + 26 * K(r, (31.4, 0.), (31.9, 1.))
         halos = [(PQ, .16, COLD_, .42 * max(.35, out)), (LV, .30, WARMB, .22 * (1 - out))]
-        return dict(cam=(loc, tg, fv), figs=figs, post=[lambda path: camblur(path, c0, (loc, tg, fv), y=tg[1], shutter=.22)] if 27.6 < r < 28.8 or 31.0 < r < 31.9 else [], pre=[lambda path: rain_out(sm, path, a + 3, loc, bodies), soften(mix(.02, .95, out), 9)], air=dict(halos=halos, focus=mix(3.1, 7.0, out), blur=mix(1.6, .9, out), top=K(r, (31.6, .72), (32, 1.)), sat=1.0, gain=1.10), held=[('glove', 'hero', 'n', tuple(gp))] if gp is not None and r > 26.7 else [])
+        return dict(cam=(loc, tg, fv), figs=figs, post=[lambda path: camblur(path, c0, (loc, tg, fv), y=tg[1], shutter=.22)] if 27.6 < r < 28.8 or 31.0 < r < 31.9 else [carry(os.path.join(HERE, 'join_yard.jpg'), ((r - 26) * BEAT * 30 - .44 + .5) / 9, (.42, .44), (.44, .52), 1.12)] if r < 26.65 else [], pre=[lambda path: rain_out(sm, path, a + 3, loc, bodies), soften(mix(.02, .95, out), 9)], air=dict(halos=halos, focus=mix(3.1, 7.0, out), blur=mix(1.6, .9, out), top=K(r, (31.6, .72), (32, 1.)), sat=1.0, gain=1.10), held=[('glove', 'hero', 'n', tuple(gp))] if gp is not None and r > 26.7 else [])
     return upd
 def rain_out(sm, path, a, loc, bodies):
     """rain only beyond the pane: whatever stands in the room is put back untouched"""
@@ -154,8 +155,8 @@ def rain_out(sm, path, a, loc, bodies):
     im = Image.open(path).convert('RGB'); sm.paint(path, a, loc, bodies); z = np.load(path + '.z.npy'); m = Image.fromarray(((z < WY + .08 - loc[1]) * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR); Image.composite(im, Image.open(path).convert('RGB'), m).save(path)
 def CAM(r):
     loc = Sp(r, (26, (-.04, -.66, 1.10)), (26.7, (.16, -1.02, 1.22)), (27.3, (.26, -1.02, 1.32)), (27.9, (.28, -.35, 1.48)), (28.45, (.28, .62, 1.55)), (28.9, (.27, .98, 1.55)), (29.8, (.20, 1.02, 1.52)), (30.55, (.12, .95, 1.54)), (31.1, (.10, -.20, 1.46)), (31.55, (.10, -1.05, 1.36)), (31.95, tuple(CAM1)))
-    tg = Sp(r, (26, (-.17, GY, .56)), (26.7, (-.09, GY, .69)), (27.3, (-.10, GY + .1, .98)), (27.9, (.12, 1.8, 1.24)), (28.45, (.44, 4.2, 1.24)), (28.9, (.50, SY - .3, 1.15)), (29.35, (.40, SY - .3, 1.05)), (30.1, (-.05, SY - .3, .98)), (30.55, (-.34, SY - .3, .98)), (31.1, (-.42, 3.2, 1.12)), (31.55, (-.36, .5, 1.24)), (31.95, (-.24, .13, 1.285)))
-    fv = Sp(r, (26, 36.), (26.7, 47.), (27.3, 51.), (27.9, 48.), (28.45, 38.), (28.9, 28.), (29.3, 31.), (30.0, 42.), (30.55, 43.), (31.1, 48.), (31.55, 50.), (31.95, 46.)); return loc, tg, fv
+    tg = Sp(r, (26, (-.17, GY, .56)), (26.7, (-.09, GY, .69)), (27.3, (-.10, GY + .1, .98)), (27.9, (.12, 1.8, 1.24)), (28.45, (.44, 4.2, 1.24)), (28.9, (.57, SY - .3, 1.15)), (29.35, (.47, SY - .3, 1.05)), (30.1, (-.05, SY - .3, .98)), (30.55, (-.34, SY - .3, .98)), (31.1, (-.42, 3.2, 1.12)), (31.55, (-.36, .5, 1.24)), (31.95, (-.24, .13, 1.285)))
+    fv = Sp(r, (26, 36.), (26.7, 47.), (27.3, 51.), (27.9, 48.), (28.45, 38.), (28.9, 30.), (29.3, 33.), (30.0, 42.), (30.55, 43.), (31.1, 48.), (31.55, 50.), (31.95, 46.)); return loc, tg, fv
 CAM1 = V((-.02, -.62, 1.33))
 DX, DY, HX = .04, SY - .34, .60
 def P_free(f, p, hip, yaw, sw):

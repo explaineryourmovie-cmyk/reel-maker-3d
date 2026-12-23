@@ -6,6 +6,7 @@ from common import *
 from scooter import scooter
 from handkit import Grip
 from rich import _win
+from hitfx import rip, dust, drops, Blood
 import numpy as np
 # ---------- time ----------
 FIST = (-0.64, -0.105, 1.315)   # his fist on the first frame
@@ -233,6 +234,7 @@ def flakes(path, a, cam, n, lit, seed=2, vf=.95, size=.0075, box_=(-5, 5, -5.5, 
 def s_grind(c, cam):
     CV.clear(); world((0, 0, 0), 0); sk = sky_world(); Y = yard(c); put = make_bag(c)
     he = Actor('hero', c, **HEROK); dad = Actor('dad', c, **DADK); bothsides(he, None); bothsides(dad, None); wr = {(f, k): Tape(c) for f in ('h', 'd') for k in 'nf'}
+    bl = {k: Blood(c, wr[('h', k)].i, .0885) for k in 'nf'}; bm = mat('bloodw', (.33, .012, .016), .02, .35); kn_ = [new(ball(), bm, c, 999) for _ in range(12)]; sm_ = [new(ball(), bm, c, 999) for _ in range(5)]
     gr = Grip('hg', c, MATS['heroB'], wrap=MATS['tapeA']); gr.fine(True)
     for f in (he, dad): [setattr(f.hand[k], 'hide_render', True) for k in 'nf']
     for k, m in MATS.items():
@@ -251,12 +253,16 @@ def s_grind(c, cam):
         porch.data.energy = 460 * (1 - .75 * n1) * (1 - s1); e_p.default_value = 8 * (1 - .4 * n1) * (1 - s1) + .1; win.data.energy = 26 * (1 - .5 * n1) * (1 - s1); lane.data.energy = 2300 * K(r, (7, .55), (9, 1.)) * (1 - n1) ** 1.5; e_l.default_value = 9 * (1 - n1) + .05; sun.data.energy = 5.2 * s1; bounce.data.energy = 55 * s1
         put(PIV + V((0, 0, bag(r)[2])), (bag(r)[1], -bag(r)[0], 0)); J = pose_hero(he, r); Jd = pose_dad(dad, r, J)
         for f, j, sc in (('h', J, 1.0), ('d', Jd, 1.06)): [wr[(f, k)].put(j[k + 'h'], j[k + 'e'], sc, -1 if (k == 'n') == (f == 'h') else 1) for k in 'nf']
+        [bl[k].put(J[k + 'h'], J[k + 'e'], K(r, (9.95, 0.), (10.1, .22), (12, .3), (15.5, .4), (18, .6), (24, 1.))) for k in 'nf']; bM = bagM(r)
+        for i_, (o, (yy_, zz_, q_, r1_)) in enumerate(zip(sm_, ((-.05, 1.25, 1., 17.02), (.045, 1.30, .8, 18.02), (-.02, 1.215, .7, 21.02), (.02, 1.262, .9, 22.02), (-.07, 1.20, .6, 23.02)))): w_ = min(1, max(0, (r - r1_) * 4)); o.hide_render = w_ <= 0; o.matrix_world = bM @ Matrix.Translation((-math.sqrt((BR + .009) ** 2 - yy_ ** 2), yy_, zz_ - PIV.z)) @ Matrix.Rotation(yy_ / BR, 4, 'Z') @ Matrix.Diagonal((.003, .030 * q_ * w_ + 1e-4, (.020 + .012 * (i_ % 2)) * q_ * w_ + 1e-4, 1))
         cl = r < 8.0 or r >= UP + .28; w_ = wr[('h', 'n')]   # close-ups: a fist with fingers. It takes over on the frame of an impact
         gr.fine(r < 7.9 or r > 25.55)
         for o in gr.objs: o.hide_render = not cl
         for o in [w_.p] + w_.w + w_.th.t + w_.th.b: o.hide_render = cl
         if cl:
             hn, F_d = V(J['nh']), (V(J['nh']) - V(J['ne'])).normalized(); vw = V((math.sin(-38 * D), -math.cos(-38 * D), .1)) if r < 9 else V((-.42, .90, -.05)); sd = (vw - F_d * F_d.dot(vw)).normalized(); sd = Matrix.Rotation((150 if r < 9 else 205) * D, 3, F_d) @ sd; ax = sd.cross(F_d); ax = ax if (ax.z > 0 if r < 9 else ax.x < 0) else -ax; gr.wrap(hn + F_d * .035 - sd * .035, ax, sd, F_d, .021, hn - F_d * .05, 1, tip=F_d)
+            knf = (hn + F_d * .035 - sd * .035, ax, sd, F_d)
+        for o in kn_: o.hide_render = r < UP + .28   # placed only from then on; before it they would sit in the yard at full size
         # one camera: round the bag, never stopping
         ph = Sp(r, (7, -40.), (8, -35.), (10, -14.), (12, 10.), (14, 40.), (15.6, 60.), (16.55, 114.), (18, 130.), (20, 147.), (23, 176.), (25, 197.), (26, 207.)) * D; ds = math.exp(Sp(r, (7, math.log(.50)), (7.5, math.log(1.0)), (8.2, math.log(2.6)), (9.6, math.log(4.8)), (12.2, math.log(4.4)), (14.5, math.log(4.9)), (17, math.log(4.5)), (20, math.log(4.15)), (23, math.log(4.05)), (25.1, math.log(3.95)), (25.5, math.log(2.1)), (26, math.log(.50)))); zc = Sp(r, (7, .06), (8.2, .7), (9.8, 1.85), (11.2, 1.5), (12.6, .75), (15, 1.0), (16.1, 1.75), (18, .4), (21, -.25), (24, -.42), (25, -.38), (25.5, -.30), (26, -.10))
         k0, k1 = K(r, (7, 1.), (8.6, 0., 'q')), K(r, (25.04, 0.), (25.78, 1., 'q')); G_ = V(FIST) + V((-.018, .015, .035)); ce = V((Sp(r, (7, -.5), (8.4, -.44), (10, -.08), (12, -.18), (14.5, -.02), (18, 0.), (22, .0), (24.5, .05), (25.1, -.06)), .05, Sp(r, (7, 1.1), (10, 1.25), (12, 1.10), (15, 1.2), (20, 1.32), (24, 1.40), (25, 1.5)))); tg = ce.lerp(G_, k0).lerp(V(J['nh']) + V((0, 0, .05)), k1); lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, zc)); lo.z = max(.32, lo.z); fv = Sp(r, (7, 40.), (9.4, 44.), (12, 42.), (15, 44.), (18, 46.), (20, 51.), (25, 52.), (26, 40.))
@@ -276,9 +282,29 @@ def s_grind(c, cam):
             return tuple(q)
         if kf > .02 or (pf and kr <= .3): pre.append(lambda p: flakes(p, t + 3, lo, int(2100 * kf), lit, puffs=pf))
         if s1 > .2: pre.append(lambda p: flakes(p, t + 3, lo, int(260 * s1), lambda q: (1, .74, .4), seed=9, vf=.10, size=.0032, box_=(-3, 3, -3.5, 3, 3.0), gold=1.))
+        if r >= UP + .28:   # his raw knuckles, on the side we see
+            C_, ax_, sd_, fr_ = knf
+            for o in kn_: o.matrix_world = Matrix.Translation((0, 0, -9))
+            S.view_layers[0].update(); dg_ = bpy.context.evaluated_depsgraph_get()
+            for j_, o in enumerate(kn_):   # scraped skin, three uneven spots per finger (j_ // 4), on the skin exactly where the lens sees each finger
+                q_ = C_ + ax_ * ((j_ % 4 - 1.5) * .041 + (0, .008, -.007)[j_ // 4]) + (sd_ * math.cos(62 * D) + fr_ * math.sin(62 * D)) * .0414 + V((0, 0, .008 - .006 * (j_ % 2) + (0, -.007, .009)[j_ // 4])); d_ = (q_ - lo).normalized(); hit, p_, n_, *_ = S.ray_cast(dg_, q_ - d_ * .16, d_, distance=.3); o.hide_render = not hit
+                if not hit: continue
+                y_ = n_.cross(ax_).normalized(); o.matrix_world = Matrix.Translation(p_) @ Matrix((y_.cross(n_), y_, n_)).transposed().to_4x4() @ Matrix.Diagonal(((.0052, .0072, .0030)[j_ // 4] * (1 + .25 * (j_ % 3 - 1)), (.0090, .0040, .0034)[j_ // 4] * (1.1 - .3 * (j_ % 2)), .0016, 1))
+        fxl = []
+        def fist(q, k):
+            if q > 24.75: lo_ = V((V(J['hip']).x + .10, -.15, .80)); C_ = onbag(UP, -BR + .02, -.03, 1.0, True); return lo_.lerp(C_, max(0, min(1, (q - 24.8) / .2)) ** 2) if q <= 25 else C_ + V((.03, 0, .5 * K(q, (25., 0.), (25.2, 1., 'o'))))
+            return arm(q, k, V(J['hip']).x, V(J['hip']).z)
+        for i_, (h_, k_, f_) in enumerate(HITS + [(UP, 'n', 2.)]):
+            n_ = r - h_
+            if -.13 < n_ < .035 and h_ > 13 or -.13 < n_ < .035 and f_ > .5: fxl.append(lambda p, h_=h_, k_=k_, f_=f_, i_=i_: rip(p, [fist(max(h_ - .30, r - .17 + .17 * q / 7), k_) for q in range(8)], .085, min(1.15, .35 + .65 * f_), seed=i_ + 1))
+            ag = n_ * BEAT
+            if 0 <= ag < 1.0:
+                o_ = onbag(h_, -BR - .01, 0, 1.24 if h_ < UP else 1.02, True); c_ = lerp(lerp((.42, .46, .55), (.80, .84, .92), n1), (1., .80, .52), s1); g_ = (.35 if h_ < 13 else .62 if h_ < 18.5 else .85) * f_
+                fxl.append(lambda p, o_=o_, ag=ag, g_=g_, c_=c_, i_=i_: dust(p, o_, ag, g_, (-.55, -.25 if r < 16 else .35, .45), c_, seed=i_ + 3))
+                if h_ > 16.9 and ag < .5: fxl.append(lambda p, o_=o_, ag=ag, f_=f_, i_=i_: drops(p, o_, ag, .35 + .3 * f_, (-.8, 0, .5), seed=i_ + 11))
         look_ = (tg - lo).normalized(); SP_ = lo + SUND * 40; hl = []
         if (LP_ - lo).normalized().dot(look_) > .5 and s1 < .9: hl += [(LP_, .20, (1, .68, .36), .5 * (1 - s1) * (1 - .4 * n1)), (Y['WIN'], .16, (1, .66, .36), .16 * (1 - s1))]
         if (SL_ - lo).normalized().dot(look_) > .5 and n1 < .9: hl.append((SL_, .2, (.62, .77, 1), .5 * (1 - n1)))
         if SUND.dot(look_) > .4 and s1 > .05: hl += [(SP_, .16, (1, .80, .55), .75 * s1), (SP_, .75, (1, .42, .18), .26 * s1)]
-        return dict(cam=(tuple(lo), tuple(tg), fv), roll=Sp(r, (7, -3.), (10, 0.), (18, 1.5), (24, -2.), (26, 0.)), shake=sh, pre=pre, air=dict(halos=hl, focus=ds + 2.4, blur=1.3, top=.80, sat=1.04 + .08 * s1, gain=1.14 + .05 * n1 - .09 * s1), figs=dict(hero=he, dad=dad))
+        return dict(cam=(tuple(lo), tuple(tg), fv), roll=Sp(r, (7, -3.), (10, 0.), (18, 1.5), (24, -2.), (26, 0.)), shake=sh, pre=pre, post=fxl + ([carry(os.path.join(HERE, '../dad-calling/join_dad.jpg'), (round(t * 30) + .5) / 8, zoom=1.12)] if t < .26 else []), air=dict(halos=hl, focus=ds + 2.4, blur=1.3, top=.80, sat=1.04 + .08 * s1, gain=1.14 + .05 * n1 - .09 * s1), figs=dict(hero=he, dad=dad))
     return upd

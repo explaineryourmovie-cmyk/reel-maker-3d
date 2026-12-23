@@ -72,7 +72,7 @@
   "person-ok": "technical test of the render chain, not a reel, no person approves it"
  },
  "accept": {
-  "HERO SIZE outside": "technical test",
-  "FRAMING in street": "technical test"
+  "HERO SIZE outside": "technical test of the render chain",
+  "FRAMING in street": "technical test of the render chain"
  }
 }

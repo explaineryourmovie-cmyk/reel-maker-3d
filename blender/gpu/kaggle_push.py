@@ -1,43 +1,67 @@
-"""Starts kaggle_render.py on the person's Kaggle account, waits, fetches the frames. python3 kaggle_push.py <repo> <tool sha> <sha> <reel> <first> <last> <spp> <out dir>"""
-import json, os, pathlib, subprocess, sys, tarfile, time
+"""Renders frames of a reel on the person's Kaggle account (two free T4 cards, 30 h a week), waits, fetches them. Runs inside a GitHub job with the secret KAGGLE_API_TOKEN.
+python3 kaggle_push.py --reel blender/reels/x --ranges "0-120 300-360" --spp 12 --out frames [--sha COMMIT] [--per_card 2]
+The reel, its kit and this folder are fetched from this public repo by commit, so everything must be pushed first. FRAME_STEP and FRAME_KEEP are passed on."""
+import argparse, json, os, pathlib, subprocess, sys, tarfile, time
 from kaggle.api.kaggle_api_extended import KaggleApi
 
-repo, tool, sha, reel, first, last, spp, out = sys.argv[1:]
+A = argparse.ArgumentParser()
+A.add_argument('--reel', required=True)
+A.add_argument('--ranges', required=True)
+A.add_argument('--spp', type=int, default=12)
+A.add_argument('--out', default='frames')
+A.add_argument('--sha', default='')
+A.add_argument('--per_card', type=int, default=1)
+A.add_argument('--piece', type=int, default=60)
+A.add_argument('--hours', type=float, default=5)
+a = A.parse_args()
+here = pathlib.Path(__file__).resolve().parent
+head = subprocess.check_output(['git', '-C', str(here), 'rev-parse', 'HEAD'], text=True).strip()
+ranges = [[int(x) for x in r.split('-')] for r in a.ranges.split()]
+env = {k: os.environ[k] for k in ('FRAME_STEP', 'FRAME_KEEP') if os.environ.get(k)}
+job = dict(repo=os.environ['GITHUB_REPOSITORY'], tool_sha=head, sha=a.sha or head, reel=a.reel.strip('/'), ranges=ranges, spp=a.spp, per_card=a.per_card, piece=a.piece, env=env)
+
 api = KaggleApi()
 api.authenticate()
 user = api.get_config_value('username')
 if not user:
     raise SystemExit('Kaggle did not say which account this token belongs to')
-here, d, slug = pathlib.Path(__file__).resolve().parent, pathlib.Path('kernel'), user + '/reel-gpu-render'
+d, slug = pathlib.Path('/tmp/kernel'), user + '/reel-gpu-render'
 d.mkdir(exist_ok=True)
-os.makedirs(out, exist_ok=True)
-job = dict(repo=repo, tool_sha=tool, sha=sha, reel=reel, first=int(first), last=int(last), spp=int(spp))
+os.makedirs(a.out, exist_ok=True)
 code = (here / 'kaggle_render.py').read_text()
 assert code.count('JOB = {}') == 1
 (d / 'run.py').write_text(code.replace('JOB = {}', 'JOB = ' + repr(job)))
 (d / 'kernel-metadata.json').write_text(json.dumps(dict(id=slug, title='reel gpu render', code_file='run.py', language='python', kernel_type='script', is_private=True,
                                                         enable_gpu=True, enable_internet=True, machine_shape='NvidiaTeslaT4')))
-k = lambda *a: subprocess.run(['kaggle', *a], capture_output=True, text=True)
-p = k('kernels', 'push', '-p', str(d), '-t', '5400')
+
+
+def k(*c):
+    return subprocess.run(['kaggle', *c], capture_output=True, text=True)
+
+
+p = k('kernels', 'push', '-p', str(d), '-t', str(int(a.hours * 3600)))
 print(p.stdout, p.stderr)
 if p.returncode or 'successfully' not in p.stdout:
-    raise SystemExit('Kaggle refused the job (phone number not verified?)')
+    raise SystemExit('Kaggle refused the job')
 time.sleep(20)  # the status of the version before is shown for a moment
-end, s = time.time() + 5700, ''
+end, old = time.time() + a.hours * 3600 + 300, ''
 while time.time() < end:
     s = (k('kernels', 'status', slug).stdout or '').strip().lower()
-    print(time.strftime('%H:%M:%S'), s, flush=True)
+    if s != old:
+        print(time.strftime('%H:%M:%S'), s, flush=True)
+    old = s
     if any(w in s for w in ('complete', 'error', 'cancel')):
         break
     time.sleep(30)
-print(k('kernels', 'logs', slug).stdout[-5000:])
-print(k('kernels', 'output', slug, '-p', out, '-o').stderr[-500:])
+print(k('kernels', 'logs', slug).stdout[-6000:])
+print(k('kernels', 'output', slug, '-p', a.out, '-o').stderr[-500:])
 print(k('quota').stdout)
-t = pathlib.Path(out, 'frames.tar')
+t = pathlib.Path(a.out, 'frames.tar')
 if t.exists():
     with tarfile.open(t) as f:
-        f.extractall(out, filter='data')
+        f.extractall(a.out, filter='data')
     t.unlink()
-got, want = len(list(pathlib.Path(out).glob('f?????.png'))), int(last) - int(first) + 1
-print(got, 'of', want, 'frames')
-sys.exit(0 if got == want else 1)
+rep = pathlib.Path(a.out, 'report.json')
+rep = json.loads(rep.read_text()) if rep.exists() else {}
+print(rep.get('frames'), 'of', rep.get('wanted'), 'frames')
+sys.exit(0 if rep and rep['frames'] == rep['wanted'] else 1)

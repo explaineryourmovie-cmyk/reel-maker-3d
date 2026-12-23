@@ -1,0 +1,57 @@
+# Re-render only some frames of a finished "Blender render" and stitch the video again (a full render takes hours, one scene minutes).
+# Write into blender/tools/patch_request.txt and push:  line 1 = <reel folder> <total frames> <samples> <run id of the full render, then of the last patch>, line 2 = ranges like 366-440 636-712
+# Frames are kept 3 days by GitHub, so patch soon after the render.
+name: Blender patch frames
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/patch_request.txt']
+permissions: {contents: write, actions: read}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 OpenEXR numpy pillow
+      - run: |
+          mkdir -p new; { read R N S ID; read RANGES; } < blender/tools/patch_request.txt
+          python3 -c "
+          import sys
+          F=[f for r in '$RANGES'.split() for f in range(int(r.split('-')[0]),int(r.split('-')[1])+1)]; n=len(F); i=${{ matrix.chunk }}; P=F[n*i//18:n*(i+1)//18]; a=None
+          for x,y in zip(P,P[1:]+[None]):
+              a=x if a is None else a
+              if y!=x+1: print(a,x); a=None" > /tmp/parts
+          cat /tmp/parts; while read A B; do (cd $R && python3 scene.py --frames $A $B --rs 2 --spp $S --out $GITHUB_WORKSPACE/new < /dev/null | tail -1); done < /tmp/parts
+      - uses: actions/upload-artifact@v4
+        with: {name: 'new-${{ matrix.chunk }}', path: new/*.png, retention-days: 3, if-no-files-found: ignore}
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - id: q
+        run: |
+          read R N S ID < blender/tools/patch_request.txt; echo "id=$ID" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'frames-*', merge-multiple: true, path: frames, run-id: '${{ steps.q.outputs.id }}', github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'new-*', merge-multiple: true, path: frames}
+      - uses: actions/upload-artifact@v4
+        with: {name: frames-all, path: 'frames/*.png', retention-days: 3, compression-level: 0}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; pip install -q opencv-contrib-python-headless numpy pillow
+          read R N S ID < blender/tools/patch_request.txt; mkdir -p $R/out; echo "frames: $(ls frames/f*.png | wc -l) of $N"
+          I=$(ffmpeg -hide_banner -nostats -i $R/audio.wav -af ebur128 -f null - 2>&1 | grep -oE 'I: +-?[0-9.]+ LUFS' | tail -1 | grep -oE '\-?[0-9.]+' | head -1); G=$(python3 -c "i=float('${I:--14}'); print(round(-14-i,2) if i>-11 else 0)")
+          ffmpeg -v error -y -framerate 30 -i frames/f%05d.png -i $R/audio.wav -map 0:v -map 1:a -vf unsharp=5:5:0.5 -c:v libx264 -preset slow -crf 16 -tune animation -maxrate 16M -bufsize 32M -pix_fmt yuv420p -af volume=${G}dB -c:a aac -b:a 192k -shortest $R/out/final_1080.mp4
+          two() { ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v $1 -pass 1 -passlogfile /tmp/$3 -an -f null /dev/null; ffmpeg -v error -y -i $R/out/final_1080.mp4 -c:v libx264 -preset slower -tune animation -b:v $1 -pass 2 -passlogfile /tmp/$3 -pix_fmt yuv420p -c:a aac -b:a $2 -movflags +faststart $R/out/$4; }
+          two 1550k 96k p final_1080_preview.mp4; two 3450k 128k q final_1080_post.mp4
+          python3 blender/tools/video_check.py $R/out/final_1080.mp4 --plan $R/plan.json --post $R/out/final_1080_post.mp4 --preview $R/out/final_1080_preview.mp4 > $R/out/video_check.txt 2>&1 || true; cat $R/out/video_check.txt
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add $R/out && git commit -qm "patched render [skip ci]" && git pull -q --rebase && git push -q

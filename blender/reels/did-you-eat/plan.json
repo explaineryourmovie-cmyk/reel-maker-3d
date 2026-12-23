@@ -111,7 +111,7 @@
    3.254
   ],
   [
-   4.579000000000001,
+   4.4270000000000005,
    5.124
   ],
   [
@@ -165,7 +165,7 @@
    3.254
   ],
   [
-   4.579000000000001,
+   4.4270000000000005,
    5.124
   ],
   [
@@ -227,16 +227,10 @@
  "fx": {
   "cuts": [
    [
-    5.104,
-    "zoom",
-    0.3,
-    "the push into his phone goes on into her kitchen"
-   ],
-   [
     16.74,
     "shatter",
     0.5,
-    "the mirror cracks once more on every beat, now it bursts and day 1 is behind it"
+    "his last punch goes through the glass, it hangs for one beat and day 1 is behind it"
    ],
    [
     19.772,
@@ -381,7 +375,7 @@
   "bursts": [
    [
     14.213,
-    1.0
+    0.45
    ],
    [
     30.385,
@@ -406,7 +400,9 @@
   "score-first": "Last score: the ref wins hook, middle and drop 8 vs 7, we win relatable, ending, shareable, 48 vs 44 in total; given for the job story; no go for the render yet",
   "prop-purpose": "Bowl and noodle pack = the truth behind the lie, mom's photo = why, empty jars and pot = her side, bin of job applications = rejection, NO letters on the door and his own NOT UNTIL I WIN over them, mom's photo on the mirror, tie = given up hope, bottles and ashtray = low point; zooms: into the phone (her call), the empty plate, down into the bin (falls into the rain), the handshake",
   "win-people-want": "A job, the first salary ($1,850), and buying dinner for his mom: almost everyone starting out",
-  "calm-on-sad": "Mom over the empty plate, 5.1 to 11.2 s, one camera move without a cut, no effect after the phone push"
+  "calm-on-sad": "Mom over the empty plate, 5.1 to 11.2 s, one camera move without a cut, no effect after the phone push",
+  "cut-keeps-speed": "His phone into the call (10) is one zoom at one speed over the cut, the other cuts carry the blur of the move on",
+  "drop-has-source": "The tear leaves the front of her face, the cracks start at his fist, splashes sit under his steps"
  },
  "accept": {
   "FEET SLIDE mom": "a quarter second, she pulls her feet back under her while she gets up",

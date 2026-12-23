@@ -870,6 +870,20 @@
    "src": "did-you-eat, 2026-12-23 03:17",
    "kind": "human",
    "ask": "Which moment is the saddest, how long does it stay, and is it free of edit effects?"
+  },
+  {
+   "id": "cut-keeps-speed",
+   "fix": "A camera that is moving at a cut keeps moving after it at the same speed, no 0.1 s stop",
+   "src": "did-you-eat, 2026-12-23 04:44",
+   "kind": "human",
+   "ask": "At every cut out of a moving camera: does the next shot carry the same speed on?"
+  },
+  {
+   "id": "drop-has-source",
+   "fix": "Tears, cracks and drops start where they come from: the face, the fist, the hand",
+   "src": "did-you-eat, 2026-12-23 04:41 and 04:45",
+   "kind": "human",
+   "ask": "For every tear, crack and splash: what on screen causes it, and does it start exactly there?"
   }
  ]
 }

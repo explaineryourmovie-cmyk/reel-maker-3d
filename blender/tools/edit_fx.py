@@ -94,7 +94,7 @@ class EditFX:
         import numpy as np
         from PIL import Image
         for c, (kind, _) in s.cuts.items():
-            if kind == 'shatter' and -1e-4 <= t - c < .5: import shatter; shatter.burst(path, s.dir, max(0, t - c) + .012)
+            if kind == 'shatter' and -1e-4 <= t - c < .85: import shatter; shatter.burst(path, s.dir, max(0, t - c) + .012)
         for b_, k in s.bursts.items():
             if -1e-4 <= t - b_ < .4: s.burst(path, max(0, t - b_), k)
         a0, a, b = s.moved(t, dt)

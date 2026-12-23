@@ -98,7 +98,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (17)
+## Only a person can judge (the plan must answer it) (19)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -117,3 +117,5 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Name the story job of the props in each scene, and what each zoom leads to _(2026-12-22 20:01)_
 - What does he win, and how many viewers want exactly that? _(2026-12-22 19:53)_
 - Which moment is the saddest, how long does it stay, and is it free of edit effects? _(did-you-eat, 2026-12-23 03:17)_
+- At every cut out of a moving camera: does the next shot carry the same speed on? _(did-you-eat, 2026-12-23 04:44)_
+- For every tear, crack and splash: what on screen causes it, and does it start exactly there? _(did-you-eat, 2026-12-23 04:41 and 04:45)_

@@ -38,6 +38,7 @@ def phone_view(im, q, k):
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     if k >= 1.12: return im
     W, H = im.size; u = W / 1080; w, h = int(W * k), int(H * k); x, y = (W - w) // 2, int((H - h) * .5); b = int(26 * u * k); r = int(90 * u * k)
+    if q.get('hand') and k < q['k1'] * .985 and os.path.exists(q['hand'] + '/hand.jpg'): return phone_open(im, q, k)
     bg = im.resize((W // 8, H // 8)).filter(ImageFilter.GaussianBlur(W / 60)).resize((W, H), Image.BILINEAR).point(lambda v: int(v * .28)); d = ImageDraw.Draw(bg); d.rounded_rectangle((x - b, y - b, x + w + b, y + h + b), r + b, fill=(9, 10, 14), outline=(92, 100, 116), width=max(1, int(5 * u)))
     m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=255); s = im.resize((w, h), Image.LANCZOS); d = ImageDraw.Draw(s); F = lambda z: ImageFont.truetype(os.path.join(HERE_, 'Inter560.ttf'), max(4, int(z * u * k)))
     d.text((w / 2, 92 * u * k), q.get('name', 'Mom'), font=F(62), fill=(255, 255, 255), anchor='mm'); d.text((w / 2, 152 * u * k), q.get('sub', 'video call'), font=F(38), fill=(190, 205, 215), anchor='mm')
@@ -46,6 +47,17 @@ def phone_view(im, q, k):
         if j == 0: d.arc((cx - R * .5, cy - R * .2, cx + R * .5, cy + R * .7), 200, 340, fill=(255, 255, 255), width=max(1, int(15 * u * k)))
         else: d.rounded_rectangle((cx - R * .3, cy - R * .32, cx + R * .3, cy + R * .32), R * .15, fill=(255, 255, 255))
     bg.paste(s, (x, y), m); return bg
+def phone_open(im, q, k):
+    """the camera drives from the phone in his hand into the call without a stop: the last picture of the scene before (hand.jpg, hand.json: c = phone centre 0-1, a = its tilt in degrees) keeps growing at the same speed,
+    the phone turns upright and its screen fades into the call. k0 = its size at the cut, k1 = where phone_view takes over"""
+    import json, math
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = im.size; u = W / 1080; j = json.load(open(q['hand'] + '/hand.json')); g = k / q['k0']; p = max(0, min(1, math.log(g) / math.log(q['k1'] / q['k0']))); e = p * p * (3 - 2 * p); an = math.radians(j['a']) * (1 - e); full = phone_view(im, {**q, 'hand': None}, k)
+    cx, cy = (j['c'][0] + (.5 - j['c'][0]) * e) * W, (j['c'][1] + (.5 - j['c'][1]) * e) * H; d = math.radians(j['a']) - an; ca, sa = math.cos(d) / g, math.sin(d) / g; ox, oy = j['c'][0] * W, j['c'][1] * H
+    o = Image.open(q['hand'] + '/hand.jpg').convert('RGB').resize((W, H)); bg = o.transform((W, H), Image.AFFINE, (ca, -sa, ox - ca * cx + sa * cy, sa, ca, oy - sa * cx - ca * cy), Image.BICUBIC)
+    bg = bg.filter(ImageFilter.GaussianBlur((1 + 16 * p) * u)); x = (W - int(W * k)) // 2; b = int(26 * u * k); bk = full.copy(); bk.paste(im.resize((W // 8, H // 8)).filter(ImageFilter.GaussianBlur(W / 60)).resize((W, H), Image.BILINEAR).point(lambda v: int(v * .28)), (0, 0)); bg = Image.blend(bg, bk, min(1, max(0, (p - .25) / .7)))
+    w, h = int(W * k) + 2 * b, int(H * k) + 2 * b; card = full.crop(((W - w) // 2, (H - h) // 2, (W - w) // 2 + w, (H - h) // 2 + h)).convert('RGBA'); m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), int(116 * u * k), fill=255); card.putalpha(m)
+    nw = max(2, int(w * (.72 + .28 * min(1, e * 1.6)))); card = card.resize((nw, h), Image.LANCZOS).rotate(-math.degrees(an), Image.BICUBIC, expand=True); al = min(1, p / .3); card.putalpha(card.getchannel('A').point(lambda v: int(v * al))); bg.paste(card, (int(cx - card.width / 2), int(cy - card.height / 2)), card); return bg
 def finish(d, caps):
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont, ImageFilter

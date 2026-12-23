@@ -32,7 +32,7 @@ def crack(path, c, unit, n, seed=4):
     k = np.asarray(K_, np.float32)[..., None] / 255; l = np.asarray(L, np.float32)[..., None] / 255; gl = np.asarray(L.filter(ImageFilter.GaussianBlur(7 * u)), np.float32)[..., None] / 255
     a = a * (1 - .8 * k) + 235 * l * .85 + a * gl * .5 + 26 * gl; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path); G = os.environ.get('GLASS_OUT')
     if G: Image.open(path).save(G + '/glass.jpg', quality=93); json.dump(dict(c=list(c), unit=unit, seed=seed), open(G + '/glass.json', 'w'))
-def burst(path, asset, d, dur=.5, subs=3):
+def burst(path, asset, d, dur=.5, subs=7):
     """the pieces leave from the middle outwards, tumble, grow (they come at the viewer) and are gone after dur seconds"""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter, ImageChops

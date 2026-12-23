@@ -1,18 +1,19 @@
 {
-"story-clear": "He tells mom he ate chicken over plain noodles, she says she is full over an empty plate, he sees it, his CV goes in the bin, he is fired in the rain, rejected again, sinks into drink and smoke, mom writes she saved him a plate, he gets up, keeps applying, the same boss hires him, first salary, he asks HER if she ate, she lies too, he goes home with chicken",
+"story-clear": "He tells mom he ate chicken over plain noodles, she says she is full over an empty plate, he sees it, he faces himself in the mirror, his job application goes in the bin, he is fired in the rain, rejected again, sinks into drink and smoke, mom writes she saved him a plate, he gets up, keeps applying, the same boss hires him, first salary, he asks HER if she ate, she lies too, he goes home with chicken",
 "hook-stronger": "Did you eat? from Mom is on frame 1 and he types a lie we can see is a lie",
 "real-life": "Everyone who moved out has told their mom they ate well, and moms say they are full when they are not",
 "not-a-copy": "Own idea of the person: the same question asked three times, the last time by him; the accidental call; the same boss and the same bin twice",
-"reaction": "9.1-12.1 s: he watches the call, drops the fork as the bass dies, pushes the bowl away, silence, then the drop",
-"one-cause": "Mom has no food, so he looks for work, CV binned, delivers pizza, falls, fired, rejected at the interview, sinks, mom's text gets him up, delivers again, applies again, hired, salary, home",
+"reaction": "11.2-16.7 s: he watches the call, drops the fork, the phone goes dark, he looks himself in the eye in the mirror in silence, then the drop: one step back and one crack per beat until the glass bursts",
+"one-cause": "Mom has no food, so he looks for work, application binned, delivers pizza, falls, fired, rejected at the interview, sinks, mom's text gets him up, delivers again, applies again, hired, salary, home",
 "object-everyone-gets": "The plate: empty at mom's place, full with a chicken at the end",
 "door-entrance": "Yes, she opens the door in one shot and he walks through it to her",
-"beats-the-ref": "Bar is MARRY ME? v4: see stills_v2.jpg, open until the person has judged it",
-"song-fits": "The person's own song FALL FROM THE SKY PT.2, starts at 22.95 s in it, drop at 35.13 s = 12.18 s in the reel; free transcription heard only lines about falling in dreams and nothing explicit, sure about that part only up to ~29 s",
+"beats-the-ref": "Bar is MARRY ME? v4; the person said on 2026-12-23 that draft 1 is already better than it, except for the parts now redone",
+"song-fits": "The person's own song FALL FROM THE SKY PT.2, starts at 20.92 s in it, drop at 35.13 s = 14.21 s in the reel; free transcription heard only lines about falling in dreams and nothing explicit, sure about that part only up to ~29 s",
 "person-ok": "Job story yes (20:03), stills v2 go to the person before any render",
-"cuts-natural": "Every cut hands over an object or a pose: phone, empty plate to bowl, run to run, falling CV to falling rain, sitting to sitting, tie to tie, CV to CV, door to door; one whip only at the run into the office",
+"cuts-natural": "Every cut hands over an object or a pose, reasons per cut in plan.json fx and PLAN.md: phone, her empty plate to his bowl, dark phone to dark mirror, the mirror bursts into day 1, falling application to rain, sitting to sitting, tie to tie, bottle rolls to the phone, the pizza to the right, his poster to the application, fists up, door to door; none on mom",
 "ending-comment": "CALL YOUR MOM TODAY. should make people tag or text their mom and tell when they last lied about eating; not proven until posted",
 "score-first": "Last score: the ref wins hook, middle and drop 8 vs 7, we win relatable, ending, shareable, 48 vs 44 in total; given for the job story; no go for the render yet",
-"prop-purpose": "Bowl and noodle pack = the truth behind the lie, mom's photo = why, empty jars and pot = her side, bin of CVs = rejection, NO letters on the door he has to go out of, tie = given up hope, bottles and ashtray = low point; zooms: into the phone (her call), the empty plate, down into the bin (falls into the rain), the handshake",
-"win-people-want": "A job, the first salary ($1,850), and buying dinner for his mom: almost everyone starting out"
+"prop-purpose": "Bowl and noodle pack = the truth behind the lie, mom's photo = why, empty jars and pot = her side, bin of job applications = rejection, NO letters on the door and his own NOT UNTIL I WIN over them, mom's photo on the mirror, tie = given up hope, bottles and ashtray = low point; zooms: into the phone (her call), the empty plate, down into the bin (falls into the rain), the handshake",
+"win-people-want": "A job, the first salary ($1,850), and buying dinner for his mom: almost everyone starting out",
+"calm-on-sad": "Mom over the empty plate, 5.1 to 11.2 s, one camera move without a cut, no effect after the phone push"
 }

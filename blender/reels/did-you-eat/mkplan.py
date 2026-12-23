@@ -6,8 +6,8 @@ SETS = [(0, 'room'), (10, 'mom'), (22, 'roomdark'), (26, 'mirror'), (33, 'office
 p = dict(dur=DUR, max_dur=49, hero='hero', hook_caption='Did you eat? / Yes mom, chicken today', hook_figs=1, min_read=.85, min_chat=1.2, beats='beats.json')
 p['sets'] = [[bt(a), bt(b[0]) if b else DUR, n] for (a, n), b in zip(SETS, SETS[1:] + [None])]
 p['flashes'] = [bt(28)]; p['ramps'] = [[bt(41.4), bt(43), .3, bt(43.6)]]; p['swings'] = [bt(43)]
-p['hits'] = [bt(b) for b in (24, 28, 33, 37, 43, 44, 48, 60, 65, 65.5, 66, 67, 71, 73, 81, 92)]
-p['insert'] = [[bt(a) - .02, bt(b) + .02] for a, b in ((4.4, 6.3), (9.0, 10), (14.4, 24.4), (26, 33), (36, 40.15), (50, 52.6), (54.3, 59.8), (77.6, 79.4), (64.95, 69.3), (70.9, 71.8), (80, 81.9), (87.7, 89.7), (90.2, 92))]
+p['hits'] = [bt(b) for b in (24, 28, 33, 37, 43, 44, 48, 60, 65, 66, 67, 71, 73, 81, 92)]
+p['insert'] = [[bt(a) - .02, bt(b) + .02] for a, b in ((4.4, 6.3), (9.0, 10), (14.4, 24.4), (26, 33), (36, 40.15), (50, 53.25), (54.3, 59.8), (77.6, 79.4), (64.95, 69.3), (70.9, 71.8), (80, 81.9), (87.7, 89.7), (90.2, 92))]
 p['closeups'] = p['insert'][:]
 p['size'] = [.18, .43]; p['montage'] = [[bt(28), bt(80)]]; p['max_cut'] = 5
 # every effect continues a movement that is already on screen. Match cuts (22, 68) and the calm ones (80), and everything on mom stay clean: the matching shape is the transition

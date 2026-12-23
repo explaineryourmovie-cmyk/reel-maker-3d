@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (35)
+## Built into the kit (37)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -39,6 +39,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Nothing looks like a block: soft edges, worn wood and paint, real windows, readable food, glossy glass, every raindrop splashes _(2026-12-22 20:01)_
 - A light panel never shows up as a white square in the picture _(did-you-eat stills v2)_
 - The frame on a cut is blurred like its neighbours and moves the same way, no one-frame jump, no zoom that bounces back _(marry-me v4, 2026-12-22 21:25)_
+- Things that fall use baked real physics and touch down on the beat, never a hand-keyed drop _(did-you-eat, 2026-12-23 03:19)_
+- The paper he hands in says JOB APPLICATION, readable from the bin _(did-you-eat, 2026-12-23 03:12)_
 
 ## Checked before every render (40)
 
@@ -96,7 +98,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (16)
+## Only a person can judge (the plan must answer it) (17)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -114,3 +116,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Where does the ref still win in the idea score, and did the person see it? _(2026-12-22)_
 - Name the story job of the props in each scene, and what each zoom leads to _(2026-12-22 20:01)_
 - What does he win, and how many viewers want exactly that? _(2026-12-22 19:53)_
+- Which moment is the saddest, how long does it stay, and is it free of edit effects? _(did-you-eat, 2026-12-23 03:17)_

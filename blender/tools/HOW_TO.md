@@ -1,5 +1,9 @@
 # Blender stickman reel kit (2026-12-20, from the crowd-cliff remake). Generic: any ref video + our Blender scene.
 
+## The bar (2026-12-23)
+"Did you eat?" v2 (reels/did-you-eat, 48.5 s) is the START for the next reel, not the goal: "we start the bar from here and lift it more". Before the first still, write down
+what the new reel does better than it in the hook, the drop, the middle and the ending. Its parts to reuse: mirror (`s_mirror`), work slams (`s_office`), rain street, mom's one long camera move, the first line coming back at the end.
+
 ## START HERE for every new reel (2026-12-22)
 1. `python3 blender/tools/new_reel.py <name> <song> --from <s> --dur <s>` copies `blender/starter`: a small reel that already has every fix (live chat, planted
    feet, breathing, hands, slow-mo, swing-back, close-up, captions that fit) and passes every check. Never start from an old reel.

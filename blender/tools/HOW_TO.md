@@ -142,3 +142,11 @@ Two surfaces in exactly the same place (rug corner tiles, awning scallops) gave 
 
 ## After the biggest hit, nothing may stand still (2026-12-23)
 Person on the scene after the mirror: "it rised to the peak then stopped at still". The new place must already be moving when we see it, with the SAME body part and direction as the hit (fist through the glass, fist slams the paper on the desk), an event on every beat that gets faster, one shot with the camera closing in, and an exit that carries on (into the bin, out into the rain). A calm talk scene never follows the drop. See s_office in reels/did-you-eat.
+
+## Light the story (2026-12-22, lightkit.py + light_judge.py, tested on the mom reel stills)
+- Each scene: `dim()` the flat fill, one `pool()` from a lamp you can see onto the story point, a `rim()` from the window or street lamp side, then warm where love or hope is and cold elsewhere. Every light has a story job.
+- Light may change on the story beat: the tube dies on the rejection, mom's text turns the phone from blue to warm.
+- The time in a chat must match the window (18:00 = golden hour, not night). A lit doorway is gold, not lemon: `hall=(1,.5,.2), hall_e=.75`.
+- Wet road: rims and fills need `visible_glossy = False`, else a grey sheen pulls the eye. Smoke halos over white paper stay under .2.
+- Judge: put stills + `stills.json` in blender/light and push; workflow "Blender light judge" writes the notes in its summary. Numbers only: `light_judge.py stills.json`.
+- Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) only answers two things well, where the light comes from and what you look at first: if that is not the story point, relight. Not a gate. Always look at the before/after pair yourself.

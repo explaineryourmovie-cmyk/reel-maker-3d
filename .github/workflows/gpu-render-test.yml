@@ -1,7 +1,7 @@
 # Renders some frames of a reel on Kaggle's free graphics cards (two T4, about 30 hours a week, no payment card) and compares them with the same frames from GitHub.
 # Takes one GitHub job. Needs the repo secret KAGGLE_API_TOKEN and a Kaggle account with a verified phone number. Write into blender/gpu/request.txt and push:
 #   line 1 = <commit with the reel> <reel folder> <samples> <run id of the GitHub render to compare with> <how many frames the scene moved since>
-#   line 2 = <frames like 0-120 300-360>, line 3 (optional) = how many frames one card renders at the same time, a list like 1 2 tries each
+#   line 2 = <frames like 0-120 300-360>, line 3 (optional) = how many frames one card renders at the same time, a list like 1 2 tries each, line 4 (optional) = another Kaggle card
 # Speed and side by side pictures land in blender/gpu/out/, the frames are kept 3 days.
 name: GPU render test
 on:
@@ -23,10 +23,10 @@ jobs:
         env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
         run: |
           [ -n "$KAGGLE_API_TOKEN" ] || { echo "::error::Add the repo secret KAGGLE_API_TOKEN first"; exit 1; }
-          { read SHA REEL SPP RUN SHIFT; read R; read P; } < blender/gpu/request.txt
+          { read SHA REEL SPP RUN SHIFT; read R; read P; read CARD; } < blender/gpu/request.txt
           echo "RUN=$RUN" >> $GITHUB_ENV; echo "SHIFT=$SHIFT" >> $GITHUB_ENV
           for p in ${P:-1}; do
-            rm -rf gpu; python3 blender/gpu/kaggle_push.py --sha $SHA --reel $REEL --ranges "$R" --spp $SPP --out gpu --per_card $p --hours 1.5 --name 'reel gpu test'; cp gpu/report.json /tmp/report_$p.json
+            rm -rf gpu; python3 blender/gpu/kaggle_push.py --sha $SHA --reel $REEL --ranges "$R" --spp $SPP --out gpu --per_card $p --hours 1.5 --name 'reel gpu test' --card ${CARD:-NvidiaTeslaT4}; cp gpu/report.json /tmp/report_$p.json
           done
       - uses: actions/upload-artifact@v4
         if: always()

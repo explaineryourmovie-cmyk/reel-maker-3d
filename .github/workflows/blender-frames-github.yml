@@ -1,0 +1,39 @@
+# Way out when Kaggle has no free graphics card: renders one range of frames on 18 GitHub machines (no card, about 3 minutes a frame each).
+# Write into blender/tools/github_frames.txt and push:  <reel folder> <samples> <first frame> <last frame>
+# Result: artifact "github-frames" + out/part_<range>.mp4. Then add <run id>:github-frames to line 2 of patch_request_4.txt (lines 3 and 4 empty) to stitch.
+name: Blender frames on GitHub
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blender/tools/github_frames.txt']
+permissions: {contents: write}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 OpenEXR numpy pillow
+      - run: |
+          read R S A B < blender/tools/github_frames.txt; N=$((B-A+1)); X=$((A+N*${{ matrix.chunk }}/18)); Y=$((A+N*(${{ matrix.chunk }}+1)/18-1)); echo "$X-$Y"
+          [ $Y -ge $X ] || exit 0
+          cd $R && python3 scene.py --frames $X $Y --rs 2 --spp $S --out $GITHUB_WORKSPACE/new | tail -1
+      - uses: actions/upload-artifact@v4
+        with: {name: 'piece-${{ matrix.chunk }}', path: 'new/f*.png', retention-days: 3, if-no-files-found: ignore}
+  collect:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'piece-*', merge-multiple: true, path: new}
+      - run: read R S A B < blender/tools/github_frames.txt; test $(ls new/f*.png | wc -l) = $((B-A+1)) || { echo '::error::frames are missing'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: {name: github-frames, path: 'new/f*.png', retention-days: 3, compression-level: 0}
+      - run: |
+          read R S A B < blender/tools/github_frames.txt; which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          ffmpeg -v error -y -framerate 30 -start_number $A -i new/f%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart /tmp/part_$A-$B.mp4
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p $R/out; cp /tmp/part_$A-$B.mp4 $R/out/; git add $R/out; git commit -qm "part $A-$B rendered [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

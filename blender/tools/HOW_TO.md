@@ -200,4 +200,5 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - A hall behind a street wall: end its floor at its own door, else two floors lie in one place.
 - Merging a branch that changed github_frames.txt starts a second full render on your branch. Look at the run list after every push and cancel it.
 - A thrown prop (sign, bottle): never tune the throw by hand. Search impulse + spin with a score (crosses no railing, no body, lands face up in the free lane, readable angle); 90 s on 4 cores found one where hand tuning kept cutting through the gate.
+- Make hits bigger with what is already in the scene, not with a new effect: confetti lies in the aisle by beat 9 and jumps when the sign lands and when the boot stamps (`Confetti.put`). Every flat piece gets its own height (2 to 3 cm), or they draw black dots.
 - Two skins in one place (brick on wall panel) give black dots on GitHub. Lay one clean skin 2 mm in front, and hide a borrowed door leaf only when the camera can't see it.

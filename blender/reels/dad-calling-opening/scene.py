@@ -40,14 +40,19 @@ class Person:
         if s.p: n = V(J['nh']); s.p(n + f * .02 + V((0, 0, .085)), (0, 0, yw - math.pi / 2))
 # ---------- confetti: four cannons on the stage edge, one mesh ----------
 class Confetti:
-    def __init__(s, c, n=520, r0=4.0):
-        g = np.random.default_rng(4); s.n, s.r0 = n, r0; k = np.arange(n) % 4; s.p = np.stack([np.array([-2.7, -1.35, 1.35, 2.7])[k], np.full(n, YS - .3), np.full(n, STAGE + .2)], 1); s.v = np.stack([-s.p[:, 0] * .35 + g.normal(0, 1.9, n), g.uniform(-7.5, 1.5, n), g.uniform(7, 15.5, n)], 1); s.vt = g.uniform(.65, 1.15, n); s.ph = g.uniform(0, 6.28, n); s.w = g.uniform(-9, 9, (n, 2)); z = .085 * g.uniform(.6, 1.15, n); q = np.array([(-.5, -.3), (.5, -.3), (.5, .3), (-.5, .3)]); s.q = q[None] * z[:, None, None]
+    def __init__(s, c, n=680, r0=4.0):
+        g = np.random.default_rng(4); s.n, s.r0 = n, r0; k = np.arange(n) % 4; s.p = np.stack([np.array([-2.7, -1.35, 1.35, 2.7])[k], np.full(n, YS - .3), np.full(n, STAGE + .2)], 1); s.v = np.stack([-s.p[:, 0] * .35 + g.normal(0, 1.9, n), g.uniform(-7.5, 1.5, n), g.uniform(7, 15.5, n)], 1); s.vt = g.uniform(.65, 1.15, n); m = 190; to = np.stack([g.uniform(-.85, .85, m), g.uniform(1.0, 3.75, m)], 1); s.v[:m, :2] = (to - s.p[:m, :2]) * 2.6; s.v[:m, 2] = g.uniform(3, 6.5, m); s.vt[:m] = g.uniform(1.5, 2.3, m); s.ph = g.uniform(0, 6.28, n); s.w = g.uniform(-9, 9, (n, 2)); z = .085 * g.uniform(.6, 1.15, n); q = np.array([(-.5, -.3), (.5, -.3), (.5, .3), (-.5, .3)]); s.q = q[None] * z[:, None, None]
         me = bpy.data.meshes.new('conf'); me.from_pydata([(0, 0, 0)] * (4 * n), [], [(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3) for i in range(n)]); [me.materials.append(gloss('cf%d' % i, q_, .4, .14)) for i, q_ in enumerate([(.85, .06, .08), (.95, .8, .5), (.9, .88, .86)])]; me.polygons.foreach_set('material_index', [i % 3 for i in range(n)]); s.o = bpy.data.objects.new('conf', me); s.o.pass_index = 999; c.objects.link(s.o)
     def put(s, r):
         t = (r - s.r0) * BEAT; s.o.hide_render = t < 0
         if t < 0: return
-        k = 2.6; e = (1 - math.exp(-k * t)) / k; P_ = s.p + s.v * e; P_[:, 2] -= s.vt * (t - e); P_[:, 0] += .10 * np.sin(2.6 * t + s.ph) * min(1, t); P_[:, 1] += .08 * np.sin(2.1 * t + s.ph * 2) * min(1, t); fl = P_[:, 2] < .012; stg = (P_[:, 1] > YS) & (P_[:, 2] < STAGE + .012); P_[fl, 2] = .012; P_[stg, 2] = STAGE + .012; dn = fl | stg
-        a = np.where(dn, 0, s.ph + s.w[:, 0] * t); b_ = np.where(dn, s.ph, s.ph + s.w[:, 1] * t * .5); u = np.stack([np.cos(b_), np.sin(b_), b_ * 0], 1); w = np.stack([-np.sin(b_) * np.cos(a), np.cos(b_) * np.cos(a), np.sin(a)], 1); X = P_[:, None] + u[:, None] * s.q[..., :1] + w[:, None] * s.q[..., 1:]; s.o.data.vertices.foreach_set('co', (X + np.array(O)).astype(np.float32).ravel()); s.o.data.update()
+        k = 2.6; e = (1 - math.exp(-k * t)) / k; P_ = s.p + s.v * e; P_[:, 2] -= s.vt * (t - e); P_[:, 0] += .10 * np.sin(2.6 * t + s.ph) * min(1, t); P_[:, 1] += .08 * np.sin(2.1 * t + s.ph * 2) * min(1, t); fl = P_[:, 2] < .012; stg = (P_[:, 1] > YS) & (P_[:, 2] < STAGE + .012); lie = .021 + .006 * (np.arange(s.n) * .618 % 1); P_[fl, 2] = lie[fl]; P_[stg, 2] = STAGE + lie[stg]; dn = fl | stg
+        tw = np.zeros(s.n)   # paper on the floor jumps when the sign lands and when the boot comes down on it
+        for r1, c1, v1 in ((10.05, (.08, 3.07), 1.5), (STOMP, (.0, 2.95), 1.9)):
+            u1 = (r - r1) * BEAT
+            if u1 <= 0: continue
+            d1 = P_[:, :2] - np.array(c1); l1 = np.linalg.norm(d1, axis=1) + 1e-6; v = v1 * np.exp(-(np.maximum(l1 - .45, 0) / .55) ** 2) * (.55 + .45 * np.sin(s.ph * 3) ** 2) * fl; z1 = np.maximum(v * u1 - 3.6 * u1 * u1, 0); up = z1 > 0; P_[:, :2] += d1 / l1[:, None] * (v * .3 * (1 - math.exp(-5 * u1)))[:, None]; P_[:, 2] += z1; tw += np.where(up, s.w[:, 0] * u1 * 1.4, 0)
+        a = np.where(dn, tw, s.ph + s.w[:, 0] * t); b_ = np.where(dn, s.ph, s.ph + s.w[:, 1] * t * .5); u = np.stack([np.cos(b_), np.sin(b_), b_ * 0], 1); w = np.stack([-np.sin(b_) * np.cos(a), np.cos(b_) * np.cos(a), np.sin(a)], 1); X = P_[:, None] + u[:, None] * s.q[..., :1] + w[:, None] * s.q[..., 1:]; s.o.data.vertices.foreach_set('co', (X + np.array(O)).astype(np.float32).ravel()); s.o.data.update()
 class Sheet:
     """the sign: printed front, brown back, real thickness, shape from sign.npz. After the boot (beat 12) it carries the print of the sole"""
     def __init__(s, c):

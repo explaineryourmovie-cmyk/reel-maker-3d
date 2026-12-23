@@ -1,0 +1,28 @@
+# Same picture on Kaggle as on GitHub? Compares finished frames of two runs, still and in motion, and renders nothing. Push blender/gpu/compare_request.txt, one line per scene:
+#   <name> <run id of the GitHub frames> <their artifact names, * allowed> <frames the scene moved since> <run id of a "GPU render test"> <first> <last>
+name: GPU quality check
+on:
+  push:
+    paths: ['blender/gpu/compare_request.txt']
+permissions: {contents: write, actions: read}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install -q numpy pillow; sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          rm -rf blender/gpu/quality
+          while read N A P SHIFT B F L; do
+            [ -n "$N" ] || continue
+            gh run download $A -p "$P" -D /tmp/a_$N; gh run download $B -n gpu-frames -D /tmp/b_$N
+            mkdir -p /tmp/ga_$N; find /tmp/a_$N -name 'f?????.png' -exec mv -t /tmp/ga_$N {} +
+            python3 blender/gpu/compare_motion.py /tmp/ga_$N /tmp/b_$N $SHIFT $F $L blender/gpu/quality $N || echo "::warning::$N not compared"
+            rm -rf /tmp/a_$N /tmp/b_$N /tmp/ga_$N
+          done < blender/gpu/compare_request.txt
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          git add -A blender/gpu/quality && git commit -qm "GPU quality check [skip ci]" && git pull -q --rebase && git push -q

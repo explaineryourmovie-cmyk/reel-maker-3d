@@ -1,4 +1,4 @@
 blender/reels/did-you-eat 1456 12 51248231511
 396-529 130-334
 
-mirror round 3, on Kaggle
+mirror round 3, on Kaggle, with two frames kept for a quality comparison

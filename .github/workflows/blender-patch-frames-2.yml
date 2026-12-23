@@ -19,7 +19,7 @@ jobs:
         run: |
           { read R N S ID; read RANGES; } < blender/tools/patch_request_2.txt; mkdir -p new; which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }; git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
           for q in $RANGES; do for try in 1 2; do python3 blender/gpu/kaggle_push.py $GITHUB_REPOSITORY $GITHUB_SHA $GITHUB_SHA $R ${q%-*} ${q#*-} $S gpu_$q < /dev/null && break || [ $try = 1 ]; done; cat gpu_$q/report.json; mv gpu_$q/f?????.png new/
-          mkdir -p $R/out; A=${q%-*}; ffmpeg -v error -y -framerate 30 -start_number $A -i new/f%05d.png -ss $(python3 -c "print($A/30)") -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart $R/out/part_$q.mp4 || true   # each part can be watched as soon as it is ready
+          mkdir -p $R/out; A=${q%-*}; ffmpeg -v error -y -framerate 30 -start_number $A -i new/f%05d.png -ss $(python3 -c "print($A/30)") -i $R/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart $R/out/part_$q.mp4 || true; for f in 00240 00478; do [ -f new/f$f.png ] && cp new/f$f.png $R/out/gpu_f$f.png; done   # each part can be watched as soon as it is ready
           git add $R/out gpu_$q/report.json; git mv -f gpu_$q/report.json $R/out/gpu_$q.json; git commit -qm "part $q rendered [skip ci]" && git pull -q --rebase && git push -q || true; done; ls new | wc -l
       - uses: actions/upload-artifact@v4
         with: {name: new-0, path: new/*.png, retention-days: 3, if-no-files-found: error}

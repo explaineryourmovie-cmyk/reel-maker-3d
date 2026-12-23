@@ -1,0 +1,290 @@
+[
+ {
+  "name": "0:07 her empty plate before",
+  "img": "before_213.jpg",
+  "focus": [
+   0.5,
+   0.5,
+   0.25
+  ],
+  "want": "the lamp shows only the empty plate",
+  "look": "low",
+  "temp": "warm"
+ },
+ {
+  "name": "0:08 she cries before",
+  "img": "before_240.jpg",
+  "focus": [
+   0.63,
+   0.56,
+   0.2
+  ],
+  "want": "one lamp over the table, cold night behind her",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:15 the CV before",
+  "img": "before_459.jpg",
+  "focus": [
+   0.55,
+   0.58,
+   0.18
+  ],
+  "want": "flat cold office, the CV is the bright thing",
+  "look": "any",
+  "temp": "cool"
+ },
+ {
+  "name": "0:21 fired before",
+  "img": "before_627.jpg",
+  "focus": [
+   0.5,
+   0.68,
+   0.24
+  ],
+  "want": "street lamp on him and the pizza, blue rain",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:23 rejected before",
+  "img": "before_687.jpg",
+  "focus": [
+   0.47,
+   0.58,
+   0.18
+  ],
+  "want": "tube light dies, only his phone is left",
+  "look": "low",
+  "temp": "cool"
+ },
+ {
+  "name": "0:27 mom texts before",
+  "img": "before_810.jpg",
+  "focus": [
+   0.48,
+   0.58,
+   0.2
+  ],
+  "want": "dark cold room, her text warms his face",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:29 again before",
+  "img": "before_888.jpg",
+  "focus": [
+   0.5,
+   0.55,
+   0.24
+  ],
+  "want": "warm backlight through the rain",
+  "look": "any",
+  "temp": "mix"
+ },
+ {
+  "name": "0:30 keeps applying before",
+  "img": "before_921.jpg",
+  "focus": [
+   0.48,
+   0.6,
+   0.2
+  ],
+  "want": "only the desk lamp works, room asleep",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:35 first salary before",
+  "img": "before_1068.jpg",
+  "focus": [
+   0.35,
+   0.57,
+   0.25
+  ],
+  "want": "golden hour through the window",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:41 home before",
+  "img": "before_1230.jpg",
+  "focus": [
+   0.57,
+   0.48,
+   0.2
+  ],
+  "want": "gold from the door reaches her",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:42 the hug before",
+  "img": "before_1284.jpg",
+  "focus": [
+   0.5,
+   0.45,
+   0.35
+  ],
+  "want": "gold rim around both",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:45 last line before",
+  "img": "before_1368.jpg",
+  "focus": [
+   0.5,
+   0.73,
+   0.22
+  ],
+  "want": "same lamp as when she cried, now the room is warm",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:07 her empty plate after",
+  "img": "after_213.jpg",
+  "focus": [
+   0.5,
+   0.5,
+   0.25
+  ],
+  "want": "the lamp shows only the empty plate",
+  "look": "low",
+  "temp": "warm"
+ },
+ {
+  "name": "0:08 she cries after",
+  "img": "after_240.jpg",
+  "focus": [
+   0.63,
+   0.56,
+   0.2
+  ],
+  "want": "one lamp over the table, cold night behind her",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:15 the CV after",
+  "img": "after_459.jpg",
+  "focus": [
+   0.55,
+   0.58,
+   0.18
+  ],
+  "want": "flat cold office, the CV is the bright thing",
+  "look": "any",
+  "temp": "cool"
+ },
+ {
+  "name": "0:21 fired after",
+  "img": "after_627.jpg",
+  "focus": [
+   0.5,
+   0.68,
+   0.24
+  ],
+  "want": "street lamp on him and the pizza, blue rain",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:23 rejected after",
+  "img": "after_687.jpg",
+  "focus": [
+   0.47,
+   0.58,
+   0.18
+  ],
+  "want": "tube light dies, only his phone is left",
+  "look": "low",
+  "temp": "cool"
+ },
+ {
+  "name": "0:27 mom texts after",
+  "img": "after_810.jpg",
+  "focus": [
+   0.48,
+   0.58,
+   0.2
+  ],
+  "want": "dark cold room, her text warms his face",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:29 again after",
+  "img": "after_888.jpg",
+  "focus": [
+   0.5,
+   0.55,
+   0.24
+  ],
+  "want": "warm backlight through the rain",
+  "look": "any",
+  "temp": "mix"
+ },
+ {
+  "name": "0:30 keeps applying after",
+  "img": "after_921.jpg",
+  "focus": [
+   0.48,
+   0.6,
+   0.2
+  ],
+  "want": "only the desk lamp works, room asleep",
+  "look": "low",
+  "temp": "mix"
+ },
+ {
+  "name": "0:35 first salary after",
+  "img": "after_1068.jpg",
+  "focus": [
+   0.35,
+   0.57,
+   0.25
+  ],
+  "want": "golden hour through the window",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:41 home after",
+  "img": "after_1230.jpg",
+  "focus": [
+   0.57,
+   0.48,
+   0.2
+  ],
+  "want": "gold from the door reaches her",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:42 the hug after",
+  "img": "after_1284.jpg",
+  "focus": [
+   0.5,
+   0.45,
+   0.35
+  ],
+  "want": "gold rim around both",
+  "look": "any",
+  "temp": "warm"
+ },
+ {
+  "name": "0:45 last line after",
+  "img": "after_1368.jpg",
+  "focus": [
+   0.5,
+   0.73,
+   0.22
+  ],
+  "want": "same lamp as when she cried, now the room is warm",
+  "look": "any",
+  "temp": "warm"
+ }
+]

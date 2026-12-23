@@ -101,3 +101,11 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Rules: props are muted and pulled toward the wall colour, thin ink only, nothing bright behind a head, curtain rod below a banner (z 2.4).
 - Reels that show the gym need the credit "3D gym models: VNB-Leo" in the caption (CC BY 4.0). The rest is CC0.
 - Not used: Infinigen and Poly Haven look realistic, so they would clash with this look.
+
+## Light the story (2026-12-22, lightkit.py + light_judge.py, tested on the mom reel stills)
+- Each scene: `dim()` the flat fill, one `pool()` from a lamp you can see onto the story point, a `rim()` from the window or street lamp side, then warm where love or hope is and cold elsewhere. Every light has a story job.
+- Light may change on the story beat: the tube dies on the rejection, mom's text turns the phone from blue to warm.
+- The time in a chat must match the window (18:00 = golden hour, not night). A lit doorway is gold, not lemon: `hall=(1,.5,.2), hall_e=.75`.
+- Wet road: rims and fills need `visible_glossy = False`, else a grey sheen pulls the eye. Smoke halos over white paper stay under .2.
+- Judge: put stills + `stills.json` in blender/light and push; workflow "Blender light judge" writes the notes in its summary. Numbers only: `light_judge.py stills.json`.
+- Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) only answers two things well, where the light comes from and what you look at first: if that is not the story point, relight. Not a gate. Always look at the before/after pair yourself.

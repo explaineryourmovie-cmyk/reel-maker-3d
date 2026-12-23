@@ -1,0 +1,29 @@
+name: Blender light judge
+# Push stills + blender/light/stills.json (format: blender/tools/light_judge.py) and read the notes in the run's summary. Free: runs ShotVL-7B on the runner's CPU.
+on:
+  push:
+    paths: ['blender/light/stills.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ~/vl, key: shotvl-7b-q4}
+      - name: Get the film-trained model
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          pip install -q numpy pillow; mkdir -p ~/vl ~/ll; cd ~/vl; B=https://huggingface.co/mradermacher/ShotVL-7B-GGUF/resolve/main
+          [ -s m.gguf ] || curl -fsSL --retry 3 -o m.gguf $B/ShotVL-7B.Q4_K_M.gguf; [ -s mm.gguf ] || curl -fsSL --retry 3 -o mm.gguf $B/ShotVL-7B.mmproj-Q8_0.gguf
+          cd ~/ll; for T in $(gh release list -R ggml-org/llama.cpp -L 30 --json tagName -q '.[].tagName'); do gh release download $T -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz' 2>/dev/null && echo "llama.cpp $T" && break; done   # the newest release is often still uploading
+          [ -n "$(ls)" ] || { gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name'; exit 1; }; tar xzf *.tar.gz; ls -la ~/vl
+      - name: Judge
+        run: |
+          S=$(find ~/ll -name llama-server -type f | head -1); LD_LIBRARY_PATH=$(dirname $S) $S -m ~/vl/m.gguf --mmproj ~/vl/mm.gguf -c 4096 --port 8080 > /tmp/server.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8080/health && break; sleep 3; done
+          python3 blender/tools/light_judge.py blender/light/stills.json --vl http://127.0.0.1:8080 --out notes.md || { tail -40 /tmp/server.log; exit 1; }
+          cat notes.md >> $GITHUB_STEP_SUMMARY

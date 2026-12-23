@@ -188,16 +188,27 @@ class Tie:
     def face(s, p, a, turn=-90): s.g(p, tuple((Matrix.Rotation(a, 3, 'Y') @ Matrix.Rotation(turn * D, 3, 'Z')).to_euler()))   # turned to the camera, tilted in the picture
     def on(s, h): J = h.J; t = (J['neck'] - J['hip']).normalized(); s.face(J['neck'] - t * .06 + V((t.z, 0, -t.x)) * .07 + V((0, -.105, 0)), math.atan2(t.x, t.z), -58)
 def s_office(c, cam):
-    office(c); h = hero(c); bs = Actor('boss', c, **SUIT); cv = cvcard(c); A = (.52, -.66, 1.0)
+    """person 2026-12-23: after the mirror the job scene "looks like it rised to the peak then stopped". So the punch goes on: he runs in behind the flying glass and slams his application on the desk, the boss
+    sweeps it into the bin, and he comes back with the next one, faster and faster. DAY 1, 20, 45: six slams on the beats, one shot, the bin fills up. Nothing in here ever stands still"""
+    office(c); h = hero(c); bs = Actor('boss', c, **SUIT); SL = (1, 2, 3, 4, 4.5, 5); cv = [cvcard(c) for _ in SL]; A = V((.44, -.34, .945)); bl = [new(ball(), gloss('blood', (.42, .008, .012), .18), c, 999) for _ in range(3)]; U = gait(2, True)[1]; far = (0, 0, -9)
+    REST = [(.5 + .05 * x, -.79 - .012 * i, .5 + .022 * i, a) for i, (x, a) in enumerate(((-1.2, -14), (1.1, 12), (-.4, -30), (1.3, 27), (-1.5, 9), (.2, -8)))]
     def upd(t, a):
-        r = R.beat(t); give = K(r, (0, .4), (.7, 1., 'b')); take = K(r, (.8, 0.), (1.1, 1.)); rd = K(r, (1.2, 0.), (1.7, 1.)); over = K(r, (2.1, 0.), (2.9, 1.)); rel = K(r, (3.5, 0.), (4.0, 1., 'i')); sad = K(r, (3.6, 0.), (4.6, 1.))
-        hand = mix(mix((.42, -.36, 1.14), (.7, -.36, 1.26), rd), A, over)
-        h.pose(P(lean=mix(6 * give, 7, sad), nk=mix(-6, 34, sad), nth=4, nkn=5, fth=-6, fkn=5), (-.3, -.3), 0, nh=mix(mix((.0, -.45, 1.05), (.24, -.42, 1.14), give), (-.16, -.42, .82), K(r, (1.1, 0.), (1.9, 1.))), fh=mix((.16, -.08, 1.0), (-.2, -.05, .8), sad))
-        bs.pose(add(SIT_, lean=4 + 14 * over, nk=8 + 10 * rd - 14 * sad), (1.16, -.1), math.pi, rz=.6, nh=mix(mix((.75, -.32, .98), tuple(V(hand) + V((.13, 0, -.04))), take), (.72, -.32, .92), K(r, (4.4, 0.), (5, 1.))), fh=(.85, .1, .86))
-        q = mix(tuple(h.J['nh'] + V((.12, -.03, .06))), hand, take); cv((q[0] + .02 * rel, q[1], q[2] - .56 * rel), (.1 * rel, (6 * math.sin(r * 2) + 24 * rel) * D, 0))
-        d = dict(cam=((0, Y, 1.75), (.2, 0, 1.44), K(r, (0, 34.), (6, 31.5, 'l'))), caps=pop('DAY 1', (.5, .13), 1.6, t, R.at(t, .05), R.at(t, 2)) + pop('"WE\'LL CALL YOU"', (.5, .13), 1.5, t, R.at(t, 2.3)), shake=kick(t, [b_(37)], .02), air=dict(halos=[((-.95, 1.6, 1.7), .4, (.8, .92, 1), .22)], shafts=[([(-1.4, 1.5, 2.3), (-.5, 1.5, 2.3), (.6, -1.2, 0), (-.7, -1.2, 0)], (.8, .9, 1), .16)], top=.75, blur=.4, sat=1.0), figs=dict(hero=h, boss=bs))
-        if r >= 3: close(d, (.5, Y, 2.6), (.5, -.75, K(r, (3, .72), (3.5, .7), (4, .5, 'i'), (5, .5), (6, .3, 'i'))), K(r, (3, 9.), (5, 7.6, 'l'), (6, 3.2, 'i')) * punch(t, [b_(37)], .06), caps=pop('"WE\'LL CALL YOU"', (.5, .9), 1.5, t, R.at(t, 2.3)), air=dict(sat=.95, top=.8, blur=.5, fade=1 - .9 * K(r, (5.3, 0.), (6, 1.))))   # follows his CV down into the dark
-        return d
+        r = R.beat(t); run = K(r, (.62, 1.), (.98, 0.)); gp, gx, gz = gait(min(2, 2 * r), True); n = sum(r >= b for b in SL); b0, b1 = SL[max(0, n - 1)] if n else 0, SL[n] if n < len(SL) else 9; gap = min(1, b1 - b0); s = r - b0
+        w0, w1 = b0 + .16 * gap ** 1.4, b1 - (.32 if gap > .9 else .22); up = (K(r, (b1 - .5, .5), (b1 - .3, .8), (b1, 0., 'l')) if n == 0 else K(r, (w0, 0.), (w0 + (w1 - w0) * (.55 if gap > .9 else .9), 1., 's'), (w1, 1.), (b1, 0., 'l'))) if n < len(SL) else .35 * K(r, (5.2, 0.), (5.6, 1.)); hit = math.exp(-s * 7) * (n > 0)
+        HP = V((-.13, -.07, -.05)); hp = tuple(A + HP); hu = (-.08 + .06 * (1 - gap), -.42, .92)   # the next one comes from his hip, edge first, over the top and down on the desk
+        nh = mix(hp, hu, up); nh = (nh[0], nh[1], nh[2] + (.34 if gap > .9 else .2) * math.sin(math.pi * min(1, up)) * (w1 <= r < b1 or n == 0))
+        lunge = P(lean=mix(27, 13, up) + 5 * hit, nk=mix(-2, -8, up) - 6 * hit, nth=34, nkn=30, fth=-30, fkn=8); freehand(h, (mix(lunge, add(gp, lean=6), run), (-.32 + (gx - U), -.34), 0, dict(rz=mix(.79, gz, run))), 0, nh, mix((-.3, .0, 1.0), (-.52, .02, 1.12), 1 - up)); H = h.J['nh']
+        sw = [K(r, (b + .16, 0.), (b + .3, 1.), (b + .5, 0.)) for b in SL]; q_ = max(sw); bs.pose(add(SIT_, lean=8 + 12 * q_, nk=6 + 6 * hit), (1.16, -.1), math.pi, rz=.6, nh=mix((.8, -.36, 1.02), (.56, -.5, .93), q_), fh=(.86, .1, .86))
+        for i, (b, g) in enumerate(zip(SL, cv)):
+            p0 = SL[i - 1] + .16 if i else 0
+            if r < p0 or (r < b and i and up < .75 and r < b - .34): g(far); continue
+            if r < b: tn = 80 * D * min(1, up * 1.05) * (i > 0); q = V(H) - V((HP.x * (.25 + .65 * math.cos(tn)), HP.y, HP.z)) * 1.0 if up > .03 else A; e = K(r, (b - .16, 0.), (b, 1.)); g(mix(tuple(q + V((0, .05, .02))), tuple(A), e), (-34 * D * e, (-16 * (1 - e)) * D, tn)); continue
+            f = K(r, (b + .2, 0.), (b + .34, 1.)); x, y, z, an = REST[i]; d_ = max(0, r - b - .3) * .497; zf = max(z, A.z - .5 * 9.8 * d_ * d_); fl = min(1, (A.z - zf) / (A.z - z)); g((mix(A.x + .02 * f, x, fl), mix(A.y, y, f), zf), (-34 * D * (1 - f), an * D * fl + .35 * math.sin(3.1 * fl), 0))
+        for i, (o, (x, z)) in enumerate(zip(bl, ((-.018, .036), (.014, .04), (.036, .022)))): o.matrix_world = Matrix.Translation(H + V((x, -.06, z))) @ Matrix.Diagonal((.021, .008, .011, 1)) if r < 2.2 else Matrix.Translation((0, 0, -9))
+        go = K(r, (0, 0.), (.95, 1., 'i')); dive = K(r, (5.36, 0.), (6, 1., 'i')); st_ = stepz(max(r, 1), [(1, 14.6), (2, 13.9), (3, 13.1), (4, 12.2), (4.5, 11.5), (5, 10.8)]); tz = K(r, (1, .98), (4, .92), (5.2, .84)); T = mix((.2, 0, 1.44), (.34, -.4, tz), go)
+        cm = (mix((0, Y, 1.75), (.34, Y, 2.3), go), mix(T, (.5, -.78, .5), dive), mix(mix(33., st_, go), 3.4, dive) * (1 if r < .97 else punch(t, [b_(33 + b) for b in SL], .06)))
+        cap = pop('DAY 1', (.5, .11), 1.6, t, R.at(t, .05), R.at(t, 1.98)) + pop('DAY 20', (.5, .11), 1.6, t, R.at(t, 2), R.at(t, 3.98)) + pop('DAY 45', (.5, .11), 1.7, t, R.at(t, 4), R.at(t, 5.9)) + pop('"WE\'LL CALL YOU"', (.67, .19), 1.05, t, R.at(t, 1.4), R.at(t, 5.5))
+        return dict(cam=cm, caps=cap, shake=sum(kick(t, [b_(33 + b)], .016 + .003 * i) for i, b in enumerate(SL)), air=dict(halos=[((-.95, 1.6, 1.7), .4, (.8, .92, 1), .22 * (1 - go))], top=.75, blur=.4, sat=1.02, fade=1 - .9 * K(r, (5.5, 0.), (6, 1.))), figs=dict(hero=h, boss=bs))
     return upd
 # ---------- rain street ----------
 def bagp(c):   # delivery backpack with straps, lid and a pizza badge

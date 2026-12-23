@@ -139,3 +139,6 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 
 ## Two renderers, one look (2026-12-23)
 Two surfaces in exactly the same place (rug corner tiles, awning scallops) gave black dots on GitHub's processors and were clean on Kaggle's graphics cards. So: never build two boxes in one place (offset by 1 mm), and never mix frames from both inside one reel without comparing a still of EVERY set (mean difference under .1, look at the difference picture). Everything on Kaggle: `.github/workflows/blender-patch-frames-4.yml` + `patch_request_4.txt` renders any ranges on two machines and stitches them with earlier runs, about 4 to 8 s a frame.
+
+## After the biggest hit, nothing may stand still (2026-12-23)
+Person on the scene after the mirror: "it rised to the peak then stopped at still". The new place must already be moving when we see it, with the SAME body part and direction as the hit (fist through the glass, fist slams the paper on the desk), an event on every beat that gets faster, one shot with the camera closing in, and an exit that carries on (into the bin, out into the rain). A calm talk scene never follows the drop. See s_office in reels/did-you-eat.

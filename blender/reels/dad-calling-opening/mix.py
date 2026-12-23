@@ -22,7 +22,7 @@ def scene_sfx(folder):
     add(M.lp(M.slap(30), 1400), 4, .5); add(imp, 4, .55); add(M.boom(1.1, 44), 4, .75); add(M.noise(.35, 700, 9000) * np.exp(-np.arange(int(.35 * SR)) / SR * 13)[:, None], 4, .5); add(M.whoosh(.34), 3.36, .3)
     add(M.cloth(.45), 4.7, .35); [add(M.lp(M.slap(34), 1600), r, .42) for r in (6.1, 6.5, 7, 7.5)]; add(M.whoosh(.4), 6.9, .24); add(clang(), 7.5, .42); add(imp, 7.5, .25)
     add(M.slap(), 8, .9); add(imp, 8, .85); add(M.boom(.9, 46), 8, .8); add(gasp(), 8.1, .30); [add(M.cloth(.26), r, g) for r, g in ((8.1, .5), (8.7, .3), (9.3, .24), (9.8, .2))]
-    add(M.boom(1.5, 38), 10, .9); add(imp, 10, .35); add(gasp(.5), 10.12, .34); add(M.lp(M.slap(26), 2600), 10.35, .5)
+    add(M.boom(1.5, 38), 10, .9); add(imp, 10, .35); add(gasp(.5), 10.12, .34); add(M.lp(M.slap(26), 2600), 10.08, .5)
     add(M.cloth(.3), 11.45, .5); add(M.whoosh(.3), 11.5, .4); add(imp, 12, .7); add(M.boom(.7, 52), 12, .65); add(M.slap(36), 12.5, .55); add(f('paper_rustle')[:int(.4 * SR)], 12.5, .5)
     [add(M.lp(M.slap(30), 1500), r, .34) for r in [12 + .5 * i for i in range(10)]]; [add(M.lp(M.slap(34), 2200), 12.5 + .5 * i, .26) for i in range(9)]; [add(M.boom(.3, 60), r, .3) for r in (13, 14, 15, 16)]
     add(M.whoosh(.5, 200, 3000), 14.1, .34); add(door, 17.0, .55); add(M.boom(.4, 60), 17.0, .4); [add(M.splash(.28, 18), r, g) for r, g in ((17, .22), (17.5, .25), (17.72, .2), (17.84, .18))]; return fx

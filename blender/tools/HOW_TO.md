@@ -10,6 +10,8 @@
    It renders on Kaggle's two free graphics cards (`where` = kaggle, about 11 s a frame per card instead of 154 s, same picture; one GitHub job).
    If Kaggle fails, GitHub's jobs render by themselves. A second reel at the same time: start it with `where` = kaggle2 (its own Kaggle machine) or github. Free allowance 30 h a week,
    resets Saturday 00:00 UTC. Never queue more than one Kaggle render behind the running one: GitHub drops the older waiting one.
+   ONE MACHINE PER VIDEO: GitHub draws touching surfaces black (awning edges, rug tiles), Kaggle draws them clean. The machine is written to `<reel>/out/machine.txt`;
+   patch on the same one (kaggle_push.py refuses a GitHub video), or render the whole video again on Kaggle.
    Some frames only, from any workflow with the secret KAGGLE_API_TOKEN: `kaggle_push.py --reel R --ranges "0-120 300-360" --spp 12 --out frames` (blender/gpu/).
 Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
 

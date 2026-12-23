@@ -78,7 +78,7 @@ jobs:
         run: |
           [ -n "$KAGGLE_API_TOKEN" ] || { echo "::warning::no KAGGLE_API_TOKEN, GitHub renders"; exit 1; }
           grep -q reelkit ${{ inputs.reel }}/scene.py || { echo "::warning::not a reelkit reel, GitHub renders"; exit 1; }
-          python3 blender/gpu/kaggle_push.py --reel ${{ inputs.reel }} --ranges 0-$(( ${{ inputs.frames }} - 1 )) --spp ${{ inputs.spp }} --out frames --name "reel gpu render${{ inputs.where == 'kaggle2' && ' 2' || '' }}"
+          python3 blender/gpu/kaggle_push.py --reel ${{ inputs.reel }} --ranges 0-$(( ${{ inputs.frames }} - 1 )) --spp ${{ inputs.spp }} --whole --out frames --name "reel gpu render${{ inputs.where == 'kaggle2' && ' 2' || '' }}"
       - uses: actions/upload-artifact@v4
         with: {name: frames-kaggle, path: 'frames/*.png', retention-days: 3, compression-level: 0}
   render:
@@ -142,7 +142,7 @@ jobs:
         with: {python-version: '3.13'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q opencv-contrib-python-headless numpy pillow
       - uses: actions/download-artifact@v4
-        with: {pattern: 'frames-*', merge-multiple: true, path: frames}
+        with: {pattern: "${{ needs.kaggle.result == 'success' && 'frames-kaggle' || 'frames-[0-9]*' }}", merge-multiple: true, path: frames}
       - name: video + music
         run: |
           R=${{ inputs.reel }}; N=${{ inputs.frames }}; mkdir -p $R/out
@@ -155,6 +155,7 @@ jobs:
               for f in range(a,b+1): sec[f]=round(float(j['sec'])/max(1,b-a+1),3)
           if any(sec): json.dump({'frames':N,'step':${{ inputs.step }},'sets':json.load(open('$R/plan.json'))['sets'] if os.path.exists('$R/plan.json') else None,'sec':sec},open('$R/out/frame_cost.json','w'))"
           rm -f frames/cost-*.json
+          echo ${{ needs.kaggle.result == 'success' && 'kaggle' || 'github' }} > $R/out/machine.txt   # one machine per video: patches must use the same one
           STEP=${{ inputs.step }}; [ "${STEP:-1}" -gt 1 ] && bash blender/tools/post/rife_fill.sh frames $N  # fill the skipped frames (RIFE v4.6)
           [ -f $R/hits.json ] && pip install -q pillow && python3 $R/post_hits.py frames $R/hits.json  # punch impact layer on the fight beats
           python3 -c "

@@ -14,9 +14,13 @@ A.add_argument('--per_card', type=int, default=2)
 A.add_argument('--piece', type=int, default=60)
 A.add_argument('--name', default='reel gpu render')  # another name = its own machine next to a running render
 A.add_argument('--hours', type=float, default=5)
+A.add_argument('--whole', action='store_true')  # the whole video, not a few frames for a video that exists
 a = A.parse_args()
 here = pathlib.Path(__file__).resolve().parent
 head = subprocess.check_output(['git', '-C', str(here), 'rev-parse', 'HEAD'], text=True).strip()
+made = pathlib.Path(a.reel, 'out', 'machine.txt')
+if not a.whole and made.exists() and made.read_text().strip() == 'github':  # GitHub draws touching surfaces black (awnings, rug), Kaggle clean: mixed frames change the look
+    raise SystemExit('This video was rendered on GitHub. One machine per video: patch it on GitHub or render all of it on Kaggle')
 ranges = [[int(x) for x in r.split('-')] for r in a.ranges.split()]
 env = {k: os.environ[k] for k in ('FRAME_STEP', 'FRAME_KEEP') if os.environ.get(k)}
 job = dict(repo=os.environ['GITHUB_REPOSITORY'], tool_sha=head, sha=a.sha or head, reel=a.reel.strip('/'), ranges=ranges, spp=a.spp, per_card=a.per_card, piece=a.piece, env=env)

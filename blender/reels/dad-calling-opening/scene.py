@@ -88,7 +88,7 @@ def s_open(c, cam_):
     # the street and its light are dad's scene itself, run at its first frame, so the join is exact
     orig, fl0 = street.stage, street.floor; street.stage = lambda q: orig(q, back=False); street.Storm = Storm2; street.floor = lambda x, y: None if y > street.Y1 - .12 else fl0(x, y); cs = coll('street'); su = street.s_steps(cs, cam_); street.stage = orig; CL = dict(zip(su.__code__.co_freevars, [q.cell_contents for q in su.__closure__])); h, bo, secu = CL['h'], CL['bo'], CL['secu']
     li = Batch(cs, 21); co_ = MATS['corr']; y_ = street.Y1 + 1.0; h_ = street.H; [li.box((-1.5 + q * .484, y_, h_ + 1.03), (.02, 1.97, 1.84), co_, r=.002) for q in (-1, 1)]; li.box((-1.5, y_, h_ + 1.952), (.95, 1.97, .014), co_, r=.002); li.done()   # one clean skin over wall and brick, which lie in one place there (black dots)
-    own = set(); walk = lambda q: [own.add(q)] if isinstance(q, bpy.types.Object) else [walk(v) for v in (q.values() if isinstance(q, dict) else q if isinstance(q, (list, tuple)) else vars(q).values() if isinstance(q, Limb) else ())]; [walk(v) for f in (h, bo) for v in vars(f).values()]; own.add(secu); ST = [o for o in cs.objects if o not in own]
+    own = set(); walk = lambda q: [own.add(q)] if isinstance(q, bpy.types.Object) else [walk(v) for v in (q.values() if isinstance(q, dict) else q if isinstance(q, (list, tuple)) else vars(q).values() if isinstance(q, Limb) else ())]; [walk(v) for f in (h, bo) for v in vars(f).values()]; own.add(secu); SKY = [o for o in cs.objects if o.type == 'MESH' and any(m and m.name == 'skyr' for m in o.data.materials)]; assert SKY; ST = [o for o in cs.objects if o not in own and o not in SKY]
     # the hall
     ch = coll('hall'); b, pm, sl = hall(ch, 's1.jpg', 'song'); LS = [o for o in ch.objects if o.type == 'LIGHT']; AM, BL, WH = (1, .72, .42), (.32, .48, 1), (.86, .92, 1); GX, GY = .78, YS + .85
     BE = [Beam(ch, b, (x, YS + .2, 8.1), BL, 22, 'b%d' % i, .2) for i, x in enumerate((-4.0, -2.9, 3.1, 4.1))]; B1 = Beam(ch, b, (1.9, YS + .2, 8.1), AM, 14, 'star', .5); B2 = Beam(ch, b, (-1.4, YS + .2, 8.1), BL, 22, 'back', .16); FO = Beam(ch, b, (-.35, 2.0, 6.95), WH, 16, 'follow', .16)
@@ -106,7 +106,8 @@ def s_open(c, cam_):
     for q in act[3].g: HA.remove(q)
     def upd(t, a):
         r = rt(t); P_ = lambda p: V(p) + O; loc, tg, fv = cam(r); loc, tg = P_(loc), P_(tg); out_ = loc.y < street.Y1 + .02; stc = loc.y < 3.3; inh = r < 17.2; Hr = hero(r); hp = Hr['hip']
-        sr = su(t - N / 30, t - N / 30) if stc or r < .05 else None; show(ST, stc); show(HA, inh); show(leaf.objs, r > 15.5)
+        sr = su(t - N / 30, t - N / 30) if stc or r < .05 else None; show(ST, stc); show(SKY, not inh); show(HA, inh);   # the street's mirror sky stands right in front of the giant screen, so it stays away while we look into the hall
+        show(leaf.objs, r > 15.5); leaf(V((-1.99, 3.17, O.z)), (0, 0, K(r, (16.35, 100.), (17.0, 0., 'i')) * D))
         # ---------- him and the guard ----------
         br = .5 * math.sin(2 * math.pi * .37 * t); J = Fig.pose(h, P(lean=Hr['lean'] + br * (r < 15), nk=Hr['nk'], **legs3(hp, Hr['F'], Hr['yaw'], 1.0, Hr['T'])), (hp.x + O.x, hp.y + O.y), Hr['yaw'], rz=hp.z + O.z, nh=tuple(P_(Hr['nh'])), fh=tuple(P_(Hr['fh'])))
         JH = {k: V(v) - O for k, v in J.items()}; G = guard(r, JH); gp = G['hip']; GJ = Fig.pose(bo, P(lean=G['lean'], nk=G['nk'], **legs3(gp, G['F'], G['yaw'], 1.3, G['T'])), (gp.x + O.x, gp.y + O.y), G['yaw'], rz=gp.z + O.z, nh=tuple(P_(G['nh'])), fh=tuple(P_(G['fh'])))
@@ -124,7 +125,6 @@ def s_open(c, cam_):
                 FD[0] = i
                 for n in ('f', 'p'):
                     k = '%s%03d' % (n, i); IM[k] = IM.get(k) or bpy.data.images.load(os.path.join(HERE, 'feed', k + '.jpg'), check_existing=True); next(q for q in MATS['feed' + ('p' if n == 'p' else '')].node_tree.nodes if q.type == 'TEX_IMAGE').image = IM[k]
-            door = K(r, (16.35, 100.), (17.0, 0., 'i')); leaf(V((-1.99, 3.17, O.z)), (0, 0, door * D))
             hr = P_((hp.x, hp.y, 1.25)); sw = lambda i: math.sin(math.pi * r / 2 + i * 1.7); dimb = K(r, (3.95, 1.), (4.1, .35), (6.5, .5), (8, .25), (12.5, .25), (14.5, .8))
             for i, (B_, (tx, ty)) in enumerate(zip(BE, ((-1.5, 1.6), (-.4, .6), (.8, .8), (1.9, 1.8)))): B_.aim(P_((tx + .9 * sw(i), ty + .7 * sw(i + .8), .8)), 4200 * dimb * (.75 + .5 * beat), dimb * (.7 + .5 * beat))
             B1.aim(P_((GX + .02, GY, STAGE + .8)), 1650 * (1 + .5 * blast), .9 + .5 * blast); B1.L.data.color = mix(AM, (1, .82, .66), kis); B2.aim(P_((-.9, YS + 2.7, STAGE)), 700, 1); fo = K(r, (4.5, .0), (5.0, .62), (6.2, .9), (8, 1.), (15.5, 1.), (16.4, 0.)); FO.aim(hr - V((0, 0, .55)), 950 * fo, fo)

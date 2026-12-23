@@ -294,7 +294,7 @@ def s_ring(c, cam):
         fxl = []
         for i_, (q, w, k_, kind, cv) in enumerate(HITS):
             if -.11 < r - q < .035 and r > 32.6: fxl.append(lambda p, q=q, w=w, k_=k_, i_=i_: rip(p, [(h_hands(r - .15 + .15 * j / 7)[0 if k_ == 'n' else 1] if w == 'h' else o_hands(r - .15 + .15 * j / 7)[0 if k_ == 'n' else 1]) for j in range(8)], .115 if w == 'h' else .135, 1.15 if q in (33, 39, 45, 50) else .7, seed=i_ + 1))
-        for q, p_, k_, d_ in ((48.3, (.95, -.1, RH + .03), .5, (0, -.3, .5)), (51, (-1.15, -.12, RH + .03), 1.5, (0, -.4, .45))):
+        for q, p_, k_, d_ in ((48.3, (.95, -.1, RH + .03), .5, (0, -.3, .5)), (51, (-1.15, -.12, RH + .03), .55, (0, -.4, .12))):
             if 0 <= (r - q) * BEAT < 1.3: fxl.append(lambda p, q=q, p_=p_, k_=k_, d_=d_: dust(p, p_, (r - q) * BEAT, k_, d_, (.88, .88, .92), T=1.3, spread=1.1))
         for q, w, k_ in ((45, 'h', .5), (50, 'o', .6)):
             if 0 <= (r - q) * BEAT < .6: fxl.append(lambda p, q=q, w=w, k_=k_: drops(p, tors(w, q)[2] + V((0, -.12, -.03)), (slow(r) - slow(q)) * BEAT, k_, (1 if w == 'h' else -1, -.2, .5)))

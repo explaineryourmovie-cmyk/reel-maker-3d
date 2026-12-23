@@ -300,7 +300,7 @@ def s_grind(c, cam):
             ag = n_ * BEAT
             if 0 <= ag < 1.0:
                 o_ = onbag(h_, -BR - .01, 0, 1.24 if h_ < UP else 1.02, True); c_ = lerp(lerp((.42, .46, .55), (.80, .84, .92), n1), (1., .80, .52), s1); g_ = (.35 if h_ < 13 else .62 if h_ < 18.5 else .85) * f_
-                fxl.append(lambda p, o_=o_, ag=ag, g_=g_, c_=c_, i_=i_: dust(p, o_, ag, g_, (-.55, -.25 if r < 16 else .35, .45), c_, seed=i_ + 3))
+                fxl.append(lambda p, o_=o_, ag=ag, g_=g_, c_=c_, i_=i_: dust(p, o_, ag, g_ * .8, (-.55, -.25 if r < 16 else .35, .45), c_, seed=i_ + 3))
                 if h_ > 16.9 and ag < .5: fxl.append(lambda p, o_=o_, ag=ag, f_=f_, i_=i_: drops(p, o_, ag, .35 + .3 * f_, (-.8, 0, .5), seed=i_ + 11))
         look_ = (tg - lo).normalized(); SP_ = lo + SUND * 40; hl = []
         if (LP_ - lo).normalized().dot(look_) > .5 and s1 < .9: hl += [(LP_, .20, (1, .68, .36), .5 * (1 - s1) * (1 - .4 * n1)), (Y['WIN'], .16, (1, .66, .36), .16 * (1 - s1))]

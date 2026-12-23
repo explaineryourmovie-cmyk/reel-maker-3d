@@ -181,3 +181,11 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Two people hugging: the arm in front belongs to the one nearer the lens, move the bodies .05 to .1 m apart in depth, else the arms cut through each other.
 - Lamps with a point-sized light throw shadows that look like black holes at a step edge: `shadow_soft_size` .3 or more.
 - Black-and-white impact frames: impact.py (2 frames, then speed lines that die in 6).
+
+## Punches that hit (DAD CALLING, comeback part)
+- hitfx.py: `rip` (fist cuts the air), `dust`, `drops`, `Blood`. Dust must stay thinner than the body behind it: a white cloud over a black suit made the head look cut off. Keep k under .6 when somebody lies in it.
+- An object that is shown before it is placed sits at the world centre at full size. Tie hide_render to the same beat as its placing.
+- Spots on skin: ray_cast from the lens onto the finished pose, not guessed offsets.
+- Black dot on a head for ONE frame = one ray slipped through a mesh point. ink.py now heals single lone pixels.
+- Handing over to the next place: end on a shape (bloody fist), start on the same shape (new glove), `CARRY=frame:name.jpg` + carry().
+- After merging another thread's branch look at github_frames.txt and the request files: the next push re-starts that render.

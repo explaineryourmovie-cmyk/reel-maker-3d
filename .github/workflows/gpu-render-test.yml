@@ -9,7 +9,7 @@ on:
   push:
     paths: ['blender/gpu/request.txt']
 permissions: {contents: write, actions: read}
-concurrency: {group: gpu-render, cancel-in-progress: false}
+concurrency: {group: gpu-test, cancel-in-progress: false}
 jobs:
   gpu:
     runs-on: ubuntu-latest
@@ -26,7 +26,7 @@ jobs:
           { read SHA REEL SPP RUN SHIFT; read R; read P; } < blender/gpu/request.txt
           echo "RUN=$RUN" >> $GITHUB_ENV; echo "SHIFT=$SHIFT" >> $GITHUB_ENV
           for p in ${P:-1}; do
-            rm -rf gpu; python3 blender/gpu/kaggle_push.py --sha $SHA --reel $REEL --ranges "$R" --spp $SPP --out gpu --per_card $p --hours 1.5; cp gpu/report.json /tmp/report_$p.json
+            rm -rf gpu; python3 blender/gpu/kaggle_push.py --sha $SHA --reel $REEL --ranges "$R" --spp $SPP --out gpu --per_card $p --hours 1.5 --name 'reel gpu test'; cp gpu/report.json /tmp/report_$p.json
           done
       - uses: actions/upload-artifact@v4
         if: always()

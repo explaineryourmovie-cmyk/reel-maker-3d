@@ -12,6 +12,7 @@ A.add_argument('--out', default='frames')
 A.add_argument('--sha', default='')
 A.add_argument('--per_card', type=int, default=2)
 A.add_argument('--piece', type=int, default=60)
+A.add_argument('--name', default='reel gpu render')  # another name = its own machine next to a running render
 A.add_argument('--hours', type=float, default=5)
 a = A.parse_args()
 here = pathlib.Path(__file__).resolve().parent
@@ -25,13 +26,13 @@ api.authenticate()
 user = api.get_config_value('username')
 if not user:
     raise SystemExit('Kaggle did not say which account this token belongs to')
-d, slug = pathlib.Path('/tmp/kernel'), user + '/reel-gpu-render'
+d, slug = pathlib.Path('/tmp/kernel'), user + '/' + a.name.replace(' ', '-')
 d.mkdir(exist_ok=True)
 os.makedirs(a.out, exist_ok=True)
 code = (here / 'kaggle_render.py').read_text()
 assert code.count('JOB = {}') == 1
 (d / 'run.py').write_text(code.replace('JOB = {}', 'JOB = ' + repr(job)))
-(d / 'kernel-metadata.json').write_text(json.dumps(dict(id=slug, title='reel gpu render', code_file='run.py', language='python', kernel_type='script', is_private=True,
+(d / 'kernel-metadata.json').write_text(json.dumps(dict(id=slug, title=a.name, code_file='run.py', language='python', kernel_type='script', is_private=True,
                                                         enable_gpu=True, enable_internet=True, machine_shape='NvidiaTeslaT4')))
 
 

@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (40)
+## Built into the kit (43)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -44,6 +44,9 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A travelling camera runs through its keys without a stop at each one _(dad-calling, 2026-12-23)_
 - When a grab is the story, the hands have real fingers that close round the wrist _(dad-calling, 2026-12-23)_
 - Reflections in wet ground bend with rain rings _(dad-calling round 1 rejected, 2026-12-23 19:24)_
+- Arms, legs and fingers are one skin with rounded bends: no seam at knees and elbows _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
+- Rain is painted after the camera blur; blurred sideways the streaks become little boxes _(dad-calling, 2026-12-23)_
+- A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 
 ## Checked before every render (40)
 
@@ -101,7 +104,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (23)
+## Only a person can judge (the plan must answer it) (24)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -126,3 +129,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - For every step of the scene: who or what on screen causes it? _(dad-calling round 1 rejected, 2026-12-23 19:24)_
 - For each light and glow in every scene: which visible lamp, sign or screen makes it? _(dad-calling round 1 rejected, 2026-12-23 19:24)_
 - In every pull or push: do both bodies show the weight, leaning against each other? _(dad-calling round 1 rejected, 2026-12-23 19:24)_
+- Every phone in a close-up: are thumb and fingers round it, and does it move with the forearm? _(dad-calling, 2026-12-23)_

@@ -1,0 +1,27 @@
+     loudness -14.1 LUFS
+     hero head vs background in room: +164
+     hero head vs background in roomdark: +115
+     hero head vs background in office: +104
+     hero head vs background in rain: +114
+     hero head vs background in wait: +142
+     hero head vs background in low: +145
+     hero head vs background in again: +142
+     hero head vs background in study: +151
+     hero head vs background in hired: +76
+     hero head vs background in salary: +92
+     hero head vs background in momend: +28
+     brightest tenth in room: 91
+     brightest tenth in mom: 88
+     brightest tenth in roomdark: 194
+     brightest tenth in office: 165
+     brightest tenth in rain: 128
+     brightest tenth in wait: 107
+     brightest tenth in low: 83
+     brightest tenth in again: 112
+     brightest tenth in study: 102
+     brightest tenth in hired: 199
+     brightest tenth in salary: 170
+     brightest tenth in momend: 158
+FAIL FILE post copy is 21.0 MB, max 21 so the phone plays it
+FAIL FILE preview is 10.3 MB, max 10 so the phone plays it
+VIDEO CHECK FAIL

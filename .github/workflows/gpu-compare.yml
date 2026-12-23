@@ -16,7 +16,7 @@ jobs:
       - run: pip install -q numpy pillow; sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null
       - env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          rm -rf blender/gpu/quality
+          mkdir -p blender/gpu/quality
           while read N A P SHIFT B F L; do
             [ -n "$N" ] || continue
             gh run download $A -p "$P" -D /tmp/a_$N; gh run download $B -n gpu-frames -D /tmp/b_$N

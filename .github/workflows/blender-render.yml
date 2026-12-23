@@ -2,7 +2,7 @@
 # Inputs: reel folder in the repo (holds scene.py, audio.wav, ref.mp4). Splits frames over N parallel jobs (public repo = free),
 # then one job stitches the mp4 with the music and runs the gates (clarity numbers + blind Gemini per 2 s, key = repo secret GEMINI_KEY).
 # Where: Kaggle's two free graphics cards by default (30 h a week, about 14x faster a frame, one GitHub job); GitHub's own jobs take over by themselves when Kaggle fails.
-# Two reels at once: start the second with where = github.
+# Two reels at once: start the second with where = kaggle2 (its own Kaggle machine, uses the 30 h twice as fast) or github.
 # Outputs are committed to <reel>/out/ (final mp4 + gate reports) so Claude reads them with a plain raw.githubusercontent link.
 name: Blender render
 on:
@@ -19,7 +19,7 @@ on:
       step: {description: 'render every Nth frame, RIFE v4.6 fills the rest (1 = all real)', required: false, default: '1'}
       real_frames: {description: 'comma list of frames always rendered for real (impact/cut frames)', required: false, default: ''}
       trim: {description: 'seconds cut from the start (audio.wav already trimmed); 0 = reel.json "trim" or none', required: false, default: '0'}
-      where: {description: 'kaggle (fast) or github', required: false, default: 'kaggle'}
+      where: {description: 'kaggle, kaggle2 (a second reel at the same time) or github', required: false, default: 'kaggle'}
   workflow_call:  # uses: ./.github/workflows/blender-render.yml (secrets: inherit)
     inputs:
       reel: {description: 'reel folder, e.g. blender/reels/crowd-cliff', required: true, type: string, default: 'blender/reels/crowd-cliff'}
@@ -33,7 +33,7 @@ on:
       step: {description: 'render every Nth frame, RIFE v4.6 fills the rest (1 = all real)', required: false, type: string, default: '1'}
       real_frames: {description: 'comma list of frames always rendered for real (impact/cut frames)', required: false, type: string, default: ''}
       trim: {description: 'seconds cut from the start (audio.wav already trimmed); 0 = reel.json "trim" or none', required: false, type: string, default: '0'}
-      where: {description: 'kaggle (fast) or github', required: false, type: string, default: 'kaggle'}
+      where: {description: 'kaggle, kaggle2 (a second reel at the same time) or github', required: false, type: string, default: 'kaggle'}
 permissions: {contents: write}
 jobs:
   plan:
@@ -66,7 +66,7 @@ jobs:
     if: inputs.where != 'github'
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    concurrency: {group: gpu-render, cancel-in-progress: false}   # one Kaggle render at a time, the next one waits
+    concurrency: {group: "${{ inputs.where == 'kaggle2' && 'gpu-render-2' || 'gpu-render' }}", cancel-in-progress: false}   # one render per machine, the next one waits
     steps:
       - uses: actions/checkout@v4
         with: {ref: '${{ github.ref }}'}
@@ -78,7 +78,7 @@ jobs:
         run: |
           [ -n "$KAGGLE_API_TOKEN" ] || { echo "::warning::no KAGGLE_API_TOKEN, GitHub renders"; exit 1; }
           grep -q reelkit ${{ inputs.reel }}/scene.py || { echo "::warning::not a reelkit reel, GitHub renders"; exit 1; }
-          python3 blender/gpu/kaggle_push.py --reel ${{ inputs.reel }} --ranges 0-$(( ${{ inputs.frames }} - 1 )) --spp ${{ inputs.spp }} --out frames
+          python3 blender/gpu/kaggle_push.py --reel ${{ inputs.reel }} --ranges 0-$(( ${{ inputs.frames }} - 1 )) --spp ${{ inputs.spp }} --out frames --name "reel gpu render${{ inputs.where == 'kaggle2' && ' 2' || '' }}"
       - uses: actions/upload-artifact@v4
         with: {name: frames-kaggle, path: 'frames/*.png', retention-days: 3, compression-level: 0}
   render:

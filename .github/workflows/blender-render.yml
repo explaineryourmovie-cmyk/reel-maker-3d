@@ -79,6 +79,9 @@ jobs:
           [ -n "$KAGGLE_API_TOKEN" ] || { echo "::warning::no KAGGLE_API_TOKEN, GitHub renders"; exit 1; }
           grep -q reelkit ${{ inputs.reel }}/scene.py || { echo "::warning::not a reelkit reel, GitHub renders"; exit 1; }
           python3 blender/gpu/kaggle_push.py --reel ${{ inputs.reel }} --ranges 0-$(( ${{ inputs.frames }} - 1 )) --spp ${{ inputs.spp }} --whole --out frames --name "reel gpu render${{ inputs.where == 'kaggle2' && ' 2' || '' }}"
+      - if: cancelled()   # a cancelled render would keep its place in Kaggle's line
+        env: {KAGGLE_API_TOKEN: '${{ secrets.KAGGLE_API_TOKEN }}'}
+        run: python3 blender/gpu/kaggle_stop.py "reel gpu render${{ inputs.where == 'kaggle2' && ' 2' || '' }}"
       - uses: actions/upload-artifact@v4
         with: {name: frames-kaggle, path: 'frames/*.png', retention-days: 3, compression-level: 0}
   render:

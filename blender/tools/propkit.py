@@ -189,7 +189,7 @@ def pizza(c, p=(0, 0, 0), s=.42, squashed=False):
     o = new(tube(), mat('crust', (.8, .45, .14)), c, nid()); o.location = p + V((0, 0, .04)); o.scale = (s * .42, s * .42, .025); o = new(tube(), mat('chz', (1, .68, .16), .1), c, nid()); o.location = p + V((0, 0, .06)); o.scale = (s * .36, s * .36, .012)
     for a, r in ((0, .22), (1.3, .2), (2.5, .24), (3.9, .2), (5.1, .22), (0, 0)): o = new(tube(), mat('pep', (.75, .08, .04)), c, nid()); o.location = p + V((r * s * math.cos(a), r * s * math.sin(a), .07)); o.scale = (.055 * s / .42, .055 * s / .42, .01)
 def cvsheet(c, p=(0, 0, 0), s=1.0):
-    """his CV: a sheet with an orange portrait, reads at a glance. Faces the camera"""
+    """his application: a sheet with an orange portrait, reads at a glance. Faces the camera"""
     p = V(p); w = mat('sheet', (.95, .95, .92), .25); i = nid(); box(p, (.24 * s, .008, .32 * s), w, c, idx=i); f = lambda x, z, a, b, m: box(p + V((x * s, -.007, z * s)), (a * s, .006, b * s), m, c, idx=i); f(-.06, .08, .08, .1, mat('cvp', OR, .2)); g = mat('cvl', (.25, .28, .34)); f(.055, .11, .09, .02, g); f(.055, .07, .09, .014, g)
     for k in range(5): f(0, -.01 - k * .03, .19 - .03 * (k % 2), .012, g)
 def bag(c, p=(0, 0, 0), s=1.0):

@@ -347,11 +347,18 @@ def pic_family(name='family'):
     from PIL import ImageDraw
     im = _im(320, 400, (250, 205, 120), 3, .2); d = ImageDraw.Draw(im); d.ellipse((210, 40, 280, 110), fill=(255, 240, 180)); d.rectangle((0, 270, 320, 400), fill=(120, 160, 80)); K_ = (20, 18, 24)
     d.polygon([(110, 190), (165, 190), (195, 330), (80, 330)], fill=(40, 135, 140), outline=K_); _head(d, 138, 145, 44, hair=(70, 60, 66)); d.rounded_rectangle((190, 245, 235, 325), 10, fill=(240, 120, 30), outline=K_, width=4); _head(d, 212, 212, 34); d.line((160, 215, 215, 260), fill=(245, 243, 238), width=14); d.rectangle((0, 0, 319, 399), outline=(245, 240, 230), width=18); return picture(name, im, .35, .06, .3)
-def pic_cv(name='cvpic'):
+def pic_cv(name='cvpic', title=('JOB', 'APPLICATION')):
+    """the form he hands in. The title fills the top third, so it still reads when only the top sticks out of a bin (person 2026-12-23: JOB APPLICATION reads more natural than CV)"""
     from PIL import ImageDraw
-    im = _im(480, 640, (247, 245, 238), 5, .2); d = ImageDraw.Draw(im); d.rounded_rectangle((36, 36, 196, 216), 10, fill=(236, 110, 28)); _head(d, 116, 112, 44); d.pieslice((52, 158, 180, 290), 180, 360, fill=(255, 150, 60), outline=(20, 18, 24), width=5); d.rectangle((36, 217, 196, 292), fill=(247, 245, 238)); d.text((222, 40), 'CV', font=F_('MontserratXB.ttf', 92), fill=(30, 34, 48))
-    for i, w in enumerate((210, 180, 200)): d.rounded_rectangle((224, 156 + i * 26, 224 + w, 168 + i * 26), 5, fill=(140, 146, 160))
-    for k, (t, y) in enumerate((('EXPERIENCE', 262), ('SKILLS', 450))): d.text((36, y), t, font=F_('MontserratXB.ttf', 30), fill=(236, 110, 28)); [d.rounded_rectangle((36, y + 46 + i * 24, 36 + (400, 360, 390, 300)[i], y + 57 + i * 24), 5, fill=(165, 170, 182)) for i in range(4)]
+    INK, OR = (30, 34, 48), (236, 110, 28); im = _im(480, 640, (247, 245, 238), 5, .2); d = ImageDraw.Draw(im); y = 22
+    for w in title:
+        z = 10
+        while F_('MontserratXB.ttf', z + 2).getlength(w) < 436 and z < 104: z += 2
+        d.text((240, y), w, font=F_('MontserratXB.ttf', z), fill=INK, anchor='mt'); y += int(z * .72) + 20
+    d.rounded_rectangle((22, y, 458, y + 10), 5, fill=OR); y += 32
+    d.rounded_rectangle((36, y, 196, y + 180), 10, fill=OR); _head(d, 116, y + 76, 44); d.pieslice((52, y + 122, 180, y + 254), 180, 360, fill=(255, 150, 60), outline=(20, 18, 24), width=5); d.rectangle((36, y + 181, 196, y + 256), fill=(247, 245, 238))
+    for i, w in enumerate((210, 180, 200, 150)): d.rounded_rectangle((224, y + 14 + i * 44, 224 + w, y + 30 + i * 44), 6, fill=(140, 146, 160))
+    y += 214; [d.rounded_rectangle((36, y + i * 34, 36 + (400, 360, 390, 300, 380, 240)[i], y + 14 + i * 34), 6, fill=(165, 170, 182)) for i in range(6) if y + 14 + i * 34 < 620]
     return picture(name, im, .6, .12)
 def pic_letter(word='NO', name=None, seed=1):
     """rejection letter you can read from across the room"""

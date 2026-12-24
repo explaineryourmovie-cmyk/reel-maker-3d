@@ -268,17 +268,19 @@ def s_ring(c, cam):
         for q in (45.6, 46.2, 46.9, 47.4): f *= 1 - .02 * math.exp(-(r - q) * 6) * (r >= q)
         return L, T, f, ro
     tears = Tears(c)
+    LF = lambda Q: .19 * K(Q, (84.35, 0.), (85.05, 1.)) + .008 * math.sin((Q - 85) * PI) * K(Q, (85., 0.), (85.6, 1.))   # dad lifts him off the floor
     HS = ([(81.5, 81.92, -.52, 0.), (82.34, 82.76, .06, 0.), (83.2, 83.5, .20, 0.)], [(81.92, 82.34, -.24, 0.), (82.76, 83.2, .34, 0.)])
     def cry_h(Q):
         """he sees BOY: breaks down, then runs into dad's arms"""
         if Q < 81.5:
             s_ = K(Q, (78.6, 0.), (79.6, 1.)); sob = 1.8 * s_ * math.sin(Q * 11) * (.6 + .4 * math.sin(Q * 2.3)); dn = K(Q, (79.8, 0.), (80.9, 1.)); hip = (.36, .845 - .02 * dn); o = V((.36, 0, RH + hip[1])); up_ = .30 * K(Q, (80.4, 0.), (81.3, 1.)); return h.pose(P(lean=2 + 7 * dn + .5 * sob, nk=-16 + 34 * dn + sob, **legs(hip, (.31, 0.), (.44, 0.), PI / 2, 1.0)), (.36, 0), PI / 2, rz=RH + hip[1], nh=tuple(o + V((.25, .08 + .1 * up_, -.03 + up_ * .5))), fh=tuple(o + V((-.25, .08 + .1 * up_, -.03 + up_ * .5))), breath=0)
         cl = K(Q, (83.0, 0.), (83.75, 1.)); x = Sp(Q, (81.4, -1.02), (82.2, -.55), (83.0, .02), (83.6, .27), (84.1, .24), (90, .24)); hip = (x, .83 - .02 * math.cos((Q - 81.5) * 2 * PI / .84) * (1 - cl)); nf, ff = steps(Q, -1.15, HS[0], h=.12), steps(Q, -.85, HS[1], h=.12); sob = 1.3 * cl * math.sin(Q * 10) * math.exp(-max(0, Q - 86) * .8)
-        o = V((x, -.07 * cl, RH + hip[1])); sw = math.sin((Q - 81.5) * PI / .84); run = lambda s: o + V((.20 + .20 * s * sw, -.17 if s > 0 else .17, .40 + .06 * s * sw)); b1, b2 = DB(Q) + V((.13, -.17, -.17)), DB(Q) + V((.15, .13, -.30)); return h.pose(P(lean=19 - 6 * cl + sob * .5, nk=-10 + 26 * cl + sob, **legs(hip, nf, ff, 0., 1.0)), (x, -.07 * cl), 0, rz=RH + hip[1], nh=tuple(run(1).lerp(b1, cl)), fh=tuple(run(-1).lerp(b2, cl)), breath=0)
-    DP = lambda Q: (Sp(Q, (81.4, .80), (83.3, .78), (83.7, .86), (84.2, .80), (90, .80)), Sp(Q, (81.4, 2.), (83.2, 6.), (83.7, -2.), (84.3, 11.), (90, 13.)))
+        lf = LF(Q); hip = (hip[0], hip[1] + lf); sg = lf / .19; nf = (nf[0] - (.13 + .03 * math.sin(Q * 2.2)) * sg, nf[1] + lf + .05 * sg); ff = (ff[0] - (.03 - .03 * math.sin(Q * 2.2 + .6)) * sg, ff[1] + lf + .01 * sg)
+        o = V((x, -.07 * cl, RH + hip[1])); sw = math.sin((Q - 81.5) * PI / .84); run = lambda s: o + V((.20 + .20 * s * sw, -.17 if s > 0 else .17, .40 + .06 * s * sw)); b1, b2 = DB(Q) + V((.13, -.17, -.17 + .6 * lf)), DB(Q) + V((.15, .13, -.30 + .6 * lf)); return h.pose(P(lean=19 - 6 * cl + sob * .5, nk=-10 + 26 * cl + sob, **legs(hip, nf, ff, 0., 1.0)), (x, -.07 * cl), 0, rz=RH + hip[1], nh=tuple(run(1).lerp(b1, cl)), fh=tuple(run(-1).lerp(b2, cl)), breath=0)
+    DP = lambda Q: (Sp(Q, (81.4, .80), (83.3, .78), (83.7, .86), (84.2, .80), (90, .80)), Sp(Q, (81.4, 2.), (83.2, 6.), (83.7, -2.), (84.3, 11.), (85.05, 2.), (90, 3.5)))
     def DB(Q): x, l = DP(Q); return V((x - math.sin(l * D) * .55, .09, RH + .885 + math.cos(l * D) * .55))
     def cry_d(Q):
-        x, l = DP(Q); cl = K(Q, (83.15, 0.), (83.95, 1.)); hx_, hl = Sp(Q, (81.4, -1.02), (83.6, .27), (84.1, .24), (90, .24)), 13.; nk_ = V((hx_ + .12, -.07, RH + .83 + .50)); o = V((x, .09, RH + .885)); pat = .035 * max(math.exp(-abs(Q - q) * 7) for q in (85, 86, 87)); op_ = K(Q, (81.6, .35), (82.5, 1.))
+        x, l = DP(Q); cl = K(Q, (83.15, 0.), (83.95, 1.)); hx_, hl = Sp(Q, (81.4, -1.02), (83.6, .27), (84.1, .24), (90, .24)), 13.; nk_ = V((hx_ + .12, -.07, RH + .83 + .50 + LF(Q))); o = V((x, .09, RH + .885)); pat = .035 * max(math.exp(-abs(Q - q) * 7) for q in (85, 86, 87)); op_ = K(Q, (81.6, .35), (82.5, 1.))
         a = o + V((-.36, -.32 * op_, .40 + .08 * op_)); b = o + V((-.36, .32 * op_, .42 + .08 * op_)); return dad.pose(P(lean=l, nk=2 + 12 * cl, **legs((x, .885), (x - .04, 0.), (x + .16, 0.), PI, 1.06)), (x, .09), PI, rz=RH + .885, nh=tuple(a.lerp(nk_ + V((-.13 - pat, -.18, -.16)), cl)), fh=tuple(b.lerp(nk_ + V((-.14, .13, -.30)), cl)), breath=.6)
     # blood: thrown by the big hits, dripping from his brow, staying on the canvas. TA = seconds with the slow motion in them
     TA = lambda Q: slow(W(Q)) * BEAT; bm_ = gloss('bloodw', (.42, .006, .012), .08, .02); BK = Blood3D(c, bm_, RH, (-XR, XR, YF, YB), gloss('bloodf', (.24, .006, .010), .16, .0)); cut = Cut(c, bm_)
@@ -300,8 +302,17 @@ def s_ring(c, cam):
             if h0 - .05 < q < h1: w = K(q, (h0 - .05, 0.), (h0 + .14, 1., 'o')); tg.x += dx_ * w; ds += dd * w
         if 60.2 < q < 61.7: w = K(q, (60.27, 0.), (60.7, 1., 'o')); ds += .7 * w - .12 * (q - 60.2)
         if 68.2 < q < 70.6: w = K(q, (68.27, 0.), (68.7, 1., 'o')); ds += 1.75 * w + .08 * (q - 68.2); tg = tg + V((-.58 * w - .05 * (q - 68.2), 0, .12 * w))
-        if q >= 81.5: w = K(q, (83.6, 0.), (89.5, 1.)); ds = 3.7 - 1.75 * w - .06 * (q - 81.5); tg = tg.lerp(V((.52, 0, RH + 1.36)), w); az = -7 + 9 * w
+        if q >= 81.5: w = K(q, (83.6, 0.), (89.5, 1.)); ds = 3.7 - 1.12 * w - .05 * (q - 81.5); tg = tg.lerp(V((.34, 0, RH + 1.22)), w); az = -7 + 9 * w; tg.z += .55 * LF(q)
         ph = az * D; lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, s_[3])); lo.z = max(RH + .14, lo.z); return lo, tg, fv, ro
+    # the hug: the hall answers with its phone lights, gold paper comes down on him this time
+    lamp = mat('phonel', (1, .93, .80), 9, 1); lr = random.Random(77); PHL = []; GOLD = [gloss('goldp%d' % i, q, .25, .55) for i, q in enumerate(((1, .70, .22), (1, .86, .55), (.95, .45, .16)))]; PAP = []
+    for i in range(90): o = new(ball(), lamp, c, 999); o.visible_shadow = False; PHL.append((o, V((lr.uniform(-3.8, 3.8), lr.choice((3.05, 3.65, 4.2, 4.8, 5.4)), lr.uniform(1.75, 2.5))), 82. + 4. * lr.random() ** 1.3, lr.uniform(0, 6.3), lr.uniform(.020, .040)))
+    qm = bpy.data.meshes.new('paper'); qm.from_pydata([(-1, 0, -.6), (1, 0, -.6), (1, .25, .6), (-1, .25, .6)], [], [(0, 1, 2, 3)])
+    for i in range(300): o = bpy.data.objects.new('paper', qm.copy()); o.data.materials.append(GOLD[i % 3]); o.pass_index = 999; c.objects.link(o); PAP.append((o, lr.uniform(-1.9, 2.3), lr.uniform(.18, 2.9), lr.uniform(0, 3.4), lr.uniform(.42, .72), [lr.uniform(0, 6.3) for _ in range(3)], lr.uniform(.014, .027)))
+    def party(Q):
+        for o, p, q0, ph, z in PHL: w = max(0., min(1., (Q - q0) / .25)) if Q >= 81.5 else 0.; o.hide_render = w <= 0; o.matrix_world = Matrix.Translation(p + V((.05 * math.sin(Q * 1.57 + ph * .3), 0, .02 * math.sin(Q * PI + ph)))) @ Matrix.Scale(z * w + 1e-5, 4)
+        for o, x, y, z0, sp, a, z in PAP:
+            t_ = (Q - 83.75) * BEAT; h_ = 3.05 + z0 - sp * 1.15 * t_ - 1.2 * (1 - math.exp(-max(0, t_) * 2.2)); o.hide_render = t_ < 0 or h_ < .012; o.matrix_world = Matrix.Translation((x + .10 * math.sin(t_ * 2.6 + a[0]), y + .07 * math.sin(t_ * 2.1 + a[1]), RH + h_)) @ Matrix.Rotation(a[2] + t_ * (3 + a[0] * .5), 4, 'X') @ Matrix.Rotation(a[1] + t_ * 1.7, 4, 'Z') @ Matrix.Scale(z, 4)
     clear = {}
     def in_lens(i, side):   # does a shot start at that front corner? decided once per shot, so nothing pops during it
         if (i, side) not in clear: q = SHOT[i][0] + .3; p = cam_q(q, W(q))[0]; clear[i, side] = p.x * (1 if side else -1) > 1.25 and p.y < .4
@@ -311,6 +322,7 @@ def s_ring(c, cam):
         for side in (0, 1):
             seen = shot_i(Q) < 0 or not in_lens(shot_i(Q), side)
             for o in corners[side] + ([L.o for L in right] if side else []): o.visible_camera = seen
+        party(Q)
         # him
         (x, z), nf, ff = h_hip(r), *h_feet(r); toes = {}
         if r < 45: a_, b_ = foot_fx('h', r); nf, ff = (nf[0] + a_[0], nf[1] + a_[1]), (ff[0] + b_[0], ff[1] + b_[1]); toes = dict(ntoe=a_[2], ftoe=b_[2])

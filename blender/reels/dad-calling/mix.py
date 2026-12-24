@@ -32,7 +32,7 @@ def scene_sfx(folder, dur):
     add(whoosh(.40), -13.95, .4); add(imp, -13.05, .7); add(boom(.6, 52), -13.05, .5); add(slap(), -13.05, .3); add(cloth(.4), -13.0, .35); [add(splash(.3, 14), r, g) for r, g in ((-13.02, .35), (-12.7, .25), (-11.3, .14))]
     add(door, -12.02, .8); add(boom(.7, 50), -12, .6); add(imp, -12, .4)
     ph = (t * 1.25) % 1; bz = np.tanh(2.5 * np.sin(2 * np.pi * 158 * t)) + .35 * np.sin(2 * np.pi * 1318 * t) * (ph < .27) + .35 * np.sin(2 * np.pi * 1568 * t) * (ph >= .27); bz *= np.clip(np.minimum(ph / .02, (.55 - ph) / .03), 0, 1); bz = st(bz)
-    e = np.interp(R_, [-11, -10.6, -10, -8.3, -8.2], [0, .3, 1, 1, 0])[:, None]; fx += lp(bz, 2600) * .13 * e; add(tone(1174, .3, 14) + 0, -8, .20); add(tone(1568, .5, 9), -7.82, .20); [add(tone(2100, .08, 60), r, .06) for r in (-7.55, -6.95, -6.5)]
+    e = np.interp(R_, [-11, -10.6, -10, -8.3, -8.2], [0, .3, 1, 1, 0])[:, None]; fx += lp(bz, 2600) * .13 * e; add(tone(1174, .3, 14) + 0, -8, .20); add(tone(1568, .5, 9), -7.82, .20)
     n = int(2.6 * SR); q = np.arange(n) / SR; mo = np.tanh(2 * np.sin(2 * np.pi * np.cumsum(74 - 12 * q) / SR) * (.7 + .3 * np.sin(2 * np.pi * 19 * q))); mo = lp(st(mo), 420) * np.interp(q, [0, .28, 1.0, 1.2], [0, 1, .5, 0])[:, None]; add(mo, -6.3, .30); add(whoosh(.3), -6.45, .25)
     [add(splash(.2, 24), r, .16) for r in (-5.4, -5.0, -4.62)]; q = np.arange(int(.22 * SR)) / SR; add(st(np.sin(2 * np.pi * np.cumsum(1500 - 3200 * q) / SR) * np.exp(-q * 14)) * .6, -4.6, .22); add(splash(.6, 8, 700), -4.5, .5); add(boom(1.4, 36), -4.5, .6)
     for r, g in ((-4, .5), (-3, .66), (-2, .8), (-1, .95)): add(heart(), r, g); add(boom(.5, 40), r, .22 * g)

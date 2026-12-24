@@ -35,5 +35,5 @@ class Taped:
     def put(s, w, ad, el, sh, r, on=True):
         w, el, sh = V(w), V(el), V(sh); d = (el - w).normalized(); x = d.orthogonal().normalized(); s.fore.put([w, el], .052); st, e = -.045, min(.33, (el - w).length * .62); n = s.N   # the sleeve always starts before the elbow
         for i, o in enumerate(s.b):   # every turn leans the other way a little, like tape wound by hand
-            a = w + d * (st + (e - st) * i / n); q = w + d * (st + (e - st) * (i + 1.03) / n); tl = V((.003, 0, .002)); along(o, a - tl, q + tl, .0645 + .0012 * (i % 2))
-        c0 = w + d * (e + .015); s.sl.put([c0, el, sh], .074); along(s.cuff, c0 - d * .02, c0 + d * .035, .083); p = w + d * (e - .06) + V((.05, -.05, 0)); s.tail.put([p + V((.035 * i, -.01 * i, -.035 * i + .02 * math.sin(i * 1.1 + r * 5))) for i in range(6)], .0105)
+            a = w + d * (st + (e - st) * i / n); q = w + d * (st + (e - st) * (i + 1.14) / n); tl = V((.0014, 0, .001)); along(o, a - tl, q + tl, .0645 + .0012 * (i % 2))
+        c0 = w + d * (e + .015); s.sl.put([c0, el, sh], .080); along(s.cuff, c0 - d * .02, c0 + d * .035, .088); p = w + d * (e - .06) + V((.05, -.05, 0)); s.tail.put([p + V((.035 * i, -.01 * i, -.035 * i + .02 * math.sin(i * 1.1 + r * 5))) for i in range(6)], .0105)

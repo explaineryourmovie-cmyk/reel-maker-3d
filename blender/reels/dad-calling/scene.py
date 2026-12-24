@@ -192,8 +192,8 @@ def s_steps(c, cam):
     for L in (back, dl, pl, fill, key, low, hd): L.visible_glossy = False
     st['post'][0].data.shadow_soft_size = .7
     secu = text('SECURITY', (0, 0, 0), .06, mat('sect', (.95, .93, .85), .25), c, FONT); secu.pass_index = 999; red = light('AREA', (-1.5, Y1 + 1.0, H + 1.88), (-1.5, Y1 + 1.0, H), 0, (1, .16, .14), .7, c); red.visible_glossy = False
-    WT = glass('tear', (.75, .9, 1), .02, .35, .7); WS = gloss('wetline', (.50, .66, .84), .08); drops = [new(ball(), WS, c, 999) for _ in range(6)]; trail = [[new(ball(), WS, c, 999) for _ in range(16)] for _ in range(2)]; wet = [new(ball(), WT, c, 999) for _ in range(3)]
-    def grip_(): b2 = Batch(c); sk = MATS['heroB']; P_ = [V((-.098, .02, -.105)), V((-.088, -.02, -.085)), V((-.05, -.03, -.055))]; b2.path(P_, .021, sk, 12); [b2.blob(tuple(q), .021, sk, 12) for q in P_]; b2.done(); [(b3.path([V((.07, .03, z)), V((.092, .004, z)), V((.082, -.02, z + .004))], .018, sk, 10), [b3.blob(q, .018, sk, 10) for q in ((.092, .004, z), (.082, -.02, z + .004))], b3.done()) for z in (-.115, -.073, -.031, .011) for b3 in (Batch(c),)]
+    WS = gloss('wetline', (.50, .66, .84), .08); drops = [new(ball(), WS, c, 999) for _ in range(6)]; trail = [Limb(9, WS, c, 999) for _ in range(2)]
+    def grip_(): b2 = Batch(c); sk = MATS['heroB']; P_ = [V((-.098, .02, -.105)), V((-.088, -.02, -.085)), V((-.05, -.03, -.055))]; b2.path(P_, .021, sk, 32); [b2.blob(tuple(q), .021, sk, 32) for q in P_]; b2.done(); [(b3.path([V((.07, .03, z)), V((.092, .004, z)), V((.082, -.02, z + .004))], .018, sk, 32), [b3.blob(q, .018, sk, 32) for q in ((.092, .004, z), (.082, -.02, z + .004))], b3.done()) for z in (-.115, -.073, -.031, .011) for b3 in (Batch(c),)]
     thumb = group(c, grip_, (0, 0, 0)); AWAY = (0, 0, -40); up = V((0, 0, H)); CALL = 80 * D
     def wrist(J, k, x):   # frame of a hand that closes round the wrist J[kh], from the side dad is on (x, height above the landing)
         w = V(J[k + 'h']); ax = (w - V(J[k + 'e'])).normalized(); sd = V((0, 1, 0)).cross(ax).normalized(); sd = sd if sd.dot(V((x[0], 0, H + x[1])) - w) > 0 else -sd; fr = ax.cross(sd).normalized(); return w, ax, sd, (fr if fr.y < 0 else -fr)
@@ -231,16 +231,13 @@ def s_steps(c, cam):
             for i, o in enumerate(palm): o.matrix_world = Matrix.Translation(W + ad * (.030 + .021 * i) + e2 * .004) @ Matrix((ad, e3, e2)).transposed().to_4x4() @ Matrix.Diagonal((.0165, .098 - .003 * abs(i - 1), .066 - .002 * (i % 2), 1)); o.hide_render = BN + i > cnt
             tp.tail.o.hide_render = True; end = dw; mid = st0.lerp(end, .5) - V((0, 0, .03)); strip.put([st0.lerp(mid, i / 4) if i <= 4 else mid.lerp(end, (i - 4) / 4) for i in range(9)], .012); strip.o.hide_render = off > .3
         else: show(band + palm + [strip.o], False); tp.tail.o.hide_render = False
-        [setattr(o, 'location', AWAY) for o in drops + wet + trail[0] + trail[1]]
+        [setattr(o, 'location', AWAY) for o in drops]; show([L.o for L in trail], n in ('tears', 'hug') and r > 5.8)
         if n in ('tears', 'hug') and r > 5:   # they run down his cheek one after the other and drip on dad's sleeve
             hd_ = V(J['head']); R_ = .158
             on_ = lambda th, al, k=1.: hd_ + V((math.sin(th) * math.sin(al), -math.sin(th) * math.cos(al), math.cos(th))) * R_ * k
             for j, al in enumerate((-.80, -.22)):
                 full = K(r, (5.6 + .7 * j, 0.), (7.6 + .7 * j, 1.))
-                for i, o in enumerate(trail[j]):
-                    f9 = i / 15
-                    if f9 > full: continue
-                    th = 1.50 + 1.0 * f9; al9 = al + .035 * math.sin(f9 * 7 + j); o.location = on_(th, al9); o.scale = (.0052, .0052, .0125)
+                trail[j].put([on_(1.50 + 1.0 * max(.02, full) * i / 8, al + .035 * math.sin(max(.02, full) * i / 8 * 7 + j), .992) for i in range(9)], .0050)
             for i in range(6):
                 al = (-.80, -.22)[i % 2]; v = r - 5.6 - .7 * (i % 2) - (i // 2) * 1.35
                 if v < 0: continue
@@ -251,8 +248,6 @@ def s_steps(c, cam):
         buzz = math.sin(t * 150) * ((t * 1.25) % 1 < .55) * (r < -8.25); ring = r < -8 - 1e-3; on = -10.4 < r < -6 - 1e-3
         fa = V(J['nh']) - V(J['ne']); an = math.atan2(fa.x, fa.z); q3 = an - CALL; pp = V(J['nh']) + Matrix.Rotation(q3, 3, 'Y') @ V((.07, -.075, .115)) + V((.003 * buzz, 0, 0)); rot = (-6 * D, 4 * D + q3, 0.)
         ph(pp if on and ring else AWAY, rot); pm(pp if on and not ring else AWAY, rot); thumb(pp if on else AWAY, rot)
-        for i, (q9, x9, z9) in enumerate(((-7.55, .025, .02), (-6.95, -.03, -.055), (-6.5, .045, -.03))):   # his tears land on dad's words
-            if n == 'msg' and r > q9: M9 = Matrix.Rotation(0, 3, 'Z'); e9 = __import__('mathutils').Euler(rot).to_matrix(); wet[i].location = pp + e9 @ V((x9, -.013, z9)); wet[i].rotation_euler = rot; k9 = K(r, (q9, 1.7), (q9 + .2, 1.)); wet[i].scale = (.0085 * k9, .003, .0085 * k9); pl.location = pp + V((-.08, -.1, .1)); pl.data.energy = (2.4 + .3 * buzz) * on
         o_ = K(r, (-13.1, 105.), (-12.05, 0., 'i')); st['leaf']((-1.99, Y1 - .1, H), (0, 0, -(o_ + 3 * math.exp(-(r + 12) * 5) * math.sin((r + 12) * 14) * (r > -12)) * D)); MATS['inside'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .75 * min(1, o_ / 30)
         bt = 1 + .7 * max([math.exp(-(r - q) * 4) * (r >= q) for q in range(-14, 17) if not -5 < q < 0] + [0]); quiet = K(r, (-4.8, 1.), (-4.1, .62), (-.05, .55), (0., 1., 'l')); go = K(r, (-4.6, 0.), (-3.8, .7), (0, 1.)); beam = K(r, (-6.35, 0.), (-5.95, 1.)) * K(r, (4.6, 1.), (5, .6))
         bulb.data.energy = 260; ne.data.energy = 60 * bt * quiet; nw.data.energy = 24 * bt * quiet; back.data.energy = 1150; dl.data.energy = 60 * min(1, o_ / 60); red.data.energy = 26 * min(1, o_ / 30); fill.data.energy = 14 * (.6 + .4 * quiet); st['post'][0].data.energy = 260; st['neon'].b.inputs['Emission Strength'].default_value = 2.7 * (.75 + .25 * quiet) * (.75 + .25 * bt); key.data.energy = 230 + 330 * go; low.data.energy = 5 + 9 * go; hd.data.energy = 1100 * beam * (.94 + .06 * math.sin(t * 40))

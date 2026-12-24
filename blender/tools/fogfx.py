@@ -13,11 +13,11 @@ def source(p, rgb, k, to=None, ang=30, soft=.35, reach=9., core=.10): return dic
 class Mist:
     def __init__(s, density=.05, low=(0., .0), tint=(.010, .015, .028), far=15., n=18, seed=3, base=0.):
         s.den, s.low, s.tint, s.far, s.n, s.base, s.z = density, low, np.array(tint, np.float32), far, n, base, None
-        r = np.random.default_rng(seed); f = np.zeros((256, 256), np.float32)
+        os.environ['ZFULL'] = '1'; r = np.random.default_rng(seed); f = np.zeros((256, 256), np.float32)
         for k, w in ((4, .5), (8, .28), (17, .15), (37, .07)):   # a picture of mist that repeats without a seam
             q = np.tile(r.random((k, k)), (3, 3)).astype(np.float32); f += w * np.asarray(Image.fromarray(q).resize((768, 768), Image.BICUBIC))[256:512, 256:512]
         s.tex = (f - f.min()) / (f.max() - f.min())
-    def grab(s, path): s.z = np.load(path + '.z.npy').astype(np.float32)
+    def grab(s, path): s.z = np.load(path + '.zf.npy').astype(np.float32); os.remove(path + '.zf.npy')
     def noise(s, P, t):
         u = (P[..., 0] * 26 + P[..., 1] * 15 - t * 9) % 256; w = (P[..., 2] * 34 + P[..., 1] * 9 + t * 3) % 256; i, j = u.astype(np.int32), w.astype(np.int32); a, b = u - i, w - j; T = s.tex; i1, j1 = (i + 1) % 256, (j + 1) % 256; i %= 256; j %= 256
         return (T[j, i] * (1 - a) + T[j, i1] * a) * (1 - b) + (T[j1, i] * (1 - a) + T[j1, i1] * a) * b

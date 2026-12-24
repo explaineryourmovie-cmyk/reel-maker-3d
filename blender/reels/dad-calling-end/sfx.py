@@ -35,21 +35,25 @@ for r, g, k in ((38, 1.1, 'h'), (41, .75, 'b'), (42, .6, 'g'), (43, .7, 'h'), (4
     else: punch(r, g, k == 'H')
 [add(whoosh(.26, 260, 5200), r, .4, .2) for r in (40, 55)]; [add(creak(.18, 120, 150), r, .10) for r in (52.6, 53.6)]; [add(heart(), r, g) for r, g in ((56, .5), (57, .55), (58, .65), (59, .8))]; swell(60, .6, .35)
 # the four memories rush past in his head (dad-calling-mind): one low hit and a rush of air each, then he winds up
-for r, g in ((61., .7), (61.5, .8), (62., .95), (62.5, 1.1)): add(heart(), r, g); add(whoosh(.24, 160, 2600), r, .36, .16); add(ring((61, 92, 183), 7, .45), r, .25)
-add(heart(), 63.1, 1.2); swell(63.72, .4, .5)
+def burnfx(d, n, seed):   # paper catching fire: a soft rush of air and small dry cracks
+    rg = np.random.default_rng(seed); m = int(d * SR); u = np.arange(m) / m; o = noise(d, 180, 1500)[:m] * (np.sin(np.pi * u ** .6) ** 2)[:, None] * .5
+    for k in range(n): a = int(rg.random() ** .8 * (m - 900)); L = int(rg.uniform(120, 700)); o[a:a + L] += (noise(.05, 1800, 9000)[:L] * np.exp(-np.arange(L) / (L * .22))[:, None]) * rg.uniform(.2, .9)
+    return o.astype(np.float32)
+for r, g in ((61., .75), (62., .95), (63., 1.15)): add(heart(), r, g)
+add(burnfx(.55, 34, 3), 60.5, .50); add(burnfx(.62, 46, 4), 61.45, .62); add(burnfx(.75, 60, 5), 62.32, .72); add(ring((61, 92, 183), 5, .7), 60.5, .22); add(ring((55, 82, 164), 5, .7), 61.5, .24); add(ring((49, 73, 147), 4, .8), 62.35, .28)   # then nothing at all until his fist: the breath before the hit
 def glass(d, n, seed, late=.5):   # hundreds of small rings, most of them at once, some trickle after
     g = np.zeros((int((d + .7) * SR), 2), np.float32); q = np.random.default_rng(seed)
     for i in range(n): a = int(min(d, q.exponential(late * .22 if i < n * .6 else late)) * SR); f = q.uniform(2300, 9800); x = ring((f, f * 1.47, f * 2.09), q.uniform(14, 48), .3, q.uniform(.02, .13)); p = q.uniform(.25, .75); g[a:a + len(x)] += x * np.array((p, 1 - p), np.float32) * 2
     return g
-add(glass(.9, 230, 5, .30), 63.75, 1.); add(noise(.22, 2600, 12000) * np.exp(-q_(.22) * 20)[:, None], 63.75, 1.); add(glass(1.0, 70, 8, .5), 64.0, .55); add(whoosh(.5, 180, 3200), 65.47, .7, .42); add(slap(24), 65.47, .35)
-swell(63.75, .45, .3); add(imp, 63.75, .95); add(slap(30), 63.75, .8); add(boom(1.2, 42), 63.75, .85); add(ring((92, 184, 277), 5, .9), 63.75, .5); add(heart(), 66.5, .7); add(heart(), 67.1, .85); swell(68, .5, .45)
+add(glass(.9, 230, 5, .30), 63.75, 1.); add(noise(.22, 2600, 12000) * np.exp(-q_(.22) * 20)[:, None], 63.75, 1.); add(glass(1.0, 70, 8, .5), 64.0, .55); add(whoosh(.5, 180, 3200), 65.95, .7, .42); add(slap(24), 66.0, .35)
+add(imp, 63.75, .95); add(slap(30), 63.75, .8); add(boom(1.2, 42), 63.75, .85); add(ring((92, 184, 277), 5, .9), 63.75, .5); add(heart(), 66.5, .7); add(heart(), 67.1, .85); swell(68, .5, .45)
 add(thud(1), 71, 1.); add(boom(1., 38), 71, .9); add(imp, 71, .5); add(lp(slap(20), 900), 71.4, .4)
 # dad
 add(boom(.9, 46), 74, .5); add(noise(.03, 1500, 7000), 74, .25); add(thud(1), 75, .3); [add(thud(1), r, .3) for r in (81.92, 82.34, 82.76, 83.2)]; add(thud(1), 80.9, .18); add(cloth(.35), 83.75, .5); add(boom(1.0, 48), 83.75, .5); [add(lp(slap(28), 900), r, .22) for r in (85, 86, 87)]
 # the last line
 add(boom(1.1, 44), 86, .45)
 # he is down: the hall sinks away with the song, only his heart is left and grows, then the hit on 63.75 opens everything again
-fx *= np.interp(R_, [60.4, 60.8, 62.0, 63.0, 63.6, 63.7], [1., .34, .36, .42, .5, 1.])[:, None].astype(np.float32)
+fx *= np.interp(R_, [60.4, 60.8, 62.0, 63.1, 63.35, 63.70, 63.74], [1., .34, .36, .42, .05, .05, 1.])[:, None].astype(np.float32)
 pk = abs(fx).max(); a_ = abs(fx); fx = np.where(a_ < .6, fx, np.sign(fx) * (.6 + .38 * np.tanh((a_ - .6) / .6))).astype(np.float32); save(HERE + '/sfx.wav', fx)   # the biggest hits are rounded, never the whole track turned down
 print('sfx peak %.2f' % pk)
 s = song_bed(song_at, sys.argv[1], D_, SR) * .8; s = np.pad(s, ((0, N - len(s)), (0, 0))); d_, v_ = song_shape(R_); s = (s * (1 - d_)[:, None] + lp(s, 420) * 1.1 * d_[:, None]) * v_[:, None]; x = master(s + fx); save(HERE + '/audio.wav', x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)

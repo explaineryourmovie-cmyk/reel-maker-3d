@@ -201,3 +201,10 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - "Only the wrist moves" (person): a punch needs the wind-up IN the picture. `pose(tw=degrees)` turns the shoulders against the hips; `drive()` in dad-calling-end/ring.py gives every hit load (sit down, lean back, shoulder back, glove far behind) and drive (hips in, lean, arm straight through the target). The camera follows the middle between both fighters, never a fixed point.
 - Too long? Leave out a whole bar (4 beats) of song AND picture at the same place: CA, CB in common.py. All keys stay in song beats.
 - Blood or tears on a face: sink the line into the skin (radius a little under the head's), thinner lower down, matt and dark. Standing on the skin it looks like a pipe.
+- Memories: no framed panels. `memfx.py` Smoke(...) lets a picture grow out of the punch as smoke behind the people, the next punch burns it away (glowing edge, ash). Needs ZFULL=1 so ink.py saves the full depth.
+- A camera that goes round a ring runs into the corner posts and side ropes: set `visible_camera = False` for them per shot (their shadows stay), never per frame, or they pop.
+- The man who gets hit flies to the picture's edge: move the aim point with him within .14 beat, or his head leaves the picture in the strongest frame.
+- Footwork: feet are planted, then on top a small bounce, front foot stamp, back heel turning out on each punch, stagger back when hit. Boxers who only move their arms look like statues.
+- Yaw of exactly 90 degrees swaps the near and far arm: use PI/2 + .002. Arms to a fixed world point look cut off from behind; keep hand targets within reach of the shoulder and keep the gloves on.
+- Tears: trail radius .0026, nearly white, sunk into the skin; .0058 in blue looked like pipes.
+- Closing words go on AFTER rendering (dad-calling-end/endline.py), so they can change without a new render.

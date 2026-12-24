@@ -14,7 +14,7 @@ GIRL = dict(sc=.97, dress=(.74, .012, .03), shoes=(.5, .01, .02), emit=.12); STA
 # ---------- people ----------
 class Hair:
     """long loose hair in real locks: a cap of hair, a parting and a curtain of strands that falls over the back"""
-    def __init__(s, c, col=(.11, .035, .02), n=13, sc=1.0): m = gloss('hairg', col, .32, .02, var=.35, coat=.35); i = fid(); s.sc, s.n = sc, n; s.top = new(ball(), m, c, i); s.L = [Limb(6, m, c, i) for _ in range(n)]
+    def __init__(s, c, col=(.11, .035, .02), n=13, sc=1.0): m = gloss('hairg', col, .52, .0, var=.6, coat=.08); i = fid(); s.sc, s.n = sc, n; s.top = new(ball(), m, c, i); s.L = [Limb(6, m, c, i) for _ in range(n)]
     def put(s, J, f, wind=0.0, seed=1):
         H, u = V(J['head']), (V(J['head']) - V(J['neck'])).normalized(); f = (V(f) - u * V(f).dot(u)).normalized(); d = u.cross(f); q = s.sc; r = random.Random(seed)
         s.top.matrix_world = Matrix.Translation(H - f * .03 * q + u * .026 * q) @ Matrix((f, d, u)).transposed().to_4x4() @ Matrix.Diagonal((.156 * q, .168 * q, .163 * q, 1))

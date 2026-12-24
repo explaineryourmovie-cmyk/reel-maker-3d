@@ -191,3 +191,4 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - After merging another thread's branch look at github_frames.txt and the request files: the next push re-starts that render.
 - See-through things in front (ring ropes near the lens) never as half transparent 3D: outlines turn into dashes or noise. `ghost_rope()` paints them after the ink, hidden by whatever is closer.
 - Dust noise must be as large as the clouds, not a fixed grid (square blotches near the lens).
+- Splicing repaired frames: ffmpeg trim + concat, never overlay with shifted time (it let old frames through). Compare every frame with its source afterwards.

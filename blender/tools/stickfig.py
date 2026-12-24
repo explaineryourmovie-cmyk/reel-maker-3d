@@ -101,8 +101,9 @@ class Fig:
         d = lambda a: f * math.sin(a * D) - up * math.cos(a * D)
         L = p['lean'] * D; tor = f * math.sin(L) + up * math.cos(L); hip = Vector((0, 0, 0)); neck = tor * .52 * sc; a = L + p['nk'] * D
         head = neck + (f * math.sin(a) + up * math.cos(a)) * .2 * sc; J = dict(hip=hip, neck=neck, head=head)
+        q_ = p.get('tw', 0.) * D; sdp = sd; ss_ = sd * math.cos(q_) + (f - tor * f.dot(tor)) * -math.sin(q_)   # tw: shoulders turn against the hips (degrees, + = near shoulder in front)
         for k, o in (('n', -sd * .07 * sc * bulk), ('f', sd * .07 * sc * bulk)):
-            sh = neck - tor * .06 * sc + o * 1.15; b = p[k + 'sh'] + p['lean'] * .3; el = sh + d(b) * .28 * sc; hn = el + d(b + p[k + 'el']) * .27 * sc
+            so = o * 1.15 if not q_ else ss_ * (o.dot(sd) * 1.45); sh = neck - tor * .06 * sc + so; b = p[k + 'sh'] + p['lean'] * .3; el = sh + d(b) * .28 * sc; hn = el + d(b + p[k + 'el']) * .27 * sc
             hp = hip + o * .75; kn = hp + d(p[k + 'th']) * .42 * sc; sa = p[k + 'th'] - p[k + 'kn']; ft = kn + d(sa) * .39 * sc
             ta = p.get(k + 'toe', sa * .55) * D; tv = f * math.cos(ta) + up * math.sin(ta); J.update({k + 's': sh, k + 'e': el, k + 'h': hn, k + 'p': hp, k + 'k': kn, k + 'f': ft, k + 't': ft + tv * .13 * sc})
         z = -min(J['nf'].z, J['ff'].z, J['nk'].z, J['fk'].z, J['nt'].z, J['ft'].z) + .058 * sc if rz is None else rz
@@ -117,7 +118,8 @@ class Fig:
         s.neck.put([J['neck'], J['neck'].lerp(J['head'], .5)], R * .8); s.trunk.put([J['hip'], J['neck']], R * 1.05)
         axis = J['neck'] - J['hip']; X = axis.normalized().cross(sd) * -1
         M = Matrix((X, sd, axis.normalized())).transposed().to_4x4()
-        def lay(o, c, sx, sy, sz): o.matrix_world = Matrix.Translation(c) @ M @ Matrix.Diagonal((sx, sy, sz, 1))
+        st_ = (sd + ss_ * 1.0).normalized() if q_ else sd; M1 = M if not q_ else Matrix((st_.cross(axis.normalized()), st_, axis.normalized())).transposed().to_4x4()   # the shirt turns half way between hips and shoulders
+        def lay(o, c, sx, sy, sz): o.matrix_world = Matrix.Translation(c) @ (M1 if o is s.tee else M) @ Matrix.Diagonal((sx, sy, sz, 1))
         if s.tee: lay(s.tee, J['hip'], sc * (.86 + .3 * (bulk - 1)), sc * bulk, axis.length)
         if s.pel: lay(s.pel, J['hip'], sc * .9, sc, axis.length)
         if s.skirt:

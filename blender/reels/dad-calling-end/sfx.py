@@ -2,8 +2,11 @@
 import json, os, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '../dad-calling'))
 from mix import SR, BEAT, lp, rd, song_at, onset, st, noise, boom, slap, splash, whoosh, heart, cloth, master, save
-D_ = json.load(open(HERE + '/plan.json'))['dur']; N = int(round(D_ * SR)); fx = np.zeros((N, 2), np.float32); R_ = np.arange(N) / SR / BEAT + 16; rn = np.random.default_rng(8); q_ = lambda d: np.arange(int(d * SR)) / SR
-def add(x, r, g, early=0.): i = int(((r - 16) * BEAT - early) * SR); x = x[max(0, -i):]; i = max(0, i); x = x[:max(0, N - i)]; fx[i:i + len(x)] += x * g
+from songbed import song_bed, song_shape
+D_ = json.load(open(HERE + '/plan.json'))['dur']; N = int(round(D_ * SR)); fx = np.zeros((N, 2), np.float32); CA, CB = 52., 56.; R_ = np.arange(N) / SR / BEAT + 16; R_ = np.where(R_ >= CA, R_ + CB - CA, R_); bt = lambda r: (r - 16 - (CB - CA if r >= CB else max(0., r - CA))) * BEAT; rn = np.random.default_rng(8); q_ = lambda d: np.arange(int(d * SR)) / SR
+def add(x, r, g, early=0.):
+    if CA <= r < CB: return   # this bar is left out
+    i = int((bt(r) - early) * SR); x = x[max(0, -i):]; i = max(0, i); x = x[:max(0, N - i)]; fx[i:i + len(x)] += x * g
 def ring(fs, k, d, g=1.): t = q_(d); return st(sum(np.sin(2 * np.pi * f * t + i) / (i + 1) for i, f in enumerate(fs)) * np.exp(-t * k) * g)
 def chain(d=.45): return sum((np.pad(ring((2100 + 340 * i, 3350 + 210 * i, 5200), 32, .12), ((int((.02 + .055 * i + rn.uniform(0, .02)) * SR), int(d * SR)), (0, 0)))[:int(d * SR)] * .3 for i in range(6)))
 def thud(k): return np.concatenate([lp(noise(.05, 80, 1400), 1400), np.zeros((int(.2 * SR), 2))]).astype(np.float32) * .7 + (boom(.25, 74) * .9)
@@ -41,5 +44,5 @@ for r in (88.05, 88.4): t = q_(.16); add(st(np.sign(np.sin(2 * np.pi * 155 * t))
 add(boom(1.1, 40), 89, .7)
 pk = abs(fx).max(); a_ = abs(fx); fx = np.where(a_ < .6, fx, np.sign(fx) * (.6 + .38 * np.tanh((a_ - .6) / .6))).astype(np.float32); save(HERE + '/sfx.wav', fx)   # the biggest hits are rounded, never the whole track turned down
 print('sfx peak %.2f' % pk)
-s = song_at(sys.argv[1], 35.135 + 16 * BEAT, N / SR)[:N] * .8; s = np.pad(s, ((0, N - len(s)), (0, 0))); s = s * np.interp(R_, [87.6, 88.2, 91.5], [1, .45, .3])[:, None]; x = master(s + fx); save(HERE + '/audio.wav', x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
-for a, b, n in ((16, 23, 'yard'), (25, 28, 'after'), (28, 32, 'gloves'), (32, 36, 'scooter'), (38, 55, 'fight'), (61.6, 63.7, 'fall'), (68, 72, 'knock-out'), (74, 88, 'dad')): i, j = int((a - 16) * BEAT * SR), int((b - 16) * BEAT * SR); print('%-10s song %.1f dB, sounds %.1f dB' % (n, db(s[i:j]), db(fx[i:j])))
+s = song_bed(song_at, sys.argv[1], D_, SR) * .8; s = np.pad(s, ((0, N - len(s)), (0, 0))); s = s * song_shape(R_)[1][:, None]; x = master(s + fx); save(HERE + '/audio.wav', x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
+for a, b, n in ((16, 23, 'yard'), (25, 28, 'after'), (28, 32, 'gloves'), (32, 36, 'scooter'), (38, 55, 'fight'), (61.6, 63.7, 'fall'), (68, 72, 'knock-out'), (74, 88, 'dad')): i, j = int(bt(a) * SR), int(bt(b) * SR); print('%-10s song %.1f dB, sounds %.1f dB' % (n, db(s[i:j]), db(fx[i:j])))

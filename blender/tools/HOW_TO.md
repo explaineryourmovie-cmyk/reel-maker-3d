@@ -198,3 +198,6 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - `bloodkit.py`: Blood3D = real drops (thrown along the punch, gravity, slow motion, stains that stay on the canvas), Cut = split brow with one line that follows the head. Drops only, no gore.
 - Face close-ups under a hard ring lamp burn out: same lamps, about a tenth of the energy, for these shots only. Look for hall lamps shining into the face too. Tears without outline (pass index 999).
 - Likes come at the ending: give the emotional end the most room and keep the last card about one second.
+- "Only the wrist moves" (person): a punch needs the wind-up IN the picture. `pose(tw=degrees)` turns the shoulders against the hips; `drive()` in dad-calling-end/ring.py gives every hit load (sit down, lean back, shoulder back, glove far behind) and drive (hips in, lean, arm straight through the target). The camera follows the middle between both fighters, never a fixed point.
+- Too long? Leave out a whole bar (4 beats) of song AND picture at the same place: CA, CB in common.py. All keys stay in song beats.
+- Blood or tears on a face: sink the line into the skin (radius a little under the head's), thinner lower down, matt and dark. Standing on the skin it looks like a pipe.

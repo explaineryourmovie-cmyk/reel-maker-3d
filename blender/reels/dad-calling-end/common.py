@@ -7,8 +7,9 @@ from rich import *
 from wetkit import Storm, wetstone, tick
 from stickfig import Limb
 PI = math.pi; BEAT = .508; R0 = 16
-bt_ = lambda r: (r - R0) * BEAT          # beat -> local time
-rr = lambda t: t / BEAT + R0             # local time -> beat. ALL keys of this part are written in r
+CA, CB = 52., 56.   # one bar of song AND picture left out here (nothing new happened in it). All keys stay in song beats
+bt_ = lambda r: (r - R0 - (CB - CA if r >= CB else max(0., r - CA))) * BEAT          # beat -> local time
+rr = lambda t: t / BEAT + R0 + (CB - CA if t / BEAT + R0 >= CA - 1e-6 else 0.)             # local time -> beat. ALL keys of this part are written in r
 HEROK = {**HERO, 'emit': .03}
 DADK = dict(sc=1.06, tee=(.05, .2, .22), shorts=(.06, .055, .06), pants=True, shoes=(.16, .09, .05), cap=(.22, .14, .08), emit=.03)
 TAPE = (.95, .7, .36); RED_GLOVE = (.72, .02, .03)
@@ -54,7 +55,7 @@ class Wrap:
         for k, o in enumerate(s.b): a = h + d * (.03 + .026 * k) * sc; tl = V((.006, 0, .004)); along(o, a - tl, a + d * .029 * sc + tl, (.062 + .003 * (k % 2)) * sc)
 class Tears:
     """two wet lines down a face, drops run along them and fall. call(head, yaw, beats since the first one, on)"""
-    def __init__(s, c, Rh=.157): s.R = Rh; tm = gloss('tearb', (.36, .62, .95), .08, .10); s.d = [new(ball(), tm, c, 999) for _ in range(7)]; s.l = [Limb(5, gloss('wetl', (.40, .60, .92), .12, .02), c, 999) for _ in range(2)]
+    def __init__(s, c, Rh=.1545): s.R = Rh; tm = gloss('tearb', (.36, .62, .95), .08, .10); s.d = [new(ball(), tm, c, 999) for _ in range(7)]; s.l = [Limb(5, gloss('wetl', (.40, .60, .92), .12, .02), c, 999) for _ in range(2)]
     def __call__(s, hd, yaw, q0, k, tip=0.):
         F = V((math.cos(yaw), math.sin(yaw), 0)); Sd = V((-F.y, F.x, 0)); far = V((0, 0, -30))
         def on(side, u): a, e = side * (.42 + .10 * u), .16 - 1.05 * u + tip; return V(hd) + (F * math.cos(a) * math.cos(e) + Sd * math.sin(a) * math.cos(e) + V((0, 0, math.sin(e)))) * s.R

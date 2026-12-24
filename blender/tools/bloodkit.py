@@ -40,13 +40,14 @@ class Blood3D:
         X = s.v[:, 0][:, None] * g * el; Y = s.v[:, 1][:, None] * g; Q = np.stack([X * hu[:, 0] - Y * hu[:, 1] + s.L[:, 0], X * hu[:, 1] + Y * hu[:, 0] + s.L[:, 1], s.v[:, 2][:, None] * .0018 + s.fl + .004 + 0 * X], -1); Q[:, ~((b > 0) & s.ok)] = far; s.o[1].data.vertices.foreach_set('co', Q.transpose(1, 0, 2).astype(np.float32).ravel()); s.o[1].data.update()
 class Cut:
     """call(head, neck, yaw, seconds since it opened): a split brow, one line down the cheek, a drop at its end"""
-    def __init__(s, c, mat, R=.157, w=.0046, a=.66):
-        s.R, s.w, s.a = R, w, a; s.l = [Limb(7, mat, c, 999) for _ in range(1)]; s.b = []
-        for _ in range(2): o = bpy.data.objects.new('cutb', bpy.data.meshes.new('cutb')); v, f = _ico(2); o.data.from_pydata([tuple(q) for q in v], [], f); o.data.polygons.foreach_set('use_smooth', [True] * len(f)); o.data.materials.append(mat); o.pass_index = 999; c.objects.link(o); s.b.append(o)
+    def __init__(s, c, mat, R=.1530, w=.0058, a=.66):
+        s.R, s.w, s.a = R, w, a; s.l = [Limb(6, mat, c, 999) for _ in range(2)]; s.b = []
+        for _ in range(5): o = bpy.data.objects.new('cutb', bpy.data.meshes.new('cutb')); v, f = _ico(2); o.data.from_pydata([tuple(q) for q in v], [], f); o.data.polygons.foreach_set('use_smooth', [True] * len(f)); o.data.materials.append(mat); o.pass_index = 999; c.objects.link(o); s.b.append(o)
     def __call__(s, hd, nk, yaw, t):
         U = (V(hd) - V(nk)).normalized(); F = V((math.cos(yaw), math.sin(yaw), 0)); F = (F - U * F.dot(U)).normalized(); S_ = U.cross(F)
         def on(a, e, k=1.): return V(hd) + (F * math.cos(a) * math.cos(e) + S_ * math.sin(a) * math.cos(e) + U * math.sin(e)) * s.R * k
         far = V((0, 0, -30)); br = lambda u: on(s.a + .10 * math.sin(u * 5) + .12 * u, .48 - 1.25 * u); g = (min(1., max(0., t / 1.1)),)
-        for L, fn, k in zip(s.l, (br,), g): L.put([fn(k * i / 6) if k > .02 else far + V((0, 0, .01 * i)) for i in range(7)], s.w)
+        for L, a0, a1, w in ((s.l[0], 0., min(g[0], .45), s.w), (s.l[1], .43, g[0], s.w * .72)): L.put([br(a0 + (a1 - a0) * i / 5) if a1 - a0 > .02 else far + V((0, 0, .01 * i)) for i in range(6)], w)   # sunk into the skin: a flat wet film, thinner lower down, never a pipe
         Fa = (br(0) - V(hd)).normalized(); Sa = U.cross(Fa).normalized(); Ua = Fa.cross(Sa); rot = Matrix((Fa, Sa, Ua)).transposed() @ Matrix.Rotation(.35, 3, 'X')   # lies flat on the skin
-        for o, p, z in zip(s.b, (br(0), br(g[0])), ((.0030, .021, .0062), (.0072, .0072, .0105))): o.matrix_world = Matrix.Translation(p if t > 0 else far) @ (rot @ Matrix.Diagonal(z)).to_4x4()
+        sm_ = [(br(0), (.0040, .020, .0050)), (br(g[0]), (.0070, .0056, .0088)), (on(s.a - .10, .455), (.0036, .0075, .0036)), (on(s.a + .15, .42), (.0036, .0060, .0050)), (on(s.a + .02, .385), (.0040, .0105, .0085))]
+        for o, (p, z) in zip(s.b, sm_): o.matrix_world = Matrix.Translation(p if t > 0 else far) @ (rot @ Matrix.Diagonal(z)).to_4x4()

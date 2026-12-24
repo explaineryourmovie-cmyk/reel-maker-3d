@@ -55,12 +55,12 @@ class Wrap:
         for k, o in enumerate(s.b): a = h + d * (.03 + .026 * k) * sc; tl = V((.006, 0, .004)); along(o, a - tl, a + d * .029 * sc + tl, (.062 + .003 * (k % 2)) * sc)
 class Tears:
     """two wet lines down a face, drops run along them and fall. call(head, yaw, beats since the first one, on)"""
-    def __init__(s, c, Rh=.1530): s.R = Rh; tm = gloss('tearb', (.72, .88, 1.), .05, .10); s.d = [new(ball(), tm, c, 999) for _ in range(7)]; s.l = [Limb(5, gloss('wetl', (.80, .92, 1.), .06, .06), c, 999) for _ in range(2)]
+    def __init__(s, c, Rh=.1530): s.R = Rh; tm = gloss('tearb', (.60, .81, 1.), .05, .10); s.d = [new(ball(), tm, c, 999) for _ in range(7)]; s.l = [Limb(5, gloss('wetl', (.62, .82, 1.), .06, .05), c, 999) for _ in range(2)]
     def __call__(s, hd, yaw, q0, k, tip=0.):
         F = V((math.cos(yaw), math.sin(yaw), 0)); Sd = V((-F.y, F.x, 0)); far = V((0, 0, -30))
         def on(side, u): a, e = side * (.42 + .10 * u), .16 - 1.05 * u + tip; return V(hd) + (F * math.cos(a) * math.cos(e) + Sd * math.sin(a) * math.cos(e) + V((0, 0, math.sin(e)))) * s.R
         for j, L in enumerate(s.l):
-            side = 1 if j else -1; g = max(0., min(1., (q0 - .35 * j) / 1.2)); L.put([on(side, g * i / 4) if k and g > .02 else far + V((0, 0, .01 * i)) for i in range(5)], .0026)
+            side = 1 if j else -1; g = max(0., min(1., (q0 - .35 * j) / 1.2)); L.put([on(side, g * i / 4) if k and g > .02 else far + V((0, 0, .01 * i)) for i in range(5)], .0034)
         for j, o in enumerate(s.d):
             side = 1 if j % 2 else -1; u = (q0 - .35 * (j % 2) - .9 * (j // 2)) / 1.2; p = far
             if k and 0 <= u <= 1: p = on(side, u ** 1.5)

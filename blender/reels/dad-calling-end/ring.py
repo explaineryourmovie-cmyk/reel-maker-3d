@@ -299,7 +299,7 @@ def s_ring(c, cam):
         for h0, h1, dx_, dd in ((49., 50., .30, .45), (60., 61.7, .55, .35)):   # he gets knocked to the side: the camera goes with him, his head stays in the picture
             if h0 - .05 < q < h1: w = K(q, (h0 - .05, 0.), (h0 + .14, 1., 'o')); tg.x += dx_ * w; ds += dd * w
         if 60.2 < q < 61.7: w = K(q, (60.27, 0.), (60.7, 1., 'o')); ds += .7 * w - .12 * (q - 60.2)
-        if 68.2 < q < 70.6: w = K(q, (68.27, 0.), (68.7, 1., 'o')); ds += 1.35 * w - .14 * (q - 68.2); tg = tg + V((-.30 * w, 0, .12 * w))
+        if 68.2 < q < 70.6: w = K(q, (68.27, 0.), (68.7, 1., 'o')); ds += 1.75 * w + .08 * (q - 68.2); tg = tg + V((-.58 * w - .05 * (q - 68.2), 0, .12 * w))
         if q >= 81.5: w = K(q, (83.6, 0.), (89.5, 1.)); ds = 3.7 - 1.75 * w - .06 * (q - 81.5); tg = tg.lerp(V((.52, 0, RH + 1.36)), w); az = -7 + 9 * w
         ph = az * D; lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, s_[3])); lo.z = max(RH + .14, lo.z); return lo, tg, fv, ro
     clear = {}

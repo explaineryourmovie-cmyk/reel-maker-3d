@@ -8,6 +8,44 @@ import math, os, random
 from stickfig import *
 from stick_stage import proj, S
 V = Vector
+def jag(im, c, rad, col, seed, wide=.05):
+    """shock ring made of spikes, rad in picture widths"""
+    from PIL import ImageDraw
+    W, H = im.size; d = ImageDraw.Draw(im); rn = random.Random(seed); cx, cy = c[0] * W, c[1] * H
+    for i in range(110): a = 2 * math.pi * (i + rn.random()) / 110; r0 = W * rad * rn.uniform(.88, 1.0); r1 = W * (rad + wide * rn.uniform(.4, 2.4)); w = .035; d.polygon([(cx + r0 * math.cos(a - w), cy + r0 * math.sin(a - w)), (cx + r0 * math.cos(a + w), cy + r0 * math.sin(a + w)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a))], fill=col)
+def splat(path, c, fi, k=1.0, seed=1, col=(255, 252, 244), dirx=-1):
+    """white torn burst on the contact, 5 frames: full, wider, then it breaks up into pieces that fly off"""
+    from PIL import Image, ImageDraw, ImageFilter
+    if not 0 <= fi < 5: return
+    im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); rn = random.Random(seed); cx, cy = c[0] * W, c[1] * H; R0 = W * .17 * k * (.8, 1.0, 1.12, 1.22, 1.3)[fi]; s_ = 1 if dirx >= 0 else -1
+    for i in range(70):   # torn streaks, long where the punch goes, short behind it
+        a = rn.uniform(0, 2 * math.pi); f = .55 + .75 * max(0, math.cos(a) * s_); r1 = R0 * f * rn.uniform(.5, 1.7); r0 = R0 * (0, .05, .38, .72, 1.0)[fi] * f * rn.uniform(.6, 1.1); w = rn.uniform(.03, .13)
+        if r1 > r0: rm = r0 + (r1 - r0) * rn.uniform(.2, .5); d.polygon([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)), (cx + rm * math.cos(a - w), cy + rm * math.sin(a - w)), (cx + r1 * math.cos(a), cy + r1 * math.sin(a)), (cx + rm * math.cos(a + w), cy + rm * math.sin(a + w))], fill=255)
+    im.paste(col, (0, 0), m.filter(ImageFilter.GaussianBlur(W * .0018)).point(lambda v: int(v * (1, .95, .9, .8, .6)[fi]))); im.save(path)
+def fog(path, t, z0, col, k=.6, low=1.5, seed=2):
+    """fog that lies on the ground and thickens behind the fighters (from z0 metres on). It takes the light away, it never glows"""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.z.npy'); h, w = z.shape; M = S.camera.matrix_world.normalized(); hh = math.tan(S.camera.data.angle_y / 2); v = (1 - 2 * (np.arange(h) + .5) / h) * hh; u = (2 * (np.arange(w) + .5) / w - 1) * hh * W / H; Z = np.minimum(z, 14.); tall = M.translation.z + Z * (-M[2][2] + M[2][1] * v[:, None] + M[2][0] * u[None])
+    g = np.random.default_rng(seed); up = lambda n: np.asarray(Image.fromarray((g.random((n * 2, n * 3)) * 255).astype(np.uint8)).resize((w * 2, h), Image.BICUBIC), np.float32) / 255; n_ = np.zeros((h, w), np.float32)
+    for q, sp, am in ((3, .035, .6), (7, .07, .4)): n_ += am * np.roll(up(q), int(sp * t * w), 1)[:, :w]
+    a = k * (1 - np.exp(-np.maximum(0, Z - z0) / 2.6)) * np.clip(1.15 - tall / (2 * low), .25, 1.) * (.45 + 1.1 * n_); a = np.asarray(Image.fromarray((np.clip(a, 0, .92) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32)[..., None] / 255
+    x = np.asarray(im, np.float32); Image.fromarray(np.clip(x * (1 - a) + np.array(col) * 255 * a, 0, 255).astype(np.uint8)).save(path)
+def smear(path, pts, col, wid, k=1.0):
+    """the fist drawn as one stretched stroke along its way, wid = metres at the fist, thin at the tail"""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.open(path).convert('RGB'); W, H = im.size; M = S.camera.matrix_world.normalized().inverted(); foc = .5 / math.tan(S.camera.data.angle_y / 2) * H; Q = []
+    for i, p in enumerate(pts):
+        z = -(M @ V(p)).z
+        if z < .4: return
+        x, y = proj(p); Q.append((x * W, y * H, wid * foc / z * (i / (len(pts) - 1)) ** .7))
+    if math.hypot(Q[0][0] - Q[-1][0], Q[0][1] - Q[-1][1]) < .05 * W: return
+    m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); n = len(Q); rn = random.Random(3)
+    for j in range(9):
+        o = (j / 8 - .5) * 2; st_ = rn.randint(0, 3)
+        for i in range(st_, n - 1):
+            a, b = Q[i], Q[i + 1]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L; d.line((a[0] + nx * a[2] * o, a[1] + ny * a[2] * o, b[0] + nx * b[2] * o, b[1] + ny * b[2] * o), fill=int(235 * k * ((i + 1) / n) ** 1.1), width=max(1, int(b[2] * .30)))
+    im.paste(col, (0, 0), m.filter(ImageFilter.GaussianBlur(W * .002))); im.save(path)
 def burst_lines(path, c, k, seed=1, col=(255, 250, 236), n=80, inner=.34):
     from PIL import Image, ImageDraw, ImageFilter
     if k <= .02: return
@@ -19,13 +57,13 @@ def burst_lines(path, c, k, seed=1, col=(255, 250, 236), n=80, inner=.34):
 def keepz(path):
     """goes into pre: keeps the depth picture for manga2, which is painted in post"""
     import shutil; shutil.copy(path + '.z.npy', path + '.far.npy')
-def manga2(path, c, far, dark=(14, 6, 12), lit=(255, 244, 226), mid=(206, 26, 30), seed=1):
+def manga2(path, c, far, dark=(14, 6, 12), lit=(255, 244, 226), mid=(206, 26, 30), seed=1, flip=0, rad=0):
     """three flat tones: everything beyond far metres turns dark with speed lines, the fighters stay bright with their ink lines, so the pose reads in one frame"""
     import numpy as np
     from PIL import Image, ImageFilter
-    im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.far.npy'); os.remove(path + '.far.npy'); h_, w_ = z.shape; M = S.camera.matrix_world.normalized(); hh = math.tan(S.camera.data.angle_y / 2); v_ = (1 - 2 * (np.arange(h_) + .5) / h_) * hh; u_ = (2 * (np.arange(w_) + .5) / w_ - 1) * hh * W / H; tall = M.translation.z + z * (-M[2][2] + M[2][1] * v_[:, None] + M[2][0] * u_[None]) > .03; up = lambda m: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) > 127; fg = up((z < far) & tall)
-    Image.new('RGB', (W, H), dark).save(path); burst_lines(path, c, 1, seed, lit, 120, .22); o = np.array(Image.open(path)); a = np.asarray(im.filter(ImageFilter.GaussianBlur(W / 900))).astype(np.int16); l = a.mean(2); red = (a[..., 0] - a[..., 2] > 45) & (a[..., 1] < .72 * a[..., 0]); t = np.where((l < 42)[..., None], np.array(dark), np.where(red[..., None], np.array(mid), np.array(lit)))
-    o[fg] = t[fg]; Image.fromarray(o.astype(np.uint8)).save(path)
+    dark, lit = (lit, dark) if flip else (dark, lit); im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.far.npy'); os.remove(path + '.far.npy'); h_, w_ = z.shape; M = S.camera.matrix_world.normalized(); hh = math.tan(S.camera.data.angle_y / 2); v_ = (1 - 2 * (np.arange(h_) + .5) / h_) * hh; u_ = (2 * (np.arange(w_) + .5) / w_ - 1) * hh * W / H; tall = M.translation.z + z * (-M[2][2] + M[2][1] * v_[:, None] + M[2][0] * u_[None]) > .03; up = lambda m: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) > 127; fg = up((z < far) & tall)
+    Image.new('RGB', (W, H), dark).save(path); burst_lines(path, c, 1, seed, lit, 120, .22); o = np.array(Image.open(path)); a = np.asarray(im.filter(ImageFilter.GaussianBlur(W / 900))).astype(np.int16); l = a.mean(2); red = (a[..., 0] - a[..., 2] > 45) & (a[..., 1] < .72 * a[..., 0]); t = np.where((l < 42)[..., None], np.array(dark), np.where(red[..., None], np.array(lit if flip else mid), np.array(lit)))
+    o[fg] = t[fg]; im = Image.fromarray(o.astype(np.uint8)); rad and jag(im, c, rad, lit, seed); im.save(path)
 def ring(path, p, age, k=1.0, col=(255, 240, 215), T=.42, R=3.2):
     from PIL import Image, ImageDraw, ImageFilter
     if not 0 <= age < T: return

@@ -50,7 +50,9 @@ def dust(path, p, age, k=1.0, d=(0, 0, 1), col=(1, .84, .62), T=1.0, spread=.75,
         R = (.035 + .16 * (1 - math.exp(-4 * age)) * rn.uniform(.5, 1.2)) * _unit(c, w, h) * (.75 + .3 * k); x, y = _px(c, w, h); al = rn.uniform(.10, .30) * f ** 1.6 * min(1.3, k) * min(1, .35 + age * 14); x0, x1, y0, y1 = [int(v_) for v_ in (max(0, x - 2.4 * R), min(w, x + 2.4 * R + 1), max(0, y - 2.4 * R), min(h, y + 2.4 * R + 1))]
         if x1 <= x0 or y1 <= y0: continue
         yy, xx = np.mgrid[y0:y1, x0:x1]; A[y0:y1, x0:x1] = 1 - (1 - A[y0:y1, x0:x1]) * (1 - al * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (R * R)))
-    n = np.asarray(Image.fromarray((np.random.default_rng(seed).random((h // 14 + 2, w // 14 + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255; A = np.clip(A * (.45 + 1.1 * n), 0, .8)
+    rg = np.random.default_rng(seed); cell = max(14, .11 * _unit(p, w, h)); n = 0   # lumps as big as the clouds, two soft sizes: one hard grid showed as square blotches near the lens
+    for sz, am in ((cell * 2.2, .65), (cell, .35)): g_ = rg.random((int(h / sz) + 4, int(w / sz) + 4)); n = n + am * np.asarray(Image.fromarray((g_ * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(sz * .45)), np.float32) / 255
+    A = np.clip(A * (.72 + .56 * n), 0, .8)
     for i in range(int(90 * k * grains)):
         q = (d + V((rn.gauss(0, 1), rn.gauss(0, 1), rn.gauss(.2, .8))) * spread * 1.2).normalized(); v = rn.uniform(.8, 4.6); e = (1 - math.exp(-4 * age)) / 4; c = p + q * (.02 + v * e) - V((0, 0, 2.6 * age * age))
         if not _far(c): continue
@@ -66,6 +68,19 @@ def drops(path, p, age, k=1.0, d=(0, 0, 1), col=(118, 6, 10), T=.6, seed=5):
         if not _far(c(age)) or not _far(c(max(0, age - .010))): continue
         a, b = _px(c(age), W, H), _px(c(max(0, age - .010)), W, H); R = max(1, rn.uniform(.002, .0062) * _unit(c(age), W, H) * (1 - .4 * age / T)); dr.line((*a, *b), fill=255, width=max(1, int(R * 1.5))); dr.ellipse((a[0] - R, a[1] - R, a[0] + R, a[1] + R), fill=255)
     im.paste(col, (0, 0), o); im.save(path)
+def ghost_rope(path, a, b, rad, col, al):
+    """a straight rope between the lens and the scene, al = 0..1 see-through, painted over the finished drawing. A half see-through rope in 3D gives noisy outlines (each ray either hits it or not). Things closer than the rope cover it. For the scene's pre list"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    if al < .02: return
+    M = S.camera.matrix_world.normalized().inverted(); a, b = V(a), V(b); im = Image.open(path).convert('RGB'); W, H = im.size; P = []
+    for i in range(121):
+        q = a.lerp(b, i / 120); d = -(M @ q).z
+        if d > .12: x, y = _px(q, W, H); P.append((x * 2, y * 2, rad * _unit(q, W, H) * 2, d))
+    if len(P) < 2 or all(not -H < y < 3 * H for _, y, _, _ in P): return
+    def strip(u0, u1): m = Image.new('L', (W * 2, H * 2), 0); ImageDraw.Draw(m).polygon([(x, y + r * u0) for x, y, r, _ in P] + [(x, y + r * u1) for x, y, r, _ in P[::-1]], fill=255); return np.asarray(m.resize((W, H), Image.BOX), np.float32)[..., None] / 255
+    z = np.load(path + '.z.npy'); xs = np.linspace(0, W * 2, z.shape[1]); o = np.argsort([p[0] for p in P]); dz = np.interp(xs, np.array([p[0] for p in P])[o], np.array([p[3] for p in P])[o]); vis = np.asarray(Image.fromarray(((z > dz[None] * .98) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.5)), np.float32)[..., None] / 255
+    A = np.asarray(im, np.float32); c = np.array(col, np.float32); body, top, low = strip(-1, 1), strip(-.75, -.1), strip(.35, 1); C = c * (1 + .18 * top - .32 * low); A = A + (np.clip(C, 0, 255) - A) * body * vis * al; Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).save(path)
 class Blood:
     """red soaking through the tape: a few flat wet spots across the knuckles, no outline, so it stays small and never looks like gore"""
     SP = [(.0, .040, 1.), (.012, .010, .9), (-.010, -.020, .75), (.028, .030, .6), (-.030, .018, .55), (.006, -.046, .5)]

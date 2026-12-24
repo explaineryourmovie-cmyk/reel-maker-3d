@@ -6,7 +6,7 @@ import importlib.util, bisect as _b
 _s = importlib.util.spec_from_file_location('dc_opening', os.path.join(HERE, '../dad-calling-opening/scene.py')); op = importlib.util.module_from_spec(_s); _s.loader.exec_module(op)
 from handkit import Grip, Taped
 import shatter
-from hitfx import rip, dust, drops
+from hitfx import *
 RH = 1.0; XR, YF, YB = 2.05, -1.25, 2.35; RZ = (.42, .82, 1.22)      # canvas height, ropes: right/left at x = +-XR, front, back, heights
 WHT = (1, .94, .86)
 def pulse(r, r0, amp, at=.07, d=3.2):
@@ -280,14 +280,14 @@ def s_ring(c, cam):
         for L_, e in zip(RL, (275, 275, 540, 540, 380)): L_.data.energy = e * h_ * fin * (1 + hit)
         fl.data.energy = 85 * h_ * (.35 + .65 * fin); wrm.data.energy = 160 * (1.3 if live else 1); sl.data.energy = 420 if live else 260
         loc, tg, fv, ro = cam_at(r); near = Sp(r, (32, 0.), (33.2, .0), (34, .75), (35.2, .75), (36.2, .10), (45, .08), (45.5, 0.), (51.3, 0.), (52, .5), (53, .3), (53.8, 0.), (60, 0.))
-        for o, al in fr: al.default_value = near; o.hide_render = near < .02
+        for o, al in fr: o.hide_render = True   # painted instead, see ghost_rope
         # sweat: thrown off by every hit, hanging in the light while he falls
         sm = Storm([(V(q.location), WHT, 5.0) for q in RL] + [(V((x, -1.2, 3.0)), WHT, 1.2) for x in (-.6, 1.4)], floor, n=0, amb=(.6, .62, .7)); sk = []
         for q, w, k in ((33, 'o', .5), (35, 'o', .15), (36, 'h', .2), (37, 'o', .22), (37.5, 'o', .25), (38, 'h', .2), (39, 'o', .55), (40, 'h', .25), (40.5, 'h', .3), (41, 'h', .2), (42.5, 'h', .15), (43.5, 'h', .2), (45, 'h', 1.0), (48.02, 'r', .8), (50, 'o', 1.1), (51.03, 'c', .7)):
             age = (slow(r) - slow(q)) * BEAT
             if 0 <= age < .5 and r - q < 3: p = V(J['nh']) if w == 'r' else V((-1.2, -.1, RH + .06)) if w == 'c' else tors(w, q)[2] + V((0, -.1, .02)); sk.append((p, age + .02, k * (1 - age / .55)))
         kbar = K(r, (45.6, 0.), (45.72, .16, 'o'), (46.2, .16), (46.32, .28, 'o'), (46.9, .28), (47.02, .38, 'o'), (47.4, .38), (47.52, .52, 'o'), (47.98, .52), (48.0, .30), (48.14, 0., 'o'))
-        pre = [lambda path: sm.paint(path, t, V(loc), [], shock=sk)]; post = [lambda path: shatter.lids(path, kbar)]
+        pre = [lambda path: [ghost_rope(path, (-XR, YF, RH + z_), (XR, YF, RH + z_), .021, q_, near) for z_, q_ in zip(RZ, ((92, 104, 190), (196, 194, 198), (176, 22, 30)))], lambda path: sm.paint(path, t, V(loc), [], shock=sk)]; post = [lambda path: shatter.lids(path, kbar)]
         if r > 51.8 and r < 54: post.insert(0, lambda path: None)
         for q, k in ((33, .45), (39, .6), (45, .8), (48, 1.), (50, 1.)):
             if q - .001 <= r < q + .55: P0 = V(J['nh']) if q in (48, 50) else tors('o' if q < 40 else 'h', r)[2]; post.append(lambda path, q=q, k=k, P0=P0: smack(path, r - q, proj(P0), k))

@@ -189,3 +189,5 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Black dot on a head for ONE frame = one ray slipped through a mesh point. ink.py now heals single lone pixels.
 - Handing over to the next place: end on a shape (bloody fist), start on the same shape (new glove), `CARRY=frame:name.jpg` + carry().
 - After merging another thread's branch look at github_frames.txt and the request files: the next push re-starts that render.
+- See-through things in front (ring ropes near the lens) never as half transparent 3D: outlines turn into dashes or noise. `ghost_rope()` paints them after the ink, hidden by whatever is closer.
+- Dust noise must be as large as the clouds, not a fixed grid (square blotches near the lens).

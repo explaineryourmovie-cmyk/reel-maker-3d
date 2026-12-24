@@ -17,8 +17,8 @@ def lines(text, font, wide):
     return out
 
 
-def card(text, W, H, y=.13):
-    """white words with a soft dark shadow, high in the picture above both heads"""
+def card(text, W, H, y=.70):
+    """white words with a soft dark shadow, low over the legs: the sign and both heads stay free, and it is still above the app buttons"""
     f = ImageFont.truetype(FONT, int(W * .083)); L = lines(text, f, W * .84); lh = int(W * .098)
     im = Image.new('RGBA', (W, H)); sh = Image.new('L', (W, H)); d, s = ImageDraw.Draw(im), ImageDraw.Draw(sh)
     for i, t in enumerate(L):
@@ -37,7 +37,7 @@ if __name__ == '__main__':
     else: t0 = (86 - 16 - 8) * .508
     p = dst + '.words.png'; card(text, W, H).save(p)
     # the words fade in while they settle 2 % upwards
-    fx = f"[1]format=rgba,fade=in:st={t0}:d=.25:alpha=1[w];[0][w]overlay=0:'if(lt(t,{t0}),0,{H * .02}*pow(max(0,1-(t-{t0})/.35),3))':enable='gte(t,{t0})':shortest=1"
+    fx = f"[1]format=rgba,fade=in:st={t0}:d=0.25:alpha=1[w];[0][w]overlay=0:'if(lt(t,{t0}),0,{H * .02}*pow(max(0,1-(t-{t0})/.35),3))':enable='gte(t,{t0})':shortest=1"
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-loop', '1', '-framerate', '30', '-i', p, '-filter_complex', fx,
                     '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', dst], check=True)
     os.remove(p)

@@ -178,17 +178,20 @@ def ring_set(c):
     t = text('CLUB 24', (0, y0 + .02, .5), .5, mat('aprt', (.85, .82, .76), .10), c, FONT); t.pass_index = 999
     # posts and pads, back and left ropes as they hang
     RC = [gloss('rope%d' % k, q, .35, .02) for k, q in enumerate(((.10, .16, .50), (.72, .72, .74), (.62, .03, .05)))]; b = Batch(c, 42); pd = [gloss('pad%d' % k, q, .35, .02) for k, q in enumerate(((.62, .03, .05), (.10, .16, .50)))]; pc = {}
+    corners = {}   # things at the two front corners: out of the lens in shots taken from there
     for i, (px, py) in enumerate(((-XR - .16, YF - .14), (XR + .16, YF - .14), (XR + .16, YB + .14), (-XR - .16, YB + .14))):
+        if i < 2: b = Batch(c, 42)
         b.tube((px, py, RH - .5), (px, py, RH + 1.42), .055, ir, 14); b.blob((px, py, RH + 1.44), .06, ir, 12); [b.blob((px * .965, py * .965 if py > 0 else py + .05, RH + z), (.085, .085, .15), pd[i % 2], 18) for z in RZ]
+        if i < 2: corners[i] = [b.done()]; b = Batch(c, 42)
     b.done()
-    for k, z in enumerate(RZ): b = Batch(c, 43 + k); b.tube((-XR, YB, RH + z), (XR, YB, RH + z), .023, RC[k], 10); b.tube((-XR, YF - .1, RH + z), (-XR, YB, RH + z), .023, RC[k], 10); b.tube((-XR, YF - .1, RH + z), (-XR - .14, YF - .14, RH + z), .016, ir, 8); [b.tube((sx, YB, RH + z), (sx * 1.07, YB + .13, RH + z), .016, ir, 8) for sx in (-XR, XR)]; b.done()
+    for k, z in enumerate(RZ): b = Batch(c, 43 + k); b.tube((-XR, YB, RH + z), (XR, YB, RH + z), .023, RC[k], 10); b_ = Batch(c, 43 + k); b_.tube((-XR, YF - .1, RH + z), (-XR, YB, RH + z), .023, RC[k], 10); b_.tube((-XR, YF - .1, RH + z), (-XR - .14, YF - .14, RH + z), .016, ir, 8); corners[0].append(b_.done()); [b.tube((sx, YB, RH + z), (sx * 1.07, YB + .13, RH + z), .016, ir, 8) for sx in (-XR, XR)]; b.done()
     b = Batch(c, 46); [b.box((x, YB, RH + .82), (.035, .02, .84), RC[1], r=.005) for x in (-.7, .7)]; b.done()
     right = [Limb(21, RC[k], c, 47 + k) for k in range(3)]
     # rope at our side: near the lens it goes ghostly, the way a real lens loses it
     fr = []
     for k, z in enumerate(RZ):
         g = G('ropeF%d' % k, ((.10, .16, .50), (.72, .72, .74), (.62, .03, .05))[k], .35); b = Batch(c, 999); b.tube((-XR, YF, RH + z), (XR, YF, RH + z), .021, g.m, 10); o = b.done(); o.visible_shadow = False; fr.append((o, g.b.inputs['Alpha']))
-    return me, vs, right, fr
+    return me, vs, right, fr, corners
 def put_rope(L, k, y0_, dx, dz, wob):
     P_ = []; ya, yb = YF - .1, YB
     for i in range(19):
@@ -217,7 +220,7 @@ def s_ring(c, cam):
     for k, (x, y, tx, ty) in enumerate(((-1.3, cy - RY, -.3, .1), (1.3, cy - RY, 1.55, .3), (-1.3, cy + RY, -.5, .2), (1.3, cy + RY, 1.2, .2), (.30, .15, .30, .30))):
         q = op.head_(c, b, (x, y, Z - .42), (tx, ty, RH), WHT, 14 if k > 1 else 1, .15 if k < 4 else .24); RL.append(light('SPOT', q, (tx, ty, RH + .3), RE[k], WHT, .05, c, 52 if k < 4 else 46, .5 if k < 4 else .22)); k > 1 and op.cone(c, q, V(q).lerp(V((tx, ty, RH)), .95), .12 if k < 4 else .2, .8 if k < 4 else 1.95, WHT, .03 if k < 4 else .11, 'ringbeam%d' % (k == 4))
     BL = (.3, .46, 1); op.lamps(c, b, [((-4.0, op.YS + .2, 8.1), (-2.6, 1.6, .8), BL, 700, 24, .08), ((4.1, op.YS + .2, 8.1), (2.9, 1.8, .8), BL, 700, 24, .08)]); b.done(); sl.data.energy = 260; sl.data.color = (1, .55, .45)
-    me, base, right, fr = ring_set(c)
+    me, base, right, fr, corners = ring_set(c)
     # the screen opens for dad's live picture: take the panel behind the picture out, put a lit booth with the real man there
     for o in list(c.objects):
         if o.type == 'MESH' and o.pass_index == 22 and len(o.data.vertices) > 60:
@@ -297,8 +300,15 @@ def s_ring(c, cam):
         if 68.2 < q < 70.6: w = K(q, (68.27, 0.), (68.7, 1., 'o')); ds += 1.35 * w - .14 * (q - 68.2); tg = tg + V((-.30 * w, 0, .12 * w))
         if q >= 81.5: w = K(q, (83.6, 0.), (89.5, 1.)); ds = 3.7 - 1.75 * w - .06 * (q - 81.5); tg = tg.lerp(V((.52, 0, RH + 1.36)), w); az = -7 + 9 * w
         ph = az * D; lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, s_[3])); lo.z = max(RH + .14, lo.z); return lo, tg, fv, ro
+    clear = {}
+    def in_lens(i, side):   # does a shot start at that front corner? decided once per shot, so nothing pops during it
+        if (i, side) not in clear: q = SHOT[i][0] + .3; p = cam_q(q, W(q))[0]; clear[i, side] = p.x * (1 if side else -1) > 1.25 and p.y < .4
+        return clear[i, side]
     def upd(t, a):
         Q = rr(t); r = W(Q); figs = {}
+        for side in (0, 1):
+            seen = shot_i(Q) < 0 or not in_lens(shot_i(Q), side)
+            for o in corners[side] + ([L.o for L in right] if side else []): o.visible_camera = seen
         # him
         (x, z), nf, ff = h_hip(r), *h_feet(r); toes = {}
         if r < 45: a_, b_ = foot_fx('h', r); nf, ff = (nf[0] + a_[0], nf[1] + a_[1]), (ff[0] + b_[0], ff[1] + b_[1]); toes = dict(ntoe=a_[2], ftoe=b_[2])
@@ -353,7 +363,7 @@ def s_ring(c, cam):
         for L_, e in zip(RL, RE): L_.data.energy = e * h_ * fin * (1 + hit) * (.22 if 78 <= Q < 81.5 else .11 if 71.9 <= Q < 74 else 1)   # face shots: less of the same lamp, so the skin keeps its shape
         for q, e in amber: q.data.energy = e * (.05 if 71.9 <= Q < 74 or 78 <= Q < 81.5 else .35)
         fl.data.energy = 7; wrm.data.energy = 0; sl.data.energy = (420 if Q < 78 else 60) if live else 60; scr.data.energy = 26 * K(Q, (73.95, 0.), (74.1, 1.))
-        loc, tg, fv, ro = cam_q(Q, r); near = .12 if shot_i(Q) >= 0 else Sp(r, (32, 0.), (33.2, .0), (34, .75), (35.2, .75), (36.2, .10), (45, .08), (45.5, 0.), (51.3, 0.), (52, .5), (53, .3), (53.8, 0.), (60, 0.))
+        loc, tg, fv, ro = cam_q(Q, r); near = 0. if Q >= 78 or shot_i(Q) in (0, 2, 4) else .10 if shot_i(Q) >= 0 else Sp(r, (32, 0.), (33.2, .0), (34, .75), (35.2, .75), (36.2, .10), (45, .08), (45.5, 0.), (51.3, 0.), (52, .5), (53, .3), (53.8, 0.), (60, 0.))
         for o, al in fr: o.hide_render = True   # painted instead, see ghost_rope
         # sweat: thrown off by every hit, hanging in the light while he falls
         sm = Storm([(V(q.location), WHT, 5.0) for q in RL] + [(V((x, -1.2, 3.0)), WHT, 1.2) for x in (-.6, 1.4)], floor, n=0, amb=(.6, .62, .7)); sk = []

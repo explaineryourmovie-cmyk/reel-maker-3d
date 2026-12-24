@@ -1,4 +1,4 @@
-"""python join.py PART.mp4 FRAMES_DIR OUT.mp4 : frames 556-639 of the finished part become the memory frames. Same length, same beats."""
+"""python join.py PART.mp4 FRAMES_DIR OUT.mp4 [HUG.mp4] : frames 556-639 of the finished part become the memory frames. Same length, same beats. HUG.mp4 = a later render of the last frames (876 to the end), put in at the same time, so there is only one encode."""
 import sys, os, subprocess, tempfile, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '../../tools'))
 from PIL import Image
@@ -15,5 +15,6 @@ if __name__ == '__main__':
         im = Image.open('%s/f%05d.png' % (fr, i)).convert('RGB').resize((W, H), Image.LANCZOS)
         if i < MELT: im = melt(Image.open(d + '/r%05d.png' % (i + 1)).convert('RGB'), im, i)
         im.save(d + '/%05d.png' % i)
-    A = "[0]trim=end_frame=%d,setpts=PTS-STARTPTS[a];[1]format=yuv420p,setpts=PTS-STARTPTS[b];[0]trim=start_frame=%d,setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1[v]" % (F0, F0 + N)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', part, '-framerate', '30', '-i', d + '/%05d.png', '-filter_complex', A, '-map', '[v]', '-r', '30', '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p', out], check=True); shutil.rmtree(d)
+    hug = sys.argv[4] if len(sys.argv) > 4 else None; H0 = 876; n = 4 if hug else 3
+    A = "[0]trim=end_frame=%d,setpts=PTS-STARTPTS[a];[1]format=yuv420p,setpts=PTS-STARTPTS[b];[0]trim=start_frame=%d%s,setpts=PTS-STARTPTS[c];" % (F0, F0 + N, ':end_frame=%d' % H0 if hug else '') + ("[2]setpts=PTS-STARTPTS[d];" if hug else '') + '[a][b][c]' + ('[d]' if hug else '') + 'concat=n=%d:v=1[v]' % n
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', part, '-framerate', '30', '-i', d + '/%05d.png'] + (['-i', hug] if hug else []) + ['-filter_complex', A, '-map', '[v]', '-r', '30', '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p', out], check=True); shutil.rmtree(d)

@@ -988,6 +988,13 @@
    "src": "dad-calling v1, 2026-12-24 (\"glowing without reason\")",
    "kind": "human",
    "ask": "Night or show scene: is every glow made by a lamp in the picture, and is black still black?"
+  },
+  {
+   "id": "true-beat-length",
+   "fix": "Measure the song's beat length over 30 s or more on the song file (blender/tools/beat_drift.py) before any picture is planned; 0.5 % off is 130 ms at the end of a fight",
+   "src": "dad-calling v3, 2026-12-24",
+   "kind": "human",
+   "ask": "Does beat_drift.py show the same offset in every row, from the first to the last beat?"
   }
  ]
 }

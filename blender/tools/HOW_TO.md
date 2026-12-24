@@ -204,3 +204,9 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Words the person may still change (dialogue, jokes) do not belong in the rendered pictures. Keep them in a words.py beside the scene (see reels/dad-calling/words.py) and lay them over the finished frames: a new line costs seconds, not a render.
 - Zoom on every beat: reels/dad-calling/beatzoom.py lays it over the finished pictures (5 to 10 % normal, 20 % on the biggest hit, tilt only in the fight, nothing on crying, hugs, phone). It crops towards the point of impact. Captions go on after it.
 - "Song rise": sink the song (dull + quieter) where the picture gives a reason and let it rise INTO a beat. At most 2 or 3 per reel, the strongest one in the climax; sounds in that stretch must sink too, or nobody hears the dip. Never finish with loudnorm in one pass: it lifts the dips again. One gain + limiter (assemble.py).
+
+## Beat length and last look (2026-12-24, DAD CALLING v3)
+- One wrong digit in the beat length is heard: .508 s instead of .5054 s put the song 130 ms ahead of the punches after 50 beats. Run `python3 blender/tools/beat_drift.py song.mp3 <beat> <second of the drop>`: every row must show the same offset.
+- If the pictures are already rendered, bend the song, not the pictures: resample it by 0.5 % (`song_on` in dad-calling/assemble.py) and hide the seam in a volume dip.
+- A last shot that looks grey is fixed after rendering with dad-calling/grade.py: middle tones up, colours richer, white heads and the red bounce of the gloves on a face left alone.
+- The last line tells the viewer one thing to do ("HUG YOUR DAD TODAY."), never a motivational quote.

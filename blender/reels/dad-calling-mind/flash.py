@@ -21,7 +21,7 @@ def burn(A, B, b, c, speed=2.3): return fire(A, B, np.hypot(_X - c[0], _Y - c[1]
 def small(im): return np.asarray(im.convert('RGB').resize((W0, H0), Image.LANCZOS), np.float32)
 class Flash:
     # q the memory lights up, picture, point where the hole that ends it starts (x, y in picture parts)
-    PLAN = ((60.45, 0, (.80, .62)), (61.45, 3, (.22, .30)), (62.32, 9, None)); HUSH = 63.25; HIT = 63.75
+    PLAN = ((60.40, 0, (.86, .50)), (61.55, 3, (.22, .30)), (62.38, 9, None)); HUSH = 63.25; HIT = 63.75
     def __init__(s, folder):
         L = lambda k: [small(Image.open(os.path.join(folder, 'm%d_%02d.jpg' % (k, j + 1)))) for j in range(8)]; s.m = {0: L(0), 3: L(3)}; no = L(1)
         # kiss and NO. become one memory: her answer hangs over the two of them
@@ -32,8 +32,9 @@ class Flash:
         s.m[9] = out
     def mem(s, k, q, q0, still=99.):
         a = (q - q0) * BEAT; p = min(a, still) * (13 if k != 3 else 8); P = s.m[k]; p = min(p, 6.999); i = int(p); f = sm((p - i)); M = P[i] * (1 - f) + P[i + 1] * f
-        beat = math.exp(-((q * 1.) % 1.) * 5); z = (1.10 if k != 9 else 1.0) + (.10 if k != 9 else .05) * a + .014 * beat; im = Image.fromarray(np.clip(M, 0, 255).astype(np.uint8)); y0 = H0 * (.42 if k != 9 else .40); im = im.transform((W0, H0), Image.AFFINE, (1 / z, 0, W0 / 2 * (1 - 1 / z), 0, 1 / z, y0 * (1 - 1 / z)), Image.BICUBIC)
-        g = min(1., a / .24); g = g * g * (3 - 2 * g); blur = 16 * (1 - g); im = im.filter(ImageFilter.GaussianBlur(blur)) if blur > .4 else im; M = np.asarray(im, np.float32); q4 = im.resize((W0 // 4, H0 // 4)); soft = np.asarray(q4.filter(ImageFilter.GaussianBlur(3)).resize((W0, H0), Image.BICUBIC), np.float32); glow = np.asarray(q4.filter(ImageFilter.GaussianBlur(9)).resize((W0, H0), Image.BICUBIC), np.float32)
+        beat = math.exp(-((q * 1.) % 1.) * 5); z = (1.06 if k == 3 else 1.0) + (.09 if k != 9 else .05) * a + .014 * beat; im = Image.fromarray(np.clip(M, 0, 255).astype(np.uint8)); y0 = H0 * (.42 if k != 9 else .40); im = im.transform((W0, H0), Image.AFFINE, (1 / z, 0, W0 / 2 * (1 - 1 / z), 0, 1 / z, y0 * (1 - 1 / z) + (H0 * ((.17 if k == 3 else 0.) + .15 * a) if k != 9 else 0)), Image.BICUBIC)
+        c_ = 1 - ((.17 if k == 3 else 0.) + .15 * a) if k != 9 else 9.; im = Image.fromarray(np.clip(np.asarray(im, np.float32) * sm((c_ * 1.02 - _Y / ASP) / .20)[..., None], 0, 255).astype(np.uint8)) if k != 9 else im   # the lower end goes dark, never a cut edge
+        g = min(1., a / .17); g = g * g * (3 - 2 * g); blur = 11 * (1 - g); im = im.filter(ImageFilter.GaussianBlur(blur)) if blur > .4 else im; M = np.asarray(im, np.float32); q4 = im.resize((W0 // 4, H0 // 4)); soft = np.asarray(q4.filter(ImageFilter.GaussianBlur(3)).resize((W0, H0), Image.BICUBIC), np.float32); glow = np.asarray(q4.filter(ImageFilter.GaussianBlur(9)).resize((W0, H0), Image.BICUBIC), np.float32)
         r = np.hypot((_X - .5) / .62, (_Y / ASP - .42) / .62); e = sm((r - .55) / .5)[..., None]; M = M * (1 - e) + soft * e; M = 255 - (255 - M) * (255 - glow * .34) / 255   # soft at the rim, light bleeds: remembered, not filmed
         l = M.mean(2, keepdims=True); M = (l + (M - l) * .88) * np.array((1.06, .97, .84)); M = M * (1 - .62 * sm((r - .62) / .62))[..., None]; return M * (g * (1 + .55 * math.exp(-a * 9) * g))
     def back(s, q):
@@ -45,15 +46,18 @@ class Flash:
         return np.clip(M, 0, 255).astype(np.uint8)
     def full(s, q, W, H):
         im = Image.fromarray(s.back(q)).resize((W, H), Image.BICUBIC); n = np.random.default_rng(int(q * 1000)).normal(0, 3.2, (H, W, 1)); return Image.fromarray(np.clip(np.asarray(im, np.float32) + n, 0, 255).astype(np.uint8))
-    def paint(s, path, q, far=40.):
-        im = Image.open(path).convert('RGB'); zp = path + '.zf.npy'; z = np.load(zp if os.path.exists(zp) else path + '.z.npy'); m = Image.fromarray(((z > far) * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR); im.paste(s.full(q, *im.size), (0, 0), m); im.save(path)
+    def paint(s, path, q, far=(5.2, 6.6)):
+        """behind everybody; the floor melts into it between the two depths of far. Its light falls on him: he gets the colour and the brightness of the picture round him, and it bleeds a little over his edges"""
+        im = Image.open(path).convert('RGB'); W, H = im.size; zp = path + '.zf.npy'; z = np.load(zp if os.path.exists(zp) else path + '.z.npy'); m = Image.fromarray((np.clip((z - far[0]) / (far[1] - far[0]), 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR); B = s.full(q, W, H); q4 = B.resize((W // 8, H // 8)); up = lambda a: np.asarray(a.resize((W, H), Image.BICUBIC), np.float32)
+        lo = up(q4.filter(ImageFilter.GaussianBlur(W / 80))); M = np.asarray(m, np.float32)[..., None] / 255; band = up(m.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(W / 4 * .012)))[..., None] / 255 * (1 - M); F_ = np.asarray(im, np.float32); F_ = F_ * (.52 + .60 * (lo * .55 + lo.mean(2, keepdims=True) * .45) / 150) + lo * band * .55
+        Image.fromarray(np.clip(F_ * (1 - M) + np.asarray(B, np.float32) * M, 0, 255).astype(np.uint8)).save(path)
         if os.path.exists(zp): os.remove(zp)
     def embers(s, path, q, n=70, slow=True):
         """sparks off the burning edges, they rise; in the hush they almost stand still"""
-        im = Image.open(path).convert('RGB'); W, H = im.size; L = Image.new('RGB', (W, H)); d = ImageDraw.Draw(L); rn = random.Random(8); T = (min(q, s.HUSH) + max(0, q - s.HUSH) * .12) * BEAT if slow else q * BEAT; k = min(1, max(0, (q - 60.6) / .6))
+        im = Image.open(path).convert('RGB'); W, H = im.size; L = Image.new('RGB', (W, H)); d = ImageDraw.Draw(L); rn = random.Random(8); T = (min(q, s.HUSH) + max(0, q - s.HUSH) * .12) * BEAT + 1.7 * min(q, 62.55) * BEAT if slow else q * BEAT; ln = .022 * (2.6 if slow and q < 62.55 else 1); k = min(1, max(0, (q - 60.6) / .6))
         for i in range(n):
             x0, sp, ph, w, z = rn.random(), rn.uniform(.25, .9), rn.random(), rn.uniform(.5, 3), rn.uniform(.5, 1.6); y = 1.05 - ((T * sp + ph) % 1.15); pt = lambda t: ((x0 + .03 * math.sin(w * t * 3 + i)) * W, (y - sp * (t - T)) * H); f = (.55 + .45 * math.sin(T * 17 * w + i)) * k; r = W * .0019 * z
-            a, b = pt(T - .022), pt(T); d.line([a, b], fill=(int(255 * f), int(120 * f), int(34 * f)), width=max(1, int(r * 1.6))); d.ellipse((b[0] - r, b[1] - r, b[0] + r, b[1] + r), fill=(int(255 * f), int(190 * f), int(90 * f)))
+            a, b = pt(T - ln), pt(T); d.line([a, b], fill=(int(255 * f), int(120 * f), int(34 * f)), width=max(1, int(r * 1.6))); d.ellipse((b[0] - r, b[1] - r, b[0] + r, b[1] + r), fill=(int(255 * f), int(190 * f), int(90 * f)))
         a = np.asarray(im, np.float32); g = np.asarray(L.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(W / 320)).resize((W, H)), np.float32); Image.fromarray(np.clip(a + np.asarray(L, np.float32) + g * 1.6, 0, 255).astype(np.uint8)).save(path)
 def K1(q, a, b): x = max(0., min(1., (q - a) / (b - a))); return x * x * (3 - 2 * x)
 if __name__ == '__main__':   # python flash.py OUT.jpg : the pictures alone, without him

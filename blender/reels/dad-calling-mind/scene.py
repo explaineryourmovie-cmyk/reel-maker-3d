@@ -1,5 +1,5 @@
-"""DAD CALLING, inside his head: the hit sends him down, and real flashbacks come up around him, one full-screen memory at a time, each one burns away into the next (flash.py). The last one, the kiss with her NO., holds its breath, he comes up in front of it and his fist goes through it on beat 63.75: one memory, one hit, it breaks like a mirror.
-fall: he sinks through the memories, slow, and drops out of the picture.   wall: he rises from below, wind-up in the hush, hit on frame 50.   burst: from the other side, his glove comes through the burning glass at us.
+"""DAD CALLING, inside his head: the hit sends him down, and real flashbacks come up around him, one full-screen memory at a time, each one burns away into the next (flash.py). The last one is the kiss with her NO.: his fist goes through it on beat 63.75: one memory, one hit, it breaks like a mirror.
+fall: ONE shot. He falls backwards in slow motion through the memories, the camera falls with him, he catches himself just above the floor (62.7), turns to the memory, winds up in the hush, hits on frame 50.   burst: from the other side, his glove comes through the burning glass at us.
 Q = song beat like in dad-calling-end, frame 0 here = frame 556 there. join.py burns the ring away into the first memory."""
 import sys, os
 os.environ['ZFULL'] = '1'
@@ -18,24 +18,27 @@ def front(q, n=70): return lambda p: FL.embers(p, q, n)
 def boxer(c):
     h = Actor('hero', c, **HEROK); G_ = {k: Glove(c, RED_GLOVE, 'glR') for k in 'nf'}; [setattr(h.hand[k], 'hide_render', True) for k in 'nf']; ct = Cut(c, gloss('bloodw', (.42, .006, .012), .08, .02)); h.cut = lambda J, yaw, t=5.: ct(J['head'], J['neck'], yaw, t); return h, G_
 def gear(G_, J): [G_[k].put(J[k + 'h'], J[k + 'e'], side=(0, -1 if k == 'n' else 1, .3)) for k in 'nf']
-# ---------- sinking through them ----------
+# ---------- one long fall, the catch, the punch ----------
+def C(q, *k):
+    """smooth curve through all the keys (no stop at a key, so slow motion never stutters)"""
+    X = [a for a, _ in k]; Y = [b for _, b in k]; n = len(k); q = max(X[0], min(X[-1], q)); i = max(0, min(n - 2, sum(x <= q for x in X) - 1)); sl = [(Y[j + 1] - Y[j]) / (X[j + 1] - X[j]) for j in range(n - 1)]
+    tg = [0.] + [0. if sl[j - 1] * sl[j] <= 0 else 2 * sl[j - 1] * sl[j] / (sl[j - 1] + sl[j]) for j in range(1, n - 1)] + [0.]; h = X[i + 1] - X[i]; u = (q - X[i]) / h; return Y[i] * (2 * u ** 3 - 3 * u * u + 1) + h * tg[i] * (u ** 3 - 2 * u * u + u) + Y[i + 1] * (3 * u * u - 2 * u ** 3) + h * tg[i + 1] * (u ** 3 - u * u)
 def s_fall(c, cam):
-    world((.10, .06, .05), .16); h, G_ = boxer(c)
-    key = light('AREA', (-.5, 1.5, 3.1), (0, 0, 1.0), 170, (1, .66, .36), 1.6, c); fil = light('AREA', (1.4, -3.0, 2.4), (0, 0, .9), 46, (1, .74, .56), 1.6, c); rim = light('AREA', (1.8, 1.4, .2), (0, 0, .8), 90, (1, .42, .16), 1.2, c); [(setattr(q, 'visible_camera', False), setattr(q, 'visible_glossy', False)) for q in (key, fil, rim)]
+    world((.10, .06, .05), .15); h, G_ = boxer(c); rbox((0, 0, -.05), (16, 16, .1), gloss('burntfl', (.05, .03, .028), .30), c, idx=20, r=0)
+    top = light('AREA', (0, 0, 0), (0, 0, -1), 150, (1, 1, 1), 1.5, c); fil = light('AREA', (0, 0, 0), (0, 0, -1), 60, (1, 1, 1), 1.7, c); low = light('AREA', (0, 0, 0), (0, 0, -1), 60, (1, 1, 1), 1.2, c); [(setattr(q, 'visible_camera', False), setattr(q, 'visible_glossy', False)) for q in (top, fil, low)]
+    COL = ((60.4, (1, .80, .54)), (61.6, (1, .80, .54)), (61.95, (1, .34, .20)), (62.4, (1, .34, .20)), (62.75, (1, .68, .40)), (64., (1, .68, .40)))
     def upd(t, a):
-        q = QQ(t); u = (q - 60.5) / 1.9; z = 1.02 - .62 * u - 3.4 * max(0, u - .30) ** 2; lean = -58 - 30 * u; x = .02 + .05 * u; sa = math.sin(lean * D); ca = math.cos(lean * D); nk = V((x - sa * .52, 0, z + ca * .52)); w = .05 * math.sin(q * 3)
-        J = h.pose(P(lean=lean, nk=-16 + 14 * u, nth=58 + 16 * u + 5 * math.sin(q * 2.2), nkn=40, fth=26 + 18 * u, fkn=58 - 8 * math.sin(q * 2.2)), (x, 0), PI, rz=z, nh=tuple(nk + V((-.36 + w, -.22, .42 + .06 * u))), fh=tuple(nk + V((.06 - w, .22, .52))), breath=0); gear(G_, J); h.cut(J, PI, .3 + (q - 60) * BEAT)
-        return dict(cam=((.05 * u, -4.7, 1.5), (.05 * u, 0, 1.5), 40.), roll=2 - 3 * u, caps=[], shake=0, sub=0, air=dict(halos=[], focus=60, blur=0., top=.35, sat=1.05, gain=1.04), pre=[behind(q)], post=[front(q)], figs=dict(hero=h), travel=1)
-    return upd
-# ---------- the last one, one punch ----------
-def s_wall(c, cam):
-    world((.10, .06, .05), .14); h, G_ = boxer(c)
-    key = light('SPOT', (1.9, -3.4, 4.2), (.35, -.8, 1.3), 330, (1, .88, .74), .1, c, 50, .5); fr = light('AREA', (-.2, .2, 1.9), (.35, -1.2, 1.4), 95, (1, .52, .22), 2.0, c); fr.visible_camera = fr.visible_glossy = False
-    def upd(t, a):
-        q = QQ(t); L_ = K(q, (62.95, 0.), (63.45, 1.)); X = K(q, (HIT - .17, 0.), (HIT - .01, 1.)); up = 1 - (1 - max(0., min(1., (q - 62.55) / .62))) ** 2.4; y = -1.18 - .12 * L_ + .54 * X; x = .33 - .02 * X; hz = .84 - .05 * L_ + .05 * X - 1.75 * (1 - up)
-        o = V((x, y, hz)); lean = 16 - 10 * up - 13 * L_ * (1 - X) + 20 * X; n0 = o + V((.20 + .20 * L_, -.16 - .30 * L_, .50 + .08 * L_)); FI = V((.0, -.13, 1.66)); nh = n0.lerp(FI, X); fh = o + V((-.14, .30 - .22 * X, .62 - .12 * X))
-        J = h.pose(P(lean=lean, nk=-6 + 4 * X + 16 * (1 - up), tw=(-46 * L_) * (1 - X) + 46 * X, nth=-14 - 8 * X, nkn=16, fth=24 + 6 * X, fkn=30), (x, y), PI / 2 + .002, rz=hz, nh=tuple(nh), fh=tuple(fh), breath=0); gear(G_, J); h.cut(J, PI / 2)
-        fi = int(round((q - HIT) * BEAT * 30)); P0 = V(J['nh']) + V((0, .10, 0)); push = .35 * L_ + .30 * X; post, pre = [], [behind(min(q, HIT))]
+        q = QQ(t); L_ = K(q, (62.95, 0.), (63.42, 1.)); X = K(q, (HIT - .17, 0.), (HIT - .01, 1.)); fi = int(round((q - HIT) * BEAT * 30)); w = math.sin(q * 2.6)
+        hz = C(q, (60.4, 2.74), (61.2, 2.34), (61.9, 1.72), (62.35, 1.08), (62.72, .43), (62.88, .40), (63.2, .66), (63.45, .77)) + .05 * X; x = C(q, (60.4, .40), (61.1, .10), (61.9, -.17), (62.72, -.17), (63.3, .22), (63.45, .28)) + .06 * X; y = -1.20 - .10 * L_ + .52 * X
+        lean = C(q, (60.4, -28), (61.0, -56), (61.7, -80), (62.2, -84), (62.72, -56), (62.88, -46), (63.25, -2), (63.45, -8)) + 24 * X; yaw = C(q, (60.4, PI), (62.62, PI), (63.12, PI / 2 + .002), (64, PI / 2 + .002))
+        air = dict(nth=C(q, (60.4, 34), (61.2, 78), (62.0, 106), (62.7, 84)) + 3 * w, nkn=C(q, (60.4, 26), (61.3, 48), (62.7, 60)) + 4 * w, fth=C(q, (60.4, 4), (61.2, 44), (62.0, 76), (62.7, 60)) - 4 * w, fkn=C(q, (60.4, 40), (61.3, 66), (62.7, 74)) - 4 * w)
+        pl = legs((0, hz), (C(q, (62.4, .52), (63.0, .36), (63.4, .30)), 0.), (C(q, (62.4, -.20), (63.0, -.30), (63.4, -.36)), 0.), 0., 1.); wf, wn = K(q, (62.28, 0.), (62.68, 1.)), K(q, (62.42, 0.), (62.80, 1.)); lg = {k: air[k] + (pl[k] - air[k]) * (wn if k[0] == 'n' else wf) for k in air}
+        f = V((math.cos(yaw), math.sin(yaw), 0)); s = V((math.sin(yaw), -math.cos(yaw), 0)); nk = V((x, y, hz)) + f * math.sin(lean * D) * .52 + V((0, 0, math.cos(lean * D) * .52)); R3 = lambda *k: f * C(q, *[(a_, b_[0]) for a_, b_ in k]) + s * C(q, *[(a_, b_[1]) for a_, b_ in k]) + V((0, 0, C(q, *[(a_, b_[2]) for a_, b_ in k])))
+        nh = nk + R3((60.4, (.30, -.16, .22)), (61.1, (.32, -.20, .40)), (62.2, (.20, -.20, .48)), (62.72, (.34, -.18, .26)), (63.1, (.30, -.10, .04)), (63.45, (.34, -.02, .06))) + V((.02 * w, 0, 0)); fh = nk + R3((60.4, (.12, .20, .34)), (61.1, (.02, .22, .50)), (62.2, (-.10, .24, .48)), (62.45, (-.26, .28, .10)), (62.72, (-.20, .22, -.52)), (62.88, (-.18, .22, -.52)), (63.12, (-.12, .30, -.26)), (63.45, (-.30, .34, -.06))); fh = fh.lerp(V((.0, -.13, 1.66)), X)
+        J = h.pose(P(lean=lean, nk=C(q, (60.4, -20), (61.2, -26), (62.2, -10), (62.8, 26), (63.3, 0)) + 4 * X, tw=46 * L_ * (1 - X) - 46 * X, **lg), (x, y), yaw, rz=hz, nh=tuple(nh), fh=tuple(fh), breath=0); gear(G_, J); h.cut(J, yaw, .3 + (q - 60) * BEAT)
+        i = max(k for k in range(len(COL)) if COL[k][0] <= q); a0, b0 = COL[i], COL[min(i + 1, len(COL) - 1)]; u = 0 if a0 is b0 else (q - a0[0]) / (b0[0] - a0[0]); col = [.25 + .75 * (p_ + (r_ - p_) * u) for p_, r_ in zip(a0[1], b0[1])]; dim = 1 - .35 * K(q, (63.0, 0.), (63.3, 1.))
+        for L, p, e in ((top, (-.6, .6, hz + 2.0), 190), (fil, (1.1, -3.6, hz + 1.1), 62), (low, (-1.5, -.9, hz + .1), 60)): L.location = p; L.rotation_euler = (V((x + .1, y, hz + .2)) - V(p)).to_track_quat('-Z', 'Y').to_euler(); L.data.color = col; L.data.energy = e * dim
+        cz = C(q, (60.4, 3.06), (61.2, 2.78), (61.9, 2.20), (62.35, 1.62), (62.72, 1.10), (62.9, 1.06), (63.25, 1.46), (63.5, 1.62)); cy = C(q, (60.4, -5.35), (62.3, -5.0), (62.9, -4.55), (63.45, -3.75)) + .30 * X; P0 = V(J['fh']) + V((0, .10, 0)); post, pre = [], [behind(min(q, HIT))]
         if fi >= 0:
             pre.append(keepz)
             if fi < 2: post.append(lambda p: manga2(p, proj(P0), 60., seed=31 + fi, flip=fi % 2, rad=.12 + .16 * fi))
@@ -43,13 +46,13 @@ def s_wall(c, cam):
                 def glass(p):   # the cracks run over the memory, he stands in front of it
                     import numpy as np
                     A = Image.open(p).convert('RGB').copy(); un = 1 / (2 * 3.2 * math.tan(23 * D) * .5625); s_ = (fi - 1) / 30.; shatter.crack(p, proj(P0), un, s_ + .05, 1.3 + 1.7 * (fi - 2), .5 + .25 * (fi - 2), hits=((0, 60, 1.3),))
-                    z = np.load(p + '.far.npy'); m = Image.fromarray(((z < 40) * 255).astype(np.uint8)).resize(A.size, Image.BILINEAR); B = Image.open(p).convert('RGB'); k = (.95, .62, .34)[min(2, fi - 2)]; W, H = B.size; px, py = proj(P0); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); d_ = np.hypot(xx / W - px, (yy / H - py) * H / W); ring_ = np.exp(-((d_ - .22 - .30 * (fi - 2)) / .06) ** 2) * .55 + np.exp(-d_ / .16)   # the blow lights the fire up again, a hot ring runs outwards
+                    z = np.load(p + '.far.npy'); m = Image.fromarray(((z < 4.6) * 255).astype(np.uint8)).resize(A.size, Image.BILINEAR); B = Image.open(p).convert('RGB'); k = (.95, .62, .34)[min(2, fi - 2)]; W, H = B.size; px, py = proj(P0); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); d_ = np.hypot(xx / W - px, (yy / H - py) * H / W); ring_ = np.exp(-((d_ - .22 - .30 * (fi - 2)) / .06) ** 2) * .55 + np.exp(-d_ / .16)   # the blow lights the fire up again, a hot ring runs outwards
                     B = Image.fromarray(np.clip(np.asarray(B, np.float32) * (1 + .5 * k) + (ring_ * k)[..., None] * np.array((255, 150, 60.)), 0, 255).astype(np.uint8)); B.paste(A, (0, 0), m); B.save(p)
                 post.append(glass)
             post.append(lambda p: smack(p, fi * .066 + .07, proj(P0), 1.1))
-        else: post.append(front(q))
-        shk = kick(t, [HF / 30], .085, 18, 8)
-        return dict(cam=((-.10, -4.05 + push, 1.62), (.0, 0, 1.72), 46. - 2 * push), roll=-3 * L_ + 6 * X, caps=[], shake=shk, sub=1, air=dict(halos=[], focus=60, blur=0., top=.4, sat=1.05, gain=1.04), pre=pre, post=post, figs=dict(hero=h))
+        else: post.append(front(q, 90))
+        shk = kick(t, [HF / 30], .085, 18, 8) + kick(t, [((62.70 - 24) * BEAT - 556 / 30)], .03, 18, 10)
+        return dict(cam=((.0 - .06 * L_, cy, cz), (.02, 0, cz + .10 * K(q, (62.8, 0.), (63.4, 1.))), 44.), roll=C(q, (60.4, 5), (61.6, 0), (62.6, -4), (63.45, -3), (64, -3)) + 7 * X, caps=[], shake=shk, sub=0, air=dict(halos=[], focus=60, blur=0., top=.35, sat=1.05, gain=1.04), pre=pre, post=post, figs=dict(hero=h), travel=1)
     return upd
 def smack(path, q, pt, k):
     """edges of the frame pulled out of the contact point, thin light streaks (same as in ring.py)"""
@@ -83,8 +86,8 @@ def s_burst(c, cam):
             pw = (.42 if v[4] > .45 else 1.) / (.32 + 1.25 * R); s_ = max(0., T_ - .012 * R); vy = (2.5 + 1.3 * v[0]) * pw; vr = (1.0 + .5 * v[1]) * pw; p = V((X + (dx / R * vr + .22 * v[2]) * s_, vy * s_, Z + (dz / R * vr + .22 * v[3]) * s_ - 2.2 * s_ * s_)); ax = V((v[2], .5 * v[5], v[3])); ax = ax.normalized() if ax.length > .05 else V((1, 0, 0))
             o.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(7.5 * s_ * pw * (.4 + abs(v[4])) * .75, 4, ax)
         for o, a_, k, v, z in dm: sp = 5.2 * (.35 + k); o.matrix_world = Matrix.Translation(V((HX + math.cos(a_) * k * 1.5 * T_ * 3.2, (.8 + 2.2 * v[0] ** 2) * T_ * 2.6, HZ + math.sin(a_) * k * 1.5 * T_ * 3.2 - 2.2 * T_ * T_))) @ Matrix.Rotation(v[1] * 9 * T_ + v[2], 4, 'X') @ Matrix.Diagonal((z, z * .35, z * (1 + abs(v[3])), 1))
-        dr = .16 * (1 - math.exp(-j / 3)) + .10 * u; y, x, hz = -.62 + dr, .34, .80; o_ = V((x, y, hz)); J = h.pose(P(lean=24 + 5 * u, nk=-14, tw=46 + 8 * u, **legs((y, hz), (y - .36, 0.), (y + .30, 0.), 0., 1.0)), (x, y), PI / 2 + .002, rz=hz, nh=(HX, .06 + dr * 1.25, HZ), fh=tuple(o_ + V((-.14, .06, .52))), breath=0); gear(G_, J); h.cut(J, PI / 2)
-        lo = (-.60 + .42 * u, 2.50 - .62 * u, 1.32 + .06 * u); return dict(cam=(lo, (.12, -.2, 1.64), 47. - 3 * u), roll=5 - 7 * u, caps=[], shake=kick(t, [BF / 30], .06, 18, 8), sub=2, air=dict(halos=[], focus=60, blur=0., top=.75, sat=1.06, gain=1.08), pre=[], post=([lambda p: smack(p, j * .066 + .05, proj(V(J['nh'])), 1.)] if j < 6 else []) + [lambda p: FL.embers(p, 61.5 + j * .035, 110, False)], figs=dict(hero=h))
+        dr = .16 * (1 - math.exp(-j / 3)) + .10 * u; y, x, hz = -.62 + dr, .34, .80; o_ = V((x, y, hz)); J = h.pose(P(lean=24 + 5 * u, nk=-14, tw=-46 - 8 * u, **legs((y, hz), (y - .36, 0.), (y + .30, 0.), 0., 1.0)), (x, y), PI / 2 + .002, rz=hz, fh=(HX, .06 + dr * 1.25, HZ), nh=tuple(o_ + V((-.16, .14, .50))), breath=0); gear(G_, J); h.cut(J, PI / 2)
+        lo = (-.60 + .42 * u, 2.50 - .62 * u, 1.32 + .06 * u); return dict(cam=(lo, (.12, -.2, 1.64), 47. - 3 * u), roll=5 - 7 * u, caps=[], shake=kick(t, [BF / 30], .06, 18, 8), sub=2, air=dict(halos=[], focus=60, blur=0., top=.75, sat=1.06, gain=1.08), pre=[], post=([lambda p: smack(p, j * .066 + .05, proj(V(J['fh'])), 1.)] if j < 6 else []) + [lambda p: FL.embers(p, 61.5 + j * .035, 110, False)], figs=dict(hero=h))
     return upd
-R = Reel(__file__, {'fall': s_fall, 'wall': s_wall, 'burst': s_burst}, max_smear=.0)
+R = Reel(__file__, {'fall': s_fall, 'burst': s_burst}, max_smear=.0)
 if __name__ == '__main__': R.main()

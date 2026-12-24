@@ -40,7 +40,7 @@ def burnfx(d, n, seed):   # paper catching fire: a soft rush of air and small dr
     for k in range(n): a = int(rg.random() ** .8 * (m - 900)); L = int(rg.uniform(120, 700)); o[a:a + L] += (noise(.05, 1800, 9000)[:L] * np.exp(-np.arange(L) / (L * .22))[:, None]) * rg.uniform(.2, .9)
     return o.astype(np.float32)
 for r, g in ((61., .75), (62., .95), (63., 1.15)): add(heart(), r, g)
-add(burnfx(.55, 34, 3), 60.5, .50); add(burnfx(.62, 46, 4), 61.45, .62); add(burnfx(.75, 60, 5), 62.32, .72); add(ring((61, 92, 183), 5, .7), 60.5, .22); add(ring((55, 82, 164), 5, .7), 61.5, .24); add(ring((49, 73, 147), 4, .8), 62.35, .28)   # then nothing at all until his fist: the breath before the hit
+add(burnfx(.55, 34, 3), 60.5, .50); add(burnfx(.62, 46, 4), 61.45, .62); add(burnfx(.75, 60, 5), 62.32, .72); add(ring((61, 92, 183), 5, .7), 60.5, .22); add(ring((55, 82, 164), 5, .7), 61.5, .24); add(ring((49, 73, 147), 4, .8), 62.35, .28); add(thud(1), 62.70, .75); add(cloth(.3), 62.45, .35)   # then nothing at all until his fist: the breath before the hit
 def glass(d, n, seed, late=.5):   # hundreds of small rings, most of them at once, some trickle after
     g = np.zeros((int((d + .7) * SR), 2), np.float32); q = np.random.default_rng(seed)
     for i in range(n): a = int(min(d, q.exponential(late * .22 if i < n * .6 else late)) * SR); f = q.uniform(2300, 9800); x = ring((f, f * 1.47, f * 2.09), q.uniform(14, 48), .3, q.uniform(.02, .13)); p = q.uniform(.25, .75); g[a:a + len(x)] += x * np.array((p, 1 - p), np.float32) * 2

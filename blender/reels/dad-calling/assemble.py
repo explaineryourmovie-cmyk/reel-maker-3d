@@ -1,5 +1,6 @@
 """Joins the three parts into the finished reel (version 2): python3 assemble.py <song.mp3> <out folder> <opening frames|mp4> <opening sfx.wav>:<gain> <dad ..> <dad sfx.wav>:<gain> <end ..> <end sfx.wav>:<gain>
-gain = the "sfx peak" that part's mix.py prints (sfx.wav is stored divided by it when it is above 1). One song bed runs under everything, every part shapes its own stretch (song_shape), then full_1080.mp4 / full_540.mp4. r = beats, 0 = dad's grab = song 35.135 s."""
+gain = the "sfx peak" that part's mix.py prints (sfx.wav is stored divided by it when it is above 1). One song bed runs under everything, every part shapes its own stretch (song_shape), then full_1080.mp4 / full_540.mp4. r = beats, 0 = dad's grab = song 35.135 s.
+The hug's words are not in the dad pictures: run words.py on a COPY of his frames folder first."""
 import importlib.util, os, subprocess, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from mix import SR, BEAT, rd, song_at, lp, master, save, song_shape

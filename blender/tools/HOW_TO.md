@@ -201,3 +201,4 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Contact: 4 pictures that flip black and white at the grab, 2 at the wall. Not on wide shots with two standing people: they turn into noise.
 - Tears: one wet trail with a drop running down it, no ink outline. Round inked drops read as eyes.
 - A hard cut inside one set = another `sub` number; change poses that do not connect (run -> dive) exactly on that cut.
+- Words the person may still change (dialogue, jokes) do not belong in the rendered pictures. Keep them in a words.py beside the scene (see reels/dad-calling/words.py) and lay them over the finished frames: a new line costs seconds, not a render.

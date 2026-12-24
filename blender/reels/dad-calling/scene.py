@@ -12,6 +12,7 @@ from rich import *
 from wetkit import Storm, wetstone, tick
 from handkit import Grip, Taped
 from fogfx import Mist, source, capsules
+import words
 DROP = 213 / 30; b = lambda r: DROP + r * .508; bi_ = lambda t: (t - DROP) / .508
 H = 3.0; Y0, Y1 = -1.0, 1.2   # height of the loading dock, its edge is x = 0, the alley is at 0
 LAMP = V((-2.3, .72, H + 2.42)); SIGN = V((-.52, 1.04, H + 2.86)); POST = V((4.3, .75, H + 2.3))
@@ -269,7 +270,7 @@ def s_steps(c, cam):
         if o_ > 3: LA.append(source((-1.5, Y1 - .15, H + 1.1), (1, .10, .09), .4 * min(1, o_ / 60), to=(-.9, -2.5, H + .3), ang=100, reach=4))
         halos = []; body = capsules(J) + (capsules(dJ, 1.06) if q else []) + (capsules(bJ, 1.3) if bz else [])
         blur = dict(call=9., msg=16., hug=2., tape=14., tears=12., heel=6., grab=5., run=4., reach=4.).get(n, 1.2); focus = (loc - V((tg.x, -.1, tg.z))).length + .8
-        caps = pop('GET OUT.', (.5, .84), 1.5, t, b(-13.7), b(-12.05)) + pop("I CAN'T ANSWER.", (.5, .085), 1.4, t, b(-9.7), b(-8.05)) + pop('"SON!"', (.5, .895), 2.0, t, b(-2.95), b(-1.3)) + pop("LET'S GO HOME.", (.5, .84), 1.7, t, b(8.6), b(11.7)) + pop('HIT BACK.', (.5, .84), 1.9, t, b(14), b(16.5))
+        caps = pop('GET OUT.', (.5, .84), 1.5, t, b(-13.7), b(-12.05)) + pop("I CAN'T ANSWER.", (.5, .085), 1.4, t, b(-9.7), b(-8.05)) + pop('"SON!"', (.5, .895), 2.0, t, b(-2.95), b(-1.3)) + (words.lines(t) if os.environ.get('WORDS') else [])   # the hug's words go on after the render: words.py
         def edit(path):
             import impact; impact.apply(path, r, proj(W), S['W'])
         shake = kick(t, [b(0)], .07, 19, 7) + kick(t, [b(1), b(4)], .06, 17, 8) + kick(t, [b(2.1), b(3.1)], .03, 17, 9) + kick(t, [b(-13.05)], .05) + kick(t, [b(-12)], .02)

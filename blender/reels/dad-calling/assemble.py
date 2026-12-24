@@ -1,6 +1,6 @@
 """Joins the three parts into the finished reel (version 2): python3 assemble.py <song.mp3> <out folder> <opening frames|mp4> <opening sfx.wav>:<gain> <dad ..> <dad sfx.wav>:<gain> <end ..> <end sfx.wav>:<gain>
 gain = the "sfx peak" that part's mix.py prints (sfx.wav is stored divided by it when it is above 1). One song bed runs under everything, every part shapes its own stretch (song_shape), then full_1080.mp4 / full_540.mp4. r = beats, 0 = dad's grab = song 35.135 s.
-The zoom on the beat (beatzoom.py) and the hug's words (words.py) go onto the finished pictures here; LINE="words" puts the last line over the final hug (dad-calling-end/endline.py)."""
+The zoom on the beat (beatzoom.py) and the hug's words (words.py) go onto the finished pictures here; LINE="words" puts the last line over the final hug (dad-calling-end/endline.py). REUSE=123 keeps the finished zoom passes z1, z2, z3 in <out> when only the opening is new."""
 import importlib.util, os, subprocess, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from mix import SR, BEAT, rd, song_at, lp, master, save, song_shape
@@ -15,8 +15,11 @@ def main():
     s, fx, at = o, np.zeros_like(o), 0
     for k, (x, g) in enumerate(X): q = rd(x) * float(g); f = int(.15 * SR); q = q[:n[k] + f]; len(q) > n[k] and q.__setitem__(slice(n[k], None), q[n[k]:] * np.linspace(1, 0, len(q) - n[k])[:, None]); q = q[:N - at]; fx[at:at + len(q)] += q; at += n[k]
     save(out + '/full_audio.wav', master(s + fx)); L = []; import beatzoom as Z, words; from PIL import Image; F = [Z.beats((t0 - 35.135) / BEAT), Z.beats(-213 / 30 / BEAT), Z.beats(16 + slip / BEAT, EN.CA, EN.CB)]
-    for i, p in enumerate(V_): Z.run(p, out + '/z%d.mp4' % i, F[i], after=(lambda o, j: np.asarray(words.put(Image.fromarray(o), j / 30)) if words.lines(j / 30) else o) if i == 1 else (lambda o, j: np.asarray(words.put_no(Image.fromarray(o), j))) if i == 0 else None); V_[i] = out + '/z%d.mp4' % i
-    if os.environ.get('LINE'): subprocess.run([sys.executable, HERE + '/../dad-calling-end/endline.py', V_[2], out + '/z3.mp4', os.environ['LINE']], check=True); V_[2] = out + '/z3.mp4'
+    for i, p in enumerate(V_):
+        if os.environ.get('REUSE') and str(i) in os.environ['REUSE']: V_[i] = out + '/z%d.mp4' % i; continue  # that part's zoom pass is already in <out>
+        Z.run(p, out + '/z%d.mp4' % i, F[i], after=(lambda o, j: np.asarray(words.put(Image.fromarray(o), j / 30)) if words.lines(j / 30) else o) if i == 1 else (lambda o, j: np.asarray(words.put_no(Image.fromarray(o), j))) if i == 0 else None); V_[i] = out + '/z%d.mp4' % i
+    if os.environ.get('LINE') and '3' in os.environ.get('REUSE', ''): V_[2] = out + '/z3.mp4'
+    elif os.environ.get('LINE'): subprocess.run([sys.executable, HERE + '/../dad-calling-end/endline.py', V_[2], out + '/z3.mp4', os.environ['LINE']], check=True); V_[2] = out + '/z3.mp4'
     for i, p in enumerate(V_): L += ['-framerate', '30', '-start_number', '0', '-i', p + '/f%05d.png'] if os.path.isdir(p) else ['-i', p]
     q = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', out + '/full_audio.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; gain = -13.8 - float(q.rsplit('I:', 1)[1].split()[0]); print('one gain for the whole reel %.1f dB (loudnorm would lift the dips and kill the rise)' % gain)
     ff = lambda *a: subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True); k = len(V_)

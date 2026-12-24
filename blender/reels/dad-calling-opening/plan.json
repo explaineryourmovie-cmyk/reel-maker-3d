@@ -1,0 +1,271 @@
+{
+ "dur": 11.2,
+ "max_dur": 30,
+ "hero": "hero",
+ "hook_caption": "",
+ "hook_figs": 1,
+ "beats": "beats.json",
+ "sets": [
+  [
+   0,
+   11.2,
+   "open"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [],
+ "swings": [],
+ "hits": [
+  2.044,
+  4.584,
+  5.6,
+  8.14,
+  10.68
+ ],
+ "closeups": [
+  [
+   1.028,
+   3.568
+  ],
+  [
+   5.6,
+   8.648
+  ]
+ ],
+ "size": [
+  0.1,
+  0.95
+ ],
+ "montage": [],
+ "max_cut": 11,
+ "fx": {
+  "hits": [
+   [
+    0.52,
+    [
+     0.5,
+     0.8
+    ]
+   ],
+   [
+    1.028,
+    [
+     0.6,
+     -1.0
+    ]
+   ],
+   [
+    1.536,
+    [
+     0.6,
+     1.0
+    ]
+   ],
+   [
+    2.044,
+    [
+     1.0,
+     1.6
+    ]
+   ],
+   [
+    2.552,
+    0.4
+   ],
+   [
+    3.06,
+    [
+     0.9,
+     -1.2
+    ]
+   ],
+   [
+    3.568,
+    [
+     0.6,
+     1.2
+    ]
+   ],
+   [
+    4.076,
+    0.5
+   ],
+   [
+    4.3046,
+    [
+     0.7,
+     -1.4
+    ]
+   ],
+   [
+    4.584,
+    [
+     1.15,
+     -2.0
+    ]
+   ],
+   [
+    5.092,
+    0.4
+   ],
+   [
+    5.6,
+    [
+     1.0,
+     0
+    ]
+   ],
+   [
+    7.632,
+    [
+     0.8,
+     1.4
+    ]
+   ],
+   [
+    8.14,
+    [
+     1.1,
+     2.0
+    ]
+   ],
+   [
+    8.648,
+    [
+     0.5,
+     -1.0
+    ]
+   ],
+   [
+    9.156,
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   [
+    9.41,
+    [
+     0.5,
+     -1.2
+    ]
+   ],
+   [
+    9.664,
+    [
+     0.45,
+     1.0
+    ]
+   ],
+   [
+    10.172,
+    [
+     0.6,
+     -1.2
+    ]
+   ],
+   [
+    10.68,
+    [
+     1.2,
+     2.2
+    ]
+   ]
+  ],
+  "bursts": [
+   [
+    2.044,
+    0.6
+   ],
+   [
+    4.584,
+    0.7
+   ],
+   [
+    10.68,
+    0.8
+   ]
+  ],
+  "pulse": [
+   [
+    0,
+    2.552,
+    0.016
+   ],
+   [
+    3.568,
+    5.3968,
+    0.016
+   ],
+   [
+    7.632,
+    11.2,
+    0.02
+   ]
+  ],
+  "cuts": [
+   [
+    1.536,
+    "zoom",
+    0.5,
+    "pushes past her shoulder: the star walks in, we turn round to what she sees"
+   ],
+   [
+    3.568,
+    "drop",
+    0.3,
+    "he drops the sign from up high and starts to run"
+   ],
+   [
+    4.584,
+    "zoom",
+    0.6,
+    "he runs forward into the hand"
+   ],
+   [
+    8.648,
+    "drop",
+    0.3,
+    "the boot has come down, the picture falls with it"
+   ]
+  ]
+ },
+ "human": {
+  "story-clear": "He cheers for his singer girlfriend with a sign, she kisses the star five steps in front of him, he runs to her, a guard stops him, she says she does not know him, he is thrown out into the rain.",
+  "hook-stronger": "Packed concert, a jumping boy, a sign that says who she is and an arrow to her. Two seconds later she kisses somebody else.",
+  "real-life": "Being proud of somebody in public and being denied by them.",
+  "not-a-copy": "Own hall, own characters, seen from his place and from hers.",
+  "reaction": "Beat 4 to 7: he lands and stands still while everybody else jumps, the sign sinks.",
+  "one-cause": "No grind here. Kiss makes him run, running makes the guard stop him, her NO makes the guard throw him out.",
+  "object-everyone-gets": "The hand-painted sign THATS MY GIRL. It drops, flies, gets a boot print.",
+  "door-entrance": "The guard drags him through the hall door into a red corridor and throws him at the lens; the next scene starts with him flying out.",
+  "beats-the-ref": "Checked by eye next to mom reel frames for the stills, the moving comparison is still open.",
+  "song-fits": "Same song as the mom reel, chosen by the person, other part of it.",
+  "person-ok": "They saw the four stills, said peak and asked for the whole video overnight.",
+  "cuts-natural": "Cuts only on beats, each one goes to what somebody in the picture looks at or runs to.",
+  "ending-comment": "This is only the opening, the ending belongs to the last part of the reel.",
+  "score-first": "Not scored by us, the person judges the pictures themselves.",
+  "prop-purpose": "Sign says love, phones say everybody films it, barrier gate says he goes too far, heart of bulbs goes on for the kiss.",
+  "win-people-want": "Nothing is won here, this is the loss that starts the story.",
+  "calm-on-sad": "Beat 11 to 15 after NO: tears in close-up, bars close, every lamp but hers goes out.",
+  "cut-keeps-speed": "Every shot starts already moving, the last one ends at full speed and the next scene takes over that speed.",
+  "drop-has-source": "Confetti comes from four cannons at the stage edge, dust from the boot and the shove.",
+  "no-early-reveal": "The star walks in from beat 2.3, that is the wanted build up to the kiss.",
+  "cause-per-step": "Kiss, he runs, gate, guard, question, NO, turned round, pushed down the aisle, thrown.",
+  "light-has-source": "Moving heads on the truss, light screen, heart of bulbs, blinders, edge neon, one follow lamp, phone flashes, red strip lamps in the corridor.",
+  "pull-has-weight": "Guard leans into his back with both hands, he runs with his chest pushed forward.",
+  "phone-with-fingers": "No phone in close-up here, the crowd phones are small and in the hand."
+ },
+ "accept": {
+  "FOOTFALLS off": "the speed ramp round the boot moves two of his steps, the boot itself lands on beat 16",
+  "HERO SIZE outside": "he is thrown at the lens in the last half second and fills it",
+  "FRAMING in open": "thirteen shots with their own size, cut on beats",
+  "CAMERA INSIDE": "the body flies at the lens and the cut comes on contact",
+  "HOOK frame 1 has no caption": "the sign in his hands is the caption on frame 1",
+  "HOOK shows": "a packed concert is the hook, he stays the brightest",
+  "EDIT no slow-mo": "slow motion belongs to the fall in the next part",
+  "EDIT no camera swing-back": "the swing would hide him",
+  "ONE PLACE": "hall and corridor are one set, seen in thirteen shots",
+  "NO ENDING LINE": "only the first nine seconds of the reel, the ending comes later"
+ }
+}

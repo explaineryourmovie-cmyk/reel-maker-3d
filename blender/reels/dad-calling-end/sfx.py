@@ -41,7 +41,10 @@ add(thud(1), 71, 1.); add(boom(1., 38), 71, .9); add(imp, 71, .5); add(lp(slap(2
 add(boom(.9, 46), 74, .5); add(noise(.03, 1500, 7000), 74, .25); add(thud(1), 75, .3); [add(thud(1), r, .3) for r in (81.92, 82.34, 82.76, 83.2)]; add(thud(1), 80.9, .18); add(cloth(.35), 83.75, .5); add(boom(1.0, 48), 83.75, .5); [add(lp(slap(28), 900), r, .22) for r in (85, 86, 87)]
 # the last line
 add(boom(1.1, 44), 86, .45)
+# he is down: the hall sinks away with the song, only his heart is left and grows, then the hit on 63.75 opens everything again
+fx *= np.interp(R_, [60.5, 61.0, 62.0, 63.0, 63.6, 63.7], [1., .30, .30, .38, .55, 1.])[:, None].astype(np.float32)
 pk = abs(fx).max(); a_ = abs(fx); fx = np.where(a_ < .6, fx, np.sign(fx) * (.6 + .38 * np.tanh((a_ - .6) / .6))).astype(np.float32); save(HERE + '/sfx.wav', fx)   # the biggest hits are rounded, never the whole track turned down
 print('sfx peak %.2f' % pk)
 s = song_bed(song_at, sys.argv[1], D_, SR) * .8; s = np.pad(s, ((0, N - len(s)), (0, 0))); d_, v_ = song_shape(R_); s = (s * (1 - d_)[:, None] + lp(s, 420) * 1.1 * d_[:, None]) * v_[:, None]; x = master(s + fx); save(HERE + '/audio.wav', x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
 for a, b, n in ((16, 23, 'yard'), (25, 28, 'after'), (28, 32, 'gloves'), (32, 36, 'scooter'), (38, 50, 'fight'), (61.6, 63.7, 'fall'), (68, 72, 'knock-out'), (74, 88, 'dad')): i, j = int(bt(a) * SR), int(bt(b) * SR); print('%-10s song %.1f dB, sounds %.1f dB' % (n, db(s[i:j]), db(fx[i:j])))
+print('mix, dB per beat 58.5 to 67:', ' '.join('%g:%.1f' % (b, db(x[int(bt(b) * SR):int(bt(b + .5) * SR)])) for b in np.arange(58.5, 67, .5)))

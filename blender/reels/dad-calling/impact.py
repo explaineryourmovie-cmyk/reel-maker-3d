@@ -18,7 +18,7 @@ def shut(r):
     return min(1, k)
 def apply(path, r, c, W_):
     """contact: four pictures that flip between black and white while the bars rip open (0), two at the wall (1), one when the heave throws him (3) and when the fist shuts (15); speed lines after each"""
-    f = int(round(r * .508 * 30 + 1e-6)); near = [(f - int(round(q * .508 * 30)), n) for q, n in ((1, 2), (3.05, 1), (4, 1), (15.05, 2)) if 0 <= f - int(round(q * .508 * 30)) <= 6]
+    f = int(round(r * .508 * 30 + 1e-6)); near = [(f - int(round(q * .508 * 30)), n) for q, n in ((1, 2), (3.05, 1), (4, 0), (15.05, 2)) if 0 <= f - int(round(q * .508 * 30)) <= 6]
     if not (-4.05 < r < .7 or near): return
     im = Image.open(path).convert('RGB'); W, H = im.size; INK, PAP = (9, 8, 16), (255, 249, 240)
     if near:

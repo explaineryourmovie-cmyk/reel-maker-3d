@@ -193,3 +193,11 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - See-through things in front (ring ropes near the lens) never as half transparent 3D: outlines turn into dashes or noise. `ghost_rope()` paints them after the ink, hidden by whatever is closer.
 - Dust noise must be as large as the clouds, not a fixed grid (square blotches near the lens).
 - Splicing repaired frames: ffmpeg trim + concat, never overlay with shifted time (it let old frames through). Compare every frame with its source afterwards.
+
+## Fog and light that has a source, and a fall that hurts (2026-12-24, reels/dad-calling version 2)
+- Person: "glowing without reason ... cheap". `fogfx.py` (Mist, source, capsules) replaces painted halos: the mist is lit only by lamps that stand in the scene, people throw shadows through beams. No front fill, figures emit 0, world .16, one hard lamp from above or behind. `tint` is linear light: .01 is already visible, more turns the night grey.
+- A helper arrives only when he is needed. Nobody may stand in the background "already there"; show him for the first time running.
+- A fall needs height you have seen before it happens (he looks over the edge first), a slip you see (close-up of the heel), limbs that lag, and something hard that stops the body (the wall, exactly on the beat after the grab).
+- Contact: 4 pictures that flip black and white at the grab, 2 at the wall. Not on wide shots with two standing people: they turn into noise.
+- Tears: one wet trail with a drop running down it, no ink outline. Round inked drops read as eyes.
+- A hard cut inside one set = another `sub` number; change poses that do not connect (run -> dive) exactly on that cut.

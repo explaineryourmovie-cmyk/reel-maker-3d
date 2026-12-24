@@ -974,6 +974,20 @@
    "src": "dad-calling, 2026-12-23",
    "kind": "human",
    "ask": "Did dot_check.py run on the finished clip and did somebody look at the frames it lists?"
+  },
+  {
+   "id": "no-early-helper",
+   "fix": "The helper is not in the picture before the moment he is needed",
+   "src": "dad-calling v1, 2026-12-24 (\"a 3rd person is already there\")",
+   "kind": "human",
+   "ask": "Before the rescue: is the rescuer nowhere in the picture, not even in the background?"
+  },
+  {
+   "id": "fog-from-lamps",
+   "fix": "Mist and glow come from fogfx.py, lit by lamps that stand in the scene; no painted halos, no front fill",
+   "src": "dad-calling v1, 2026-12-24 (\"glowing without reason\")",
+   "kind": "human",
+   "ask": "Night or show scene: is every glow made by a lamp in the picture, and is black still black?"
   }
  ]
 }

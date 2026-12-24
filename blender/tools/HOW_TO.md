@@ -221,3 +221,4 @@ Nothing is broken, but everything is too even. Check these before the person has
 - No plastic shine: matte hair, woven cloth. Tears are clear water (scene.py water()), wobble on the way down, one small glint, no shadow.
 - Dark patch on a face for some frames: look for confetti between lamp and face (its shadow) before you touch the face.
 - Thin black line down the left or right picture edge = ink.py compared opposite edges (fixed 24 Dec). Always look at the outer 10 pixels at full size.
+- Closing black bars are ONE special moment in a reel (dad's fall). Used again on the crying face the person called them unnecessary. For a quiet face shot fill the dark instead: one visible lamp behind him, fog, a rim on the shoulders, phone lights coming on one by one, tears.

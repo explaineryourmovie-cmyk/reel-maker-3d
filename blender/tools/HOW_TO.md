@@ -212,3 +212,12 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Confetti near the lens covered the kiss: pieces shrink away within 2.4 m of the lens in close shots.
 - Fog is measured per metre: .055 made a face 12 m away grey, .02 with stronger beams keeps the beams and the whites.
 
+## When a scene "feels AI-made" (DAD CALLING opening, 24 Dec 2026)
+Nothing is broken, but everything is too even. Check these before the person has to say it:
+- Camera: a perfect glide has no operator. Add small handheld drift, less on close-ups, none on the emotional face.
+- People never move in step: uneven jump heights and starts, every 4th person at half speed.
+- A performer performs: sway, nod, free arm, hair and dress follow. Standing with a mic = a doll.
+- Stage light moves: lamps in groups that alternate, screen steps with the beat, the follow-spot lags a little, two broken bulbs.
+- No plastic shine: matte hair, woven cloth. Tears are clear water (scene.py water()), wobble on the way down, one small glint, no shadow.
+- Dark patch on a face for some frames: look for confetti between lamp and face (its shadow) before you touch the face.
+- Thin black line down the left or right picture edge = ink.py compared opposite edges (fixed 24 Dec). Always look at the outer 10 pixels at full size.

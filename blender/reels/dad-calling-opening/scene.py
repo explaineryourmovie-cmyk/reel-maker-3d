@@ -104,16 +104,21 @@ def led(ph=0.0):
     from PIL import Image
     W, H = 1120, 750; y, x = np.mgrid[0:H, 0:W].astype(np.float32); x = (x - W * .62) / H; y = (y - H * 1.15) / H; a = np.arctan2(x, -y); d = np.hypot(x, y); q = (.5 + .5 * np.cos(a * 22 + ph)) ** 2 * np.clip(1.5 - d, 0, 1) + .25 * np.clip(1.1 - d, 0, 1); c = q[..., None] * np.array((1, .20, .10), np.float32) + (q[..., None] ** 3) * np.array((.1, .5, .2), np.float32) + np.array((.10, .015, .05), np.float32)
     dot = ((np.arange(W) % 7 < 5)[None] & (np.arange(H) % 7 < 5)[:, None]) * .75 + .25; c *= dot[..., None]; return Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))
+def water(name, clear=.8, lift=.05):
+    """clear water: you see the skin through it, bent, plus a sharp glint of the lamps. clear = how much shows through; a little pale blue stays so it still reads on a phone"""
+    m = mat(name, (.78, .90, 1), lift); b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED')
+    for k, v in {'Roughness': .02, 'IOR': 1.36, 'Transmission Weight': clear, 'Specular IOR Level': .6, 'Coat Weight': 1., 'Coat Roughness': .03}.items(): b.inputs[k].default_value = v
+    return m
 class Tear:
     """tears that well up on his face, run down over it and fall from the chin. b = beats of the song when each one starts"""
     def __init__(s, c, b=((11.9, -.052), (12.55, .060), (13.35, -.052), (14.0, .060))):
-        m = gloss('tear', (.42, .72, 1), .03, .10, coat=1.0); m2 = gloss('wet', (.42, .62, .85), .05, .06, coat=1.0); s.b = b; s.o = [new(ball(), m, c, 999) for _ in b]; s.L = [Limb(6, m2, c, 999) for _ in b]; s.ob = [o for L in s.L for o in vars(L).values() if isinstance(o, bpy.types.Object)]
+        m = water('tear', .76, .04); m2 = water('wet', .55, .06); s.g = [new(ball(), mat('glint', (1, 1, 1), 2.2), c, 999) for _ in b]; s.b = b; s.o = [new(lathe('teardrop', [(-1, .001), (-.95, .33), (-.8, .62), (-.55, .87), (-.25, 1.), (.05, .97), (.4, .76), (.8, .46), (1.25, .2), (1.6, .001)]), m, c, 999) for _ in b]; s.L = [Limb(6, m2, c, 999) for _ in b]; s.ob = [setattr(o, 'visible_shadow', False) for o in s.o + s.g] and [o for L in s.L for o in vars(L).values() if isinstance(o, bpy.types.Object)]; [setattr(o, 'visible_shadow', False) for o in s.ob]
     def put(s, H, loc, R, rad=.1545):
         f = V((loc.x - H.x, loc.y - H.y, 0)).normalized(); q = V((-f.y, f.x, 0)); on = lambda x, a: H + (f * math.cos(a) * math.sqrt(1 - (x / rad) ** 2) + V((0, 0, 1)) * math.sin(a)) * rad + q * x
-        for (b0, x), o, L in zip(s.b, s.o, s.L):
-            u = R - b0; go = 11.55 < R < 15 and u > 0; o.hide_render = not go; [setattr(z, 'hide_render', not go) for z in vars(L).values() if isinstance(z, bpy.types.Object)]
+        for i, ((b0, x), o, L, gl) in enumerate(zip(s.b, s.o, s.L, s.g)):
+            u = R - b0; go = 11.55 < R < 15 and u > 0; o.hide_render = gl.hide_render = not go; [setattr(z, 'hide_render', not go or i > 1) for z in vars(L).values() if isinstance(z, bpy.types.Object)]
             if not go: continue
-            a0 = .12; a = a0 - .95 * ss((u - .25) / 1.0); r_ = .0125 * min(1, u / .25); p = on(x, a); fall = max(0, u - 1.3) * BEAT; p = p - V((0, 0, 4.9 * fall * fall)); o.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((r_, r_, r_ * (1.3 + .5 * min(1, fall * 8)), 1)); L.put([on(x, a0 + (max(a, -.83) - a0) * j / 5) for j in range(6)], 0.0028 * min(1, u / .3))
+            a0 = .12; a = a0 - .95 * ss((u - .25) / 1.0); r_ = .0112 * min(1, u / .25); wob = lambda t: x + .0032 * math.sin((a0 - t) * 7.5 + x * 90); p = on(wob(a), a); fall = max(0, u - 1.3) * BEAT; p = p - V((0, 0, 4.9 * fall * fall)); o.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((r_, r_, r_ * (1.25 - .2 * min(1, fall * 8)), 1)); k_ = V((loc.x - p.x, loc.y - p.y, loc.z - p.z)).normalized(); gl.matrix_world = Matrix.Translation(p + k_ * r_ * .93 + q * r_ * .3 + V((0, 0, r_ * .32))) @ Matrix.Diagonal((r_ * .17, r_ * .17, r_ * .24, 1)); L.put([on(wob(t), t) for t in (a0 + (max(a, -.83) - a0) * j / 5 for j in range(6))], .0027 * min(1, u / .3))
 FLASH = [(13.0, -1.25, -1.0), (13.5, 1.3, -1.75), (14.0, -1.2, -2.6), (14.5, 1.25, -2.5), (15.0, -1.3, -3.4), (15.5, 1.3, -4.2), (4.5, -1.6, 1.9), (4.75, 1.7, 2.3), (5.25, -2.1, 1.4)]
 def s_open(c, cam_):
     S.cycles.transparent_max_bounces = 24; r_ = random.Random(12); ch = c; h = Fig('hero', c, **{**HERO, 'emit': 0.}); bo = Fig('boun', c, sc=1.3, tee=(.03, .03, .04), shorts=(.03, .03, .04), pants=True, shoes=(.05, .05, .06), cap=(.02, .02, .026), emit=.0); secu = text('SECURITY', (0, 0, 0), .06, mat('sect', (.95, .93, .85), .25), c, FONT); secu.pass_index = 999

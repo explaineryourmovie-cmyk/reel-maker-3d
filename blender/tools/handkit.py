@@ -31,7 +31,7 @@ class Taped:
     """dad's arm: jacket sleeve down to the middle of the forearm, then turns of boxing tape to the knuckles and one loose end"""
     N = 9
     def __init__(s, fig, c, sleeve=(.03, .24, .27), tape=(.95, .7, .36)):
-        m, m2 = mat('tape', tape, .1), mat('tape2', tuple(x * .5 for x in tape), .08); q = nid(); s.b = [new(tube(), m if i % 2 else m2, c, q) for i in range(s.N)]; s.fore = Limb(2, mat('dadB', (.9,) * 3), c, fid()); s.sl = Limb(3, mat('slvL', tuple(x * .55 for x in sleeve)), c, fid()); s.cuff = new(tube(), mat('cuff', tuple(x * .4 for x in sleeve)), c, fid()); s.tail = Limb(6, m, c, nid()); s.objs = s.b + s.fore.t + s.fore.b + s.sl.t + s.sl.b + [s.cuff] + s.tail.t + s.tail.b
+        m, m2 = mat('tape', tape, .1), mat('tape2', tuple(x * .72 for x in tape), .08); q = nid(); s.b = [new(tube(), m if i % 2 else m2, c, q) for i in range(s.N)]; s.fore = Limb(2, mat('dadB', (.9,) * 3), c, fid()); s.sl = Limb(3, mat('slvL', tuple(x * .55 for x in sleeve)), c, fid()); s.cuff = new(tube(), mat('cuff', tuple(x * .4 for x in sleeve)), c, fid()); s.tail = Limb(6, m, c, nid()); s.objs = s.b + s.fore.t + s.fore.b + s.sl.t + s.sl.b + [s.cuff] + s.tail.t + s.tail.b
     def put(s, w, ad, el, sh, r, on=True):
         w, el, sh = V(w), V(el), V(sh); d = (el - w).normalized(); x = d.orthogonal().normalized(); s.fore.put([w, el], .052); st, e = -.045, min(.33, (el - w).length * .62); n = s.N   # the sleeve always starts before the elbow
         for i, o in enumerate(s.b):   # every turn leans the other way a little, like tape wound by hand

@@ -157,6 +157,7 @@ class Reel:
         if draw:
             whip = 0
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
+            m_ = r.get('whip_max', 1e4); whip = max(-m_, min(m_, whip))   # a runner the camera keeps up with: the street streaks, he stays sharp
             shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
         return i, r
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions

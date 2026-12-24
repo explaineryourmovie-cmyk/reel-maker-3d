@@ -166,7 +166,7 @@ def cam_at(r, pp):
     if n == 'beam': return S2((0, (2.1, -4.3, .05)), (1.1, (1.6, -3.6, .15))), S2((0, (-.40, 0, .55)), (1.1, (-.16, 0, .62))), 34., -5.
     if n == 'heel': return S2((0, (.62, -1.55, .46)), (.9, (.50, -1.30, .36))), S2((0, (-.08, 0, .06)), (.9, (.06, 0, -.02))), 32., -9.
     if n == 'fall': return S2((0, (2.3, -3.7, -.9)), (1, (2.1, -3.2, -1.3))), S2((0, (.16, 0, .70)), (1, (.40, 0, .60))), S2((0, 38.), (1, 40.)), -14.
-    if n == 'run': x = dad_at(r)[1].x; return (x + 2.35, -2.3, .42), (x + .10, 0, .84), S2((0, 44.), (1, 36.)), 5.
+    if n == 'run': x = dad_at(r)[1].x; return (x + 2.35, -2.3, .42), (x + .10, 0, .97), S2((0, 46.), (1, 40.)), 5.
     if n == 'above': return S2((0, (-.75, -1.75, 1.75)), (1, (-.45, -1.6, 1.50))), S2((0, (.72, 0, .46)), (1, (.76, 0, .40))), 44., S2((0, 8.), (1, 14.))
     if n == 'reach': return S2((0, (.30, -3.3, .62)), (1, (.36, -2.5, .62))), S2((0, (.0, 0, .70)), (1, (.40, -.05, .64))), S2((0, 38.), (1, 30.)), -5.
     if n == 'grab': return (.62, -2.0, .44), (.44, -.05, .56), S2((0, 21.), (.3, 27.)), S2((0, -9.), (.3, -14.))
@@ -184,11 +184,11 @@ def s_steps(c, cam):
     for k, m in MATS.items():   # soaked: cloth and skin catch the light, that is what makes them sit in the rain
         if k[:4] in ('hero', 'dadB', 'dadt', 'dads', 'dadc', 'boun'): q = m.node_tree.nodes['Principled BSDF'].inputs; q['Roughness'].default_value = .42; q['Specular IOR Level'].default_value = .45
     TP = mat('tape', (.95, .7, .36), .03); gd, gh, gd2 = Grip('dh', c, MATS['dadB'], wrap=TP), Grip('hh', c, MATS['heroB']), Grip('dh2', c, MATS['dadB']); gf = Grip('hf', c, MATS['heroB'], wrap=None); gf.fine(True); tp = Taped(dad, c); ph = dadphone(c, pic_call(), 'phA'); pm = dadphone(c, pic_msg(), 'phB'); sc_ = scooter(c, 6.); sc_((-6.75, .12, H), (0, 0, 0))
-    MI = Mist(.05, low=(.7, .12), far=16.)
+    MI = Mist(.10, low=(.55, .34), far=16.)
     idb = fid(); T2 = mat('tape2', (.48, .35, .18), .02); BN = 9; band = [new(tube(), TP if i % 2 else T2, c, idb) for i in range(BN)]; palm = [new(ball(), TP if i % 2 else T2, c, idb) for i in range(4)]; strip = Limb(9, TP, c, fid())
     # light: only what the picture shows. bulb over the door, neon, street lamp from behind, the door when it is open, the phone, the headlight of dad's scooter
     bulb = light('SPOT', tuple(LAMP - V((0, .02, .08))), (LAMP.x + .9, -.2, H), 0, WARM_, .035, c, 150, .5); ne = rect(light('AREA', (SIGN.x + .05, SIGN.y - .05, SIGN.z), (SIGN.x + .4, -2.2, 0), 0, RED, .5, c), 3.2, .4); nw = rect(light('AREA', (SIGN.x + .05, SIGN.y - .12, SIGN.z), (SIGN.x + .05, 3, SIGN.z), 0, RED, .5, c), 3.2, .3)
-    back = light('SPOT', (POST.x - .45, POST.y + .15, POST.z - .3), (0, 0, H - .1), 0, COOL, .7, c, 80, .5); dl = light('AREA', (-1.5, Y1 - .1, H + 1.0), (-.7, -2, H + .3), 0, (1, .2, .16), .8, c); pl = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .05, c); fill = light('AREA', (1.5, -7, 6), (0, 0, H), 0, (.5, .62, 1), 4, c); key = light('SPOT', (3.5, -1.5, H + 3.0), (0, 0, H - .1), 0, COOL, .10, c, 66, .5); low = light('AREA', (2.4, -2.2, .5), (.1, 0, H - .7), 0, (.45, .58, 1), 1.6, c); hd = light('SPOT', (-6.05, .12, H + .92), (0, 0, H + .9), 0, (1, .90, .70), .06, c, 44, .5)
+    back = light('SPOT', (POST.x - .45, POST.y + .15, POST.z - .3), (0, 0, H - .1), 0, COOL, .7, c, 80, .5); dl = light('AREA', (-1.5, Y1 - .1, H + 1.0), (-.7, -2, H + .3), 0, (1, .2, .16), .8, c); pl = light('POINT', (0, 0, -9), None, 0, (.5, .72, 1), .05, c); fill = light('AREA', (1.5, -7, 6), (0, 0, H), 0, (.5, .62, 1), 4, c); key = light('SPOT', (3.5, -1.5, H + 3.0), (0, 0, H - .1), 0, COOL, .10, c, 66, .5); low = light('AREA', (2.4, -2.2, .5), (.1, 0, H - .7), 0, (.45, .58, 1), 1.6, c); hd = light('SPOT', (-6.05, .12, H + .92), (0, 0, H + .9), 0, (1, .90, .70), .06, c, 50, 1.)
     for L in (back, dl, pl, fill, key, low, hd): L.visible_glossy = False
     st['post'][0].data.shadow_soft_size = .7
     secu = text('SECURITY', (0, 0, 0), .06, mat('sect', (.95, .93, .85), .25), c, FONT); secu.pass_index = 999; red = light('AREA', (-1.5, Y1 + 1.0, H + 1.88), (-1.5, Y1 + 1.0, H), 0, (1, .16, .14), .7, c); red.visible_glossy = False
@@ -265,8 +265,8 @@ def s_steps(c, cam):
             if 0 <= age < .42 and shot_at(r0 + .001) == n or 0 <= age < .42 and r0 == 0: sh.append((V(p_) + up, age + .02, k * (1 - age / .45)))
         hit(-13.05, (-.5, -.1, .04), 1.3); hit(-12.7, (-.1, -.1, .04), .5); hit(-4.55, (.02, -.09, .03), .8); hit(0, tuple(W - up), 1.2); hit(1, (.06, -.05, -.9), 1.3); hit(4, (-.5, -.1, 1.1), .9); hit(3.3, (.0, -.1, .02), .6); [hit(q4 / 2, (dad_at(q4 / 2)[1].x + .2, -.1, .02), .5) for q4 in (-6, -5, -4)]; [hit(q4, tuple(W - up), .25) for q4 in (12, 13, 14, 15)]
         spd = 1. if t < 2 / 30 else max(0., min(1., (R.act(t) - R.act(t - 1 / 30)) * 30)); pre = [sm.depth, MI.grab]; rain = lambda path: sm.paint(path, a + 3, loc, bodies, shock=sh, speed=spd)
-        LA = [source(LAMP - V((0, 0, .1)), WARM_, .16, to=(LAMP.x + .3, LAMP.y - .25, 0), ang=120, reach=5), source((PQ.x - .1, PQ.y - .1, PQ.z), COOL, .22, reach=8), source((3.5, -1.5, H + 3.0), COOL, .07, to=(0, 0, H - .1), ang=62, reach=9)] + [source(SIGN + V((x, -.1, 0)), RED, .13 * bt * quiet, reach=4) for x in (-1.2, -.4, .4, 1.2)]
-        if beam > .02: LA.append(source((-6.02, .12, H + .92), (1, .86, .60), 2.2 * beam, to=(0, 0, H + .9), ang=34, reach=12))
+        LA = [source(LAMP - V((0, 0, .1)), WARM_, .34, to=(LAMP.x + .3, LAMP.y - .25, 0), ang=120, reach=5), source((PQ.x - .1, PQ.y - .1, PQ.z), COOL, .45, reach=8), source((3.5, -1.5, H + 3.0), COOL, .07, to=(0, 0, H - .1), ang=62, reach=9)] + [source(SIGN + V((x, -.1, 0)), RED, .20 * bt * quiet, reach=4) for x in (-1.2, -.4, .4, 1.2)]
+        if beam > .02: LA.append(source((-6.02, .12, H + .92), (1, .86, .60), 4.2 * beam, to=(0, 0, H + .9), ang=34, reach=12))
         if on: LA.append(source(pp + V((-.06, -.08, .05)), (.42, .62, 1), .006, reach=1.2))
         if o_ > 3: LA.append(source((-1.5, Y1 - .15, H + 1.1), (1, .10, .09), .4 * min(1, o_ / 60), to=(-.9, -2.5, H + .3), ang=100, reach=4))
         halos = []; body = capsules(J) + (capsules(dJ, 1.06) if q else []) + (capsules(bJ, 1.3) if bz else [])

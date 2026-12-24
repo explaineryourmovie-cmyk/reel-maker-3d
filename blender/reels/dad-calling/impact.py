@@ -17,13 +17,18 @@ def shut(r):
     if r > -.3: e = min(1, (r + .3) / .26); k += (1 - k) * e * e
     return min(1, k)
 def apply(path, r, c, W_):
-    f = int(round(r * .508 * 30 + 1e-6))
-    if not -4.05 < r < 1.2: return
-    im = Image.open(path).convert('RGB'); W, H = im.size
-    if r < -.001 or f <= 2:
-        k = shut(r) if r < -.001 else (.55, .12, .0)[f]; mid = .5 + (min(.62, max(.38, c[1])) - .5) * max(0, min(1, (r + 2) / 1.0)); s = .004
-        if f == 0 and r >= -.001: im = lines(manga(im, c, (10, 9, 20), (255, 248, 238), 74, 2), c, 1, 5, (255, 248, 238), 60, .22, 1.4)
-        if f == 1: im = manga(im, c, (255, 248, 238), (12, 9, 24), 90, 3)
+    """contact: four pictures that flip between black and white while the bars rip open (0), two at the wall (1), one when the heave throws him (3) and when the fist shuts (15); speed lines after each"""
+    f = int(round(r * .508 * 30 + 1e-6)); near = [(f - int(round(q * .508 * 30)), n) for q, n in ((1, 2), (3.05, 1), (4, 1), (15.05, 2)) if 0 <= f - int(round(q * .508 * 30)) <= 6]
+    if not (-4.05 < r < .7 or near): return
+    im = Image.open(path).convert('RGB'); W, H = im.size; INK, PAP = (9, 8, 16), (255, 249, 240)
+    if near:
+        g, n = near[0]
+        if g < n: im = manga(im, c, *((INK, PAP) if g % 2 == 0 else (PAP, INK)), 70, 20 + f)
+        else: im = lines(im, c, .5 * (1 - (g - n) / 7), 10 + f // 2, (225, 232, 255), 60, .42, 1.0)
+        im.save(path); return
+    if r < -.001 or f <= 3:
+        k = shut(r) if r < -.001 else (.55, .22, .06, .0)[f]; mid = .5 + (min(.62, max(.38, c[1])) - .5) * max(0, min(1, (r + 2) / 1.0)); s = .004
+        if r >= -.001: im = manga(im, c, *((INK, PAP) if f % 2 == 0 else (PAP, INK)), (74, 90, 80, 95)[f], 2 + f)
         if k > 0: d = ImageDraw.Draw(im); d.rectangle((0, -1, W, H * (mid - s) * k), fill=BAR); d.rectangle((0, H * (1 - (1 - mid - s) * k), W, H), fill=BAR)
-    if 2 <= f <= 8: im = lines(im, c, .6 * (1 - (f - 2) / 7), 10 + f // 2, (225, 232, 255), 60, .42, 1.0)
+    if 4 <= f <= 10: im = lines(im, c, .6 * (1 - (f - 4) / 7), 10 + f // 2, (225, 232, 255), 60, .42, 1.0)
     im.save(path)

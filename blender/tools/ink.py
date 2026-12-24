@@ -11,6 +11,9 @@ if '--fid' in sys.argv:
     k = [k for k in P if '.fid' in k]
     if k: idx = idx * 1e6 + np.round(np.asarray(P[k[0]], np.float64))
 z = np.minimum(np.asarray(P['ViewLayer.Depth.Z'], np.float32), 1e4)
+def lone(x, tol):   # one pixel that fits none of its 8 neighbours while those agree = a ray slipped through a mesh point. It would become a black dot on a head for one frame
+    N = np.stack([np.roll(x, (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]); m = np.sort(N, 0)[4]; same = (np.abs(N - m) <= tol * np.abs(m) + 1e-9).sum(0) >= 7; return same & (np.abs(x - m) > tol * np.abs(m) + 1e-9), m
+bad, mi = lone(idx, 0); idx = np.where(bad, mi, idx); bz, mz = lone(z, .025); z = np.where((bz | bad) & (mz < 1e3), mz, z).astype(np.float32)
 if '--zout' in sys.argv: np.save(sys.argv[sys.argv.index('--zout') + 1], z[::4, ::4])
 ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
 for ax in (0, 1):
@@ -40,6 +43,10 @@ else:
 ZS = float(sys.argv[sys.argv.index('--hz') + 1]) if '--hz' in sys.argv else 14.0
 zz = np.clip((z - Z0) / ZS, 0, 1)[..., None] ** 0.8
 ma = np.asarray(m, np.float32); ma = ma if THIN is None else np.maximum(ma, THIN)
+if (idx == NOINK).any():   # an unlined thing in front (ring rope) must cover the outlines behind it: fat lines of the crowd spilled over it and it looked cut into dashes
+    zi = np.where(ink if THIN is None else ink | (THIN > 0), z, 1e4).astype(np.float32); R_ = W0 // 2 + 2
+    for ax in (0, 1): zi = np.min([np.roll(zi, k, ax) for k in range(-R_, R_ + 1)], 0)
+    ma = np.where((idx == NOINK) & (z < zi * .97), 0, ma)
 a = ma[..., None] / 255 * dark * (1 - 0.75 * zz)
 im = np.asarray(Image.open(png).convert('RGB'), np.float32)
 IC = [float(v) for v in sys.argv[sys.argv.index('--inkc') + 1].split(',')] if '--inkc' in sys.argv else [3, 3, 5]

@@ -5,7 +5,7 @@ def run():
     figs = []; keep_ = Fig.__init__
     def ini(s, *a, **k): keep_(s, *a, **k); figs.append(s)
     Fig.__init__ = ini; setup(540, 960, 1, 1); upd = s_open(coll('b'), bpy.context.scene.camera); T = []
-    for i in range(N): upd(i / 30, i / 30); T.append({q.name: {k: np.array(v) for k, v in q.J.items()} for q in figs if q.name != 'dad' and (i / 30 < tr(17.1) or q.name in ('hero', 'boun'))})
+    for i in range(N): upd(i / 30, i / 30); T.append({q.name: {k: np.array(v) for k, v in q.J.items()} for q in figs if q.name not in upd.extra and (i / 30 < tr(17.1) or q.name in ('hero', 'boun'))})
     bad = []
     for i in range(1, N - 1):
         for n in T[i]:

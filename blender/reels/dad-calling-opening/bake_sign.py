@@ -7,13 +7,13 @@ import numpy as np
 from moves import *
 GR = .10
 W, HH, NX, NY = 1.16, 1.16 * 2 / 3, 19, 13; UR, UL, VB = .40, -.34, -HH / 2 + .035   # where his hands are on the card
-STATE = []; I8 = int(tr(8.0) * 30) - 1
+STATE = []; I8 = int(tr0(8.0) * 30) - 1
 def joints():
     import stick_stage
     c = bpy.data.collections.new('x'); f = Fig('hero', c, **HERO); out = []
-    for i in range(-1, N + 3): r = rt(i / 30); d = hero(r); out.append((lambda J: [tuple(J[k]) for k in ('nh', 'fh', 'head', 'neck', 'hip', 'nk', 'fk', 'ns', 'fs')])(f.pose(P(lean=d['lean'], nk=d['nk'], **legs3(d['hip'], d['F'], d['yaw'], 1.0, d['T'])), (d['hip'].x, d['hip'].y), d['yaw'], rz=d['hip'].z, nh=tuple(d['nh']), fh=tuple(d['fh']))))
+    for i in range(-1, N0 + 3): r = rt0(i / 30); d = hero(r); out.append((lambda J: [tuple(J[k]) for k in ('nh', 'fh', 'head', 'neck', 'hip', 'nk', 'fk', 'ns', 'fs')])(f.pose(P(lean=d['lean'], nk=d['nk'], **legs3(d['hip'], d['F'], d['yaw'], 1.0, d['T'])), (d['hip'].x, d['hip'].y), d['yaw'], rz=d['hip'].z, nh=tuple(d['nh']), fh=tuple(d['fh']))))
     return np.array(out)
-def bake(J, imp=(-.20, -1.75, 2.61), spin=(-3.68, 1.36, -6.39), sub=20, stiff=.08, start=None, last=N):
+def bake(J, imp=(-.20, -1.75, 2.61), spin=(-3.68, 1.36, -6.39), sub=20, stiff=.08, start=None, last=N0):
     u = np.linspace(-W / 2, W / 2, NX); v = np.linspace(-HH / 2, HH / 2, NY); U, V_ = np.meshgrid(u, v); P0 = np.stack([U, U * 0, V_], -1); dx, dz = u[1] - u[0], v[1] - v[0]; dt = 1 / 30 / sub
     ju = lambda t: (lambda x: (lambda i, w: J[i] * (1 - w) + J[i + 1] * w)(int(x), x - int(x)))(t * 30 + 1)
     j0 = ju(0); nh, fh = j0[0], j0[1]; X = P0 + (nh * .46 + fh * .54) - np.array([.03, .0, VB]) + np.array([0, -.03, 0]); Q = X.copy(); out = []; i0 = 0
@@ -28,7 +28,7 @@ def bake(J, imp=(-.20, -1.75, 2.61), spin=(-3.68, 1.36, -6.39), sub=20, stiff=.0
         if i == I8 and not start: STATE[:] = [i, X.copy(), Q.copy()]
         out.append(X.copy())
         for s in range(sub):
-            t = i / 30 + (s + 1) * dt; r = rt(t); j = ju(t); vel = (X - Q) / dt
+            t = i / 30 + (s + 1) * dt; r = rt0(t); j = ju(t); vel = (X - Q) / dt
             if 0 <= r - 8.0 < dt / BEAT:   # the guard's arm hits it
                 vel = vel * .2 + np.array(imp); c_ = X.reshape(-1, 3).mean(0); vel = vel + np.cross(np.array(spin), X - c_)
             gx = np.gradient(X, axis=1); gz = np.gradient(X, axis=0); n = np.cross(gx, gz); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
@@ -61,4 +61,4 @@ def bake(J, imp=(-.20, -1.75, 2.61), spin=(-3.68, 1.36, -6.39), sub=20, stiff=.0
 def normal(X): n = np.cross(X[-1, 6, -1] - X[-1, 6, 0], X[-1, -1, 9] - X[-1, 0, 9]); return n / np.linalg.norm(n)
 if __name__ == '__main__':
     J = joints(); X = bake(J); np.savez_compressed(os.path.join(HERE, 'sign.npz'), X=X.astype(np.float32)); print('middle at the end', X[-1].reshape(-1, 3).mean(0), 'face up', normal(X)[2])
-    for i in range(0, N, 12): q = X[i]; n = np.cross(q[6, -1] - q[6, 0], q[-1, 9] - q[0, 9]); n /= np.linalg.norm(n); print(i, round(rt(i / 30), 2), q.reshape(-1, 3).mean(0).round(2), 'front', n.round(2), 'bend', round(float(np.linalg.norm(q[6, 9] - (q[6, 0] + q[6, -1]) / 2)), 3), round(float(np.linalg.norm(q[6, 9] - (q[0, 9] + q[-1, 9]) / 2)), 3))
+    for i in range(0, N0, 12): q = X[i]; n = np.cross(q[6, -1] - q[6, 0], q[-1, 9] - q[0, 9]); n /= np.linalg.norm(n); print(i, round(rt0(i / 30), 2), q.reshape(-1, 3).mean(0).round(2), 'front', n.round(2), 'bend', round(float(np.linalg.norm(q[6, 9] - (q[6, 0] + q[6, -1]) / 2)), 3), round(float(np.linalg.norm(q[6, 9] - (q[0, 9] + q[-1, 9]) / 2)), 3))

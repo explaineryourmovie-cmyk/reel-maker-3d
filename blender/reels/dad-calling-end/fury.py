@@ -77,11 +77,12 @@ def shot_i(q): return max(j for j, s in enumerate(SHOT) if s[0] <= q + 1e-6)
 def cam_f(q, J):
     r = warp(q); i = shot_i(q); s = SHOT[i]; n = q - s[0]; az, ds, zc, tg, fv, ro = s[1] + 5 * n * (1 if i % 2 else -1), s[2] * (1 - s[7] * n), s[3], V(s[4]), s[5], s[6]; j = last(r)
     if i not in (0, 9, 10, 11): tg = tg + V(((V(J['hip']).x + .72) * .2, 0, 0))
+    if i == 0: w = K(q, (16.06, 0.), (16.30, 1., 'o')); ds += (3.0 - ds) * w; az += 26 * w; tg = tg.lerp(V((-.10, 0, 1.26)), w); zc -= .36 * w   # thrown back by the first hit, he stays in the picture
     if j >= 0 and r < UP: ds *= 1 - .12 * HIT[j][2] * math.exp(-(r - HIT[j][0]) * 7)
-    if q >= UP: w = K(q, (25.2, 0.), (25.6, 1., 'o')); ds += (4.7 - ds) * w - .16 * max(0, q - 25.35); tg = tg.lerp(V((.34, 0, 1.24)), w); fv, zc = 54., -.62 - .16 * w
+    if q >= UP: w = K(q, (25.2, 0.), (25.6, 1., 'o')); ds += (4.7 - ds) * w - .42 * max(0, q - 25.35); tg = tg.lerp(V((.34, 0, 1.24)), w); fv, zc = 54., -.62 - .16 * w
     ph = az * D; lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, zc)); lo.z = max(.16, lo.z)
-    if q > 26.4:   # into his bloody fist, same last picture as before: the bedroom starts on it
-        ph2 = Sp(r, (24.5, 193.), (25, 197.), (26, 207.)) * D; d2 = math.exp(Sp(r, (24.6, math.log(3.9)), (25.1, math.log(3.95)), (25.5, math.log(2.1)), (26, math.log(.50)))); z2 = Sp(r, (24, -.42), (25, -.38), (25.5, -.30), (26, -.10)); t2 = V(J['nh']) + V((0, 0, .05)); l2 = t2 + V((math.sin(ph2) * d2, -math.cos(ph2) * d2, z2)); l2.z = max(.32, l2.z); w = K(q, (26.4, 0.), (27.5, 1.)); lo, tg = lo.lerp(l2, w), tg.lerp(t2, w); fv += (40 - fv) * w; ro *= 1 - w
+    if q > 26.1:   # into his bloody fist, same last picture as before: the bedroom starts on it
+        ph2 = Sp(r, (24.5, 193.), (25, 197.), (26, 207.)) * D; d2 = math.exp(Sp(r, (24.6, math.log(3.9)), (25.1, math.log(3.95)), (25.5, math.log(2.1)), (26, math.log(.50)))); z2 = Sp(r, (24, -.42), (25, -.38), (25.5, -.30), (26, -.10)); t2 = V(J['nh']) + V((0, 0, .05)); l2 = t2 + V((math.sin(ph2) * d2, -math.cos(ph2) * d2, z2)); l2.z = max(.32, l2.z); w = K(q, (26.1, 0.), (27.3, 1.)); lo, tg = lo.lerp(l2, w), tg.lerp(t2, w); fv += (40 - fv) * w; ro *= 1 - w
     return lo, tg, fv, ro
 def pj(P_, q):
     lo, tg, fv, _ = q; f = (tg - lo).normalized(); rt = f.cross(V((0, 0, 1))).normalized(); up = rt.cross(f); d = V(P_) - lo; z = max(.2, d.dot(f)); h = 2 * z * math.tan(fv * D / 2); return .5 + d.dot(rt) / (h * .5625), .5 - d.dot(up) / h

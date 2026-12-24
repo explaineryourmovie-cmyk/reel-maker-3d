@@ -7,7 +7,7 @@ from rich import *
 from wetkit import Storm, wetstone, tick
 from stickfig import Limb
 PI = math.pi; BEAT = .508; R0 = 16
-CA, CB = 52., 56.   # one bar of song AND picture left out here (nothing new happened in it). All keys stay in song beats
+CA, CB = 50.5, 58.5   # two bars of song AND picture left out here (nothing new happened in it). All keys stay in song beats
 bt_ = lambda r: (r - R0 - (CB - CA if r >= CB else max(0., r - CA))) * BEAT          # beat -> local time
 rr = lambda t: t / BEAT + R0 + (CB - CA if t / BEAT + R0 >= CA - 1e-6 else 0.)             # local time -> beat. ALL keys of this part are written in r
 HEROK = {**HERO, 'emit': .03}

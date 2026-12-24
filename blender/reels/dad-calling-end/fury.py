@@ -4,6 +4,8 @@ Why he hits: the kiss, her NO, the trampled sign. Each memory slams in as a mang
 import grind as G0
 from grind import *
 from animefx import *
+from memfx import Smoke, tidy
+os.environ['ZFULL'] = '1'
 HIT = [(16, 'n', 1.3), (17, 'f', 1.1), (18, 'n', 1.2), (19, 'f', 1.15), (20, 'n', 1.2), (21, 'f', 1.1), (21.5, 'n', 1.05), (22, 'f', 1.2), (22.5, 'n', 1.1), (23, 'f', 1.3)]
 def warp(q):
     """after the last hit time almost stands still while everything flies, then it runs on into his fist"""
@@ -98,7 +100,7 @@ def s_fury(c, cam):
     sun = light('SUN', (0, 0, 9), None, 0, (1, .58, .26), .0, c); sun.data.angle = .012; sun.rotation_euler = (-SUND).to_track_quat('-Z', 'Y').to_euler(); bounce = light('AREA', (-.6, 5.6, 2.6), (0, 0, 1), 0, (1, .66, .42), 4.5, c)
     for L_ in (win, bounce, porch): L_.visible_glossy = False
     em = lambda m: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; e_p, e_l = em(Y['porch']), em(Y['lane']); SK = dict(lo=((.085, .10, .17), (.56, .64, .80), (1.0, .44, .22)), hi=((.020, .028, .062), (.28, .38, .60), (.13, .16, .36)), cl=((.11, .12, .18), (.70, .76, .88), (.86, .33, .27)), gl=((0, 0, 0), (0, 0, 0), (1.0, .62, .32)))
-    ds_ = '../dad-calling-fury/'; PN = [(Panel(os.path.join(HERE, ds_, 'mem_kiss.jpg'), ((.05, .055), (.97, .02), (.90, .285), (.02, .325))), 18, 19, -1), (Panel(os.path.join(HERE, ds_, 'mem_no.jpg'), ((.03, .02), (.95, .055), (.98, .325), (.10, .285))), 20, 21, 1), (Panel(os.path.join(HERE, ds_, 'mem_sign.jpg'), ((.05, .055), (.97, .02), (.90, .285), (.02, .325))), 22, 23, -1)]
+    ds_ = '../dad-calling-fury/'; PN = [(Smoke(os.path.join(HERE, ds_, f), x, y, ta, sd), a0, a1) for f, x, y, ta, sd, a0, a1 in (('mem_kiss.jpg', .54, .27, .46, 1, 18, 19), ('mem_no2.jpg', .36, .28, .48, 2, 20, 21), ('mem_sign.jpg', .52, .25, .37, 3, 22, 23))]
     def upd(t, a):
         q = rr(t); r = warp(q); tick(t + 3); n1, s1 = .30 * k_day(r), k_sun(r); cv = k_cover(r)   # it stays night until the low sun comes: one lamp, then one sun
         for o in CV: o.default_value = cv
@@ -127,6 +129,10 @@ def s_fury(c, cam):
         if kf > .02: pre.append(lambda p: flakes(p, t + 3, lo, int(2100 * kf), lit))
         if s1 > .2: pre.append(lambda p: flakes(p, t + 3, lo, int(260 * s1), lambda q: (1, .74, .4), seed=9, vf=.10, size=.0032, box_=(-3, 3, -3.5, 3, 3.0), gold=1.))
         pre.append(lambda p: fog(p, t, ds + .9, lerp((.13, .17, .27), (.40, .20, .12), s1), .62, low=1.5))
+        for pn, a0, a1 in PN:   # the memory: smoke that comes out of one punch and is torn by the next
+            ct = lambda h: (lambda k: V(J[k + 'h']) + (V(J[k + 'h']) - V(J[k + 'e'])).normalized() * .07)(next(k_ for h_, k_, _ in HIT if h_ == h))
+            pre.append(lambda p, pn=pn, a0=a0, a1=a1, ct=ct: pn.paint(p, (r - a0) * BEAT, (a1 - a0) * BEAT, proj(ct(a0)), proj(ct(a1)), ds + .75))
+        pre.append(tidy)
         A, B1 = pj(lo + (tg - lo).normalized() * 6, q0), pj(lo + (tg - lo).normalized() * 6, q1); pre.append(lambda p: whip(p, B1[0] - A[0], B1[1] - A[1], math.tan(q0[2] * D / 2) / math.tan(fv * D / 2) * (tg - q0[0]).length / ds, ds + 1.1))
         c_ = lerp((.46, .50, .60), (.62, .40, .24), s1); g_ = tuple(int(255 * v) for v in c_)
         for P1, h1, k1 in ((V((1.22 - .3, .19, .03)), 25.02, .9), (V((1.84 - .3, -.15, .03)), 25.02, .8)):   # feet: the stamp, dad dragged back
@@ -142,7 +148,6 @@ def s_fury(c, cam):
                 Pf = V(J[k + 'h']) + (V(J[k + 'h']) - V(J[k + 'e'])).normalized() * .07   # the burst sits on the knuckles, wherever the fist is now
                 if fi < fl: pre.append(keepz); post.append(lambda p, i=i, Pf=Pf, fi=fi: manga2(p, proj(Pf), ds + 1.3, seed=i + fi, flip=fi % 2, rad=.10 + .13 * fi))
                 else: post.append(lambda p, i=i, fi=fi, f=f, Pf=Pf, fl=fl: (splat(p, proj(Pf), fi - fl, f * 2.2 / ds, i), burst_lines(p, proj(Pf), .75 * f * (1 - fi / 6), 20 * i + fi // 2)))
-        for pn, a0, a1, sd_ in PN: post.append(lambda p, pn=pn, a0=a0, a1=a1, sd_=sd_: pn.paint(p, (r - a0) * BEAT, (a1 - a0) * BEAT, sd_))
         def fist_q(q, k): yw = tw(q); fx = body(q)[2]; return fist_at(q, k, V(J['hip']).x + fx - body(r)[2], V(J['hip']).z, yw)
         look_ = (tg - lo).normalized(); hl = []
         if SUND.dot(look_) > .4 and s1 > .05: SP_ = lo + SUND * 40; hl += [(SP_, .13, (1, .78, .5), .55 * s1), (SP_, .55, (1, .42, .18), .12 * s1)]

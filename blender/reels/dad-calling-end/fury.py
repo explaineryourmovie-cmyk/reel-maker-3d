@@ -4,7 +4,7 @@ Why he hits: the kiss, her NO, the trampled sign. Each memory slams in as a mang
 import grind as G0
 from grind import *
 from animefx import *
-HIT = [(17, 'n', 1.2), (18, 'f', 1.1), (19, 'n', 1.2), (20, 'f', 1.2), (21, 'n', 1.1), (21.5, 'f', 1.0), (22, 'n', 1.2), (22.5, 'f', 1.05), (23, 'n', 1.3)]
+HIT = [(16, 'n', 1.3), (17, 'f', 1.1), (18, 'n', 1.2), (19, 'f', 1.15), (20, 'n', 1.2), (21, 'f', 1.1), (21.5, 'n', 1.05), (22, 'f', 1.2), (22.5, 'n', 1.1), (23, 'f', 1.3)]
 def warp(q):
     """after the last hit time almost stands still while everything flies, then it runs on into his fist"""
     if q < 25: return q
@@ -25,14 +25,14 @@ def fold(r):
     i = last(r); q = HIT[i] if i >= 0 else (0, 'n', 0); q = (UP, 'n', 1.7) if r >= UP else q; n = (r - q[0]) * BEAT; return q[2] * K(n, (0., .06), (.034, .15, 'o'), (.10, .10), (.20, -.045), (.30, .02), (.40, 0.)), (1.02 if r >= UP else ZH[q[1]])
 def tw(r):
     """twist of the body, + = right shoulder in front"""
-    ks = [(15.45, .2), (16., -.5)]
+    ks = [(14.8, .3)]
     for (h, k, f), g in zip(HIT, [1.] + GAP):
         s = SG[k]; L = .20 if g > .7 else .17; ks += [(h - 2 * L, -s * 1.12 * ks_amp(g)), (h - L * .7, -s * 1.25 * ks_amp(g)), (h, s * .62, 'i'), (h + .12, s * .95 * ks_amp(g), 'o'), (h + .30 * g, s * 1.02 * ks_amp(g))]
     ks += [(23.95, 1.05), (24.80, 1.28), (25.0, .15, 'i'), (25.12, -.45, 'o'), (26, -.36)]; return K(r, *sorted(ks, key=lambda q: q[0]))
 def ks_amp(g): return 1. if g > .7 else .82
 def body(r):
     """lean, drop, lunge"""
-    ln = [(15.4, 8.)]; dz = [(15.4, 0.)]; fx = [(15.4, 0.)]
+    ln = [(14.8, 8.)]; dz = [(14.8, 0.)]; fx = [(14.8, 0.)]
     for (h, k, f), g in zip(HIT, [1.] + GAP):
         L = .20 if g > .7 else .17; a = ks_amp(g); ln += [(h - L, 1. - 5 * a), (h, 21. * f, 'i'), (h + .12, 25. * f, 'o')]; dz += [(h - L, -.15 * a), (h, -.035, 'i'), (h + .12, -.05)]; fx += [(h - L, -.16 * a), (h, .12 * f, 'i'), (h + .12, .19 * f, 'o')]
     ln += [(24.0, 26.), (24.80, 34.), (25., 6., 'i'), (25.14, -14., 'o'), (26, -8.)]; dz += [(24.0, -.19), (24.80, -.25), (25., -.02, 'i'), (25.14, .035, 'o')]; fx += [(24.0, -.08), (24.80, -.13), (25., .06, 'i'), (25.2, .02)]
@@ -42,12 +42,12 @@ def fist_at(r, k, hx, z0, yaw):
     for i, (h, _, f) in m:
         gb = 1. if i == 0 else GAP[i - 1]; ga = GAP[i]; L = .20 if gb > .7 else .17; n = r - h
         if not -.80 * gb < n < .75 * ga: continue
-        W = loc(-.30, s * .30, .34); T = loc(.40, -s * .20, .44); y = s * .045; C = lambda q: B_(q) @ V((-BR - .072 + fold(q)[0] * .9, y, ZH[k] - PIV.z))
+        W = loc(-.30, s * .30, .34); T = loc(.58, -s * .10, .50); y = s * .045; C = lambda q: B_(q) @ V((-BR - .072 + fold(q)[0] * .9, y, ZH[k] - PIV.z))
         if n < -L: p = g.lerp(W, ss((n + .80 * gb) / (.80 * gb - L - .05)))
         elif n < 0: w = (n + L) / L; e = w ** 2.3; C0 = PIV + V((-BR - .072, y, ZH[k] - PIV.z)); p = W.lerp(C0, e) + V((0, s * .16 * math.sin(PI * e), .03 * math.sin(PI * e)))
         elif n < .10 * ga: p = C(r)
-        elif n < .42 * ga: p = C(h + .10 * ga).lerp(T, 1 - (1 - (n - .10 * ga) / (.32 * ga)) ** 3)
-        else: p = T.lerp(g, ss((n - .42 * ga) / (.33 * ga)))
+        elif n < .50 * ga: p = C(h + .10 * ga).lerp(T, 1 - (1 - (n - .10 * ga) / (.40 * ga)) ** 3)
+        else: p = T.lerp(g, ss((n - .50 * ga) / (.25 * ga)))
     if k == 'f' and r > 23.3: p = p.lerp(loc(.20, .20, .40), K(r, (23.3, 0.), (23.8, 1.)))
     if k == 'n' and r > 23.35:   # the last one: from the ground up
         lo = loc(-.20, -.20, .06); C0 = PIV + V((-BR + .02, -.03, 1.02 - PIV.z)); top = V((-.32, -.09, 1.93))
@@ -58,7 +58,7 @@ def fist_at(r, k, hx, z0, yaw):
     return p
 def pose_h(h, r):
     ln, dz, fx = body(r); yaw = tw(r); up = K(r, (24.9, 0.), (25.12, 1., 'o'))
-    ff = foot(r, -.86, .15, [(15.5, 16.0, -.50, 0), (23.4, 23.75, -.44, 0)], 1, .20); nf = foot(r, -1.12, -.15, [(23.65, 24.0, -.92, 0)], 1, -.45); sh_ = K(r, (24., 0.), (24.8, 1.), (24.86, 0.)) * .006 * math.sin(r * 95); hx = (ff[0].x + nf[0].x) / 2 + .02 + fx + sh_; hz = .80 + dz + .05 * up
+    ff = foot(r, -.50, .15, [(23.4, 23.75, -.44, 0)], 1, .20); nf = foot(r, -1.12, -.15, [(23.65, 24.0, -.92, 0)], 1, -.45); sh_ = K(r, (24., 0.), (24.8, 1.), (24.86, 0.)) * .006 * math.sin(r * 95); hx = (ff[0].x + nf[0].x) / 2 + .02 + fx + sh_; hz = .80 + dz + .05 * up
     heel = 12 + 34 * max(0, yaw) + 18 * up; nf = (nf[0] + V((.03 * heel / 30, 0, .13 * math.sin(heel * D) * .55)), nf[1] + .75 * max(0, yaw), max(nf[2], heel)); hl = 14 * max(0, -yaw); ff = (ff[0] + V((0, 0, .13 * math.sin(hl * D) * .4)), ff[1] + .4 * min(0, yaw), max(ff[2], hl))
     z0 = hz; nh, fh = fist_at(r, 'n', hx, z0, yaw), fist_at(r, 'f', hx, z0, yaw); hy = -.11 * math.sin(yaw); hz = hipz(hx, hy, yaw * .4, dict(n=nf, f=ff), hz, 1); p = P(lean=ln, nk=-.55 * ln + 4 - 10 * up); J = h.pose(p, (hx, hy), yaw, rz=hz, nh=tuple(nh), fh=tuple(fh), breath=.4); return refoot(h, J, dict(n=nf, f=ff), yaw * .4)
 def pose_d(d, r):
@@ -71,7 +71,7 @@ def pose_d(d, r):
     yaw = PI; hz = hipz(hx, hy, yaw, dict(n=nf, f=ff), hz, sc); J = d.pose(p, (hx, hy), yaw, rz=hz, nh=tuple(nh), fh=tuple(fh), breath=.3); return refoot(d, J, dict(n=nf, f=ff), yaw)
 # ---------- camera: a real cut to a new angle on the beat, inside a shot it keeps creeping, every hit throws it ----------
 #        from   azimuth dist  height   look at            lens roll  creep
-SHOT = [(15.0, 205., 1.25, .02, (-.60, .15, .20), 52., 6., -.10), (17.0, 172., 3.10, -.62, (-.12, .0, 1.20), 52., -5., .03), (18.0, 122., 2.35, -.40, (-.48, .0, 1.48), 54., 9., .06), (19.0, 238., 2.55, -.10, (-.30, .0, 1.18), 52., -8., .04), (20.0, 168., 2.65, -.45, (-.35, .0, 1.46), 54., 7., .06),
+SHOT = [(15.0, 178., 1.70, -.12, (-.26, .0, 1.28), 52., -7., .12), (17.0, 172., 3.10, -.62, (-.12, .0, 1.20), 52., -5., .03), (18.0, 122., 2.35, -.40, (-.48, .0, 1.48), 54., 9., .06), (19.0, 238., 2.55, -.10, (-.30, .0, 1.18), 52., -8., .04), (20.0, 168., 2.65, -.45, (-.35, .0, 1.46), 54., 7., .06),
         (21.0, 126., 2.20, -.50, (-.48, .0, 1.22), 56., -8., .05), (21.5, 240., 2.35, -.35, (-.32, .0, 1.20), 54., 8., .05), (22.0, 176., 2.80, -.60, (-.25, .0, 1.46), 54., -7., .05), (23.0, 172., 3.05, -.62, (-.10, .0, 1.20), 52., 5., .03), (24.0, 160., 2.35, -.42, (-.66, .0, .86), 50., -6., .30), (24.5, 208., 1.10, .02, (-.78, .0, .18), 52., 7., .20), (24.8, 174., 2.95, -.62, (-.20, .0, 1.16), 54., -4., .0)]
 def shot_i(q): return max(j for j, s in enumerate(SHOT) if s[0] <= q + 1e-6)
 def cam_f(q, J):
@@ -128,19 +128,19 @@ def s_fury(c, cam):
         pre.append(lambda p: fog(p, t, ds + .9, lerp((.13, .17, .27), (.40, .20, .12), s1), .62, low=1.5))
         A, B1 = pj(lo + (tg - lo).normalized() * 6, q0), pj(lo + (tg - lo).normalized() * 6, q1); pre.append(lambda p: whip(p, B1[0] - A[0], B1[1] - A[1], math.tan(q0[2] * D / 2) / math.tan(fv * D / 2) * (tg - q0[0]).length / ds, ds + 1.1))
         c_ = lerp((.46, .50, .60), (.62, .40, .24), s1); g_ = tuple(int(255 * v) for v in c_)
-        for P1, h1, k1 in ((V((-.50, .15, .03)), 16., 1.), (V((1.22 - .3, .19, .03)), 25.02, .9), (V((1.84 - .3, -.15, .03)), 25.02, .8)):   # feet: the stamp, dad dragged back
+        for P1, h1, k1 in ((V((1.22 - .3, .19, .03)), 25.02, .9), (V((1.84 - .3, -.15, .03)), 25.02, .8)):   # feet: the stamp, dad dragged back
             ag = (r - h1) * BEAT
             if 0 <= ag < .8: post.append(lambda p, P1=P1, ag=ag, k1=k1: dust(p, P1, ag, .55 * k1, (-.5, .3, .35), c_, seed=int(P1.x * 10) + 30)); k1 == 1. and ag < .42 and post.append(lambda p, P1=P1, ag=ag: ring(p, P1, ag, .8, g_, R=1.3))
         for i, (h, k, f) in enumerate(al):
-            n = r - h; ag = n * BEAT; fi = int(round((q - h) * BEAT * 30)); P0 = PIV + V((-BR - .03, (-1 if k == 'n' else 1) * .045, (ZH[k] if h < UP else 1.02) - PIV.z)); fl = 4 if h == UP else 2 if h in (17, 19, 21, 23) else 0
+            n = r - h; ag = n * BEAT; fi = int(round((q - h) * BEAT * 30)); P0 = PIV + V((-BR - .03, (-1 if k == 'n' else 1) * .045, (ZH[k] if h < UP else 1.02) - PIV.z)); fl = 4 if h == UP else 2 if h in (16, 18, 20, 22, 23) else 0
             if -.16 < n < .08: post.append(lambda p, h=h, k=k, n=n: smear(p, [fist_q(q_, k) for q_ in np.linspace(max(h - .16, r - .13), min(r, h + .02), 9)], (238, 205, 150), .085, 1 if n <= .001 else .5))
             if -.21 < n < .04: post.append(lambda p, h=h, k=k, f=f, i=i: rip(p, [fist_q(max(h - .21, r - .15 + .15 * q / 7), k) for q in range(8)], .11, 1.15, seed=i + 1))
             if 0 <= ag < .8 and (r < UP or h == UP): post.append(lambda p, ag=ag, f=f, i=i, P0=P0: dust(p, P0, ag, .26 * f, (.75, .35, .5), c_, seed=i + 3)); ag < .5 and post.append(lambda p, ag=ag, f=f, i=i, P0=P0: drops(p, P0, ag, .3 + .3 * f, (-.8, 0, .6), seed=i + 11))
             if 0 <= ag < .42: post.append(lambda p, ag=ag, f=f: ring(p, (-.55, 0, .03), ag, .5 * f, g_))
             if 0 <= fi <= 5:
-                sc_ = proj(P0)
-                if fi < fl: pre.append(keepz); post.append(lambda p, i=i, sc_=sc_, fi=fi: manga2(p, proj(P0), ds + 1.3, seed=i + fi, flip=fi % 2, rad=.10 + .13 * fi))
-                else: post.append(lambda p, i=i, fi=fi, f=f, sc_=sc_: (splat(p, proj(P0), fi - fl, f * 2.2 / ds, i), burst_lines(p, proj(P0), .75 * f * (1 - fi / 6), 20 * i + fi // 2)))
+                Pf = V(J[k + 'h']) + (V(J[k + 'h']) - V(J[k + 'e'])).normalized() * .07   # the burst sits on the knuckles, wherever the fist is now
+                if fi < fl: pre.append(keepz); post.append(lambda p, i=i, Pf=Pf, fi=fi: manga2(p, proj(Pf), ds + 1.3, seed=i + fi, flip=fi % 2, rad=.10 + .13 * fi))
+                else: post.append(lambda p, i=i, fi=fi, f=f, Pf=Pf, fl=fl: (splat(p, proj(Pf), fi - fl, f * 2.2 / ds, i), burst_lines(p, proj(Pf), .75 * f * (1 - fi / 6), 20 * i + fi // 2)))
         for pn, a0, a1, sd_ in PN: post.append(lambda p, pn=pn, a0=a0, a1=a1, sd_=sd_: pn.paint(p, (r - a0) * BEAT, (a1 - a0) * BEAT, sd_))
         def fist_q(q, k): yw = tw(q); fx = body(q)[2]; return fist_at(q, k, V(J['hip']).x + fx - body(r)[2], V(J['hip']).z, yw)
         look_ = (tg - lo).normalized(); hl = []

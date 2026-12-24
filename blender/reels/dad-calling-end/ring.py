@@ -2,11 +2,24 @@
 feet are planted by autostep(). The ropes on his side are real curves: his back and his arm bend them, then they swing out.
 33 straight  34 slip  35 body  36 block  37 37.5 jabs  38 takes one  39 counter  40-43.5 pushed onto the ropes  44 misses  45 hook  45.6 fall in the hush  48 arm over the rope  50 uppercut  51 canvas  53 she reaches, he looks past her  54 dad on the screen"""
 from common import *
+from bloodkit import Blood3D, Cut
 import importlib.util, bisect as _b
 _s = importlib.util.spec_from_file_location('dc_opening', os.path.join(HERE, '../dad-calling-opening/scene.py')); op = importlib.util.module_from_spec(_s); _s.loader.exec_module(op)
 from handkit import Grip, Taped
 import shatter
 from hitfx import *
+from animefx import *
+# ---------- the clock. q = beats of the song, r = the older clock all poses below are written in. Between two hits the pose creeps, then it snaps: slow, FAST, slow ----------
+WQ = [(36, 32), (37.1, 32.6), (38, 33), (38.35, 33.35), (39.3, 33.6), (40, 34), (40.3, 34.3), (40.6, 34.55), (41, 35), (41.3, 35.3), (41.6, 35.5), (42, 36), (42.3, 36.3), (42.65, 36.62), (43, 37), (43.5, 37.5), (43.8, 37.7), (44.65, 37.76), (45, 38), (45.35, 38.35), (46.45, 38.6), (46.75, 38.75), (47, 39), (47.15, 39.08), (47.35, 39.32), (48.4, 39.6), (49, 40), (49.5, 40.5), (50, 41), (50.4, 41.4), (51.4, 41.6), (52, 42), (52.5, 42.5), (53, 43), (53.5, 43.5), (54.3, 43.68), (55, 44), (55.4, 44.4), (56.5, 44.55), (59.73, 44.74), (60, 45), (60.27, 45.04), (60.5, 45.25), (61.6, 45.6), (63.75, 48), (64.2, 48.4), (65.9, 49.35), (66.6, 49.6), (67.73, 49.76), (68, 50), (68.27, 50.03), (68.6, 50.3), (70.2, 50.62), (71, 51), (71.4, 51.4), (72, 51.75), (73.4, 52.7), (74, 53.93), (75, 54.6), (78, 56.4), (90, 58)]
+def W(q):
+    i = min(max(_b.bisect_right([p[0] for p in WQ], q) - 1, 0), len(WQ) - 2); (a, u), (b, v) = WQ[i], WQ[i + 1]; return u + (v - u) * (q - a) / (b - a)
+QH = {33: 38, 35: 41, 36: 42, 37: 43, 37.5: 43.5, 38: 45, 39: 47, 40: 49, 40.5: 49.5, 41: 50, 42: 52, 42.5: 52.5, 43: 53, 43.5: 53.5, 45: 60, 48: 63.75, 50: 68, 51: 71}
+#        from  azimuth (0 = from the front ropes, + = from his side) dist height look at (x, y, above the canvas) lens roll creep
+SHOT = [(39.4, -58., 2.35, -.10, (.30, .0, 1.42), 46., 5., .05), (41., 24., 2.50, -.55, (.05, .0, 1.22), 48., -6., .05), (42., 58., 2.30, .10, (-.15, .0, 1.46), 46., 5., .04), (43., -18., 2.45, -.45, (-.05, .0, 1.44), 48., -5., .05), (44.4, -52., 2.30, -.35, (.35, .0, 1.20), 46., 6., .05), (46., 14., 3.15, -.80, (-.16, .0, 1.34), 50., -5., .04), (48.3, 40., 2.40, -.25, (.25, .0, 1.40), 46., 4., .05), (50., -30., 2.45, -.55, (.45, .0, 1.18), 48., -6., .05),
+        (51.4, -68., 2.35, .00, (1.45, .0, 1.24), 46., 5., .04), (52.5, 12., 2.70, -.30, (1.25, .0, 1.30), 46., -4., .04), (53., -60., 2.10, -.35, (1.50, .0, 1.24), 46., 7., .04), (54.2, 6., 3.05, -.45, (.95, .0, 1.30), 46., -3., .04), (56., -24., 1.75, -.12, (1.30, .0, 1.42), 42., 4., .06), (57.75, 62., 1.75, -.40, (.42, .0, 1.62), 44., -7., .07), (59.2, 4., 3.25, -.75, (.95, .0, 1.34), 48., 3., .02),
+        (64., -46., 2.60, -.35, (1.45, .0, 1.05), 46., 5., .05), (65.9, -62., 1.55, -.12, (.98, .0, 1.05), 40., -5., .10), (66.4, 26., 2.60, -.70, (.35, .0, 1.24), 50., 5., .10), (67.72, 8., 3.10, -.85, (.18, .0, 1.38), 52., -4., .0), (70.6, -34., 3.10, -.75, (-.75, .0, .80), 50., 5., .02),
+        (72., 172., 1.35, .02, (.36, .0, 1.52), 40., 0., .08), (78., 168., 1.05, .04, (.36, .0, 1.56), 38., 0., .06), (81.5, -14., 3.70, -.35, (.35, .0, 1.15), 44., 0., .08)]
+def shot_i(q): return -1 if q < SHOT[0][0] else -2 if 61.6 <= q < 64. else -3 if 74. <= q < 78. else max(j for j, s in enumerate(SHOT) if s[0] <= q + 1e-6)
 RH = 1.0; XR, YF, YB = 2.05, -1.25, 2.35; RZ = (.42, .82, 1.22)      # canvas height, ropes: right/left at x = +-XR, front, back, heights
 WHT = (1, .94, .86)
 def pulse(r, r0, amp, at=.07, d=3.2):
@@ -80,7 +93,7 @@ def hand(who, r, k):
     act = 0.; p = guard(who, r, k); s, sc = (-1, 1.) if who == 'h' else (1, 1.18)
     for r0, w, h_, kind, cv in HITS:
         if w != who or h_ != k or not r0 - .6 < r < r0 + .62: continue
-        big = r0 in (33, 39, 45, 50); cock = -.3 if big else -.16; a = K(r, (r0 - .6, 0.), (r0 - .24, cock), (r0 - .035, 1., 'i'), (r0 + .10, 1.), (r0 + .60, 0.)); q = target(who, r, kind, k); m = p.lerp(q, a) if a >= 0 else p + V((-s * .55 * -a, -.12 * -a / .3, -.10 * -a / .3)); w_ = math.sin(PI * max(0, min(1, a)))
+        big = r0 in (33, 39, 45, 50); cock = -.62 if big else -.16; a = K(r, (r0 - .6, 0.), (r0 - .24, cock), (r0 - .035, 1., 'i'), (r0 + .10, 1.), (r0 + .60, 0.)); q = target(who, r, kind, k); m = p.lerp(q, a) if a >= 0 else p + V((-s * .55 * -a, -.16 * -a / .3, -.10 * -a / .3)); w_ = math.sin(PI * max(0, min(1, a)))
         if cv == 'h': m += V((0, -.20 * w_, .02 * w_))
         if cv == 'u': m += V((-s * .02, -.05, -.34)) * w_ * (1 if r < r0 else .0) + (V((0, 0, -.34)) * (-a / .3) if a < 0 else V((0, 0, 0)))
         p = m; act = max(act, a)
@@ -112,7 +125,7 @@ def pic_round():
     d.rectangle((0, 110, W, 122), fill=(250, 200, 90)); d.rectangle((0, H_ - 122, W, H_ - 110), fill=(250, 200, 90)); g = Image.new('L', im.size, 0); q = ImageDraw.Draw(g); q.text((W / 2, 370), 'FINAL', font=F_('MontserratXB.ttf', 330), fill=255, anchor='mm'); q.text((W / 2, 660), 'ROUND', font=F_('MontserratXB.ttf', 330), fill=255, anchor='mm'); sh = g.filter(ImageFilter.GaussianBlur(14)); im.paste((20, 2, 6), (10, 14), sh); im.paste((255, 244, 224), (0, 0), g)
     for i in range(1, 8): d.line((W * i / 8, 0, W * i / 8, H_), fill=(40, 4, 10), width=2)
     for i in range(1, 5): d.line((0, H_ * i / 5, W, H_ * i / 5), fill=(40, 4, 10), width=2)
-    return picture('roundp', im, .5, 1.15)
+    return picture('roundp', im, .5, .42)
 def pic_boy():
     """the sign from the first second of the reel: shoe print, taped tear, GIRL struck out, a new strip of cardboard taped under it with BOY"""
     from PIL import Image, ImageDraw, ImageFilter
@@ -139,8 +152,8 @@ def fan(c, x, y, i, rn, yaw, up_=False, dark=1.0, z=0.0):
     if s.y > 0 or (abs(s.y) < .1 and s.x < 0): nh, fh = fh, nh
     F.pose(P(lean=rn.uniform(0, 7), nk=rn.uniform(-6, 6), nth=3, nkn=5, fth=-4, fkn=3), (x, y), yaw, rz=.835 * sc + z, nh=nh, fh=fh); return [(q, q.location.copy()) for q in c.objects if q not in old], rn.random()
 def ring_set(c):
-    ir = metal('iron', (.07, .075, .09), .35, .1); cv = G('canvasm', (.50, .50, .52), .75, .2); v = cv.pos(True); X, Y, _ = cv.sep(v)[:3]; n = cv.noise(v, 1.4, 5); fine = cv.noise(v, 60, 2); st = cv.ramp(cv.noise(v, 3.1, 3), .60, .72)
-    lg = cv.m_('SUBTRACT', cv.m_('SQRT', cv.add(cv.mul(cv.add(X, 0), X), cv.mul(cv.add(Y, -.55), cv.add(Y, -.55)))), .92); rg = cv.mul(cv.m_('LESS_THAN', cv.m_('ABSOLUTE', lg), .05), .85); col = cv.mix(n, (.17, .19, .25), (.29, .31, .36)); col = cv.mix(cv.mul(st, .35), col, (.14, .14, .18)); col = cv.mix(rg, col, (.40, .02, .03)); cv.set('Base Color', col); cv.bump(cv.add(cv.mul(fine, .3), n), .25, .01)
+    ir = metal('iron', (.07, .075, .09), .35, .1); cv = G('canvasm', (.50, .50, .52), .42, .35); v = cv.pos(True); X, Y, _ = cv.sep(v)[:3]; n = cv.noise(v, 1.4, 5); fine = cv.noise(v, 60, 2); st = cv.ramp(cv.noise(v, 3.1, 3), .60, .72)
+    lg = cv.m_('SUBTRACT', cv.m_('SQRT', cv.add(cv.mul(cv.add(X, 0), X), cv.mul(cv.add(Y, -.55), cv.add(Y, -.55)))), .92); rg = cv.mul(cv.m_('LESS_THAN', cv.m_('ABSOLUTE', lg), .05), .85); col = cv.mix(n, (.15, .165, .21), (.30, .32, .36)); col = cv.mix(cv.mul(st, .62), col, (.095, .085, .09)); col = cv.mix(cv.mul(cv.ramp(cv.noise(v, 7.5, 6), .60, .66), .5), col, (.10, .05, .045)); col = cv.mix(cv.mul(cv.ramp(cv.noise(v, 26, 2), .66, .70), .55), col, (.055, .055, .065)); col = cv.mix(rg, col, (.40, .02, .03)); cv.set('Base Color', col); cv.bump(cv.add(cv.mul(fine, .3), n), .25, .01)
     N = 44; x0, x1, y0, y1 = -XR - .62, XR + .82, YF - .45, YB + .45; vs = [(x0 + (x1 - x0) * i / N, y0 + (y1 - y0) * j / N, RH) for j in range(N + 1) for i in range(N + 1)]; me = bpy.data.meshes.new('canvas'); me.from_pydata(vs, [], [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for j in range(N) for i in range(N)]); me.shade_smooth(); me.materials.append(cv.m); o = bpy.data.objects.new('canvas', me); o.pass_index = 40; c.objects.link(o)
     ap = cloth('apron', (.05, .06, .13)); ed = gloss('edgep', (.55, .02, .04), .4, .02); b = Batch(c, 41); cx = (x0 + x1) / 2; b.box((cx, (y0 + y1) / 2, RH / 2 - .06), (x1 - x0 - .06, y1 - y0 - .06, RH - .06), ap); b.box((cx, y0 - .004, RH - .045), (x1 - x0 + .03, .05, .10), ed, r=.02); b.box((cx, y1 + .004, RH - .045), (x1 - x0 + .03, .05, .10), ed, r=.02); [b.box((q, (y0 + y1) / 2, RH - .045), (.05, y1 - y0 + .03, .10), ed, r=.02) for q in (x0, x1)]; b.done()
     t = text('CLUB 24', (0, y0 + .02, .5), .5, mat('aprt', (.85, .82, .76), .10), c, FONT); t.pass_index = 999
@@ -175,16 +188,16 @@ def smack(path, q, pt, k):
     for i in range(int(46 * k)): an = rn.uniform(0, 2 * PI); r0 = W * (rn.uniform(.16, .34) + q * 1.5); r1 = r0 + W * rn.uniform(.08, .5) * math.exp(-q * 3); c, s_ = math.cos(an), math.sin(an); w = max(1, W * rn.uniform(.0012, .005)); d.polygon([(x + c * r0, y + s_ * r0), (x + c * r1 - s_ * w, y + s_ * r1 + c * w), (x + c * r1 + s_ * w, y + s_ * r1 - c * w)], fill=int(230 * min(1, e * 1.3)))
     l = np.asarray(L.filter(ImageFilter.GaussianBlur(W / 1500)), np.float32)[..., None] / 255; a = a + (255 - a) * l * .85; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
 def s_ring(c, cam):
-    S.cycles.transparent_max_bounces = 24; S.cycles.sample_clamp_indirect = 3; rn = random.Random(21); world((.10, .13, .26), .24)
+    S.cycles.transparent_max_bounces = 24; S.cycles.sample_clamp_indirect = 3; rn = random.Random(21); world((.10, .13, .26), .05)
     pr = pic_round(); op_feed = op.feed_mat; op.feed_mat = lambda which, e: (pr, gloss('phs', (.2, .3, .5), .3, .4))
     try: b, pm, sl = op.hall(c, 's1.jpg', 'kiss')
     finally: op.feed_mat = op_feed
     truss = op.truss; ir = MATS['iron']; Z = 6.35; RX, RY = 1.55, 1.35; cy = .55
     for p, q in (((-RX, cy - RY, Z), (RX, cy - RY, Z)), ((-RX, cy + RY, Z), (RX, cy + RY, Z)), ((-RX, cy - RY, Z), (-RX, cy + RY, Z)), ((RX, cy - RY, Z), (RX, cy + RY, Z))): truss(b, p, q, ir, .2)
-    [b.tube((sx * RX, cy + sy * RY, Z), (sx * RX, cy + sy * RY, 10), .012, ir, 6) for sx in (-1, 1) for sy in (-1, 1)]; RL = []
-    for k, (x, y, tx, ty) in enumerate(((-1.3, cy - RY, -.3, .1), (1.3, cy - RY, 1.55, .3), (-1.3, cy + RY, -.5, .2), (1.3, cy + RY, 1.2, .2), (0, cy + RY, .2, .1))):
-        q = op.head_(c, b, (x, y, Z - .42), (tx, ty, RH), WHT, 14, .15); RL.append(light('SPOT', q, (tx, ty, RH + .3), (275, 275, 540, 540, 380)[k], WHT, .07, c, 52, .5)); op.cone(c, q, V(q).lerp(V((tx, ty, RH)), .93), .12, 1.0, WHT, .05, 'ringbeam')
-    BL = (.3, .46, 1); op.lamps(c, b, [((-4.0, op.YS + .2, 8.1), (-2.6, 1.6, .8), BL, 1500, 24, .14), ((4.1, op.YS + .2, 8.1), (2.9, 1.8, .8), BL, 1500, 24, .14)]); b.done(); sl.data.energy = 260; sl.data.color = (1, .55, .45)
+    RE = (0, 0, 420, 420, 3300); b.tube((-RX, .15, Z), (RX, .15, Z), .05, ir, 10); [b.tube((sx * RX, cy + sy * RY, Z), (sx * RX, cy + sy * RY, 10), .012, ir, 6) for sx in (-1, 1) for sy in (-1, 1)]; RL = []
+    for k, (x, y, tx, ty) in enumerate(((-1.3, cy - RY, -.3, .1), (1.3, cy - RY, 1.55, .3), (-1.3, cy + RY, -.5, .2), (1.3, cy + RY, 1.2, .2), (.30, .15, .30, .30))):
+        q = op.head_(c, b, (x, y, Z - .42), (tx, ty, RH), WHT, 14 if k > 1 else 1, .15 if k < 4 else .24); RL.append(light('SPOT', q, (tx, ty, RH + .3), RE[k], WHT, .05, c, 52 if k < 4 else 46, .5 if k < 4 else .22)); k > 1 and op.cone(c, q, V(q).lerp(V((tx, ty, RH)), .95), .12 if k < 4 else .2, .8 if k < 4 else 1.95, WHT, .03 if k < 4 else .11, 'ringbeam%d' % (k == 4))
+    BL = (.3, .46, 1); op.lamps(c, b, [((-4.0, op.YS + .2, 8.1), (-2.6, 1.6, .8), BL, 700, 24, .08), ((4.1, op.YS + .2, 8.1), (2.9, 1.8, .8), BL, 700, 24, .08)]); b.done(); sl.data.energy = 260; sl.data.color = (1, .55, .45)
     me, base, right, fr = ring_set(c)
     # the screen opens for dad's live picture: take the panel behind the picture out, put a lit booth with the real man there
     for o in list(c.objects):
@@ -199,7 +212,7 @@ def s_ring(c, cam):
     rbox((0, 8.73, 3.05), (6.4, .05, 1.95), paint('skirtw', (.030, .036, .062), (.05, .045, .06), age=.5), c, idx=20)   # cloth under the screen: he stands behind it
     old = set(c.objects); dS = Actor('dadS', c, **{**DADK, 'sc': 2.3, 'emit': .06}); wS = [Wrap(c), Wrap(c)]; SW = 2.62; SHH = SW * 1530 / 1500
     def fnS(): card(c, (0, -.03, 0), SW, SHH, pic_boy(), idx=61); rbox((0, 0, 0), (SW * 1.006, .04, SHH * 1.004), cloth('board2', (.42, .27, .14)), c, idx=61, r=.006)
-    sgS = group(c, fnS, (0, 0, 0)); booth += [o for o in c.objects if o not in old]; bothsides(dS, DADK); lgs = [q for k in 'nf' for L_ in (dS.leg[k], dS.foot[k], dS.sole[k], dS.sho[k]) for q in L_.t + L_.b] + [dS.strp[k] for k in 'nf']; [setattr(q, 'hide_render', True) for q in lgs]; booth = [q for q in booth if q not in lgs]
+    sgS = group(c, fnS, (0, 0, 0)); booth += [o for o in c.objects if o not in old]; bothsides(dS, DADK); lgs = [q for k in 'nf' for L_ in (dS.leg[k], dS.foot[k], dS.sole[k], dS.sho[k]) for q in L_.t + L_.b] + [dS.strp[k] for k in 'nf']; [setattr(q, 'hide_render', True) for q in lgs]; booth = [q for q in booth if q not in lgs]; sgo = set(sgS.objs); dSo = [q for q in booth if q not in sgo and q.name in {o.name for o in c.objects if o not in old}]
     bl1 = light('AREA', (-1.2, 8.75, 7.75), (0, 9.0, 5.6), 0, (1, .84, .64), 1.0, c); bl2 = light('AREA', (0, 7.4, 5.2), (0, 9.2, 6), 0, (1, .9, .78), 2.0, c); bl2.visible_glossy = False
     # people
     h = Actor('hero', c, **HEROK); o_ = Actor('opp', c, sc=1.18, tee=(.035, .037, .05), shorts=(.03, .03, .045), pants=True, shoes=(.05, .05, .065), emit=.03, far=(.5, .5, .55)); dad = Actor('dad', c, **DADK)
@@ -217,6 +230,8 @@ def s_ring(c, cam):
     fb = Batch(c, 62); [fb.tube((-3.4, -3.9, z), (3.4, -3.9, z), .022, ir, 10) for z in (.98, .2)]; [fb.tube((-3.4 + k * .17, -3.9, .2), (-3.4 + k * .17, -3.9, .98), .009, ir, 6) for k in range(41)]; fb.done()
     # soft bounce from the white canvas and a front follow light under the balcony
     fl = light('AREA', (-1.0, -5.5, 3.6), (.4, 0, 1.9), 85, (.80, .86, 1), 2.6, c); fl.visible_glossy = False; wrm = light('AREA', (0, 5.0, 4.6), (.4, 0, 2.0), 160, (1, .52, .40), 3.0, c); wrm.visible_glossy = False
+    scr = light('AREA', (0, 7.6, 5.0), (.3, 0, 2.3), 0, (1, .62, .34), 4.0, c); scr.visible_glossy = False   # the big screen lights his face
+    amber = [(q, q.data.energy) for q in c.objects if q.type == 'LIGHT' and q.data.energy > 1 and 4 < q.location.y < 5.5 and 2.5 < q.location.z < 4.2]
     floor = lambda x, y: RH
     def mgf(): b_ = Batch(c, fid()); m_ = gloss('mguard', (.92, .92, .95), .25, .05); b_.path([V((.045 * math.cos(q * PI / 8), .055 * math.sin(q * PI / 8) - .02, 0)) for q in range(9)], .017, m_, 10); [b_.blob((.045 * math.cos(q * PI / 8), .055 * math.sin(q * PI / 8) - .02, 0), .017, m_, 8) for q in range(9)]; b_.done()
     mgo = group(c, mgf, (0, 0, 0))
@@ -230,18 +245,48 @@ def s_ring(c, cam):
         for q, k in ((33, .05), (35, .03), (36, .025), (37, .025), (37.5, .025), (38, .03), (39, .05), (40, .03), (40.5, .03), (41, .03), (42, .02), (42.5, .02), (43, .025), (43.5, .025), (45, .07), (48, .06), (50, .10), (51, .07), (54, .03)): f *= 1 - k * math.exp(-(r - q) * 6) * (r >= q)
         for q in (45.6, 46.2, 46.9, 47.4): f *= 1 - .02 * math.exp(-(r - q) * 6) * (r >= q)
         return L, T, f, ro
+    tears = Tears(c)
+    HS = ([(81.5, 81.92, -.52, 0.), (82.34, 82.76, .06, 0.), (83.2, 83.5, .20, 0.)], [(81.92, 82.34, -.24, 0.), (82.76, 83.2, .34, 0.)])
+    def cry_h(Q):
+        """he sees BOY: breaks down, then runs into dad's arms"""
+        if Q < 81.5:
+            s_ = K(Q, (78.6, 0.), (79.6, 1.)); sob = 1.8 * s_ * math.sin(Q * 11) * (.6 + .4 * math.sin(Q * 2.3)); dn = K(Q, (79.8, 0.), (80.9, 1.)); hip = (.36, .845 - .02 * dn); o = V((.36, 0, RH + hip[1])); up_ = .30 * K(Q, (80.4, 0.), (81.3, 1.)); return h.pose(P(lean=2 + 7 * dn + .5 * sob, nk=-16 + 34 * dn + sob, **legs(hip, (.31, 0.), (.44, 0.), PI / 2, 1.0)), (.36, 0), PI / 2, rz=RH + hip[1], nh=tuple(o + V((.25, .08 + .1 * up_, -.03 + up_ * .5))), fh=tuple(o + V((-.25, .08 + .1 * up_, -.03 + up_ * .5))), breath=0)
+        cl = K(Q, (83.0, 0.), (83.75, 1.)); x = Sp(Q, (81.4, -1.02), (82.2, -.55), (83.0, .02), (83.6, .27), (84.1, .24), (90, .24)); hip = (x, .83 - .02 * math.cos((Q - 81.5) * 2 * PI / .84) * (1 - cl)); nf, ff = steps(Q, -1.15, HS[0], h=.12), steps(Q, -.85, HS[1], h=.12); sob = 1.3 * cl * math.sin(Q * 10) * math.exp(-max(0, Q - 86) * .8)
+        o = V((x, -.07 * cl, RH + hip[1])); sw = math.sin((Q - 81.5) * PI / .84); run = lambda s: o + V((.20 + .20 * s * sw, -.17 if s > 0 else .17, .40 + .06 * s * sw)); b1, b2 = DB(Q) + V((.13, -.17, -.17)), DB(Q) + V((.15, .13, -.30)); return h.pose(P(lean=19 - 6 * cl + sob * .5, nk=-10 + 26 * cl + sob, **legs(hip, nf, ff, 0., 1.0)), (x, -.07 * cl), 0, rz=RH + hip[1], nh=tuple(run(1).lerp(b1, cl)), fh=tuple(run(-1).lerp(b2, cl)), breath=0)
+    DP = lambda Q: (Sp(Q, (81.4, .80), (83.3, .78), (83.7, .86), (84.2, .80), (90, .80)), Sp(Q, (81.4, 2.), (83.2, 6.), (83.7, -2.), (84.3, 11.), (90, 13.)))
+    def DB(Q): x, l = DP(Q); return V((x - math.sin(l * D) * .55, .09, RH + .885 + math.cos(l * D) * .55))
+    def cry_d(Q):
+        x, l = DP(Q); cl = K(Q, (83.15, 0.), (83.95, 1.)); hx_, hl = Sp(Q, (81.4, -1.02), (83.6, .27), (84.1, .24), (90, .24)), 13.; nk_ = V((hx_ + .12, -.07, RH + .83 + .50)); o = V((x, .09, RH + .885)); pat = .035 * max(math.exp(-abs(Q - q) * 7) for q in (85, 86, 87)); op_ = K(Q, (81.6, .35), (82.5, 1.))
+        a = o + V((-.36, -.32 * op_, .40 + .08 * op_)); b = o + V((-.36, .32 * op_, .42 + .08 * op_)); return dad.pose(P(lean=l, nk=2 + 12 * cl, **legs((x, .885), (x - .04, 0.), (x + .16, 0.), PI, 1.06)), (x, .09), PI, rz=RH + .885, nh=tuple(a.lerp(nk_ + V((-.13 - pat, -.18, -.16)), cl)), fh=tuple(b.lerp(nk_ + V((-.14, .13, -.30)), cl)), breath=.6)
+    # blood: thrown by the big hits, dripping from his brow, staying on the canvas. TA = seconds with the slow motion in them
+    TA = lambda Q: slow(W(Q)) * BEAT; bm_ = gloss('bloodw', (.46, .006, .012), .06, .03); BK = Blood3D(c, bm_, RH, (-XR, XR, YF, YB), gloss('bloodf', (.24, .006, .010), .16, .0)); cut = Cut(c, bm_)
+    for i_, (q, w, d_, n_, v_, sp_) in enumerate(((38, 'o', (-1, -.15, .45), 14, 2.4, .5), (43, 'o', (-1, -.3, .4), 8, 2.0, .5), (43.5, 'o', (-1, -.2, .6), 10, 2.2, .5), (45, 'h', (.6, -.5, .6), 8, 1.6, .5), (47, 'o', (-1, -.25, .7), 34, 3.4, .5), (49, 'h', (1, -.35, .5), 22, 2.8, .5), (49.5, 'h', (1, -.2, .7), 24, 3.0, .5), (50, 'h', (.5, -.5, .4), 10, 1.8, .6), (60, 'h', (1, -.25, .75), 80, 4.4, .5), (63.75, 'h', (.4, -.3, .7), 18, 1.9, .7), (68, 'o', (-.55, -.25, 1.), 80, 4.6, .45), (71.02, 'o', (-.1, -.4, 1.), 22, 1.7, .8))):
+        sg = 1 if w == 'h' else -1; BK.burst(TA(q), tors(w, W(q))[2] + V((-sg * .10, -.13, 0)), d_, n_, v_, 40 + i_, sp_, .017 if n_ < 30 else .023)
+    for q in [50.8, 51.6, 52.3, 53.2, 54, 54.7, 55.6, 56.3, 57.2, 58.4, 59.2, 64.6, 65.4, 66.2, 66.9, 67.5, 70.2, 71.6, 72.4, 73.1, 73.7, 75, 76, 77.2]:
+        yw_ = K(W(q), (51.7, PI), (52.6, PI / 2)); hd_ = tors('h', W(q))[2]; BK.drip(TA(q), hd_ + V((math.cos(yw_) * .10 + math.sin(yw_) * -.05, math.sin(yw_) * .10 - (.06 if q < 71 else 0), -.135)))
+    BK.done()
+    def cam_q(q, r):
+        i = shot_i(q)
+        if i < 0: return cam_at(r)
+        s_ = SHOT[i]; n = q - s_[0]; az = s_[1] + 4 * n * (1 if i % 2 else -1); ds = s_[2] * (1 - s_[7] * n); tg = V((s_[4][0], s_[4][1], RH + s_[4][2])); fv, ro = s_[5], s_[6]
+        for r0, h0 in QH.items():
+            if 0 <= q - h0 < 1.5 and r0 not in (36, 42, 42.5, 43, 43.5): ds *= 1 - (.13 if r0 in (39, 45, 50) else .08) * math.exp(-(q - h0) * 7)
+        if 60.2 < q < 61.7: w = K(q, (60.27, 0.), (60.7, 1., 'o')); ds += .7 * w - .12 * (q - 60.2)
+        if 68.2 < q < 70.6: w = K(q, (68.27, 0.), (68.7, 1., 'o')); ds += 1.35 * w - .14 * (q - 68.2); tg = tg + V((-.30 * w, 0, .12 * w))
+        if q >= 81.5: w = K(q, (83.6, 0.), (87.5, 1.)); ds = 3.7 - 1.75 * w - .06 * (q - 81.5); tg = tg.lerp(V((.52, 0, RH + 1.36)), w); az = -14 + 16 * w
+        ph = az * D; lo = tg + V((math.sin(ph) * ds, -math.cos(ph) * ds, s_[3])); lo.z = max(RH + .14, lo.z); return lo, tg, fv, ro
     def upd(t, a):
-        r = rr(t); figs = {}
+        Q = rr(t); r = W(Q); figs = {}
         # him
-        (x, z), nf, ff = h_hip(r), *h_feet(r); yaw = K(r, (51.7, PI), (52.6, PI / 2)); nh, fh = h_hands(r); J = h.pose(P(lean=h_lean(r) + (1.6 * math.sin((r - 51) * 2 * PI * .5) if r > 51 else 0), nk=h_nk(r), **legs((x, z), nf, ff, yaw, 1.0)), (x, 0), yaw, rz=RH + z, nh=tuple(nh), fh=tuple(fh), breath=0); figs['hero'] = h
-        [G_['h', k].put(J[k + 'h'], J[k + 'e'], side=(0, -1 if k == 'n' else 1, .3)) for k in 'nf']
+        (x, z), nf, ff = h_hip(r), *h_feet(r); yaw = K(r, (51.7, PI), (52.6, PI / 2)); nh, fh = h_hands(r); J = cry_h(Q) if Q >= 78 else h.pose(P(lean=h_lean(r) + (1.6 * math.sin((r - 51) * 2 * PI * .5) if r > 51 else 0), nk=h_nk(r), **legs((x, z), nf, ff, yaw, 1.0)), (x, 0), yaw, rz=RH + z, nh=tuple(nh), fh=tuple(fh), breath=0); BK(TA(Q)); cut(J['head'], J['neck'], yaw if Q < 78 else PI / 2 if Q < 81.5 else 0., (Q - 49) * BEAT * (.5 if Q < 60 else 1)); figs['hero'] = h; free = Q >= 81.5; [setattr(h.hand[k], 'hide_render', not free) for k in 'nf']; tears(J['head'], PI / 2 if Q < 81.5 else 0., (Q - 78.5) if Q < 81.5 else Q - 81.0, 78.5 <= Q < 81.5, .0)
+        [G_['h', k].put(J[k + 'h'], J[k + 'e'], side=(0, -1 if k == 'n' else 1, .3)) if not free else G_['h', k].put(*(((-.62, -.42, RH + .10), (-.90, -.50, RH + .11)) if k == 'n' else ((-.40, -.15, RH + .10), (-.52, .12, RH + .11)))) for k in 'nf']
         # him over there
         (ox, oz), nf, ff = o_hip(r), *o_feet(r); on, of = o_hands(r); Jo = o_.pose(P(lean=o_lean(r) + (1.2 * math.sin(r * 2) if r > 51.8 else 0), nk=o_nk(r), **legs((ox, oz), nf, ff, 0., 1.18)), (ox, 0), 0, rz=RH + oz, nh=tuple(on), fh=tuple(of), breath=0); figs['opp'] = o_
         [G_['o', k].put(Jo[k + 'h'], Jo[k + 'e'], side=(0, -1 if k == 'n' else 1, .3)) for k in 'nf']; ax = (V(Jo['neck']) - V(Jo['hip'])).normalized(); along(band, V(Jo['hip']) + ax * .02, V(Jo['hip']) + ax * .085, .145, .160)
         # dad at the corner, one step from him the whole fight
         dx_ = Sp(r, (32, 2.62), (45.2, 2.62), (46.4, 2.58), (47, 2.60), (48, 2.72), (60, 2.72)); dl = Sp(r, (32, 8.), (41, 10.), (42, 16.), (45, 8.), (45.7, 14.), (46.5, 21.), (47.0, 20.), (47.6, 6.), (48, 2.), (49.2, 8.), (50, -4.), (51, -6.), (52, 2.), (60, 2.)); dy = .72; dz = Sp(r, (32, .885), (45.8, .885), (46.5, .83), (47, .83), (47.8, .89), (60, .89)); hop = .10 * abs(math.sin((r - 50) * PI)) * K(r, (50, 0.), (50.3, 1.), (52.6, 1.), (53, 0.)); dh = V((dx_, dy, RH + dz + hop)); beat_ = .02 * math.sin(r * 2 * PI)
         n_ = dh + V(Sp(r, (32, (-.30, -.16, .48)), (45.2, (-.30, -.16, .48)), (45.8, (-.40, -.2, .60)), (46.5, (-.54, -.42, .64)), (46.95, (-.59, -.43, .60)), (47.6, (-.17, -.20, .36)), (49.3, (-.17, -.20, .36)), (50, (-.12, -.22, 1.02)), (52, (-.12, -.22, 1.0)), (53, (-.17, -.20, .36)), (60, (-.17, -.20, .36)))) + V((0, 0, beat_ * (r < 45)))
-        Jd = dad.pose(P(lean=dl, nk=Sp(r, (32, 4.), (46.5, -8.), (47.6, 14.), (49, 4.), (60, 0.)), **legs((dx_, dz + hop), (dx_ - .15, hop), (dx_ + .10, hop), PI, 1.06)), (dx_, dy), PI, rz=RH + dz + hop, nh=tuple(n_), fh=tuple(dh + V((-.12, .2, .12))), breath=.8); figs['dad'] = dad; dw = V(Jd['nh']); fa = (dw - V(Jd['ne'])).normalized(); cl = Sp(r, (32, .95), (45.7, .95), (46.3, .12), (46.9, .12), (47.25, 1.), (60, 1.)); sd = V((0, -1, 0)) - fa * -fa.y; sd = sd.normalized() if sd.length > .1 else V((0, 0, 1)); ax_ = fa.cross(sd).normalized(); gd.wrap(dw + fa * .10, ax_, -fa, sd, .035, dw, cl, tip=fa); gd.fine(False); tp.put(dw, -fa, V(Jd['ne']), V(Jd['ns']), r)
+        Jd = cry_d(Q) if free else dad.pose(P(lean=dl, nk=Sp(r, (32, 4.), (46.5, -8.), (47.6, 14.), (49, 4.), (60, 0.)), **legs((dx_, dz + hop), (dx_ - .15, hop), (dx_ + .10, hop), PI, 1.06)), (dx_, dy), PI, rz=RH + dz + hop, nh=tuple(n_), fh=tuple(dh + V((-.12, .2, .12))), breath=.8); figs['dad'] = dad; dw = V(Jd['nh']); fa = (dw - V(Jd['ne'])).normalized(); cl = Sp(r, (32, .95), (45.7, .95), (46.3, .12), (46.9, .12), (47.25, 1.), (60, 1.)); sd = V((0, -1, 0)) - fa * -fa.y; sd = sd.normalized() if sd.length > .1 else V((0, 0, 1)); ax_ = fa.cross(sd).normalized(); gd.wrap(dw + fa * .10, ax_, -fa, sd, .035, dw, cl, tip=fa); gd.fine(False); tp.put(dw, -fa, V(Jd['ne']), V(Jd['ns']), r)
         sh_ = V(Jd['neck']) + V((-.02, -.10, .03)); [L.put([sh_ + V((.10, .035 * q, -.17)), sh_ + V((.07, .035 * q, .0)), sh_ + V((0, .035 * q, .045)), sh_ + V((-.075, .035 * q - .01, -.04)), sh_ + V((-.115, .035 * q - .02, -.27 + .012 * (q % 2)))], .021) for q, L in enumerate(tw)]
         # ropes: pushed by his back, dragged by his arm, swinging out afterwards
         hip, nk_, hd = V(J['hip']), V(J['neck']), V(J['head']); hook = 47.97 <= r < 49.3
@@ -267,19 +312,21 @@ def s_ring(c, cam):
         for O, ph in crowd: dz_ = (.035 * e_ + .13 * big * (.6 + .4 * ph)) * abs(math.sin((r + ph * .22) * PI)); [setattr(q, 'location', (l.x, l.y, l.z + dz_)) for q, l in O]
         [setattr(q, 'hide_render', 44.5 < r < 51.9) for O, _ in front for q, l in O]
         # the girl at the barrier
-        if r > 51.85:
+        if False:
             gx, gy, gz = -.30, -4.75, .42; kr = K(r, (51.9, .2), (52.7, 1.)); kd = K(r, (52.95, 0.), (53.6, 1.)); gw = .62; Jg = girl.pose(P(lean=6 + 9 * kr, nk=-8, nth=3, nkn=4, fth=-3, fkn=3), (gx, gy), gw, rz=gz + .80, nh=(gx + .36 + .22 * kr, gy + .22 + .18 * kr, gz + 1.36 + .12 * kr - .62 * kd), fh=(gx + .22, gy + .30, gz + .98)); hair.put(Jg, (math.cos(gw), math.sin(gw), 0), .05); figs['girl'] = girl
         else: Jg = girl.pose(P(), (0, 0), 0, rz=-40); hair.put(Jg, (1, 0, 0), 0)
         # the screen
-        live = r >= 53.93; [setattr(q, 'hide_render', live) for q in pic]; [setattr(q, 'hide_render', not live) for q in booth]; bl1.data.energy, bl2.data.energy = (26, 25) if live else (0, 0); sl.data.color = (1, .74, .5) if live else (1, .5, .42)
+        live = Q >= 73.99; [setattr(q, 'hide_render', live) for q in pic]; [setattr(q, 'hide_render', not live) for q in booth]; bl1.data.energy, bl2.data.energy = (26, 25) if live else (0, 0); sl.data.color = (1, .74, .5) if live else (1, .5, .42)
         if live:
             up = Sp(r, (53.9, -1.5), (54.15, -.75), (54.5, .10), (54.8, -.03), (55.1, 0.), (56, .02), (56.25, .09), (56.6, 0.), (57, .02), (57.25, .08), (57.6, 0.), (60, 0.)); ti = .025 * math.sin(r * 1.7) + Sp(r, (53.9, .12), (54.6, -.04), (55.2, 0.), (60, 0.)); C = V((0, 8.98, 5.44 + up)); sgS(C, (0, ti, 0)); rot = Matrix.Rotation(ti, 3, 'Y'); hz = 6.02; q = lambda x: C + rot @ V((x, .10, SHH / 2 - .08))
             Js = dS.pose(P(lean=2, nk=2 + 4 * math.sin(r * PI) * (r > 55), nth=2, fth=-2), (0, 9.52), -PI / 2, rz=5.56 + .35 * min(0, up), nh=tuple(q(-.98)), fh=tuple(q(.98)), breath=1.0); [W_.put(Js[k + 'h'], Js[k + 'e'], 2.3) for W_, k in zip(wS, 'nf')]
+        [setattr(o, 'hide_render', o.hide_render or free) for o in dSo]
         # light
         h_ = K(r, (45.0, 1.), (45.7, .62), (47.95, .55), (48, 1.15), (48.6, 1.)); fin = K(r, (53.2, 1.), (54.2, .42)); hit = sum(math.exp(-(r - q) * 5) * (r >= q) for q in (33, 39, 45, 48, 50, 51)) * .22
-        for L_, e in zip(RL, (275, 275, 540, 540, 380)): L_.data.energy = e * h_ * fin * (1 + hit)
-        fl.data.energy = 85 * h_ * (.35 + .65 * fin); wrm.data.energy = 160 * (1.3 if live else 1); sl.data.energy = 420 if live else 260
-        loc, tg, fv, ro = cam_at(r); near = Sp(r, (32, 0.), (33.2, .0), (34, .75), (35.2, .75), (36.2, .10), (45, .08), (45.5, 0.), (51.3, 0.), (52, .5), (53, .3), (53.8, 0.), (60, 0.))
+        for L_, e in zip(RL, RE): L_.data.energy = e * h_ * fin * (1 + hit) * (.22 if 78 <= Q < 81.5 else .11 if 71.9 <= Q < 74 else 1)   # face shots: less of the same lamp, so the skin keeps its shape
+        for q, e in amber: q.data.energy = e * (.05 if 71.9 <= Q < 74 or 78 <= Q < 81.5 else .35)
+        fl.data.energy = 7; wrm.data.energy = 0; sl.data.energy = (420 if Q < 78 else 60) if live else 60; scr.data.energy = 26 * K(Q, (73.95, 0.), (74.1, 1.))
+        loc, tg, fv, ro = cam_q(Q, r); near = .12 if shot_i(Q) >= 0 else Sp(r, (32, 0.), (33.2, .0), (34, .75), (35.2, .75), (36.2, .10), (45, .08), (45.5, 0.), (51.3, 0.), (52, .5), (53, .3), (53.8, 0.), (60, 0.))
         for o, al in fr: o.hide_render = True   # painted instead, see ghost_rope
         # sweat: thrown off by every hit, hanging in the light while he falls
         sm = Storm([(V(q.location), WHT, 5.0) for q in RL] + [(V((x, -1.2, 3.0)), WHT, 1.2) for x in (-.6, 1.4)], floor, n=0, amb=(.6, .62, .7)); sk = []
@@ -289,8 +336,13 @@ def s_ring(c, cam):
         kbar = K(r, (45.6, 0.), (45.72, .16, 'o'), (46.2, .16), (46.32, .28, 'o'), (46.9, .28), (47.02, .38, 'o'), (47.4, .38), (47.52, .52, 'o'), (47.98, .52), (48.0, .30), (48.14, 0., 'o'))
         pre = [lambda path: [ghost_rope(path, (-XR, YF, RH + z_), (XR, YF, RH + z_), .021, q_, near) for z_, q_ in zip(RZ, ((92, 104, 190), (196, 194, 198), (176, 22, 30)))], lambda path: sm.paint(path, t, V(loc), [], shock=sk)]; post = [lambda path: shatter.lids(path, kbar)]
         if r > 51.8 and r < 54: post.insert(0, lambda path: None)
-        for q, k in ((33, .45), (39, .6), (45, .8), (48, 1.), (50, 1.)):
-            if q - .001 <= r < q + .55: P0 = V(J['nh']) if q in (48, 50) else tors('o' if q < 40 else 'h', r)[2]; post.append(lambda path, q=q, k=k, P0=P0: smack(path, r - q, proj(P0), k))
+        for q, k in ((33, .6), (35, .4), (37, .45), (37.5, .5), (38, .5), (39, .8), (40, .4), (40.5, .45), (41, .5), (45, 1.), (48, 1.), (50, 1.)):
+            n_ = Q - QH[q]; fi = int(round(n_ * BEAT * 30)); fl_n = {33: 2, 39: 3, 45: 4, 50: 4}.get(q, 0)
+            if n_ > -.02 and n_ < .6:
+                who = 'o' if q in (33, 35, 37, 37.5, 39, 50) else 'h'; sgn = 1 if who == 'h' else -1; P0 = V(J['nh']) if q == 48 else (tors(who, r)[2] if q not in (35, 38, 41) else tors(who, r)[0].lerp(tors(who, r)[1], .55)) - V((sgn * .16, .1, 0))
+                if fi < fl_n: pre.append(keepz); post.append(lambda path, P0=P0, fi=fi, q=q: manga2(path, proj(P0), FAR, seed=int(q * 2) + fi, flip=fi % 2, rad=.10 + .13 * fi))
+                else: fi - fl_n < 5 and q != 48 and post.append(lambda path, P0=P0, fi=fi - fl_n, q=q, k=k, sgn=sgn: splat(path, proj(P0), fi, (.55 + .8 * k) * 2.1 / DS, int(q * 2), dirx=sgn * SX)); post.append(lambda path, k=k, P0=P0, n_=n_: smack(path, n_ + .07, proj(P0), k * .8))
+        FAR = (V(loc) - V(tg)).length + 1.5; DS = max(1., FAR - 1.5); SX = 1 if tg[1] - loc[1] > 0 else -1
         fxl = []
         for i_, (q, w, k_, kind, cv) in enumerate(HITS):
             if -.11 < r - q < .035 and r > 32.6: fxl.append(lambda p, q=q, w=w, k_=k_, i_=i_: rip(p, [(h_hands(r - .15 + .15 * j / 7)[0 if k_ == 'n' else 1] if w == 'h' else o_hands(r - .15 + .15 * j / 7)[0 if k_ == 'n' else 1]) for j in range(8)], .115 if w == 'h' else .135, 1.15 if q in (33, 39, 45, 50) else .7, seed=i_ + 1))
@@ -300,8 +352,8 @@ def s_ring(c, cam):
             if 0 <= (r - q) * BEAT < .6: fxl.append(lambda p, q=q, w=w, k_=k_: drops(p, tors(w, q)[2] + V((0, -.12, -.03)), (slow(r) - slow(q)) * BEAT, k_, (1 if w == 'h' else -1, -.2, .5)))
         post = fxl + post; gt = (r - 50) * BEAT   # his mouthguard flies out and spins in the light
         mgo(V(tors('o', 50)[2]) + V((-.10 - .95 * gt, -.16 - .55 * gt, .02 + 3.3 * gt - 4.0 * gt * gt)) if 0 <= gt < 1.0 else V((0, 0, -40)), (gt * 9, gt * 13, .4))
-        dist = (V(loc) - V((tg[0], 0, tg[2]))).length; foc = Sp(r, (32, 1.6), (33.5, dist + 1.4), (47, dist + 1.4), (48, dist + 1.0), (49, dist + 1.5), (60, dist + 1.6)) if r < 53.4 else 60; bl = Sp(r, (32, 3.), (33.5, 1.6), (47, 1.8), (48, 5.), (49, 2.), (52, 1.6), (53.3, .8), (60, .0))
-        shake = kick(t, [bt_(q) for q in (33, 39, 45)], .03, 18, 9) + kick(t, [bt_(48)], .04, 19, 7) + kick(t, [bt_(50), bt_(51)], .055, 17, 8)
-        halos = [(q.location, .10, WHT, .16 * h_) for q in RL]
-        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=[], shake=shake, air=dict(halos=halos, focus=foc, blur=bl, top=.86, sat=1.1, gain=1.08), pre=pre, post=post, figs=figs, travel=0 if 47.95 < r < 48.1 or 49.98 < r < 50.1 else 1)
+        dist = (V(loc) - V((tg[0], 0, tg[2]))).length; foc = Sp(r, (32, 1.6), (33.5, dist + 1.4), (47, dist + 1.4), (48, dist + 1.0), (49, dist + 1.5), (60, dist + 1.6)) if r < 53.4 else 60 if Q < 78 else dist + 1.2; bl = Sp(r, (32, 3.), (33.5, 1.6), (47, 1.8), (48, 5.), (49, 2.), (52, 1.6), (53.3, .8), (60, .0)) if Q < 78 else 4.0
+        shake = kick(t, [bt_(QH[q]) for q in (33, 35, 38, 39, 41, 45)], .03, 18, 9) + kick(t, [bt_(QH[48])], .04, 19, 7) + kick(t, [bt_(QH[50]), bt_(QH[51])], .055, 17, 8)
+        halos = [(RL[4].location, .10, WHT, .20)]
+        return dict(cam=(tuple(loc), tuple(tg), fv), roll=ro, caps=[], shake=shake, sub=shot_i(Q) + 5, air=dict(halos=halos, focus=foc, blur=bl, top=.86, sat=1.05, gain=1.12), pre=pre, post=post, figs=figs, travel=1 if shot_i(Q) in (-1, -2) and not 47.95 < r < 48.1 else 0)
     return upd

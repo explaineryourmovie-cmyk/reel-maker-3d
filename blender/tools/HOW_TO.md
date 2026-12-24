@@ -192,3 +192,9 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - See-through things in front (ring ropes near the lens) never as half transparent 3D: outlines turn into dashes or noise. `ghost_rope()` paints them after the ink, hidden by whatever is closer.
 - Dust noise must be as large as the clouds, not a fixed grid (square blotches near the lens).
 - Splicing repaired frames: ffmpeg trim + concat, never overlay with shifted time (it let old frames through). Compare every frame with its source afterwards.
+### Fights and blood (DAD CALLING version 2, 24 Dec)
+- A hit that is felt = slow loaded pose (~.5 s), strike in 2 to 4 frames, 2 to 4 flipping black/white/red pictures (`animefx.manga2`, frame counter from the contact), torn burst ON the knuckles of this frame (`splat` at the live fist, never at the old contact point: the target has already flown away), then .6 s of slow motion. New angle for every hit, cut on the beat.
+- Write the poses in a plain clock and bend the song beats onto it with a table (WQ / BQ in dad-calling-end): slow creep, fast strike, slow aftermath, without touching one pose key.
+- `bloodkit.py`: Blood3D = real drops (thrown along the punch, gravity, slow motion, stains that stay on the canvas), Cut = split brow with one line that follows the head. Drops only, no gore.
+- Face close-ups under a hard ring lamp burn out: same lamps, about a tenth of the energy, for these shots only. Look for hall lamps shining into the face too. Tears without outline (pass index 999).
+- Likes come at the ending: give the emotional end the most room and keep the last card about one second.

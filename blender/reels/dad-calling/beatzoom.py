@@ -36,6 +36,12 @@ def frame(a, r, hold=False):
     o = (o / n + .5).astype(np.uint8); p = int(round(qm[2] ** 3 * 5 * W / 1080)) if qm[2] > .6 and not still else 0   # a breath of colour split on the strong hits
     if p: o[:, p:, 0], o[:, :-p, 2] = o[:, :-p, 0].copy(), o[:, p:, 2].copy()
     return o
+def edges(a, n=8):
+    """takes away the dark line ink.py used to draw down the left / right picture edge (fixed there 2026-12-24; for frames rendered before that)"""
+    a = a.copy()
+    for b in (a, a[:, ::-1]):
+        ref = b[:, n:n + 1].astype(int); bad = (ref.sum(2)[:, 0] - b[:, :n - 1].astype(int).sum(2).min(1)) > 40; b[bad, :n] = b[bad, n:n + 1]
+    return a
 def beats(first, ca=None, cb=None):
     """frame number -> beat, jumping over the bars that are left out"""
     def f(i): r = first + i / 30 / BEAT; return r + cb - ca if ca is not None and r >= ca - 1e-6 else r
@@ -44,7 +50,7 @@ def run(src, dst, f, args=('-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
     from concurrent.futures import ThreadPoolExecutor
     W, H = map(int, subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src]).decode().strip().strip(',').split(',')[:2])
     I = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); O = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', '30', '-i', '-', *args, dst], stdin=subprocess.PIPE); i = 0
-    def one(q): j, b = q; o = frame(np.frombuffer(b, np.uint8).reshape(H, W, 3), f(j)); return after(o, j) if after else o
+    def one(q): j, b = q; o = frame(edges(np.frombuffer(b, np.uint8).reshape(H, W, 3), max(3, round(8 * W / 1080))), f(j)); return after(o, j) if after else o
     with ThreadPoolExecutor(4) as ex:
         while True:
             L = []

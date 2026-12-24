@@ -21,6 +21,7 @@ for ax in (0, 1):
     b = np.roll(idx, 1, ax); zb = np.roll(z, 1, ax)
     any_ = ((idx > 0) | (b > 0)) & (idx != NOINK) & (b != NOINK)
     e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
+    e[(slice(None),) * ax + (0,)] = False   # np.roll compares the first row/column with the LAST one: it drew a false black line along the picture edge
     na = z <= zb
     ink |= e & na; ink |= np.roll(e & ~na, -1, ax)
 THIN = None

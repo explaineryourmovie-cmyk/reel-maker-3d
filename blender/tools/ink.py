@@ -43,6 +43,10 @@ else:
 ZS = float(sys.argv[sys.argv.index('--hz') + 1]) if '--hz' in sys.argv else 14.0
 zz = np.clip((z - Z0) / ZS, 0, 1)[..., None] ** 0.8
 ma = np.asarray(m, np.float32); ma = ma if THIN is None else np.maximum(ma, THIN)
+if (idx == NOINK).any():   # an unlined thing in front (ring rope) must cover the outlines behind it: fat lines of the crowd spilled over it and it looked cut into dashes
+    zi = np.where(ink if THIN is None else ink | (THIN > 0), z, 1e4).astype(np.float32); R_ = W0 // 2 + 2
+    for ax in (0, 1): zi = np.min([np.roll(zi, k, ax) for k in range(-R_, R_ + 1)], 0)
+    ma = np.where((idx == NOINK) & (z < zi * .97), 0, ma)
 a = ma[..., None] / 255 * dark * (1 - 0.75 * zz)
 im = np.asarray(Image.open(png).convert('RGB'), np.float32)
 IC = [float(v) for v in sys.argv[sys.argv.index('--inkc') + 1].split(',')] if '--inkc' in sys.argv else [3, 3, 5]

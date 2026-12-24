@@ -204,3 +204,11 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Two sets in one world: objects of set B that only exist for its mirrors (sky boards, material `skyr`) can stand right in front of set A. Compare the frame before and after every point where a set is switched on or off (here the giant screen vanished on frame 209). A picture difference sheet of ALL frames finds it, single beats do not.
 - Every frame must be right when rendered alone, because machines start in the middle: never place an object inside an `if` that is only true earlier (the door leaf lay on the stairs).
 - Two skins in one place (brick on wall panel) give black dots on GitHub. Lay one clean skin 2 mm in front, and hide a borrowed door leaf only when the camera can't see it.
+## Two people who matter must be there, not on a screen (2026-12-24, DAD CALLING opening round 2)
+- "Feels like he's in a cinema": the girlfriend and the star were small on the stage and big on a giant screen behind it. A picture of people on a screen reads as a film. Show the people themselves, close, live, and give one shot from THEIR side with the hero small between them. The screen behind a band shows light only.
+- One long camera made it plain. Thirteen shots in 11 s, each cut on a beat and going to what somebody looks at or runs to; each shot starts already moving.
+- Slow motion needs no new acting: `timing.py` maps beats of the song to beats of the story (SLOW). Change the speed only at whole beats, so every hit stays on the beat. The song goes dull with it and comes back on the cut (`song_shape` in mix.py).
+- Tears: a drop that wells up, runs over the head and falls from the chin, with a thin wet track. No outline on them and the track lifted 2 mm off the head, or it breaks into dashes.
+- Confetti near the lens covered the kiss: pieces shrink away within 2.4 m of the lens in close shots.
+- Fog is measured per metre: .055 made a face 12 m away grey, .02 with stronger beams keeps the beams and the whites.
+

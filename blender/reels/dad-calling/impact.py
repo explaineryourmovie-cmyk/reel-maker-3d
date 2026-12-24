@@ -12,7 +12,7 @@ def manga(im, c, dark, lit, th, seed):
 def shut(r):
     """0 open .. 1 shut. A step on every heartbeat with a small overshoot, a creep in between so it never parks"""
     k = p = 0.
-    for q, v in ((-4, .15), (-3, .32), (-2, .5), (-1, .7)):
+    for q, v in ((-4, .12), (-3, .24), (-2, .36), (-1, .52)):
         if r >= q: x = (r - q) / .22; k = p + (v - p) * (1 - math.exp(-x * 3.2) * math.cos(x * 2.4)) + .03 * min(1, r - q); p = v + .03
     if r > -.3: e = min(1, (r + .3) / .26); k += (1 - k) * e * e
     return min(1, k)

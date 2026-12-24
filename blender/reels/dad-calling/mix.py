@@ -21,7 +21,8 @@ def heart():
 def cloth(d=.3): q = np.linspace(0, 1, int(d * SR)); return noise(d, 900, 3800) * (np.sin(np.pi * q) ** 2 * (.6 + .4 * np.sin(q * 90)))[:, None]
 def song_shape(r):
     """what the scene does to the song: (share that is dull, volume) at beat r"""
-    return np.interp(r, [-4.7, -4.45, -.02, 0], [0, .85, .85, 0]), np.interp(r, [-.26, -.2, -.005, 0], [1, .04, .04, 1])
+    # 8 to 12: the song sinks while he cries on dad's shoulder and rises again into the first turn of tape (person, 2026-12-24: song rise where it feels flat)
+    return np.interp(r, [-4.7, -4.45, -.02, 0, 7.9, 8.4, 10.2, 11.95], [0, .85, .85, 0, 0, .7, .7, 0]), np.interp(r, [-.26, -.2, -.005, 0, 7.9, 8.4, 10.2, 11.95], [1, .04, .04, 1, 1, .58, .62, 1])
 def scene_sfx(folder, dur):
     N = int(round(dur * SR)); t = np.arange(N) / SR; fx = np.zeros((N, 2), np.float32); R_ = (t - DROP) / BEAT; f = lambda n: folder + '/' + n + '.wav'
     def add(x, r, g):

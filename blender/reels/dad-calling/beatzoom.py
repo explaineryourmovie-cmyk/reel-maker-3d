@@ -10,6 +10,7 @@ RANGES = [(-36, -27.6, 1, .055, 0, 0), (-21, -14.2, 1, .06, 0, 5), (-14, -12.2, 
           (16, 23.4, 1, .075, 0, 10), (24, 26.9, 1, .095, .022, 12), (32, 32.4, 1, .05, 0, 0), (36, 37.4, 1, .07, 0, 0),
           (38, 46.4, 1, .10, 0, 13), (47, 50.4, 1, .12, .02, 14), (58.5, 59.6, .5, .12, .02, 14), (60, 60.4, 1, .19, 0, 14), (63.75, 63.8, 1, .13, 0, 0), (64, 67.4, 1, .12, .025, 13), (68, 68.4, 1, .22, 0, 12)]
 ANCHOR = [(-13.75, -12.0, (.5, .765))]
+FOCUS = [(48.96, 49.95, .75), (59.96, 60.95, .75), (67.96, 68.95, .25)]   # where the hit lands: the zoom keeps that side of the picture, the one who is hit flies there
 def at(r):
     """(zoom, tilt in degrees, sharpness of the hit 0-1) at beat r"""
     z = t = h = base = 0.
@@ -28,7 +29,7 @@ def frame(a, r, hold=False):
     H, W = a.shape[:2]; half = .5 / 30 / BEAT; q0, q1, qm = at(r), at(r + half), at(r)
     if q0[2] < .9: q0 = at(r - half)   # the hit itself is sharp, only the way back is blurred
     if max(q0[0], q1[0]) < .003: return a
-    im = Image.fromarray(a); n = 1 + min(8, int(abs(q0[0] - q1[0]) * W * .5 / (5 * W / 1080))); o = np.zeros((H, W, 3), np.float32); cx, cy = next(((x * W, y * H) for p, q, (x, y) in ANCHOR if p <= r < q), (W * .5, H * .43)); still = cy > H * .7
+    im = Image.fromarray(a); n = 1 + min(8, int(abs(q0[0] - q1[0]) * W * .5 / (5 * W / 1080))); o = np.zeros((H, W, 3), np.float32); cx, cy = next(((x * W, y * H) for p, q, (x, y) in ANCHOR if p <= r < q), (W * next((x for p, q, x in FOCUS if p <= r < q), .5), H * .43)); still = cy > H * .7
     for i in range(n):
         f = (i + .5) / n if n > 1 else 0; z = q0[0] + (q1[0] - q0[0]) * f if n > 1 else qm[0]; w = 0 if still else math.radians(q0[1] + (q1[1] - q0[1]) * f if n > 1 else qm[1]); m = 1 / (1 + z); c, s = math.cos(w) * m, math.sin(w) * m
         o += np.asarray(im.transform((W, H), Image.AFFINE, (c, s, cx - c * cx - s * cy, -s, c, cy + s * cx - c * cy), Image.BICUBIC), np.float32)

@@ -1,6 +1,6 @@
 """Joins the three parts into the finished reel (version 2): python3 assemble.py <song.mp3> <out folder> <opening frames|mp4> <opening sfx.wav>:<gain> <dad ..> <dad sfx.wav>:<gain> <end ..> <end sfx.wav>:<gain>
 gain = the "sfx peak" that part's mix.py prints (sfx.wav is stored divided by it when it is above 1). One song bed runs under everything, every part shapes its own stretch (song_shape), then full_1080.mp4 / full_540.mp4. r = beats, 0 = dad's grab = song 35.135 s.
-The hug's words are not in the dad pictures: run words.py on a COPY of his frames folder first."""
+The zoom on the beat (beatzoom.py) and the hug's words (words.py) go onto the finished pictures here; LINE="words" puts the last line over the final hug (dad-calling-end/endline.py)."""
 import importlib.util, os, subprocess, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from mix import SR, BEAT, rd, song_at, lp, master, save, song_shape
@@ -14,9 +14,12 @@ def main():
     for i in range(3): d, v = [np.asarray(q, np.float32)[:, None] for q in D[i]]; g = s[at:at + n[i]]; o[at:at + n[i]] = (g * (1 - d) + (lp(s, cut[i])[at:at + n[i]] * (1.15 if i == 0 else .8) * d if d.any() else 0)) * v; at += n[i]
     s, fx, at = o, np.zeros_like(o), 0
     for k, (x, g) in enumerate(X): q = rd(x) * float(g); f = int(.15 * SR); q = q[:n[k] + f]; len(q) > n[k] and q.__setitem__(slice(n[k], None), q[n[k]:] * np.linspace(1, 0, len(q) - n[k])[:, None]); q = q[:N - at]; fx[at:at + len(q)] += q; at += n[k]
-    save(out + '/full_audio.wav', master(s + fx)); L = []
+    save(out + '/full_audio.wav', master(s + fx)); L = []; import beatzoom as Z, words; from PIL import Image; F = [Z.beats((t0 - 35.135) / BEAT), Z.beats(-213 / 30 / BEAT), Z.beats(16 + slip / BEAT, EN.CA, EN.CB)]
+    for i, p in enumerate(V_): Z.run(p, out + '/z%d.mp4' % i, F[i], after=(lambda o, j: np.asarray(words.put(Image.fromarray(o), j / 30)) if words.lines(j / 30) else o) if i == 1 else None); V_[i] = out + '/z%d.mp4' % i
+    if os.environ.get('LINE'): subprocess.run([sys.executable, HERE + '/../dad-calling-end/endline.py', V_[2], out + '/z3.mp4', os.environ['LINE']], check=True); V_[2] = out + '/z3.mp4'
     for i, p in enumerate(V_): L += ['-framerate', '30', '-start_number', '0', '-i', p + '/f%05d.png'] if os.path.isdir(p) else ['-i', p]
+    q = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', out + '/full_audio.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; gain = -13.8 - float(q.rsplit('I:', 1)[1].split()[0]); print('one gain for the whole reel %.1f dB (loudnorm would lift the dips and kill the rise)' % gain)
     ff = lambda *a: subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True); k = len(V_)
-    ff(*L, '-i', out + '/full_audio.wav', '-filter_complex', ''.join('[%d:v]fps=30,scale=1080:1920,trim=end_frame=%d,setpts=PTS-STARTPTS,setsar=1[v%d];' % (i, PARTS[i], i) for i in range(k)) + ''.join('[v%d]' % i for i in range(k)) + 'concat=n=%d:v=1,unsharp=5:5:0.4[v]' % k, '-map', '[v]', '-map', '%d:a' % k, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-tune', 'animation', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out + '/full_1080.mp4')
+    ff(*L, '-i', out + '/full_audio.wav', '-filter_complex', ''.join('[%d:v]fps=30,scale=1080:1920,trim=end_frame=%d,setpts=PTS-STARTPTS,setsar=1[v%d];' % (i, PARTS[i], i) for i in range(k)) + ''.join('[v%d]' % i for i in range(k)) + 'concat=n=%d:v=1,unsharp=5:5:0.4[v]' % k, '-map', '[v]', '-map', '%d:a' % k, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-tune', 'animation', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-af', 'volume=%.2fdB,alimiter=limit=0.87:level=false:attack=2:release=60' % gain, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out + '/full_1080.mp4')
     ff('-i', out + '/full_1080.mp4', '-vf', 'scale=540:960', '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out + '/full_540.mp4')
 if __name__ == '__main__': main()

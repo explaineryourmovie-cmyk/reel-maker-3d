@@ -202,3 +202,5 @@ The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only:
 - Tears: one wet trail with a drop running down it, no ink outline. Round inked drops read as eyes.
 - A hard cut inside one set = another `sub` number; change poses that do not connect (run -> dive) exactly on that cut.
 - Words the person may still change (dialogue, jokes) do not belong in the rendered pictures. Keep them in a words.py beside the scene (see reels/dad-calling/words.py) and lay them over the finished frames: a new line costs seconds, not a render.
+- Zoom on every beat: reels/dad-calling/beatzoom.py lays it over the finished pictures (5 to 10 % normal, 20 % on the biggest hit, tilt only in the fight, nothing on crying, hugs, phone). It crops towards the point of impact. Captions go on after it.
+- "Song rise": sink the song (dull + quieter) where the picture gives a reason and let it rise INTO a beat. At most 2 or 3 per reel, the strongest one in the climax; sounds in that stretch must sink too, or nobody hears the dip. Never finish with loudnorm in one pass: it lifts the dips again. One gain + limiter (assemble.py).

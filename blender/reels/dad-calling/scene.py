@@ -101,14 +101,14 @@ def pic_msg():
     W, H_ = 480, 960; im = Image.new('RGB', (W, H_)); d = ImageDraw.Draw(im); F = lambda z: ImageFont.truetype(os.path.join(KIT, 'fonts', 'Inter560.ttf'), z)
     for y in range(H_): k = y / H_; d.line((0, y, W, y), fill=(int(16 + 14 * k), int(26 + 8 * k), int(48 - 10 * k)))
     d.text((W / 2, 78), 'Dad', font=F(84), fill=(255, 255, 255), anchor='mm'); d.line((30, 140, W - 30, 140), fill=(80, 92, 120), width=4); d.text((W / 2, 196), 'Missed call', font=F(44), fill=(255, 96, 90), anchor='mm')
-    for y0, x0, T_ in ((238, 54, ("I'm outside,", 'son.')), (424, 176, ('Take your', 'time.'))):
-        d.rounded_rectangle((x0 - 32, y0, W - 24, y0 + 172), 40, fill=(238, 240, 246)); [d.text((x0, y0 + 50 + 72 * i), q, font=F(60), fill=(18, 22, 34), anchor='lm') for i, q in enumerate(T_)]
+    for y0, x0, x1, T_ in ((238, 54, 452, ("I'm outside,", 'son.')), (424, 54, 366, ('Take your', 'time.'))):   # both are his, so both stand on the left
+        d.rounded_rectangle((x0 - 32, y0, x1, y0 + 172), 40, fill=(238, 240, 246)); [d.text((x0, y0 + 50 + 72 * i), q, font=F(60), fill=(18, 22, 34), anchor='lm') for i, q in enumerate(T_)]
     return picture('msg', im, .3, 1.35, .5)
 # ---------- the shots: (starts on beat, name). Every line is a hard cut on the beat ----------
 SH = [(-14, 'out'), (-12, 'deep'), (-10, 'call'), (-8, 'msg'), (-6, 'beam'), (-4.9, 'heel'), (-4, 'fall'), (-3, 'run'), (-2, 'above'), (-1, 'reach'), (0, 'grab'), (.3, 'snap'), (2, 'heave'), (3, 'launch'), (5, 'hug'), (8, 'tears'), (12, 'tape')]
 def shot_at(r): return [n for q, n in SH if r >= q - 1e-3][-1] if r >= SH[0][0] else 'out'
 WR = [(0, (.50, .60)), (.3, (.43, .28)), (.6, (.30, -.16)), (1, (.24, -.34)), (1.25, (.25, -.31)), (1.9, (.245, -.36)), (2.12, (.245, -.38)), (2.45, (.20, .02)), (2.75, (.21, -.10)), (3.02, (.22, -.16)), (3.25, (.12, .34)), (3.5, (-.16, .98)), (3.75, (-.44, 1.24)), (4, (-.56, 1.16)), (4.4, (-.6, 1.05))]   # the wrist dad holds: the whole pull hangs on this one path
-FIST = V((-.60, -.26, 1.24))
+FIST = V((-.60, -.26, 1.24)); HUGX = -.45   # his near hand on dad's back in the wide hug
 def hero_at(r):
     """pose dict (all angles), hip (x, y, height), yaw, near hand, far hand"""
     if r < -10:   # flies out of the door, hits the stone, slides until his head hangs over the edge, pushes himself up, sees how deep it is
@@ -204,12 +204,12 @@ def s_steps(c, cam):
     def show(objs, on):
         for o in objs: o.hide_render = not on
     def upd(t, a):
-        r = bi_(t); tick(a + 3); figs = {}; n = shot_at(r); p, hp, yaw, nh, fh = hero_at(r); J = h.pose(p, (hp.x, hp.y), yaw, rz=H + hp.z, nh=tuple(nh + up), fh=tuple(fh + up), breath=0); figs['hero'] = h; W = V(J['nh']); q = dad_at(r); tape = n == 'tape'; grab = 0 if r < -1e-3 or r > 4.25 else 1 if r < 2 else 2; rest = 4.25 < r < 12 - 1e-3
+        r = bi_(t); tick(a + 3); figs = {}; n = shot_at(r); p, hp, yaw, nh, fh = hero_at(r); nh = V((HUGX, -.21, 1.05 + .008 * math.sin(r * 5.3))) if n == 'hug' else nh; J = h.pose(p, (hp.x, hp.y), yaw, rz=H + hp.z, nh=tuple(nh + up), fh=tuple(fh + up), breath=0); figs['hero'] = h; W = V(J['nh']); q = dad_at(r); tape = n == 'tape'; grab = 0 if r < -1e-3 or r > 4.25 else 1 if r < 2 else 2; rest = 4.25 < r < 12 - 1e-3
         if q:
             dp, dh, dnh, dfh = q
             if grab: w, ax, sd, fr = wrist(J, 'n', (dh.x + .5, dh.z + .4)); dnh = w + sd * .105 + ax * .09 - up; two = w - ax * .13 + sd * .09 + V((0, .05, 0)) - up; dfh = V(dfh).lerp(two, K(r, (1.95, 0.), (2.1, 1.)))
             if grab and r > 4: k = K(r, (4, 0.), (4.25, 1.)); dnh = V(dnh).lerp(V(J['neck']) + V((.10, -.24, -.17)) - up, k); dfh = V(dfh).lerp(V(J['neck']) + V((.12, .16, -.28)) - up, k)
-            if rest: pat = .05 * max(math.exp(-abs(r - q2) * 8) for q2 in (5, 6, 7, 9, 11)); dnh = V(J['neck']) + V((.10 + pat, -.24, -.17)) - up; dfh = V(J['neck']) + V((.12, .16, -.28)) - up
+            if rest: pat = .05 * max(math.exp(-abs(r - q2) * 8) for q2 in (5, 6, 7, 9, 11)); dnh = V(J['neck']) + V((.10 + pat, -.24, -.17)) - up; dfh = V(J['neck']) + V((-.03 if n == 'hug' else .12, .16, -.28)) - up   # in the wide hug the far hand stays behind his back, else it is a loose ball beside him
             if tape:   # one full turn round the fist per beat, the yank lands on the beat
                 rt = r - 4; ad = (W - V(J['ne'])).normalized(); e2 = V((0, 0, 1)); e2 = (e2 - ad * e2.dot(ad)).normalized(); e3 = ad.cross(e2); e3 = e3 if e3.y < 0 else -e3; m = min(max(rt - 8, 0), 2.86); fl = math.floor(m); f_ = m - fl; ph_ = 2 * PI * (fl + K(f_, (0, 0.), (.42, .30), (1, 1., 'i'))) + 2.2; prog = min(1, m / 2.86); hgt = -.155 + .235 * prog; off = K(rt, (10.7, 0.), (11.05, 1.)); cs, sn = math.cos(ph_), math.sin(ph_); st0 = W + ad * hgt + (e2 * cs + e3 * sn) * .072; dnh = W + ad * (hgt + .03) + (e2 * cs + e3 * sn) * (.20 + .05 * math.exp(-f_ * 5)) + V((-.05, 0, .02)) + V((-.40, -.05, -.42)) * off - up; dfh = W - ad * .10 - e2 * .115 + V((0, .02, 0)) - up
             dJ = dad.pose(dp, (dh.x, dh.y), 0, rz=H + dh.z, nh=tuple(V(dnh) + up), fh=tuple(V(dfh) + up), breath=0); figs['dad'] = dad
@@ -218,8 +218,8 @@ def s_steps(c, cam):
         if bz: bh, bl, by_, byw, bn, bf = boun_at(r); bJ = bo.pose(P(lean=bl, nk=-4), (bh[0], by_), byw, rz=H + bh[1], nh=tuple(bn + up), fh=tuple(bf + up), breath=0); u_ = (V(bJ['neck']) - V(bJ['hip'])).normalized(); f_ = V((math.cos(byw), math.sin(byw), 0)); sd_ = f_.cross(u_).normalized(); sd_ = sd_ if sd_.x > 0 else -sd_; nrm = sd_.cross(u_); secu.location = V(bJ['hip']).lerp(V(bJ['neck']), .62) + nrm * .185 if nrm.y < 0 else V(AWAY); secu.rotation_euler = Matrix((sd_, u_, nrm)).transposed().to_euler()
         else: bJ = bo.pose(P(), (0, 0), 0, rz=-40); secu.location = AWAY
         # hands with fingers wherever a hand is the story
-        reach = -1 - 1e-3 <= r < -1e-3; show(gd.objs, grab or rest or reach or tape); show(gh.objs, grab or reach or n == 'above'); show(gd2.objs, grab == 2 or tape); show(gf.objs, tape); [g.fine(n in ('reach', 'grab', 'heave', 'hug') and (g is not gd or 1)) for g in (gd, gh, gd2)]
-        h.hand['n'].hide_render = bool(grab or reach or n == 'above' or tape); dad.hand['n'].hide_render = bool(grab or rest or reach or tape); dad.hand['f'].hide_render = grab == 2 or tape; dw = V(dJ['nh'])
+        reach = -1 - 1e-3 <= r < -1e-3; show(gd.objs, grab or rest or reach or tape); show(gh.objs, grab or reach or n in ('above', 'hug')); show(gd2.objs, grab == 2 or tape); show(gf.objs, tape); [g.fine(n in ('reach', 'grab', 'heave', 'hug') and (g is not gd or 1)) for g in (gd, gh, gd2)]
+        h.hand['n'].hide_render = bool(grab or reach or n in ('above', 'hug') or tape); dad.hand['n'].hide_render = bool(grab or rest or reach or tape); dad.hand['f'].hide_render = grab == 2 or tape; dw = V(dJ['nh'])
         if reach or n == 'above':
             x1 = (W - V(J['ne'])).normalized(); s1 = V((0, 1, 0)).cross(x1).normalized(); gh.wrap(W + x1 * .12, s1, V((0, 1, 0)), V((0, -1, 0)), .05, W, K(r, (-1, .0), (-.1, .12)), tip=x1)
             if reach: x2 = (dw - V(dJ['ne'])).normalized(); s2 = V((0, 1, 0)).cross(x2).normalized(); gd.wrap(dw + x2 * .12, s2, V((0, 1, 0)), V((0, -1, 0)), .05, dw, K(r, (-1, 0.), (-.1, .1)), tip=x2)
@@ -227,6 +227,7 @@ def s_steps(c, cam):
             ad = (V(dJ['ne']) - dw).normalized(); gd.wrap(w, ax, sd, fr, .054, dw, K(r, (0, .8), (.05, 1.)), tip=-ax); s2 = (-sd + ad * sd.dot(ad)).normalized(); f2 = ad.cross(s2).normalized(); f2 = f2 if f2.y < 0 else -f2; gh.wrap(dw + ad * .06, ad, s2, f2, .079, w + ax * .02, K(r, (.05, .35), (.3, 1.)), tip=ax)
             if grab == 2: gd2.wrap(w - ax * .14, ax, sd, fr, .054, V(dJ['fh']), 1, tip=-ax)
         if rest: fw = (dw - V(dJ['ne'])).normalized(); fw = (fw * .5 + V((.8, .25, -.1))).normalized(); gd.lay(dw + fw * .05 + V((0, -.01, 0)), fw, (.25, -1, 0), dw, curl=.5)
+        if n == 'hug': f3 = (W - V(J['ne'])).normalized(); f3 = (f3 * .5 + V((-.8, -.05, .12))).normalized(); gh.lay(W + f3 * .05 + V((0, -.01, 0)), f3, (-.25, -1, 0), W, curl=.5)   # his open hand holds on to dad's shirt
         tp.put(dw, (V(dJ['ne']) - dw).normalized(), V(dJ['ne']), V(dJ['ns']), r)
         cnt = 0
         if tape:

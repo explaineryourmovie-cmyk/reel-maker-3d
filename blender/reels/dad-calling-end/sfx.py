@@ -29,20 +29,27 @@ add(cloth(.35), 23.5, .25); [add(boom(.16, 58), r, g) for r, g in ((24, .5), (24
 # gloves, scooter
 add(cloth(.3), 28.7, .2); add(noise(.12, 3000, 9000) * np.exp(-q_(.12) * 30)[:, None], 28.8, .08); add(creak(.22, 210, 260), 29.2, .10); add(ring((3100, 4700, 6900), 26, .25), 31.72, .10); add(ring((3600, 5200, 7700), 14, .5), 32, .34); add(ring((2900, 6100), 20, .3), 32.15, .14); [add(splash(.25, 18), r, g) for r, g in ((33.0, .20), (33.65, .18), (34.55, .13), (35.4, .08))]; add(creak(.25, 170, 220), 35.3, .12); add(whoosh(.24, 300, 6000), 36, .75, .24); punch(36, .7)
 # fight: h = head, b = body, g = on the gloves
-gasp = rd(K_ + 'crowd_gasp.mp3'); add(gasp / abs(gasp).max(), 60.3, .45); fx += crowd(N) * np.interp(R_, [35.99, 36.1, 56, 57, 59.6, 60, 61.6, 62, 63.7, 64.2, 67, 67.7, 68, 68.4, 71, 73, 74, 74.6, 78, 81.5, 84, 88.4, 89.5, 89.6], [0, .14, .18, .10, .05, .2, .10, .03, .03, .24, .22, .05, .45, .50, .55, .22, .30, .5, .28, .26, .45, .34, .1, 0])[:, None]
+gasp = rd(K_ + 'crowd_gasp.mp3'); add(gasp / abs(gasp).max(), 60.3, .45); fx += crowd(N) * np.interp(R_, [35.99, 36.1, 56, 57, 59.6, 60, 61.0, 61.4, 63.7, 65.2, 65.6, 67, 67.7, 68, 68.4, 71, 73, 74, 74.6, 78, 81.5, 84, 88.4, 89.5, 89.6], [0, .14, .18, .10, .05, .2, .10, .02, .02, .10, .28, .22, .05, .45, .50, .55, .22, .30, .5, .28, .26, .45, .34, .1, 0])[:, None]
 for r, g, k in ((38, 1.1, 'h'), (41, .75, 'b'), (42, .6, 'g'), (43, .7, 'h'), (43.5, .75, 'h'), (45, .85, 'b'), (47, 1.2, 'H'), (49, .75, 'h'), (49.5, .8, 'h'), (50, .95, 'b'), (52, .6, 'g'), (52.5, .6, 'g'), (53, .75, 'g'), (53.5, .65, 'g'), (60, 1.5, 'H'), (68, 1.6, 'H')):
     if k == 'g': add(slap(55), r, .3 * g); add(thud(1), r, .6 * g)
     else: punch(r, g, k == 'H')
 [add(whoosh(.26, 260, 5200), r, .4, .2) for r in (40, 55)]; [add(creak(.18, 120, 150), r, .10) for r in (52.6, 53.6)]; [add(heart(), r, g) for r, g in ((56, .5), (57, .55), (58, .65), (59, .8))]; swell(60, .6, .35)
-for r, g in ((61.7, .6), (62.25, .7), (62.8, .85), (63.3, 1.)): add(heart(), r, g)
-swell(63.75, .45, .3); add(imp, 63.75, .95); add(slap(30), 63.75, .8); add(boom(1.2, 42), 63.75, .85); add(ring((92, 184, 277), 9, .5), 63.75, .45); add(creak(.5, 90, 190), 63.95, .32); t = q_(.6); add(st(np.sin(2 * np.pi * (118 + 26 * np.exp(-t * 5)) * t) * np.exp(-t * 6) * (1 + .5 * np.sin(2 * np.pi * 9 * t))), 65.8, .55); add(heart(), 66.5, .7); add(heart(), 67.1, .85); swell(68, .5, .45)
+# the four memories rush past in his head (dad-calling-mind): one low hit and a rush of air each, then he winds up
+for r, g in ((61., .7), (61.5, .8), (62., .95), (62.5, 1.1)): add(heart(), r, g); add(whoosh(.24, 160, 2600), r, .36, .16); add(ring((61, 92, 183), 7, .45), r, .25)
+add(heart(), 63.1, 1.2); swell(63.72, .4, .5)
+def glass(d, n, seed, late=.5):   # hundreds of small rings, most of them at once, some trickle after
+    g = np.zeros((int((d + .7) * SR), 2), np.float32); q = np.random.default_rng(seed)
+    for i in range(n): a = int(min(d, q.exponential(late * .22 if i < n * .6 else late)) * SR); f = q.uniform(2300, 9800); x = ring((f, f * 1.47, f * 2.09), q.uniform(14, 48), .3, q.uniform(.02, .13)); p = q.uniform(.25, .75); g[a:a + len(x)] += x * np.array((p, 1 - p), np.float32) * 2
+    return g
+add(glass(.9, 230, 5, .30), 63.75, 1.); add(noise(.22, 2600, 12000) * np.exp(-q_(.22) * 20)[:, None], 63.75, 1.); add(glass(1.0, 70, 8, .5), 64.0, .55); add(whoosh(.5, 180, 3200), 65.47, .7, .42); add(slap(24), 65.47, .35)
+swell(63.75, .45, .3); add(imp, 63.75, .95); add(slap(30), 63.75, .8); add(boom(1.2, 42), 63.75, .85); add(ring((92, 184, 277), 5, .9), 63.75, .5); add(heart(), 66.5, .7); add(heart(), 67.1, .85); swell(68, .5, .45)
 add(thud(1), 71, 1.); add(boom(1., 38), 71, .9); add(imp, 71, .5); add(lp(slap(20), 900), 71.4, .4)
 # dad
 add(boom(.9, 46), 74, .5); add(noise(.03, 1500, 7000), 74, .25); add(thud(1), 75, .3); [add(thud(1), r, .3) for r in (81.92, 82.34, 82.76, 83.2)]; add(thud(1), 80.9, .18); add(cloth(.35), 83.75, .5); add(boom(1.0, 48), 83.75, .5); [add(lp(slap(28), 900), r, .22) for r in (85, 86, 87)]
 # the last line
 add(boom(1.1, 44), 86, .45)
 # he is down: the hall sinks away with the song, only his heart is left and grows, then the hit on 63.75 opens everything again
-fx *= np.interp(R_, [60.5, 61.0, 62.0, 63.0, 63.6, 63.7], [1., .30, .30, .38, .55, 1.])[:, None].astype(np.float32)
+fx *= np.interp(R_, [60.4, 60.8, 62.0, 63.0, 63.6, 63.7], [1., .34, .36, .42, .5, 1.])[:, None].astype(np.float32)
 pk = abs(fx).max(); a_ = abs(fx); fx = np.where(a_ < .6, fx, np.sign(fx) * (.6 + .38 * np.tanh((a_ - .6) / .6))).astype(np.float32); save(HERE + '/sfx.wav', fx)   # the biggest hits are rounded, never the whole track turned down
 print('sfx peak %.2f' % pk)
 s = song_bed(song_at, sys.argv[1], D_, SR) * .8; s = np.pad(s, ((0, N - len(s)), (0, 0))); d_, v_ = song_shape(R_); s = (s * (1 - d_)[:, None] + lp(s, 420) * 1.1 * d_[:, None]) * v_[:, None]; x = master(s + fx); save(HERE + '/audio.wav', x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)

@@ -1,6 +1,6 @@
 """The zoom that hits on every beat, laid over the finished pictures (2026-12-24, person: "that zoom with beat sync ... even crazier"). No 3D render needed.
 r = beats after the drop. The picture snaps in ON the beat (one frame of run-up), eases back out until the next one, kicks a little left / right in the fight, and climbs step by step before a big hit.
-RANGES: first beat, last beat, beats between two zooms, amount, climb per beat, tilt. The strongest range wins. 61 to 65.5 is the flashback he punches through: it has its own hits. Quiet scenes have no range: crying, call, hug, scooter, BOY, last card.
+RANGES: first beat, last beat, beats between two zooms, amount, climb per beat, tilt. The strongest range wins. 60.5 to 66 is the flashback he punches through (MUTE): it has its own hits. Quiet scenes have no range: crying, call, hug, scooter, BOY, last card.
 python3 beatzoom.py <in.mp4> <out.mp4> <first beat> [skip from] [skip to]      = one part (skip = song bars left out)
 Words that must stay steady: put them on AFTER this (words.py), or list them in ANCHOR: the zoom then grows out of the caption."""
 import math, subprocess, sys, numpy as np
@@ -11,9 +11,11 @@ RANGES = [(-36, -27.6, 1, .055, 0, 0), (-21, -14.2, 1, .06, 0, 5), (-14, -12.2, 
           (38, 46.4, 1, .10, 0, 13), (47, 50.4, 1, .12, .02, 14), (58.5, 59.6, .5, .12, .02, 14), (60, 60.4, 1, .19, 0, 14), (66, 67.4, 1, .12, .03, 13), (68, 68.4, 1, .15, 0, 10)]
 ANCHOR = [(-13.75, -12.0, (.5, .765))]
 FOCUS = [(48.96, 49.95, .75), (59.96, 60.95, .75), (67.96, 68.95, .4)]   # where the hit lands: the zoom keeps that side of the picture, the one who is hit flies there
+MUTE = (60.45, 65.9)
 def at(r):
     """(zoom, tilt in degrees, sharpness of the hit 0-1) at beat r"""
     z = t = h = base = 0.
+    if MUTE[0] <= r < MUTE[1]: return 0., 0., 0.
     for a, b, st, amt, up, ti in RANGES:
         if not a - .2 <= r <= b + 1.6: continue
         n = math.floor((r - a) / st + 1e-6); last = math.floor((b - a) / st + 1e-6)

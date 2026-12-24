@@ -136,7 +136,7 @@ def s_open(c, cam_):
         if tag.get(id(L)) != on: [setattr(o, 'hide_render', not on) for o in L]; tag[id(L)] = on
     def upd(t, a):
         r = rt(t); n = shot(r); loc, tg, fv = cam(r); loc, tg = V(loc), V(tg); Hr = hero(r); hp = Hr['hip']; ST = n in ('both', 'sees')   # seen from the stage
-        show(RE, n != 'him'); show(FL, ST); leaf((-.49, -5.02, 0), (0, 0, K(r, (15.7, 4.), (16.3, 100., 'o')) * D)); show(leaf.objs, n != 'him')
+        show(RE, n != 'him'); show(FL, ST); leaf((-.49, -5.02, 0), (0, 0, 100 * D)); show(leaf.objs, n != 'him')
         # ---------- him and the guard ----------
         br = .5 * math.sin(2 * math.pi * .37 * t); so = K(RB(t), (11.6, 0.), (12.2, 1.), (14.9, 1.), (15., 0.)) * abs(math.sin(math.pi * 1.25 * RB(t))) ** 3; J = h.pose(P(lean=Hr['lean'] + br * (r < 15), nk=Hr['nk'] + 7 * so, **legs3(hp, Hr['F'], Hr['yaw'], 1.0, Hr['T'])), (hp.x, hp.y), Hr['yaw'], rz=hp.z - .012 * so, nh=tuple(Hr['nh']), fh=tuple(Hr['fh']))
         JH = {k: V(v) for k, v in J.items()}; G = guard(r, JH); gp = G['hip']; GJ = bo.pose(P(lean=G['lean'], nk=G['nk'], **legs3(gp, G['F'], G['yaw'], 1.3, G['T'])), (gp.x, gp.y), G['yaw'], rz=gp.z, nh=tuple(G['nh']), fh=tuple(G['fh']))

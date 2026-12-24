@@ -6,9 +6,10 @@ from lightkit import *
 from rich import *
 from wetkit import Storm, wetstone, tick
 from stickfig import Limb
-PI = math.pi; BEAT = .508; R0 = 7
-bt_ = lambda r: (r - R0) * BEAT          # beat -> local time
-rr = lambda t: t / BEAT + R0             # local time -> beat. ALL keys of this part are written in r
+PI = math.pi; BEAT = .508; R0 = 16
+CA, CB = 50.5, 58.5   # two bars of song AND picture left out here (nothing new happened in it). All keys stay in song beats
+bt_ = lambda r: (r - R0 - (CB - CA if r >= CB else max(0., r - CA))) * BEAT          # beat -> local time
+rr = lambda t: t / BEAT + R0 + (CB - CA if t / BEAT + R0 >= CA - 1e-6 else 0.)             # local time -> beat. ALL keys of this part are written in r
 HEROK = {**HERO, 'emit': .03}
 DADK = dict(sc=1.06, tee=(.05, .2, .22), shorts=(.06, .055, .06), pants=True, shoes=(.16, .09, .05), cap=(.22, .14, .08), emit=.03)
 TAPE = (.95, .7, .36); RED_GLOVE = (.72, .02, .03)
@@ -52,3 +53,16 @@ class Wrap:
     def put(s, hand, elbow, sc=1.0):
         h, e = V(hand), V(elbow); d = (e - h).normalized(); at(s.p, h, .081 * sc)
         for k, o in enumerate(s.b): a = h + d * (.03 + .026 * k) * sc; tl = V((.006, 0, .004)); along(o, a - tl, a + d * .029 * sc + tl, (.062 + .003 * (k % 2)) * sc)
+class Tears:
+    """two wet lines down a face, drops run along them and fall. call(head, yaw, beats since the first one, on)"""
+    def __init__(s, c, Rh=.1530): s.R = Rh; tm = gloss('tearb', (.60, .81, 1.), .05, .10); s.d = [new(ball(), tm, c, 999) for _ in range(7)]; s.l = [Limb(5, gloss('wetl', (.62, .82, 1.), .06, .05), c, 999) for _ in range(2)]
+    def __call__(s, hd, yaw, q0, k, tip=0.):
+        F = V((math.cos(yaw), math.sin(yaw), 0)); Sd = V((-F.y, F.x, 0)); far = V((0, 0, -30))
+        def on(side, u): a, e = side * (.42 + .10 * u), .16 - 1.05 * u + tip; return V(hd) + (F * math.cos(a) * math.cos(e) + Sd * math.sin(a) * math.cos(e) + V((0, 0, math.sin(e)))) * s.R
+        for j, L in enumerate(s.l):
+            side = 1 if j else -1; g = max(0., min(1., (q0 - .35 * j) / 1.2)); L.put([on(side, g * i / 4) if k and g > .02 else far + V((0, 0, .01 * i)) for i in range(5)], .0034)
+        for j, o in enumerate(s.d):
+            side = 1 if j % 2 else -1; u = (q0 - .35 * (j % 2) - .9 * (j // 2)) / 1.2; p = far
+            if k and 0 <= u <= 1: p = on(side, u ** 1.5)
+            elif k and u > 1: d = (u - 1) * 1.2 * BEAT; p = on(side, 1) + V((0, 0, -4.2 * d * d)) if d < .5 else far
+            o.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((.0070, .0070, .0070 * (1.6 if u <= 1 else 1.9), 1))

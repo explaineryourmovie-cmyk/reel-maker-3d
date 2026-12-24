@@ -1,6 +1,6 @@
 """The zoom that hits on every beat, laid over the finished pictures (2026-12-24, person: "that zoom with beat sync ... even crazier"). No 3D render needed.
 r = beats after the drop. The picture snaps in ON the beat (one frame of run-up), eases back out until the next one, kicks a little left / right in the fight, and climbs step by step before a big hit.
-RANGES: first beat, last beat, beats between two zooms, amount, climb per beat, tilt. The strongest range wins. Quiet scenes have no range: crying, call, hug, scooter, BOY, last card.
+RANGES: first beat, last beat, beats between two zooms, amount, climb per beat, tilt. The strongest range wins. 61 to 65.5 is the flashback he punches through: it has its own hits. Quiet scenes have no range: crying, call, hug, scooter, BOY, last card.
 python3 beatzoom.py <in.mp4> <out.mp4> <first beat> [skip from] [skip to]      = one part (skip = song bars left out)
 Words that must stay steady: put them on AFTER this (words.py), or list them in ANCHOR: the zoom then grows out of the caption."""
 import math, subprocess, sys, numpy as np
@@ -8,7 +8,7 @@ BEAT = .508
 RANGES = [(-36, -27.6, 1, .055, 0, 0), (-21, -14.2, 1, .06, 0, 5), (-14, -12.2, 1, .06, 0, 0),
           (0, .4, 1, .12, 0, 6), (1, 1.4, 1, .09, 0, 6), (2, 3.4, 1, .07, 0, 6), (12, 14.4, 1, .075, .02, 0), (15, 15.9, 1, .13, 0, 0),
           (16, 23.4, 1, .075, 0, 10), (24, 26.9, 1, .095, .022, 12), (32, 32.4, 1, .05, 0, 0), (36, 37.4, 1, .07, 0, 0),
-          (38, 46.4, 1, .10, 0, 13), (47, 50.4, 1, .12, .02, 14), (58.5, 59.6, .5, .12, .02, 14), (60, 60.4, 1, .19, 0, 14), (63.75, 63.8, 1, .13, 0, 0), (64, 67.4, 1, .12, .025, 13), (68, 68.4, 1, .15, 0, 10)]
+          (38, 46.4, 1, .10, 0, 13), (47, 50.4, 1, .12, .02, 14), (58.5, 59.6, .5, .12, .02, 14), (60, 60.4, 1, .19, 0, 14), (66, 67.4, 1, .12, .03, 13), (68, 68.4, 1, .15, 0, 10)]
 ANCHOR = [(-13.75, -12.0, (.5, .765))]
 FOCUS = [(48.96, 49.95, .75), (59.96, 60.95, .75), (67.96, 68.95, .4)]   # where the hit lands: the zoom keeps that side of the picture, the one who is hit flies there
 def at(r):

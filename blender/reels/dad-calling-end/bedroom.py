@@ -81,8 +81,13 @@ def outside(c):
     [block(c, x, 2.9, h_, 9.1, sd, col, k, None, li, idx=30 + i) for i, (x, h_, sd, col, k, li) in enumerate(((-4.5, 5.6, 5, (.13, .085, .085), 'brick', .16), (-1.55, 6.6, 8, (.10, .115, .15), 'plaster', .10), (1.4, 5.9, 3, (.14, .095, .085), 'brick', .16), (4.35, 6.9, 6, (.10, .11, .14), 'plaster', .1)))]
     b = Batch(c); b.box((-1.55, 9.06, .95), (.8, .07, 1.7), wood('hdoor', (.10, .055, .04), 2)); b.done()
     return lamp(c, -1.45, 7.35, 3.3, 0, COLD_, 1)
+BQ = [(28, 26), (30, 27.9), (30.9, 28.45), (31.72, 28.72), (32, 29), (32.3, 29.2), (34.7, 30.75), (35.1, 31.1), (36, 32)]
+def BW(q):
+    """song beat -> the older clock of the poses. The hush (29.7 to 31.9) belongs to dad and his scooter, the key lands on 32"""
+    i = max(j for j, p in enumerate(BQ[:-1]) if p[0] <= q or j == 0); (a, u), (b, v) = BQ[i], BQ[i + 1]; return u + (v - u) * (q - a) / (b - a)
+FACE = (33.2, 34.7)   # seen from the street: his face behind the wet window
 def s_bedroom(c, cam):
-    cam.data.clip_start = .01; world((.10, .13, .24), .30); room_(c); box_(c); post = outside(c); PQ = post[1]
+    cam.data.clip_start = .01; world((.10, .13, .24), .10); room_(c); box_(c); post = outside(c); PQ = post[1]
     h = Actor('hero', c, **HEROK); dad = Actor('dad', c, **DADK); by = Actor('buy', c, sc=1.03, tee=(.16, .165, .18), shorts=(.05, .06, .09), pants=True, shoes=(.05, .05, .055), hair=None, emit=.03)
     for k, m in MATS.items():   # the people outside are soaked, he is dry
         if k[:4] in ('dadB', 'dadt', 'dads', 'dadc', 'buyB', 'buyt', 'buys'): q = m.node_tree.nodes['Principled BSDF'].inputs; q['Roughness'].default_value = .42; q['Specular IOR Level'].default_value = .45
@@ -112,8 +117,10 @@ def s_bedroom(c, cam):
         pz = P(lean=5 - 6 * a + 26 * f, nk=K(r, (30.9, 4.), (31.5, 12.), (31.93, -8.)), **legs(hip, (-.50, 0.), (-.28, 0.), 0, 1.0)); fx = V((math.cos(yaw), math.sin(yaw), 0)); S_ = V((x, HY, 1.30)); rt = V((fx.y, -fx.x, 0))
         gd = K(r, (30.6, 0.), (31.45, 1.)); g0 = S_ + fx * (.30 - .10 * a) + V((0, 0, -.28 + .30 * gd)); fh = g0 - rt * .15 + V((0, 0, .03)) + fx * .02; nh0 = g0 + rt * .11 - fx * .12 * a - V((0, 0, .05 * a)); nh = nh0.lerp(PUNCH, f); return pz, hip, yaw, tuple(nh), tuple(fh), None, 1.
     HY = .30; PUNCH = CAM1 + (V((-.26, .12, 1.28)) - CAM1).normalized() * .215
+    fce = light('AREA', (-.05, WY + .5, 2.1), (-.5, .3, 1.45), 0, (.62, .74, 1), .5, c); fce.visible_glossy = False   # the street lamp through the pane
+    tears = Tears(c)
     def upd(t, a):
-        r = rr(t); tick(a + 3); figs = dict(hero=h, dad=dad)
+        Q = rr(t); r = BW(Q); face = FACE[0] <= Q < FACE[1]; tick(a + 3); figs = dict(hero=h, dad=dad)
         pz, hip, yaw, nh, fh, gp, lk = hero(r); J = h.pose(pz, (hip[0], HY), yaw, rz=hip[1], nh=nh, fh=fh, breath=.3); W1.put(J['nh'], J['ne']); W2.put(J['fh'], J['fe']); BL1.put(J['nh'], J['ne'], 0 if r > 29.5 else .95); BL2.put(J['fh'], J['fe'], 0 if r > 29.5 else .8); late = r > 29.5
         for k in 'nf': h.hand[k].hide_render = True
         # the pair of gloves: resting in the box, one lifted; later both on his fists
@@ -142,11 +149,13 @@ def s_bedroom(c, cam):
         for o, o2, x, ph, v_, r_ in RN:
             r_ = r_ * ks
             u = (a * v_ + ph * 3) % 1.0; z = 2.03 - (u + .018 * math.sin(u * 40)) * 1.0; x_ = x + .012 * math.sin(z * 17 + ph * 9); o.matrix_world = Matrix.Translation((x_, WY + .126, z)) @ Matrix.Diagonal((r_, .0025, r_ * 1.5, 1)); L_ = min(.05, u * .3) + .001; o2.matrix_world = Matrix.Translation((x_, WY + .127, z + L_)) @ Matrix.Diagonal((r_ * .3, .0010, L_, 1))
-        loc, tg, fv = CAM(r); c0 = CAM(r - 1 / 30 / BEAT)
+        loc, tg, fv = CAM(r); c0 = CAM(BW(max(28, Q - 1 / 30 / BEAT)))
+        if face: n_ = Q - FACE[0]; hd_ = V(J['head']); loc, tg, fv = (hd_.x + .30 - .05 * n_, WY + .62 - .10 * n_, hd_.z + .02), (hd_.x + .03, hd_.y, hd_.z - .05), 27. - 1.5 * n_
+        fce.data.energy = 7. if face else 0.; tears(J['head'], 1.15, Q - 32.7, face)
         out = K(r, (27.9, 0.), (28.5, 1.), (30.9, 1.), (31.4, 0.)); sm = Storm([(PQ, COLD_, 2.6), (V((.4, 7.6, 2.4)), COLD_, .7), (V((0, 3.2, 2.2)), COLD_, .35)], lambda x, y: .12 if y > 7.1 else 0., box=(-3.4, 3.2, 2.0, 8.6), n=2300); bodies = [(dJ['head'], .17), (dJ['fs'], .08), (bJ['head'], .16), (bJ['ns'], .08)]
         rf.data.energy = 24 + 26 * K(r, (31.4, 0.), (31.9, 1.))
-        halos = [(PQ, .16, COLD_, .42 * max(.35, out)), (LV, .30, WARMB, .22 * (1 - out))]
-        return dict(cam=(loc, tg, fv), figs=figs, post=[lambda path: camblur(path, c0, (loc, tg, fv), y=tg[1], shutter=.22)] if 27.6 < r < 28.8 or 31.0 < r < 31.9 else [carry(os.path.join(HERE, 'join_yard.jpg'), ((r - 26) * BEAT * 30 - .44 + .5) / 9, (.42, .44), (.44, .52), 1.12)] if r < 26.65 else [], pre=[lambda path: rain_out(sm, path, a + 3, loc, bodies), soften(mix(.02, .95, out), 9)], air=dict(halos=halos, focus=mix(3.1, 7.0, out), blur=mix(1.6, .9, out), top=K(r, (31.6, .72), (32, 1.)), sat=1.0, gain=1.10), held=[('glove', 'hero', 'n', tuple(gp))] if gp is not None and r > 26.7 else [])
+        halos = [(PQ, .13, COLD_, .30 * max(.35, out)), (LV, .20, WARMB, .12 * (1 - out))]
+        return dict(sub=int(face), cam=(loc, tg, fv), figs=figs, post=[lambda path: camblur(path, c0, (loc, tg, fv), y=tg[1], shutter=.22)] if (27.6 < r < 28.8 or 31.0 < r < 31.9) and not face else [], pre=[lambda path: rain_out(sm, path, a + 3, loc, bodies), soften(mix(.02, .95, out), 9)], air=dict(halos=halos, focus=mix(3.1, 7.0, out) if not face else 2.4, blur=mix(1.6, .9, out), top=K(r, (31.6, .72), (32, 1.)), sat=1.0, gain=1.10), held=[('glove', 'hero', 'n', tuple(gp))] if gp is not None and r > 26.7 else [])
     return upd
 def rain_out(sm, path, a, loc, bodies):
     """rain only beyond the pane: whatever stands in the room is put back untouched"""

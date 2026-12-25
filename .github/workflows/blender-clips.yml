@@ -33,7 +33,7 @@ jobs:
         with: {name: 'cp-${{ github.run_id }}-${{ matrix.chunk }}', path: new, retention-days: 3, if-no-files-found: ignore, compression-level: 0, overwrite: true}
   collect:
     needs: render
-    if: always()
+    if: ${{ !cancelled() }}   # a stopped run stays stopped
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:

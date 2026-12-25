@@ -3,7 +3,7 @@ song(R) -> (volume, dull share): the song has almost no bass before the first bo
 import numpy as np, timing
 from live_chat import Chat, chat_sound
 def song(R):
-    v = np.interp(R, [-24, -14.2, -13.5], [1.5, 1.5, 1.]); d = np.zeros(len(R)); v *= np.interp(R, [-1.12, -1.09, -1.0, -.975], [1, .30, .30, 1]); return v, d
+    v = np.interp(R, [-24, -14.2, -13.5], [1.5, 1.5, 1.]); d = np.zeros(len(R)); v *= np.interp(R, [-1.62, -1.59, -1.50, -1.475], [1, .30, .30, 1]); return v, d
 def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     M, SR, T_, tone, clang, click, breath, buzz, plop, hp, slow, squeak, drip, braam, engine = (X[k] for k in ('M', 'SR', 'T_', 'tone', 'clang', 'click', 'breath', 'buzz', 'plop', 'hp', 'slow', 'squeak', 'drip', 'braam', 'engine')); at_ = X['at_']; folder = X['fo']; rn = np.random.default_rng(41); tau = 2 * np.pi; N = len(t); dur = N / SR; rd = lambda n: M.rd(folder + '/' + n + '.wav'); B_ = timing.BEAT
     cough, laugh, clink = rd('cough_woman_cc0_freesound87412'), rd('kid_laugh_cc0_freesound164243'), M.onset(rd('glass_clink')); low = lambda x, f: M.lp(x, f); pan = lambda x, p: x * np.array([min(1, 1 - p), min(1, 1 + p)], np.float32)   # p -1 left .. 1 right
@@ -47,14 +47,14 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     # ---- he looks at the cigarette and stubs it out on DUE
     at(breath(.34, 500, 2800), -9.05, .20); at(M.whoosh(.16, 300, 2600), -8.32, .20); at(low(M.slap(22), 2600), -8, .85); at(imp, -8, .42); at(M.boom(.5, 60), -8, .55); q = T_(.55); at(hp(M.noise(.55, 2600, 12000), 2600) * (np.minimum(1, q * 220) * np.exp(-q * 8.5) * (.7 + .3 * np.sin(tau * 17 * q)))[:, None], -7.99, .62); at(crackle(.30, 26, 6), -7.98, .42); at(cut(paper, .30, .46), -7.98, .30); at(low(M.slap(34), 2200), -7.70, .36); at(crackle(.16, 10, 7), -7.69, .26)
     # ---- the mirror: the tube flickers on, three wipes, one memory each
-    lamp = np.interp(R, [-7.56, -7.50, -7.40, -7.27, -7.20, -7.12, -6.98, -1.22, -1.18, -1.13, -1.10, -.995, -.975, -.91, -.85, -.1, 0], [0, .8, .06, .12, .95, .3, 1, 1, .25, .8, 0, 0, 1.2, .45, 1, 1, 0]) * (R < 0); fx += M.st(np.sin(tau * 100 * t) * .5 + np.sin(tau * 200 * t) * .35 + np.sin(tau * 400 * t) * .16) * (lamp * .017)[:, None]
-    for r, g in ((-7.53, .30), (-7.42, .20), (-7.23, .34), (-7.14, .22), (-7.02, .48), (-1.20, .34), (-1.15, .26), (-1.10, .60), (-.985, .60)): at(click(3100, .04), r, g); at(hp(M.noise(.06, 1800, 8000), 1800) * np.exp(-T_(.06) * 46)[:, None], r, g * .5)
+    lamp = np.interp(R, [-7.56, -7.50, -7.40, -7.27, -7.20, -7.12, -6.98, -1.72, -1.68, -1.63, -1.60, -1.495, -1.475, -1.41, -1.35, -.1, 0], [0, .8, .06, .12, .95, .3, 1, 1, .25, .8, 0, 0, 1.2, .45, 1, 1, 0]) * (R < 0); fx += M.st(np.sin(tau * 100 * t) * .5 + np.sin(tau * 200 * t) * .35 + np.sin(tau * 400 * t) * .16) * (lamp * .017)[:, None]
+    for r, g in ((-7.53, .30), (-7.42, .20), (-7.23, .34), (-7.14, .22), (-7.02, .48), (-1.70, .34), (-1.65, .26), (-1.60, .60), (-1.485, .60)): at(click(3100, .04), r, g); at(hp(M.noise(.06, 1800, 8000), 1800) * np.exp(-T_(.06) * 46)[:, None], r, g * .5)
     [at(room(drip(f)), r, g) for r, f, g in ((-6.75, 1150, .13), (-5.05, 980, .10), (-3.05, 1210, .11), (-1.55, 1040, .08))]; at(room(breath(.55, 300, 2000, 1.1)), -7.30, .30); at(low(M.slap(26), 1700), -6.5, .20)
     for r, f in ((-6, 1.), (-4, .90), (-2, 1.14)): at(room(squeak(.40, f)), r - .42, .30); at(M.whoosh(.32, 250, 2600), r - .56, .16); at(M.boom(.6, 52), r, .32)
     at(low(imp, 1800), -5.92, .30); at(low(clang(.6), 2400), -5.90, .20); at(low(bz(.5), 700), -5.3, .05); at(room(low(clink, 5200)), -3.62, .20); at(room(breath(.62, 900, 5200, 1.)), -3.35, .12)
-    l_ = cut(laugh, .09, 1.05); l_ = l_ * np.interp(np.linspace(0, 1, len(l_)), [0, .04, .55, 1], [0, 1, .9, 0])[:, None]; at(room(low(l_, 5200)), -2.02, .52); at(room(low(slow(clink, .6), 6000)), -1.55, .07)
+    l_ = cut(laugh, .09, 1.05); l_ = l_ * np.interp(np.linspace(0, 1, len(l_)), [0, .04, .55, 1], [0, 1, .9, 0])[:, None]; at(room(low(cut(laugh, .09, .47), 5200)), -2.34, .56); at(room(low(slow(clink, .6), 6000)), -2.0, .07)   # the light cuts his laugh off
     # ---- the light goes out, the boy stands there. GET UP.
-    q = T_(.30); at(M.st(np.sin(tau * np.cumsum(180 * np.exp(-q * 7) + 34) / SR) * np.exp(-q * 6)), -1.10, .50); at(M.boom(.7, 43), -.975, .42); at(braam(.8, (55., 82.4, 110.)), -.975, .10); at(M.heart(), -.95, .28); at(M.heart(), -.45, .32)
+    q = T_(.30); at(M.st(np.sin(tau * np.cumsum(180 * np.exp(-q * 7) + 34) / SR) * np.exp(-q * 6)), -1.60, .50); at(M.boom(.7, 43), -1.475, .42); at(braam(.8, (55., 82.4, 110.)), -1.475, .10); [at(M.heart(), r, g) for r, g in ((-1.42, .26), (-.95, .30), (-.48, .34))]
     at(hp(breath(.20, 900, 6400), 800), -.68, .24); at(M.cloth(.18), -.60, .22); at(swell(.30, 300, 9000, 2.6), -.60, .34); at(M.whoosh(.12, 260, 4200), -.235, .48)
     # ---- 0 his fist comes through the glass
     at(imp, 0, 1.); at(slow(imp, 1.5), 0, .55); at(M.slap(18), 0, .55); at(M.boom(1.5, 41.2), 0, .85); at(hp(M.noise(.26, 2400, 13000), 2400) * np.exp(-T_(.26) * 15)[:, None], 0, .95); at(glass(1.1, 240, 5, late=2.6), 0, 1.05); at(glass(.7, 60, 6, 900, 3200), .02, .50); at(crackle(.35, 40, 8), .01, .35)

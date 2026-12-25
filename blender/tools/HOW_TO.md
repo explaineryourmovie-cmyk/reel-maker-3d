@@ -269,3 +269,12 @@ Nothing is broken, but everything is too even. Check these before the person has
 - FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
 - The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
 - `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.
+
+## Props that read as something else (2026-12-25, reels/all-good, found on the small stills)
+- Wheels: a plain shiny disc reads as an EYE. Dark rims + five spokes (all-good/props.py `ride`).
+- Scooter on its side: flat on the ground nobody recognises it. Tip it about 54 degrees, front wheel and headlight towards the camera.
+- Fogged mirror: dark blue with white dots reads as a night sky. Light grey fog, few drops, highlights only on big ones (`glass_picture`).
+- Envelopes: a 3D flap makes a box. Flat pocket, V flap drawn on the front, the word under it, banknotes looking out.
+- Blood: drops in a row read as a pattern. One patch, one drop running down.
+- Two people holding hands: both hand targets on ONE point, 5 cm apart, above the plates, or the camera shows a gap.
+- Fingers seen from behind: Grip radius .031, thinner ones look like bones.

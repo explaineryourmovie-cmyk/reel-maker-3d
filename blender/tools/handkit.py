@@ -36,7 +36,7 @@ class Grip:
         M, L, T = s.flat(p, F, N, spread, .0, thumb); w = e((q - .42) / .58)
         if w > 0:
             U = S0 * thumb; ring = lambda h, d: O + U * h + F * math.sin(d * D) * rx - up * math.cos(d * D) * rz   # U = from the thumb to the little finger, now that the palm looks up
-            L = [[x.lerp(ring((j - 1.5) * .037, d), w) for x, d in zip(f, (22, 60, 94, 120, 120 + 26 * (.9, 1.0, .96, .8)[j]))] for j, f in enumerate(L)]; T = [x.lerp(y, w) for x, y in zip(T, (p - U * .045, O - U * .080 - F * .062 - up * .030, O - U * .095 - F * .066 + up * .028, O - U * .100 - F * .012 + up * (rz - .004)))]
+            L = [[x.lerp(ring((j - 1.5) * .037, d), w) for x, d in zip(f, (22, 60, 94, 120, 120 + 26 * (.9, 1.0, .96, .8)[j]))] for j, f in enumerate(L)]; T = [x.lerp(y, w) for x, y in zip(T, (p - U * .045, O - U * .080 - F * .066 - up * .012, O - U * .104 - F * .058 + up * (rz - .010), O - U * .124 - F * .002 + up * (rz + .024)))]
         return s._set(root, p - F * .03, M, L, T)
 class Taped:
     """dad's arm: jacket sleeve down to the middle of the forearm, then turns of boxing tape to the knuckles and one loose end"""

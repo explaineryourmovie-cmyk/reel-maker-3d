@@ -1198,6 +1198,41 @@
    "src": "all-good, 2026-12-25 (it rained over the dinner table for half a second)",
    "kind": "human",
    "ask": "On every way from outside to inside: is there one picture with rain, snow or wind in which you can't see the door or window any more?"
+  },
+  {
+   "id": "flame-stays-free",
+   "fix": "Nothing stands between a flame and the face it lights: one hand holds the lighter, the other one is out of the way; the lamp of the flame sits a little in front of it",
+   "src": "all-good, 2026-12-25 (a hand round the flame hid the flame, the cigarette and his face)",
+   "kind": "human",
+   "ask": "Do you see flame, cigarette and face at the same time, and is no white burnt spot on the hand?"
+  },
+  {
+   "id": "phone-is-a-door",
+   "fix": "A chat opens in place out of a phone that lies in the scene: the camera stands straight above it where the glass is as big as the chat card (over()), Chat(rise=False), screen pictures without coat",
+   "src": "all-good, 2026-12-25 (the card slid down over the scene, white blobs on the screen)",
+   "kind": "human",
+   "ask": "Between the lying phone and the open chat: does anything jump, slide or shine white?"
+  },
+  {
+   "id": "whose-memory",
+   "fix": "Pictures in a mirror or in its pieces are memories of the one who looks into it; what only the viewer knows stays out",
+   "src": "all-good, 2026-12-25 (mom with blood on the cloth was on a piece of HIS mirror, but he must never know that she is sick)",
+   "kind": "human",
+   "ask": "For every memory picture: was he there?"
+  },
+  {
+   "id": "flat-hit-lights-off",
+   "fix": "In the flat pictures of a hit (manga2) switch lamps and shining pictures off on everything but the fist: black field, white cracks, white fist, one orange thing",
+   "src": "all-good, 2026-12-25 (the lit mirror turned half of the picture white, the fist was lost in it)",
+   "kind": "human",
+   "ask": "In the first picture of the hit: do you see the fist at once, small on a phone?"
+  },
+  {
+   "id": "next-scene-behind-the-hole",
+   "fix": "If the camera flies through a hole into the next scene, the next scene's first picture stands behind it as a shining card, divided by vignette and mottle (beyond()); last and first picture may differ by 3 of 255 at most",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "Lay the last picture over the first one of the next scene: does the camera or the light jump?"
   }
  ]
 }

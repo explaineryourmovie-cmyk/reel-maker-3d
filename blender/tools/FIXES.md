@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (45)
+## Built into the kit (47)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -49,6 +49,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 - A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds _(all-good, 2026-12-25 ("the chat must look very realistic, without animation it felt like a still"))_
 - The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
+- Motion blur of a crash shows one clear shape with soft ends: enough sub-pictures for the fastest thing (subs()), the middle ones count most. Equal copies looked like a row of balloons _(all-good, 2026-12-25 ("his legs when he falls glitched and look like ballon that overlapped"))_
+- Water that sprays up is paler than the lamp that lights it, drops and mist; warm mist looked like fire _(all-good, 2026-12-25)_
 
 ## Checked before every render (40)
 
@@ -106,7 +108,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (28)
+## Only a person can judge (the plan must answer it) (31)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -136,3 +138,6 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Before the rescue: is the rescuer nowhere in the picture, not even in the background? _(dad-calling v1, 2026-12-24 ("a 3rd person is already there"))_
 - Night or show scene: is every glow made by a lamp in the picture, and is black still black? _(dad-calling v1, 2026-12-24 ("glowing without reason"))_
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
+- Was every picture of the fall looked at full size, cropped round the legs and hands, and do they read as legs in each one? _(all-good, 2026-12-25 (same message))_
+- For every flying thing: how close does it come to him (numbers), and what does it cover on the picture? _(all-good, 2026-12-25)_
+- In every shot from behind: does a hand or prop sit on top of a head? _(all-good, 2026-12-25)_

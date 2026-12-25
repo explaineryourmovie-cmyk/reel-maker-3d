@@ -286,3 +286,10 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
 - Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
 - Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.
+
+## A crash that looks real (2026-12-25, ALL GOOD hook)
+- Body: `reels/all-good/fallsim.py` throws a ragdoll (thousands of tries, pick one), `legs()` hangs real legs on it, `Fig.draw(joints, front, side)` draws it. Print thigh and knee angles; they must stay inside real limits.
+- Look at EVERY picture cropped round the limbs at full size. Small sheets hid legs that looked like balloons, the person saw it at once.
+- Blur: `mb=subs(points, t)`; never a fixed number. `onpic(p, cam)` = where a point sits on the picture.
+- Props: `toss()` gives each one its own flight; test the distance to him in numbers and what it covers on the picture.
+- Sound of the hit: a blink of nothing before it, impact + the same impact slowed down + 41 Hz boom + a low brass hit in the song's own notes with overtones for phone speakers, then the world dull until the next event. Keep it about as loud as the drop, not louder.

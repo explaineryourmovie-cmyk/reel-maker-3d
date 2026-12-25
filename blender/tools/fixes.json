@@ -1011,6 +1011,43 @@
    "kind": "auto",
    "file": "captions.py",
    "proof": "pos.paint(im, k)"
+  },
+  {
+   "id": "blur-one-clear-shape",
+   "fix": "Motion blur of a crash shows one clear shape with soft ends: enough sub-pictures for the fastest thing (subs()), the middle ones count most. Equal copies looked like a row of balloons",
+   "src": "all-good, 2026-12-25 (\"his legs when he falls glitched and look like ballon that overlapped\")",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def subs(pts, t"
+  },
+  {
+   "id": "wet-mist-pale",
+   "fix": "Water that sprays up is paler than the lamp that lights it, drops and mist; warm mist looked like fire",
+   "src": "all-good, 2026-12-25",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "warm mist looked like fire"
+  },
+  {
+   "id": "fall-legs-real-joints",
+   "fix": "A calculated fall keeps real joints: legs together, thigh 16 deg back at most, knees bend one way, after the landing the legs lie in line with the body",
+   "src": "all-good, 2026-12-25 (same message)",
+   "kind": "human",
+   "ask": "Was every picture of the fall looked at full size, cropped round the legs and hands, and do they read as legs in each one?"
+  },
+  {
+   "id": "nothing-hangs-in-front",
+   "fix": "Things that fly about in a crash never cross the body or hang in front of a leg (a slice of pizza stuck to his thigh for 8 pictures)",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "For every flying thing: how close does it come to him (numbers), and what does it cover on the picture?"
+  },
+  {
+   "id": "hand-seen-from-behind",
+   "fix": "A fist straight behind a head reads as a bun or a hat: keep the hand open or beside the head",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "In every shot from behind: does a hand or prop sit on top of a head?"
   }
  ]
 }

@@ -75,14 +75,14 @@ def sounds(folder, dur):
     at(room(C1), -13.25, .55); at(room(C2), -12.45, .60); at(room(C3), -8.78, .42)
     at(paper[int(.2 * SR):int(.75 * SR)], -11.95, .55); at(M.cloth(.4), -11.5, .12); at(paper[int(.55 * SR):int(1.0 * SR)], -10.55, .50); at(M.lp(M.slap(28), 2400), -10, .42); at(M.boom(.2, 92), -10, .28); at(M.cloth(.3), -9.9, .14)
     for r, g in ((-8.60, .30), (-8.32, .34), (-8.17, .5)): at(click(3400, .05), r, g); at(hp(M.noise(.07, 2500, 9000), 2500) * np.exp(-T_(.07) * 40)[:, None], r, g * .6)
-    # ---- the mirror: the tube flickers on, he breathes on the glass, three wipes, one memory each, his fist, dark
+    # ---- the mirror: the tube flickers on, he breathes on the glass, three wipes, one memory each, his fingers slide down, dark
     lamp = np.interp(R, [-8, -7.96, -7.9, -7.8, -7.64, -7.58, -7.5, -7.36, -.62, -.5, -.42, -.34], [0, 0, .8, .06, .12, .95, .3, 1, 1, .22, .6, 0]) * (R < 0); fx += M.st(np.sin(tau * 100 * t) * .5 + np.sin(tau * 200 * t) * .35 + np.sin(tau * 400 * t) * .16) * (lamp * .016)[:, None]
     for r, g in ((-7.94, .26), (-7.80, .18), (-7.60, .32), (-7.50, .20), (-7.38, .46), (-.60, .30), (-.44, .26), (-.36, .50)): at(click(3100, .04), r, g); at(hp(M.noise(.06, 1800, 8000), 1800) * np.exp(-T_(.06) * 46)[:, None], r, g * .5)
     [at(room(drip(f)), r, g) for r, f, g in ((-7.15, 1150, .13), (-5.05, 980, .10), (-3.05, 1210, .11), (-1.25, 1040, .08))]; at(room(breath(.70, 300, 2000, 1.1)), -7.10, .34); at(M.lp(M.slap(26), 1700), -6.5, .20)
     for r, f in ((W_, f_) for W_, f_ in ((-6, 1.), (-4, .90), (-2, 1.14))): at(room(squeak(.40, f)), r - .42, .30); at(M.whoosh(.32, 250, 2600), r - .56, .16); at(M.boom(.6, 52), r, .30)
     at(M.lp(buzz(.7), 700), -5.4, .05); at(room(M.lp(clink, 5200)), -3.62, .20); at(room(breath(.62, 900, 5200, 1.)), -3.35, .12); [at(click(4200 + 300 * k, .02), -3.9 + a, .05) for k, a in enumerate((.1, .16, .3, .34, .47, .6, .66, .8))]; dr = T_(1.0); at(M.st(np.tanh(1.5 * (np.sin(tau * 55 * dr) + .5 * np.sin(tau * 82.4 * dr) + .3 * np.sin(tau * 116.5 * dr)))) * (np.sin(np.pi * dr) ** 1.2)[:, None], -3.95, .10)   # rain and his phone, a bottle, the slow smoke
     l_ = laugh[int(.09 * SR):int(1.05 * SR)]; q = np.linspace(0, 1, len(l_)); l_ = l_ * np.interp(q, [0, .04, .55, 1], [0, 1, .9, 0])[:, None]; at(room(M.lp(l_, 5200)), -2.02, .52); at(room(M.lp(slow(clink, .6), 6000)), -1.55, .07)   # he laughs at the full table
-    at(M.lp(imp, 700), -1., .62); at(M.boom(.36, 66), -1., .50); at(M.lp(clink, 2600), -.99, .16)   # the hand closes, his fist rests on the glass
+    at(room(squeak(.30, .62)), -.98, .11); at(M.heart(), -1., .42); at(M.heart(), -.5, .30)   # his fingers claw at the glass while the light dies, his heart
     a = abs(fx); return np.where(a < .7, fx, np.sign(fx) * (.7 + .28 * np.tanh((a - .7) / .5))).astype(np.float32)
 if __name__ == '__main__':
     fo, song, out = sys.argv[1:4]; a, b = (float(x) for x in (sys.argv[4:6] or (0, 47.577))); s = M.rd(song); D = min(len(s) / SR, max(b, 12.2)); fx = sounds(fo, D); s = np.resize(s, (len(fx), 2)) if len(s) < len(fx) else s[:len(fx)]; i, j = int(a * SR), int(b * SR); v_, d_ = (k[:, None] for k in song_shape(np.arange(len(s)) / SR)); s = ((s * (1 - d_) + M.lp(s, 900) * .9 * d_) * v_).astype(np.float32)

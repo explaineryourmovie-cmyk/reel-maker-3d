@@ -698,8 +698,9 @@ def s_gpush(c, cam):
             q_ = pl(b_, YN if b_ % 1 else YF); ag = (r - b_) * B
             if 0 <= ag < .6: ps += [crown(q_, ag, .42, int(b_ * 10)), spray(q_, ag, .6, (.4, -.3, .8), int(b_ * 20))]
         if 18.52 < r < 19.2: ps += [lambda q_, b_=b_: drops(q_, (pl(18.5, YN)[0] + .3 * (b_ - 18.52) / .3, YN, .04), (r - b_) * B, 1.6, (1, -.2, .6), (206, 226, 244), T=.36, seed=int(b_ * 100)) for b_ in (18.56, 18.64, 18.74) if r >= b_]
+        K0 = V((hipx(19.) - .04, BY, 0))
         if r >= 19:
-            ag = (r - 19) * B; K0 = V((hipx(19.) - .04, BY, 0)); ps += [crown(K0 + V((0, -.09, 0)), ag, 1.35, 31), crown(K0 + V((.05, .10, 0)), ag, 1.15, 32), spray(K0 + V((-.05, -.1, 0)), ag, 1.6, (-.5, -.5, .8), 33), spray(K0 + V((.1, -.1, 0)), ag, 1.3, (.6, -.4, .8), 34)] if ag < .62 else []
+            ag = (r - 19) * B; ps += [crown(K0 + V((0, -.09, 0)), ag, 1.35, 31), crown(K0 + V((.05, .10, 0)), ag, 1.15, 32), spray(K0 + V((-.05, -.1, 0)), ag, 1.6, (-.5, -.5, .8), 33), spray(K0 + V((.1, -.1, 0)), ag, 1.3, (.6, -.4, .8), 34)] if ag < .62 else []
             if r < 20.8: ps += [wings(lambda q_: V((hipx(beat(q_)) + .05, BY - .1, .002)), t, AT(19.1), .88 * B, (2.2, 1.0, 1.7), .72, 41, .40)]
         if r >= 20: ag = (r - 20) * B; F0 = V((S0 + .02, YN - .04, 0)); ps += [crown(F0, ag, 1.2, 51), spray(F0, ag, 1.6, (.9, -.3, .8), 52), crown(gd, ag, 1.0, 53), spray(gd, ag, 1.4, (-.5, -.5, .8), 54)] if ag < .62 else []
         if r >= 21: ag = (r - 21) * B; ps += [crown((S1, YF, 0), ag, 1.0, 61), spray((S1, YN + .06, 0), ag, 1.3, (-.5, -.5, .8), 62)] if ag < .62 else []
@@ -707,7 +708,7 @@ def s_gpush(c, cam):
         ps += [lambda q_, b_=b_: sweat(q_, J['head'], (r - b_) * B, int(b_ * 10)) for b_ in (17., 18., 19.04, 20.04, 21., 22.) if 0 <= (r - b_) * B < .5]
         # the four hits: black, white and orange for three pictures
         fi = [(b_, int(round((t - AT(b_)) * 30 + .49))) for b_ in HIT]; hit = [(b_, f_) for b_, f_ in fi if 0 <= f_ < 3 and not os.environ.get('NOMANGA')]; mg = []
-        if hit: b_, f_ = hit[0]; q_ = {19: K0 if r >= 19 else None, 20: gd, 21: V((S1, YF, .06)), 22: p}[b_]; mg = [lambda q, q_=q_, b_=b_, f_=f_: manga2(q, proj(V(q_) + V((0, 0, .06))), (V(cm[0]) - V((x, 0, .8))).length + 1.05, mid=(240, 104, 16), seed=int(b_) * 7 + f_, flip=(f_ + int(b_)) % 2, rad=.09 + .12 * f_)]
+        if hit: b_, f_ = hit[0]; q_ = {19: K0, 20: gd, 21: V((S1, YF, .06)), 22: p}[b_]; mg = [lambda q, q_=q_, b_=b_, f_=f_: manga2(q, proj(V(q_) + V((0, 0, .06))), (V(cm[0]) - V((x, 0, .8))).length + 1.05, mid=(240, 104, 16), seed=int(b_) * 7 + f_, flip=(f_ + int(b_)) % 2, rad=.09 + .12 * f_)]
         else: mg = [lambda q, b_=b_: burst_lines(q, proj(V((x, BY, .5))), .7 * math.exp(-(r - b_) * 7), int(b_), (255, 240, 214), 70, .36) for b_ in HIT if .15 < r - b_ < .7]
         return dict(cam=cm, roll=level(cm) + sum(e_ * math.sin((r - b_) * 13) * math.exp(-(r - b_) * 6) for b_, e_ in ((19, 4.), (20, -4.), (21, 2.), (22, -3.)) if r > b_), shake=bump(t, (19,), .090, 16, 7) + bump(t, (20,), .075, 16, 7) + bump(t, (21,), .035) + bump(t, (22,), .050) + bump(t, (16.5, 17., 17.5, 18., 18.5), .010), caps=night(18, t, 16.95, 18.75) + pop('"SOON, MOM."', (.5, .757), 1.7, t, AT(16.62), AT(18.60)), air=dict(focus=max(1.6, (V(cm[0]) - V((x, BY, 1.0))).length), blur=1.2, top=.85, sat=1.10, gain=1.36, halos=[(q, .30, (1, .74, .44), .35) for q in (P1, P2)] + ([(p, .15 + .08 * fl, (1, .90, .70), .9), (p, .55, (1, .74, .42), .30 * fl)] if on else [])), pre=[sm.depth, MI.grab] + ([keepz] if hit else []), post=[lambda q: MI.paint(q, t, LA, capsules(J)), lambda q: rills(q, sm, t, cm[0], x)] + ps + [lambda q: sm.paint(q, a + 3, cm[0], [(J['head'], .16), (J['ns'], .08), (tuple(mid), .30)])] + mg + ([lambda q: flood(q, proj(p), K(r, (22.26, 0.), (22.54, 1., 'i')))] if r > 22.26 else []), figs=dict(hero=h))
     return upd

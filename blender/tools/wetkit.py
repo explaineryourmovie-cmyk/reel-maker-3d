@@ -146,7 +146,7 @@ class Splash:
 class Spray:
     """a crash on a wet road, painted over the finished picture (2026-12-25: 3D drops looked like little crystals, 3D sparks like white beads). Every drop flies its own curve and is a short streak, as long as it moves while the shutter is open.
     burst(t0, pos, dir, n, speed, seed, spread, big) as in Blood3D, then done(). paint(path, t, lit): lit(p) -> colour of the light there (Storm.lit), z = depth picture. hot=True: sparks, yellow to red, they jump once off the road"""
-    def __init__(s, hot=False, floor=0.): s.hot, s.fl, s.P, s.M = hot, floor, [], []
+    def __init__(s, hot=False, floor=0., wide=1.): s.hot, s.fl, s.P, s.M, s.wide = hot, floor, [], [], wide   # wide: thicker sparks for a close-up
     def burst(s, t0, pos, d, n, speed, seed=1, spread=.5, big=.012, mist=0.):
         rn = random.Random(seed); d = V(d).normalized()
         for _ in range(int(n)):
@@ -174,7 +174,7 @@ class Spray:
         for i in range(len(on)):
             (x0, y0, w0), (x1, y1, w1) = q0[i], q1[i]
             if w0 < .25 or w1 < .25 or not (0 <= x1 < W and 0 <= y1 < H) or float(z[int(y1 / H * zh), int(x1 / W * zw)]) < dist[i] * .97: continue
-            if s.hot: u = min(1, age[i] / life[i]); c = np.array((1., .80 - .50 * u, .42 - .40 * u)) * 330 * (1 - u) ** .7; wd = max(1, W * .0030 / dist[i])
+            if s.hot: u = min(1, age[i] / life[i]); c = np.array((1., .80 - .50 * u, .42 - .40 * u) if s.wide == 1 else (1., .64 - .42 * u, .26 - .24 * u)) * 330 * (1 - u) ** .7; wd = max(1, W * .0030 * s.wide / dist[i])
             else:
                 g = tuple(np.round(p[i] * 4).astype(int)); c0 = grid.get(g)
                 if c0 is None: c0 = np.array(lit(V(p[i]))); c0 = grid[g] = c0 * .35 + c0.mean() * np.array((.60, .66, .72))   # water shines paler than the lamp that lights it, else it looks like sparks

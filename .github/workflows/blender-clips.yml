@@ -32,7 +32,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: 'cp-*', merge-multiple: true, path: new}
       - run: |
-          which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          which ffmpeg || { timeout 90 pip3 install -q --break-system-packages imageio-ffmpeg && sudo ln -sf $(python3 -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())') /usr/local/bin/ffmpeg; } || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }   # apt once hung for ten minutes here
           mkdir -p done; while read R RS S A B N F; do [ -n "$N" ] || continue; n=$(ls new/$N/f*.png | wc -l); [ $n = $((B-A+1)) ] || echo "::error::$N has $n of $((B-A+1)) frames"
             ffmpeg -nostdin -v error -y -framerate 30 -pattern_type glob -i "new/$N/f*.png" -c:v libx264 -crf $([ $RS = 2 ] && echo 14 || echo 19) -pix_fmt yuv420p -movflags +faststart done/$N.mp4 || true; echo $R > done/reel; done < blender/tools/clip_request.txt
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com; R=$(cat done/reel)

@@ -24,7 +24,7 @@ def m1(c, cam):
         for k, q, kx, fx in (('n', -.07, V((.33, -.13, .13)), V((.68, -.34, -.07))), ('f', .07, V((.20 + kn, -.30, .30)), V((.42, -.52, -.07)))): J[k + 'p'] = hip + sd * q; J[k + 'k'] = J[k + 'p'] + kx; J[k + 'f'] = J[k + 'p'] + fx; J[k + 't'] = J[k + 'f'] + V((.05, -.03, .12))
         J['nb'], J['fb'] = J['nh'], J['fh']; h.draw(J, up, sd)
         for o, (x, y, p, q) in zip(dr, ((.12, .30, .036, .021), (.25, .22, .021, .013), (.02, .42, .011, .030))): q_ = (up * .85 + a_ * y - sd * x).normalized(); o.matrix_world = Matrix.Translation(hd + q_ * .1545) @ q_.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((p, q, .004, 1))
-        cm = (( -.02, -.95 + .10 * s, 2.72 - .16 * s), (0, .02, .02), 42.); sm = Storm([(L1, (1, .72, .42), 3.4), (V((-.34, .62, .1)), (.5, .74, 1), .10)], lambda x, y: 0., n=1500, box=(-2.2, 2.2, -1.8, 1.9), slant=.16, top=5.0, near=1.25, amb=(.42, .52, .70))
+        cm = (( -.02, -.95 + .10 * s, 2.72 - .16 * s), (.03, .0, .02), 47.); sm = Storm([(L1, (1, .72, .42), 3.4), (V((-.34, .62, .1)), (.5, .74, 1), .10)], lambda x, y: 0., n=1500, box=(-2.2, 2.2, -1.8, 1.9), slant=.16, top=5.0, near=1.25, amb=(.42, .52, .70))
         LA = [source(L1, (1, .66, .36), .55, to=(-.4, 0, 0), ang=80, reach=5)]
         return dict(cam=cm, roll=-2 + 3 * s, sub=1, air=dict(focus=9., blur=0., top=1., sat=1.05, gain=1.5), pre=[sm.depth, MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J)), lambda p: sm.paint(p, s + 3, cm[0], [(J['head'], .16), (J['neck'], .10)])], figs=dict(hero=h))
     return upd
@@ -43,15 +43,15 @@ def m2(c, cam):
     """the low point, short and never cool: a dark rented room, he sits on the floor, empty bottle, cigarette, empty plate, rain on the window"""
     band(); world((.05, .08, .12), .20); setd = rich_room(c, wall=(.13, .16, .17), stripe=(.10, .125, .14), floor=(.15, .095, .065), trim=(.22, .21, .22), door=(.13, .07, .04), age=1.5, curtain=(.07, .10, .13), wains=False, win_e=.55, hall=(1, .62, .30), hall_e=.12, under=(.30, .28, .25))
     b = Batch(c); w = wood('cupb2', (.20, .115, .065), 2, worn=1.2); b.box((.86, .92, .62), (.74, .56, 1.24), w, r=.012); b.box((.50, .92, .62), (.012, .50, 1.12), wood('cupb3', (.15, .085, .05), 2, worn=1.2), r=.006); b.done()
-    beer(c, (-.34, .42, 0), 1.45, 'green', level=0, seed=2); plate2(c, (-.80, .56, .004), .40); ashtray(c, (-.06, .34, .0), 4)
+    beer(c, (-.42, .42, 0), 1.45, 'green', level=0, seed=2); plate2(c, (-.86, .50, .004), .40); ashtray(c, (-.06, .34, .0), 4)
     b = Batch(c, 10); b.box((.0, .72, .012), (1.5, .84, .024), cloth('matt', (.20, .22, .24), (.30, .30, .30), True), r=.01); b.done()
     h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',), .5, .4); cg = grp(c, lambda: cigarette(c)); MI = Mist(.10, far=6.)
     win = light('SPOT', (-1.75, 3.9, 3.35), (-.10, .55, .25), 1500, (.55, .72, 1), .10, c, 34, .5); em = light('POINT', (0, 0, 0), None, .5, (1, .40, .10), .01, c); fl = light('AREA', (-1.6, -1.2, 1.6), (.1, .8, .4), 7, (.50, .66, .92), .9, c)
     def upd(t, a):
         s = t % 1.5; br = math.sin(s * 3.6); yaw = PI + .42; f = V((math.cos(yaw), math.sin(yaw), 0)); near = V((f.y, -f.x, 0)); near = near if near.y < 0 else -near; root = V((.30, .80, 0)); at__ = lambda a_, b_, z: tuple(root + f * a_ + near * b_ + V((0, 0, z)))
         J = h.pose(P(lean=-9 + 1.2 * br, nk=62 + 2.5 * br, nth=94, nkn=5, fth=141, fkn=126), (root.x, root.y), yaw, rz=.125, nh=at__(.16, .24, .062), fh=at__(.47, -.05, .505 + .006 * br)); W = V(J['fh']); d_ = (f * .9 + V((0, 0, -.25))).normalized(); q = d_.to_track_quat('X', 'Z').to_euler(); cg(W + d_ * .035 + V((0, 0, .02)), tuple(q)); tip = W + d_ * .19 + V((0, 0, .02)); em.location = tip + V((0, -.02, .01)); em.data.energy = .45 + .25 * math.sin(s * 5)
-        cm = ((-.42 + .10 * s, -2.25 + .16 * s, .92), (-.32, .8, .66), 31.); LA = [source((-1.35, 2.9, 2.7), (.50, .70, 1), 1.0, to=(-.1, .5, .2), ang=42, reach=5.5), source(tip, (1, .4, .1), .006, reach=.8)]
-        return dict(cam=cm, sub=2, air=dict(focus=9., blur=0., top=1., sat=.90, gain=1.65), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J)), lambda p: smoke(p, tip, s + 2)], figs=dict(hero=h))
+        cm = ((-.40 + .10 * s, -2.25 + .16 * s, .84), (-.30, .8, .435), 37.); LA = [source((-1.35, 2.9, 2.7), (.50, .70, 1), 1.0, to=(-.1, .5, .2), ang=42, reach=5.5), source(tip, (1, .4, .1), .006, reach=.8)]
+        return dict(cam=cm, sub=2, air=dict(focus=9., blur=0., top=1., sat=.95, gain=2.0), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J)), lambda p: smoke(p, tip, s + 2)], figs=dict(hero=h))
     return upd
 def m3(c, cam):
     u = SC.s_kid(c, cam); band()

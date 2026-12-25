@@ -204,18 +204,83 @@ def glass_picture(n=1., k_=(0, 0)):
     [bead(x, y, w * 1.15) for (x, y), w in runs]
     for _ in range(420): x, y = rn.uniform(0, W), rn.uniform(0, H); bead(x, y, rn.uniform(1.6, 5.5)) if m[int(y), int(x), 0] < .1 else None
     return im
+W1, W2, W3 = -6, -4, -2   # the beats on which the hand is fastest
+class Glass:
+    """the foggy mirror, alive: call(r, hand x, his x, lamp 0-1, memory 0-1) -> picture. Three wipes (-6 to the right, -4 to the left, -2 to the right), each clears one memory, the fog grows back from the edges before the next hand comes, water runs down from the lower edge"""
+    A_, B_ = (-6.42, -4.42, -2.42), (-5.60, -3.60, -1.60); DIR = (1, -1, 1); BG = ((16, 18, 26), (12, 16, 20), (60, 34, 18)); W, H = 1360, 1860
+    X = staticmethod(lambda x: (x / GW + .5) * 1360); Z = staticmethod(lambda z: (.5 - (z - GZ) / GH) * 1860)
+    def __init__(s):
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+        W, H, X, Z = s.W, s.H, s.X, s.Z; r = np.random.default_rng(6); nz = lambda a, b: np.asarray(Image.fromarray((r.random((a, b)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32)[..., None] / 255
+        n1 = nz(9, 7); s.fog = np.array((168, 186, 196), np.float32) * (.62 + .5 * n1 * .6 + .25 * nz(40, 30)) * .55; s.fog += (np.asarray(Image.fromarray((r.random((H // 3, W // 3)) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] - 128) * .07; s.nz = nz(26, 19)[..., 0]
+        zc = s.zc = Z(1.955); s.F, s.D, s.R, s.mem = [], [], [], {}
+        for k in range(3):
+            im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); ph = (1.3, 2.6, 0.)[k]
+            for i in range(-6, 67):
+                u = i / 60; x = X(-.60 + 1.22 * u); y = zc + ((46 * math.cos(u * PI + .5) + 11 * math.sin(i * .42 + 1)) if k == 0 else (-44 * math.cos(u * PI) + 10 * math.sin(i * .47 + 2) + 6) if k == 1 else (52 * math.cos(u * PI) + 10 * math.sin(i * .5))); q = 262 + 14 * math.sin(x * .02 + ph) + 8 * math.sin(x * .071 + 2 * ph); d.ellipse((x - 150, y - q, x + 150, y + q), fill=255)
+            s.F.append(np.asarray(im.filter(ImageFilter.GaussianBlur(5)), np.float32) / 255); lo = im.resize((W // 8, H // 8), Image.BOX).filter(ImageFilter.GaussianBlur(15)); s.D.append(np.clip(np.asarray(lo.resize((W, H), Image.BICUBIC), np.float32) / 255 * 2 - 1, 0, 1) + .22 * (s.nz - .5))
+            rn = random.Random(3 + 9 * k); s.R.append([(X(-.62 + 1.24 * rn.random()), rn.uniform(60, 420) * (1 if rn.random() < .6 else .4), rn.uniform(5, 11), i) for i in range(15)])
+        s.edge = np.interp(np.arange(H), np.arange(0, H + 22, 22), np.random.default_rng(4).uniform(-34, 34, len(np.arange(0, H + 22, 22)))).astype(np.float32); s.xx = np.arange(W, dtype=np.float32)[None, :]
+        B = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(B); rn = random.Random(3); [s.bead(d, rn.uniform(0, W), rn.uniform(0, H), rn.uniform(1.6, 5.5)) for _ in range(420)]; B = np.asarray(B, np.float32); s.bd, s.ba = B[..., :3], B[..., 3:] / 255
+    def bead(s, d, x, y, q): d.ellipse((x - q, y - q * 1.25, x + q, y + q * 1.25), fill=(24, 34, 46, 120)); d.ellipse((x - q * .8, y - q * .2, x + q * .8, y + q * 1.1), fill=(196, 214, 224, 90)); q > 5 and d.ellipse((x - q * .45, y - q * .8, x, y - q * .3), fill=(255, 255, 255, 230))
+    def memory(s, k, n):
+        import numpy as np
+        from PIL import Image
+        n = max(0, min(44, n)); W, H = s.W, s.H; f = os.path.join(HERE, 'pics', 'mem', '%d_%02d.jpg' % (k + 1, n))
+        if f not in s.mem: s.mem.clear(); im = Image.open(f).convert('RGB'); bh = int(W * im.size[1] / im.size[0]); M = Image.new('RGB', (W, H), s.BG[k]); M.paste(im.resize((W, bh), Image.LANCZOS), (0, int(s.zc - bh / 2))); s.mem[f] = np.asarray(M, np.float32) * 1.12
+        return s.mem[f]
+    def gate(s, k, r, hx):
+        """how much of the glass this wipe has passed: up to a little beyond the hand"""
+        import numpy as np
+        if r < s.A_[k]: return None
+        if r > s.B_[k] + .25: return 1.
+        d = s.DIR[k]; xe = s.X(hx) + d * (96 + s.edge); return np.clip((xe[:, None] - s.xx) * d / 11, 0, 1)
+    def __call__(s, r, hx, rx, lamp, glow):
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+        W, H, X, Z = s.W, s.H, s.X, s.Z; q = 8; lo = Image.new('RGB', (W // q, H // q), (18, 26, 40)); d = ImageDraw.Draw(lo); e = rx - .23; Q = lambda *a: [v / q for v in a]
+        d.rounded_rectangle(Q(X(-.02 + e), Z(1.42), X(.42 + e), Z(.9)), 11, fill=(176, 78, 16)); d.ellipse(Q(X(.03 + e), Z(1.80), X(.37 + e), Z(1.46)), fill=(196, 200, 206)); d.line(Q(X(.03 + e), Z(1.34), X((hx + e) / 2 - .10), Z(1.62), X(hx), Z(1.88)), fill=(150, 154, 162), width=11, joint='curve'); d.rectangle(Q(X(-.35), Z(2.80), X(.35), Z(2.72)), fill=(190, 220, 235))
+        A = (np.asarray(lo.filter(ImageFilter.GaussianBlur(5.8)).resize((W, H), Image.BICUBIC), np.float32) * .62 + s.fog) * lamp; tot = np.zeros((H, W), np.float32); G = [s.gate(k, r, hx) for k in range(3)]; beads = []
+        for k in range(3):
+            if G[k] is None: break
+            m = s.F[k] * G[k]; nx = s.A_[k + 1] if k < 2 else 9.; a = (r - s.B_[k] - .30) / (nx - s.B_[k] - .30)   # the fog comes back from the edges, a thin rest is left when the next hand arrives
+            if k < 2 and a > 0: m = m * np.clip((s.D[k] - .80 * min(1, a) ** 1.2 + .16) / .16, 0, 1) * (1 - .25 * min(1, a))
+            if k < 2 and G[k + 1] is not None: m = m * (1 - s.F[k + 1] * G[k + 1])
+            dr = Image.new('L', (W, H), 0); d = ImageDraw.Draw(dr); out_ = 0
+            for x, L, w, i in s.R[k]:
+                u = (x / W) if s.DIR[k] > 0 else 1 - x / W; g = r - (s.A_[k] + (s.B_[k] - s.A_[k]) * u) - .15 - .35 * (i % 3) / 2
+                if g <= 0: continue
+                ln = L * (1 - math.exp(-g * 1.5)); y0 = s.zc + 235; pt = [(x + 5 * math.sin(j * .8 + i), y0 + ln * j / 12) for j in range(13)]; d.line(pt, fill=230, width=int(w), joint='curve'); (k == 2 or r < s.A_[k + 1] + .3) and beads.append((pt[-1], w)); out_ = 1
+            if out_: dm = np.asarray(dr.filter(ImageFilter.GaussianBlur(4)), np.float32) / 255; m = np.maximum(m, dm * (1 if k == 2 else max(0, 1 - max(0, r - s.A_[k + 1]) * 1.6)))
+            n = int((r - s.A_[k]) * .50538 * 30); A = A * (1 - m[..., None]) + s.memory(k, n) * (glow * m)[..., None]; tot = np.maximum(tot, m)
+        ed = np.asarray(Image.fromarray((tot * 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BOX).filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BICUBIC), np.float32) / 255; A *= (1 + .55 * np.clip(ed * (1 - tot) * 2, 0, 1))[..., None]; ba = s.ba * (1 - np.clip(tot * 3, 0, 1))[..., None]; A = A * (1 - ba) + s.bd * ba * max(lamp, .15); im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, 'RGBA')
+        if max(lamp, glow) > .3: [s.bead(d, x, y, w * 1.15) for (x, y), w in beads]
+        return im, float(tot[::8, ::8].mean())
 def s_mirror(c, cam):
+    """beats -8 to 0. The tube light flickers on, he hangs over the basin, then his hand wipes the glass three times, one memory per wipe, on the beat. On -.6 the light and the memory die: black, the drop"""
     world((.07, .10, .18), .22); b = Batch(c, 1); rn = random.Random(5); T = [gloss('tl%d' % k, mul((.085, .16, .22), q), .14) for k, q in enumerate((1, .8, 1.18, .65))]; gr = wood('grt', (.03, .05, .07), 0); b.box((0, .10, 1.8), (4.4, .1, 4.4), gr); [b.box((-1.9 + x * .2 + (z % 2) * .1, .04, .1 + z * .2), (.19, .03, .19), T[min(3, int(rn.random() ** 2 * 4))], r=.01) for x in range(20) for z in range(18)]; b.done()
-    im = glass_picture(); im.save('/tmp/glass.png'); mp = picture('mirr', im, .5, .85, .15); card(c, (0, -.012, GZ), GW, GH, mp, idx=2); F = wood('mfr', (.16, .085, .045), 2, worn=.9); [rbox(p, q, F, c, idx=4, r=.02) for p, q in (((-GW / 2 - .04, -.03, GZ), (.09, .07, GH + .17)), ((GW / 2 + .04, -.03, GZ), (.09, .07, GH + .17)), ((0, -.03, GZ + GH / 2 + .04), (GW + .17, .07, .09)), ((0, -.03, GZ - GH / 2 - .04), (GW + .17, .07, .09)))]
+    GL = Glass(); mp = picture('mirr', _I.new('RGB', (GL.W, GL.H), (20, 26, 34)), .5, .85, .15); card(c, (0, -.012, GZ), GW, GH, mp, idx=2); F = wood('mfr', (.16, .085, .045), 2, worn=.9); [rbox(p, q, F, c, idx=4, r=.02) for p, q in (((-GW / 2 - .04, -.03, GZ), (.09, .07, GH + .17)), ((GW / 2 + .04, -.03, GZ), (.09, .07, GH + .17)), ((0, -.03, GZ + GH / 2 + .04), (GW + .17, .07, .09)), ((0, -.03, GZ - GH / 2 - .04), (GW + .17, .07, .09)))]
     b = Batch(c); ce, st = gloss('cer', (.62, .66, .68), .1), metal('stl', (.6, .62, .65), .2, .15); b.box((0, -.24, .82), (2.6, .5, .08), ce, r=.03); b.path([(-.38, -.10, .86), (-.38, -.10, 1.0), (-.38, -.24, 1.02), (-.38, -.28, .97)], .018, st); b.turn((-.60, -.16, .86), [(0, .04), (.11, .045), (.11, .038), (.01, .036), (.01, .0005)], gloss('cupb', (.6, .3, .08), .15), 24); b.done()
-    b = Batch(c, 999); b.tube((-.36, -.10, 2.96), (.36, -.10, 2.96), .026, gloss('mtube', (.8, .92, 1), .3, 5.), 12); b.done()
+    b = Batch(c, 999); b.tube((-.36, -.10, 2.96), (.36, -.10, 2.96), .026, gloss('mtube', (.8, .92, 1), .3, 5.), 12); b.done(); tube_ = MATS['mtube'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',), .4, .45); g = Grip('gw', c, MATS['heroB'], r=.031); MI = Mist(.09, far=6.)
     tb = light('AREA', (0, -.16, 2.93), (.1, -.9, 1.3), 16, (.62, .80, 1), .6, c); mem = light('AREA', (-.08, -.03, 1.95), (.15, -1.0, 1.55), 26, (1, .66, .32), .9, c); mem.data.shape = 'RECTANGLE'; mem.data.size, mem.data.size_y = 1.1, .45; bk = light('SPOT', (-1.7, -2.6, 2.7), (.2, -.8, 1.3), 95, COOL, .2, c, 40, .6); mem.visible_glossy = False
-    b = Batch(c, 999); dw = glass('dew', (.8, .9, 1), .02, .06, .6); b.done
+    COLS, POW = ((.62, .76, 1), (.60, .78, .82), (1, .66, .32)), (17, 9, 26)
     def upd(t, a):
-        yaw = PI / 2 + .12; W = V((.28, -.075, 2.0)); J = h.pose(P(lean=9, nk=6, nth=4, nkn=4, fth=-6, fkn=4), (.23, -.80), yaw, rz=.80, nh=tuple(W + V((.02, -.05, -.06))), fh=(.02, -.34, .93)); w = V(J['nh']); h.hand['n'].hide_render = True; g.lay(V((w.x + .0, -.045, w.z + .07)), (.10, .0, 1), (0, -1, 0), w, spread=.24, curl=-.0); g.fine(True)
-        cm = ((-.22, -3.15, 1.62), (-.12, 0, 1.72), 40.); LA = [source((0, -.12, 2.93), (.62, .82, 1), .25, reach=2.2), source((-.05, -.06, 1.95), (1, .66, .32), .28, to=(.0, -2, 1.7), ang=140, reach=2.2)]
-        return dict(cam=cm, air=dict(focus=3.6, blur=.0, top=.85, sat=1.08, gain=1.04), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J))], figs=dict(hero=h))
+        r = beat(t); lamp = K(r, (-7.96, 0., 'l'), (-7.90, .8, 'l'), (-7.80, .06, 'l'), (-7.64, .12, 'l'), (-7.58, .95, 'l'), (-7.50, .30, 'l'), (-7.36, 1., 'l'), (-.62, 1.), (-.50, .22, 'l'), (-.42, .60, 'l'), (-.34, .0, 'l')) * (1 - .10 * (math.sin(t * 57) > .93)); glow = K(r, (-.86, 1.), (-.30, 0.))
+        hx = Sp(r, (-8, -.50), (-6.42, -.50), (-6.30, -.485), (-6.0, -.10), (-5.76, .245), (-5.55, .295), (-4.42, .30), (-4.30, .285), (-4.0, -.10), (-3.76, -.45), (-3.55, -.50), (-2.42, -.50), (-2.30, -.485), (-2.0, -.10), (-1.76, .245), (-1.55, .295), (0, .30))
+        hz = 1.90 + Sp(r, (-8, .0), (-6.4, -.02), (-6.0, .065), (-5.6, .0), (-4.4, -.02), (-4., .05), (-3.6, -.02), (-2.4, -.03), (-2., .065), (-1.6, .035), (-.9, .10), (0, .10)); up = K(r, (-6.95, 0.), (-6.50, 1.))   # up: the hand leaves the basin and lands on the glass
+        rx = Sp(r, (-8, -.16), (-7.0, -.17), (-6.35, -.30), (-6.0, -.13), (-5.68, .20), (-5.4, .235), (-4.45, .25), (-4.0, .04), (-3.68, -.25), (-3.4, -.275), (-2.45, -.285), (-2., -.13), (-1.68, .20), (-1.3, .232), (0, .23));
+        bow = K(r, (-7.15, 1.), (-6.55, 0.)); sh_ = Sp(r, (-5.2, 0.), (-4.5, 2.), (-3.5, 9.), (-2.9, 13.), (-2.45, 6.), (-1.9, 0.), (-1.2, -5.), (0, -5.)); br_ = math.sin(t * 3.4) * (1 + bow); tw = Sp(r, (-8, 0.), (-6.4, -10.), (-6., 9.), (-5.5, 3.), (-4.45, 9.), (-4., -10.), (-3.5, -3.), (-2.45, -10.), (-2., 9.), (-1.4, 0.), (0, 0.))
+        yaw = PI / 2 + .12 - .10 * (1 - K(r, (-1.7, 0.), (-1., 1.))) * (1 if rx < 0 else 0); W = V((hx - .02, -.075, hz + .06)); LN = V((rx - .20, -.36, .90)); W = LN.lerp(W, up) + V((0, -.14 * math.sin(up * PI), 0))
+        J = h.pose(P(lean=9 + 21 * bow + .8 * br_ + .4 * sh_, nk=6 + 30 * bow + sh_ + .8 * br_, nth=4, nkn=4, fth=-6, fkn=4, tw=tw), (rx, -.80 + .02 * bow), yaw, rz=.80 - .03 * bow, nh=tuple(W + V((.02, -.05, .02 if r > -.98 else -.06))), fh=(rx - .21 + .43 * (1 - K(r, (-7.0, 0.), (-6.4, 1.))), -.34, .93)); w = V(J['nh']); on = up > .55 and r <= -.98;   # on beat -1 the open hand becomes a fist: he has decided
+        h.hand['n'].hide_render = on; [setattr(o, 'hide_render', not on) for o in g.objs]
+        if on: ti = Sp(r, (-6.4, -.30), (-6., .30), (-5.5, .10), (-4.4, .25), (-4., -.35), (-3.5, -.12), (-2.4, -.30), (-2., .30), (-1.5, .10), (0, .10)); u = ss((up - .55) / .45); g.lay(V((w.x, mix(w.y + .06, -.045, u), w.z + .07)), (ti, .0, 1), (0, -1, 0), w, spread=.24 + .06 * abs(ti), curl=.9 * K(r, (-1.25, 0.), (-.75, 1.))); g.fine(True)
+        im, cov = GL(r, hx, rx, .05 + .95 * lamp, glow); repaint('mirr', im); k = 0 if r < -4.1 else 1 if r < -2.1 else 2; tube_.default_value = 5 * lamp; tb.data.energy = 16 * lamp; vis = min(1, cov * 3.2) * glow; mem.data.energy = POW[k] * vis; mem.data.color = COLS[k]; mem.location.x = -.08 if k != 1 else .12; bk.data.energy = 95 * (.35 + .65 * lamp) * (1 - .75 * K(r, (-.7, 0.), (-.3, 1.)))
+        jt = kick(t, [at_(W1), at_(W2)], .010, 10, 8) + kick(t, [at_(W3)], .016, 10, 7) + kick(t, [at_(-1)], .008, 12, 9)
+        cm = Sp(r, (-8, (.02, -3.80, 1.50, .0, 0, 1.60)), (-6.9, (-.04, -3.52, 1.56, -.06, 0, 1.67)), (-6.3, (-.02, -3.40, 1.60, -.05, 0, 1.70)), (-5.6, (-.22, -3.16, 1.62, -.14, 0, 1.73)), (-4.5, (-.25, -3.02, 1.64, -.16, 0, 1.75)), (-3.6, (.08, -3.14, 1.62, .02, 0, 1.73)), (-2.5, (.11, -2.99, 1.64, .035, 0, 1.75)), (-1.6, (-.21, -3.14, 1.62, -.12, 0, 1.72)), (-.7, (-.24, -2.98, 1.63, -.14, 0, 1.735)), (0, (-.22, -3.15, 1.62, -.12, 0, 1.72)))
+        LA = [source((0, -.12, 2.93), (.62, .82, 1), .25 * lamp, reach=2.2), source((-.05 if k != 1 else .12, -.06, 1.95), COLS[k], .28 * vis * POW[k] / 26, to=(.0, -2, 1.7), ang=140, reach=2.2)]
+        return dict(cam=((cm[0] + jt * .6, cm[1], cm[2] + jt), (cm[3] + jt * .3, cm[4], cm[5] + jt * .5), 40.), air=dict(focus=3.6, blur=.0, top=.85, sat=1.08, gain=1.04), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J))], figs=dict(hero=h))
     return upd
 if __name__ == '__main__':
     for i_, q in enumerate(sys.argv):

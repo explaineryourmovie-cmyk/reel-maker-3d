@@ -7,7 +7,7 @@ A reel folder holds plan.json (times, captions rules, ramps, swings, hits, sets)
         return upd
     if __name__ == '__main__': Reel(__file__, {'bedroom': s_room, ...}).main()
 t = real time (music, captions, camera), a = acting time (slow-mo applied). r = beats since the shot began comes from R.beat(t).
-upd may also return: air (see stick_stage.air), shake, roll, flash, held=[(prop name, figure name, 'n' or 'f', world pos)] so the gates can see the prop is in the hand.
+upd may also return: air (see stick_stage.air), pre=[fn(path)] (runs while the depth picture still exists, wetkit.Storm needs it), post=[fn(path)], shake, roll, flash, held=[(prop name, figure name, 'n' or 'f', world pos)] so the gates can see the prop is in the hand.
 Built in, nothing to remember: breathing, planted feet via gait(), smear only while the camera is still, captions drawn last and always fitted,
 cuts, ramps, swings and the edit look (EditFX.from_plan) read from plan.json (so the plan the gates check is the reel that renders)."""
 import sys, os, math, json, random, bisect
@@ -75,6 +75,35 @@ def slide(r, a, b=99, d=420): return K(r, (a, -d), (a + .3, 14., 'o'), (a + .5, 
 def close(d, loc, tgt, fov, **k):
     """cut-in to a detail inside the same shot: return close(dict(...), loc, tgt, fov) for those beats, and list the window under closeups in plan.json"""
     d['cam'] = (loc, tgt, fov); d['sub'] = k.pop('sub', 1); d.update(k); return d
+def glide(d, r, keys, loc, tgt, fov):
+    """NO HARD CUTS (2026-12-23): the camera travels from the shot in d into a detail and back out, inside one place. keys = beats (leaves, arrives, leaves again, is back); use (-9, -8, ..) to start on the detail and (.., 98, 99) to stay.
+    The detail runs to the middle at an even zoom speed, so it never swims. Use close() only when a jump is the joke. Give the move at least .6 beat"""
+    a, b, c, e = keys; w = K(r, (a, 0.), (b, 1.), (c, 1.), (e, 0.))
+    if w <= 0: return d
+    l0, t0, f0 = d['cam']; f = math.exp(mix(math.log(f0), math.log(fov), w)); k = (f0 - f) / (f0 - fov) if abs(f0 - fov) > .5 else w
+    d['cam'] = (mix(tuple(l0), tuple(loc), k), mix(tuple(t0), tuple(tgt), k), f); d['travel'] = 1; return d
+def camblur(path, c0, c1, y=-.3, shutter=.5):
+    """shutter blur of a travelling camera, from the camera of the frame before (c0) and of this one (c1). y = depth of what we look at"""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(path).convert('RGB'); W, H = im.size; p = (c1[1][0], y, c1[1][2]); A, B = scr(p, *c0), scr(p, *c1); g = math.tan(c1[2] * D / 2) / math.tan(c0[2] * D / 2)
+    m = max(math.hypot((A[0] - B[0] + (g - 1) * (x - B[0])) * W, (A[1] - B[1] + (g - 1) * (z - B[1])) * H) for x in (0, 1) for z in (0, 1)) * shutter; n = min(28, int(m / (5 * W / 1080)))
+    if n < 2: return
+    acc = np.zeros((H, W, 3), np.float32)
+    for i in range(n): f = ((i + .5) / n - .5) * shutter; q = 1 - f + f * g; acc += np.asarray(im.transform((W, H), Image.AFFINE, (q, 0, f * (A[0] - g * B[0]) * W, 0, q, f * (A[1] - g * B[1]) * H), Image.BICUBIC), np.float32)
+    Image.fromarray(np.clip(acc / n, 0, 255).astype(np.uint8)).save(path)
+def carry(pic, k, a=(.5, .5), b=(.5, .5), zoom=1.0):
+    """soft hand-over between two places: the last picture of the old one (pic, saved with CARRY=frame:name.jpg) melts into the new one while the thing at a (old picture) travels and grows into the thing at b (new picture).
+    k = 0..1 since the cut (8 to 12 frames). returns a function for the scene's post list. Pick two things with the same shape: her plate, his head"""
+    def fn(path):
+        import numpy as np
+        from PIL import Image
+        if not 0 <= k < 1 or not os.path.exists(pic): return
+        im = Image.open(path).convert('RGB'); W, H = im.size; e = ss(.08 + .92 * k); p = mix(a, b, e)
+        def put(src, c, z):   # the point c of src lands on p, z times bigger; mirrored outside
+            P = W // 3; q = Image.fromarray(np.pad(np.asarray(src), ((P, P), (P, P), (0, 0)), 'reflect')); return q.transform((W, H), Image.AFFINE, (1 / z, 0, c[0] * W + P - p[0] * W / z, 0, 1 / z, c[1] * H + P - p[1] * H / z), Image.BICUBIC)
+        old = Image.open(pic).convert('RGB').resize((W, H), Image.LANCZOS); Image.blend(put(old, a, zoom ** e), put(im, b, zoom ** (e - 1)), e).save(path)
+    return fn
 def freehand(f, a, k, nh, fh):
     """pose f with args a = (pose, root, yaw, kwargs). k = 0 hands on nh/fh, 1 = free swinging arms, between = blend. Never switch the hands off in one frame, that is a jump"""
     p, root, yaw, kw = a
@@ -86,6 +115,15 @@ def setcard(cd, p, r): o, t, _, _ = cd; o.location = p; o.rotation_euler = r; t.
 def dangle(cards, t, amp=5):
     for i in (1, 2, 4): _, _, p, r = cards[i]; w = osc(t, .45, amp * D, i * .2); setcard(cards[i], V(p) + V((.12 * w, 0, 0)), (r[0], r[1] + w, r[2]))
 def wa(y=100, **q): return [('WA', dict(dict(y=y, name='Girlfriend', heart=True, status='online', msgs=[]), **q), 1)]
+def Sp(r, *ks):
+    """camera path through keys (r, value) without ever stopping at one: K() eases to a halt on every key, that is what reads as a jerky camera"""
+    if isinstance(ks[0][1], tuple): return tuple(Sp(r, *[(q[0], q[1][i]) for q in ks]) for i in range(len(ks[0][1])))
+    X, Y_ = [q[0] for q in ks], [q[1] for q in ks]; n = len(X)
+    if r <= X[0]: return Y_[0]
+    if r >= X[-1]: return Y_[-1]
+    dl = [(Y_[i + 1] - Y_[i]) / (X[i + 1] - X[i]) for i in range(n - 1)]; tn = [dl[0]] + [0 if dl[i - 1] * dl[i] <= 0 else 3 * (X[i + 1] - X[i - 1]) / ((2 * X[i + 1] - X[i] - X[i - 1]) / dl[i - 1] + (X[i + 1] + X[i] - 2 * X[i - 1]) / dl[i]) for i in range(1, n - 1)] + [dl[-1]]
+    i = max(j for j in range(n - 1) if r >= X[j]); h = X[i + 1] - X[i]; w = (r - X[i]) / h
+    return (2 * w ** 3 - 3 * w * w + 1) * Y_[i] + (w ** 3 - 2 * w * w + w) * h * tn[i] + (3 * w * w - 2 * w ** 3) * Y_[i + 1] + (w ** 3 - w * w) * h * tn[i + 1]
 class Reel:
     def __init__(s, file, shots, max_smear=.5):
         s.dir = os.path.dirname(os.path.abspath(file)); s.plan = json.load(open(os.path.join(s.dir, 'plan.json'))); s.B = json.load(open(os.path.join(s.dir, s.plan['beats'])))['beats']; s.shots = shots; s.sm = max_smear; DETAIL['amount'] = float(os.environ.get('DETAIL', s.plan.get('detail', 1))); DETAIL['seed'] = s.plan.get('detail_seed', 1)
@@ -119,8 +157,13 @@ class Reel:
         if draw:
             whip = 0
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); [q(draw) for q in r.get('post', [])]; s.fx.apply(draw, t); finish(draw, r.get('caps', []))
+            m_ = r.get('whip_max', 1e4); whip = max(-m_, min(m_, whip))   # a runner the camera keeps up with: the street streaks, he stays sharp
+            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
         return i, r
+    def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
+        for q in filter(None, os.environ.get('CARRY', '').split(',')):
+            f, n = q.split(':')
+            if int(f) == int(round(t * FPS)): from PIL import Image; Image.open(draw).convert('RGB').save(os.path.join(s.dir, n), quality=94)
     def dump(s, frames):
         out = []
         for f in frames:

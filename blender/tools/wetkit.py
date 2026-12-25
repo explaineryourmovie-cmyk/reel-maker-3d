@@ -1,0 +1,81 @@
+"""Real rain and real wet ground (2026-12-23, DAD CALLING round 2: "rain looks unrealistic", "his reflection doesn't ripple", "cheap glow").
+ripples(g, v, T)      height of rain rings for a glossy material, so everything mirrored in it wobbles where a drop lands. T = the value node of clock(g)
+wetstone(name, ..)    stone or asphalt under running rain: worn grain, standing water in the hollows, rings in the water
+Storm(..).paint(path) draws the rain AFTER the render, hidden behind things by the depth picture, and only bright where a lamp or the neon is near. Use it in the scene's `pre` list, before air()."""
+import math, random, os
+from stick_stage import proj, S
+from rich import *
+V = Vector; CLOCKS = []
+def clock(g): n = g.n('Value'); CLOCKS.append(n.outputs[0]); return n.outputs[0]
+def tick(a):   # call once per frame with the acting time, so slow motion slows the rings too
+    for o in CLOCKS:
+        try: o.default_value = a
+        except ReferenceError: pass
+def ripples(g, v, T, scales=(3.6, 5.7), speed=1.5):
+    X, Y, _ = g.sep(v)[:3]; out = 0.0
+    for k, sc in enumerate(scales):
+        n = g.n('TexVoronoi', voronoi_dimensions='2D'); g.put(n, 'Vector', g.vec(g.add(X, k * 3.7), g.add(Y, k * 1.9), 0.0)); n.inputs['Scale'].default_value = sc
+        d = n.outputs['Distance']; c = g.sep(n.outputs['Color'])[0]; ph = g.m_('FRACT', g.add(g.mul(T, speed), g.mul(c, 7.0))); q = g.m_('SUBTRACT', d, g.mul(ph, .5)); env = g.m_('EXPONENT', g.mul(g.mul(q, q), -260.0)); out = g.add(out, g.mul(g.mul(g.m_('SINE', g.mul(q, 62.0)), env), g.mul(g.m_('SUBTRACT', 1.0, ph), g.ramp(d, .5, .3))))
+    return out
+def wetstone(name, col=(.05, .055, .07), puddle=.5, joint=None, wall=False):
+    """puddle: .3 = nearly all water, .7 = few puddles. wall=True: a riser or wall with water running down it"""
+    g = G(name, col, .4, .5); v = g.pos(True); gr = g.noise(v, 70.0, 3); big = g.noise(v, 2.3, 4); T = clock(g); c = g.mix(gr, mul(col, .5), mul(col, 1.5)); c = g.mix(g.mul(g.ramp(big, .45, .7), .6), c, mul(col, .45))
+    if wall:
+        run = g.noise(g.scale(v, (9, 9, .7)), 1.6, 3, .6, .6); g.set('Base Color', c); g.set('Roughness', g.mix(g.ramp(run, .45, .6), (.55,) * 3, (.12,) * 3)); g.bump(g.add(g.mul(gr, .5), g.mul(run, 1.2)), .5, .012); return g.m
+    p = g.ramp(g.noise(v, .8, 4, .5, .4), puddle - .06, puddle + .05); g.set('Base Color', g.mix(p, c, mul(col, .3))); g.set('Roughness', g.mix(p, (.3,) * 3, (.035,) * 3)); g.set('Coat Weight', p); g.set('Coat Roughness', .02)
+    h = g.add(g.mul(g.mul(gr, .45), g.m_('SUBTRACT', 1.0, g.mul(p, .95))), g.add(g.mul(g.noise(v, 6.0, 2), g.mul(p, .16)), g.mul(ripples(g, v, T), g.add(.08, g.mul(p, .42))))); g.bump(h, .55, .012); return g.m
+class Storm:
+    """lamps = [(world pos, colour 0-1, power)], floor(x, y) = height of what a drop lands on, box = (x0, x1, y0, y1)"""
+    def __init__(s, lamps, floor, box=(-5, 6, -4.5, 5), n=1500, slant=.16, seed=3, top=7.5, amb=(.30, .38, .52)): s.L, s.fl, s.bx, s.n, s.sl, s.sd, s.top, s.amb = lamps, floor, box, n, slant, seed, top, amb
+    def lit(s, p):
+        c = V(s.amb) * .16
+        for q, col, e in s.L: d = (V(q) - p).length_squared; c += V(col) * (e / (.35 + d))
+        return c
+    def depth(s, path):
+        """in `pre`: remember the depth picture, so paint() can run in `post`, after the camera blur (blurring thin streaks sideways turned them into little boxes)"""
+        import numpy as np; s.z = np.load(path + '.z.npy')
+    def paint(s, path, a, cam, bodies=(), hang=0.0, shock=(), speed=1.0):
+        """a = acting time, speed = how fast it runs (slow motion: streaks shrink to hanging beads). bodies = [(centre, radius)] where drops burst. shock = [(origin, age seconds, strength)] a ring of water knocked off by a hit"""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+        im = Image.open(path).convert('RGB'); W, H = im.size; z = s.z if getattr(s, 'z', None) is not None else np.load(path + '.z.npy'); zh, zw = z.shape[:2]; u = W / 1080; lay = [Image.new('RGB', (W, H)) for _ in range(3)]; dr = [ImageDraw.Draw(q) for q in lay]; cl = V(cam); x0, x1, y0, y1 = s.bx; vel = 8.2; fd = V((-s.sl, 0, -1)).normalized()
+        def vis(p, px, py):
+            i, j = int(py * zh), int(px * zw)
+            return 0 <= i < zh and 0 <= j < zw and float(z[i, j]) > (p - cl).length * .97
+        def dot(p, r, k, col):
+            x, y = proj(p)
+            if vis(p, x, y): d = (p - cl).length; q = max(.55 * u, r * W * 1.9 / d); c = tuple(int(min(255, 255 * v * k)) for v in col); dr[1].ellipse((x * W - q, y * H - q, x * W + q, y * H + q), fill=c)
+        for i in range(s.n):
+            r0 = random.Random(i * 7919 + s.sd); T = s.top / vel; uu = a / T * r0.uniform(.92, 1.1) + r0.random() * 9; cyc = math.floor(uu); f = uu - cyc
+            for back in (0, 1):
+                rn = random.Random((i * 104729 + (cyc - back) * 7877 + s.sd) & 0xffffff); x, y = rn.uniform(x0, x1), rn.uniform(y0, y1); g = s.fl(x, y)
+                if g is None: continue
+                if not back:
+                    h = s.top * (1 - f)
+                    if h < g: continue
+                    p = V((x + s.sl * (h - g), y, h)); ln = rn.uniform(.22, .46) * max(.09, min(1, speed)); q = p - fd * ln; A, B = proj(p), proj(q); d = (p - cl).length
+                    if d < .7 or not vis(p, *A): continue
+                    c = s.lit(p); near = d < 2.6; k = (.6 if near else 1.7) * rn.uniform(.45, 1.0) * min(1, 6.5 / d); w = max(1, int(round(W * .0042 / d * 1.6 * (2.2 if near else 1)))); col = tuple(int(min(210, 255 * v * k)) for v in c); m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); L = dr[2 if near else 0]
+                    L.line((A[0] * W, A[1] * H, m[0] * W, m[1] * H), fill=col, width=w); L.line((m[0] * W, m[1] * H, B[0] * W, B[1] * H), fill=tuple(v // 2 for v in col), width=w)
+                    if speed < .5: m_ = w * .62; L.ellipse((A[0] * W - m_, A[1] * H - m_, A[0] * W + m_, A[1] * H + m_), fill=col)
+                else:
+                    age = f * T
+                    if age > .55: continue
+                    p = V((x, y, g)); c = s.lit(p + V((0, 0, .1))); X = proj(p)
+                    if vis(p, *X):   # ring running out on the water
+                        q = age / .55; rad = .02 + .15 * q; A, B = proj(p + V((rad, 0, 0))), proj(p + V((0, rad, 0))); ex, ey = abs(A[0] - X[0]) * W, abs(B[1] - X[1]) * H
+                        if ex > 1.5: col = tuple(int(min(150, 255 * v * .75 * (1 - q) ** 1.5)) for v in c); dr[1].ellipse((X[0] * W - ex, X[1] * H - ey, X[0] * W + ex, X[1] * H + ey), outline=col, width=max(1, int(1.6 * u)))
+                    if age > .2: continue
+                    e = age / .2
+                    for m in range(6): an = rn.uniform(0, 6.28); vx = rn.uniform(.15, .55); vz = rn.uniform(.6, 1.6); dot(p + V((math.cos(an) * vx * age, math.sin(an) * vx * age, vz * age - 4.9 * age * age + .004)), rn.uniform(.0014, .0036), 1.3 * (1 - e * .6), c)
+        for j, (c0, r) in enumerate(bodies):   # rain bursting on heads and shoulders: a thin shimmer along the top edge
+            for m in range(16):
+                uu = a * (6 + (m % 5)) + j * .37 + m * .31; k = math.floor(uu); f = uu - k; rn = random.Random(j * 991 + m * 77 + k * 13); an = rn.gauss(0, .75); p = V(c0) + V((math.sin(an) * r, -rn.uniform(0, .6) * r, math.cos(an) * r)); t = f * .16; p += V((math.sin(an) * .5 * t + rn.uniform(-.3, .3) * t, 0, rn.uniform(.3, 1.1) * t - 4.9 * t * t)); dot(p, rn.uniform(.0008, .0022), .8 * (1 - f * .6), s.lit(p))
+        for o, age, k in shock:   # water flung off when something stops dead: thin streaks that fly outwards and fall
+            rn = random.Random(5)
+            for m in range(int(150 * k)):
+                d = V((rn.gauss(0, 1), rn.gauss(0, .7), rn.gauss(.25, 1))).normalized(); v = rn.uniform(.8, 4.6); e = (1 - math.exp(-5 * age)) / 5; q = lambda t: V(o) + d * (.13 + v * (1 - math.exp(-5 * t)) / 5) - V((0, 0, 4.9 * t * t)); p, p2 = q(age), q(max(0, age - (.012 + .016 * (m % 3)) * max(.15, min(1, speed)))); A, B = proj(p), proj(p2)
+                if vis(p, *A): c = s.lit(p); dd = (p - cl).length; w = max(1, int(round(W * min(.0042, rn.uniform(.002, .009) / dd * 1.1)))); dr[1].line((A[0] * W, A[1] * H, B[0] * W, B[1] * H), fill=tuple(int(min(235, 255 * v_ * 1.5 + 14)) for v_ in c), width=w)
+        lay[0] = lay[0].filter(ImageFilter.GaussianBlur(.75 * u)); lay[1] = lay[1].filter(ImageFilter.GaussianBlur(.45 * u)); lay[2] = lay[2].filter(ImageFilter.GaussianBlur(3.2 * u)); A_ = np.asarray(im, np.float32)
+        for q in lay: B_ = np.asarray(q, np.float32); A_ = 255 - (255 - A_) * (255 - B_) / 255
+        Image.fromarray(np.clip(A_, 0, 255).astype(np.uint8)).save(path)

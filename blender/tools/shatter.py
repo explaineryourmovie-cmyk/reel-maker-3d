@@ -147,6 +147,15 @@ def burst(path, asset, d, hold=.5, dur=.85, subs=6, at=None):
             im.paste(lay, (X0, Y0), m)
         acc += np.asarray(im, np.float32)
     im = Image.fromarray(np.clip(acc / subs, 0, 255).astype(np.uint8)); _chips(im, lambda p: (ax + p[0] * sc, ay + p[1] * sc), u, _time(d, hold) * 1.6, [(0, 150, 1.6)], 11); im.save(path)
+LID = (7, 8, 13)
+def lids(path, k, mid=.5, slit=.03):
+    """black bars close from top and bottom like an eye that shuts. k = 0 open .. 1 only a slit left around mid"""
+    from PIL import Image, ImageDraw
+    if k <= 0: return
+    im = Image.open(path).convert('RGB'); W, H = im.size; d = ImageDraw.Draw(im); t, b = H * (mid - slit / 2) * k, H * (1 - (1 - mid - slit / 2) * k); d.rectangle((0, 0, W, t), fill=LID); d.rectangle((0, b, W, H), fill=LID); im.save(path)
+def lids_burst(path, asset, d, hold=.1, dur=.6):
+    """boom: the closed picture is black glass and flies open from the hit. asset = folder with glass.jpg (the closed frame) and glass.json (c = hit on screen)"""
+    burst(path, asset, d + .02, hold, dur)
 if __name__ == '__main__':
     C = cells(); assert 150 < len(C) < 2500, len(C)
     ar = sum(abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) / 2 for r, P in C); assert ar > 3 * RMAX ** 2 * .9, ar   # the pieces fill the glass without holes

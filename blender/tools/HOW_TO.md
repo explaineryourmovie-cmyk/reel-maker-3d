@@ -154,3 +154,118 @@ Person on the scene after the mirror: "it rised to the peak then stopped at stil
 - Wet road: rims and fills need `visible_glossy = False`, else a grey sheen pulls the eye. Smoke halos over white paper stay under .2.
 - Judge: put stills + `stills.json` in blender/light and push; workflow "Blender light judge" writes the notes in its summary. Numbers only: `light_judge.py stills.json`.
 - Limits: the numbers also flag windows and lamps that are fine; ShotVL (Vchitect/ShotBench) only answers two things well, where the light comes from and what you look at first: if that is not the story point, relight. Not a gate. Always look at the before/after pair yourself.
+
+## The hand grab, one shot without a cut (2026-12-23, reels/dad-calling, 8.6 s test clip)
+- Map the song first and let IT choose the staging: the bass of FALL FROM THE SKY PT.2 dies at 32.8 s and comes back at 35.135 s. He goes under water exactly when the bass goes, so the hush sounds like water in his ears, and the hand lands with the bass.
+- Two worlds in one shot: two collections (street, water), only the one the lens is in renders, and `fxgrab.waterline` wipes between them with a wavy line while the camera really crosses z = 0. Not a hidden cut, one path of one camera.
+- Closing bars = `shatter.lids`, one step per heartbeat. Last frame before the drop saved with GLASS_OUT=1 (glass.jpg), then `lids_burst` breaks it. Works; render that one frame again after every change of the scene.
+- Impact without a freeze: frame 0 light through the slit, frames 1 and 2 two-tone manga pictures (dark on light, then light on dark), from frame 3 colour with speed lines while he is already flying up.
+- `handkit.py`: hands with fingers (`Grip.wrap`), forearm with boxing tape (`Taped`). Only for shots where the hand is the story. Every finger outlined in the close-up, one outline in the wide (`fine()`), otherwise it looks like a skeleton hand. Bend the hand round the thing it holds, and let the other hand close too.
+- Camera keys with `K()` stop at every key. For a travelling camera use `Sp()` (reelkit): same keys, never stops.
+- A big mirror puddle in the foreground doubles the concert lights and gives him something to sink through.
+
+## The hand grab, ROUND 2 (2026-12-23): what the person rejected in the puddle version, and the rule for each
+The section above (puddle, two worlds, shattering bars) was REJECTED. Keep only: song map, `Sp()`, `handkit`.
+- Nobody goes through the ground as a metaphor. Write WHO CAUSES each step before building anything: shoved -> rings -> ashamed -> heel slips -> falls -> caught -> dragged.
+- Rain and wet ground = `wetkit.py`: `Storm` paints the rain after the render, behind things by depth and bright only near a lamp; `wetstone` + `tick(a)` make rings that bend the reflection. The camera must look down enough (about 20 degrees) or the puddle mirrors only the wall foot.
+- Light only from lamps the viewer sees. Character `emit` .03, not .16, else no shadow lands on them. One strong colour per sad scene.
+- Neon = one glass tube per stroke (`neon` in dad-calling/scene.py), never a font outline.
+- A pull has weight when both lean AWAY from each other and the arms make one straight line.
+- The call needs the camera: phone in front and sharp, everything else soft.
+
+## A packed concert that reads at once (2026-12-23, reels/dad-calling-opening, stills only)
+- What is on a screen inside the picture is a real render of the same characters (`feed1`, `feed2` -> s1.jpg, s2.jpg), then hung in the hall with `picture()`. The phones in the crowd show the same picture.
+- `cone()` = light you can see in the haze, only ever from a lamp that is in the picture (`lamps()` puts both there together). It lights nothing itself, the spot next to it does.
+- Full crowd: rows of about 35 `crowdman()`, plus two dark soft heads right in front of the lens (`near_blur`). Lower the arms of everybody who stands between the lens and the story point. Nobody else wears his orange or her red.
+- Mood by light: warm house lights while he is happy, off with the kiss, one hard spot on him for the "no".
+- One hall and one camera axis for three pictures, so the film can push in without a cut.
+- Two threads, one place: one thread owns the set, the other imports it and says what it changed.
+## Animating one long shot (2026-12-23, dad-calling/scene.py: hero_at, dad_at, cam_at, legs, steps)
+- Everything is a function of the beat r. Bodies: `Sp()` keys for hip, lean, neck, hands. Feet: `steps(r, start, [(lifts, lands, x, height)])` puts them on world places, `legs(hip, nf, ff, yaw, scale)` bends knee and foot to reach them. Nothing slides. Standing hips at .86 (scale 1), lower looks like broken knees.
+- Hand paths must go AROUND the shoulder, never through it: through it the elbow flips in one frame. Check without rendering: `scene.py --dump d.json` and list every joint that moves more than .2 m in a frame (8 seconds for 10 s of film).
+- A thing in the hand is one rigid piece with the forearm; let go = start its flight from exactly that place and angle.
+- Slow motion = `ramps` in plan.json; give `Storm.paint` the speed, then the rain hangs as beads.
+- Two people hugging: the arm in front belongs to the one nearer the lens, move the bodies .05 to .1 m apart in depth, else the arms cut through each other.
+- Lamps with a point-sized light throw shadows that look like black holes at a step edge: `shadow_soft_size` .3 or more.
+- A black dot on a white head for ONE frame = a ray slipped through a mesh point (fixed in ink.py). On every finished clip: `python3 blender/tools/dot_check.py clip.mp4`, look at the listed frames; a single bad frame is repaired with ffmpeg `delogo` (enable='eq(n,197)'), no new render.
+- Black-and-white impact frames: impact.py (2 frames, then speed lines that die in 6).
+
+## Punches that hit (DAD CALLING, comeback part)
+- hitfx.py: `rip` (fist cuts the air), `dust`, `drops`, `Blood`. Dust must stay thinner than the body behind it: a white cloud over a black suit made the head look cut off. Keep k under .6 when somebody lies in it.
+- An object that is shown before it is placed sits at the world centre at full size. Tie hide_render to the same beat as its placing.
+- Spots on skin: ray_cast from the lens onto the finished pose, not guessed offsets.
+- Black dot on a head for ONE frame = one ray slipped through a mesh point. ink.py now heals single lone pixels.
+- Handing over to the next place: end on a shape (bloody fist), start on the same shape (new glove), `CARRY=frame:name.jpg` + carry().
+- After merging another thread's branch look at github_frames.txt and the request files: the next push re-starts that render.
+- See-through things in front (ring ropes near the lens) never as half transparent 3D: outlines turn into dashes or noise. `ghost_rope()` paints them after the ink, hidden by whatever is closer.
+- Dust noise must be as large as the clouds, not a fixed grid (square blotches near the lens).
+- Splicing repaired frames: ffmpeg trim + concat, never overlay with shifted time (it let old frames through). Compare every frame with its source afterwards.
+
+## Fog and light that has a source, and a fall that hurts (2026-12-24, reels/dad-calling version 2)
+- Person: "glowing without reason ... cheap". `fogfx.py` (Mist, source, capsules) replaces painted halos: the mist is lit only by lamps that stand in the scene, people throw shadows through beams. No front fill, figures emit 0, world .16, one hard lamp from above or behind. `tint` is linear light: .01 is already visible, more turns the night grey.
+- A helper arrives only when he is needed. Nobody may stand in the background "already there"; show him for the first time running.
+- A fall needs height you have seen before it happens (he looks over the edge first), a slip you see (close-up of the heel), limbs that lag, and something hard that stops the body (the wall, exactly on the beat after the grab).
+- Contact: 4 pictures that flip black and white at the grab, 2 at the wall. Not on wide shots with two standing people: they turn into noise.
+- Tears: one wet trail with a drop running down it, no ink outline. Round inked drops read as eyes.
+- A hard cut inside one set = another `sub` number; change poses that do not connect (run -> dive) exactly on that cut.
+- Words the person may still change (dialogue, jokes) do not belong in the rendered pictures. Keep them in a words.py beside the scene (see reels/dad-calling/words.py) and lay them over the finished frames: a new line costs seconds, not a render.
+- Zoom on every beat: reels/dad-calling/beatzoom.py lays it over the finished pictures (5 to 10 % normal, 20 % on the biggest hit, tilt only in the fight, nothing on crying, hugs, phone). It crops towards the point of impact. Captions go on after it.
+- "Song rise": sink the song (dull + quieter) where the picture gives a reason and let it rise INTO a beat. At most 2 or 3 per reel, the strongest one in the climax; sounds in that stretch must sink too, or nobody hears the dip. Never finish with loudnorm in one pass: it lifts the dips again. One gain + limiter (assemble.py).
+
+## Beat length and last look (2026-12-24, DAD CALLING v3)
+- One wrong digit in the beat length is heard: .508 s instead of .5054 s put the song 130 ms ahead of the punches after 50 beats. Run `python3 blender/tools/beat_drift.py song.mp3 <beat> <second of the drop>`: every row must show the same offset.
+- If the pictures are already rendered, bend the song, not the pictures: resample it by 0.5 % (`song_on` in dad-calling/assemble.py) and hide the seam in a volume dip.
+- A last shot that looks grey is fixed after rendering with dad-calling/grade.py: middle tones up, colours richer, white heads and the red bounce of the gloves on a face left alone.
+- The last line tells the viewer one thing to do ("HUG YOUR DAD TODAY."), never a motivational quote.
+## A crowd scene in motion without a cut (2026-12-23, reels/dad-calling-opening)
+- `moves.py` holds only movement (who is where on which beat). Scene, sign bake, screen feed and checks all read it, so the picture on the giant screen can never disagree with the stage.
+- `Walk(path, yaw, strikes)` = feet nailed to the floor in any direction, also while the body turns (the leg leans from the hip, `nroll` / `froll` in stickfig). Give the strikes in beats: every step lands on the music. `reach()` lowers the hips softly when a stride is long.
+- Keep a figure's yaw between -89 and 89 degrees for the whole shot: at 90 its near and far side swap in one frame. Blend the grey far side to the body colour when he shows his front or back.
+- `check_motion.py`: every joint of every frame without rendering (1 minute). It finds sliding feet, elbows that flip, hips that drop. Elbow flip = the hand passes the line "down and out" under its shoulder: keep the hand in front.
+- Flexible sign: `bake_sign.py`, a sheet held only where the hands are. Air under a tilted card makes the flutter. Where it lands is searched with many throws, not placed by hand.
+- Fast exit of a crowd: people have an own side and are moved away from the lane, so nobody stands in the lens and the camera can back out through them.
+- Joining another thread's scene: call its own set function at its first frame and overwrite only the bodies. Then light, rain and doors match exactly. Look at both frames side by side.
+- A hall behind a street wall: end its floor at its own door, else two floors lie in one place.
+- Merging a branch that changed github_frames.txt starts a second full render on your branch. Look at the run list after every push and cancel it.
+- A thrown prop (sign, bottle): never tune the throw by hand. Search impulse + spin with a score (crosses no railing, no body, lands face up in the free lane, readable angle); 90 s on 4 cores found one where hand tuning kept cutting through the gate.
+- Make hits bigger with what is already in the scene, not with a new effect: confetti lies in the aisle by beat 9 and jumps when the sign lands and when the boot stamps (`Confetti.put`). Every flat piece gets its own height (2 to 3 cm), or they draw black dots.
+- Two sets in one world: objects of set B that only exist for its mirrors (sky boards, material `skyr`) can stand right in front of set A. Compare the frame before and after every point where a set is switched on or off (here the giant screen vanished on frame 209). A picture difference sheet of ALL frames finds it, single beats do not.
+- Every frame must be right when rendered alone, because machines start in the middle: never place an object inside an `if` that is only true earlier (the door leaf lay on the stairs).
+- Two skins in one place (brick on wall panel) give black dots on GitHub. Lay one clean skin 2 mm in front, and hide a borrowed door leaf only when the camera can't see it.
+## Two people who matter must be there, not on a screen (2026-12-24, DAD CALLING opening round 2)
+- "Feels like he's in a cinema": the girlfriend and the star were small on the stage and big on a giant screen behind it. A picture of people on a screen reads as a film. Show the people themselves, close, live, and give one shot from THEIR side with the hero small between them. The screen behind a band shows light only.
+- One long camera made it plain. Thirteen shots in 11 s, each cut on a beat and going to what somebody looks at or runs to; each shot starts already moving.
+- Slow motion needs no new acting: `timing.py` maps beats of the song to beats of the story (SLOW). Change the speed only at whole beats, so every hit stays on the beat. The song goes dull with it and comes back on the cut (`song_shape` in mix.py).
+- Tears: a drop that wells up, runs over the head and falls from the chin, with a thin wet track. No outline on them and the track lifted 2 mm off the head, or it breaks into dashes.
+- Confetti near the lens covered the kiss: pieces shrink away within 2.4 m of the lens in close shots.
+- Fog is measured per metre: .055 made a face 12 m away grey, .02 with stronger beams keeps the beams and the whites.
+
+## When a scene "feels AI-made" (DAD CALLING opening, 24 Dec 2026)
+Nothing is broken, but everything is too even. Check these before the person has to say it:
+- Camera: a perfect glide has no operator. Add small handheld drift, less on close-ups, none on the emotional face.
+- People never move in step: uneven jump heights and starts, every 4th person at half speed.
+- A performer performs: sway, nod, free arm, hair and dress follow. Standing with a mic = a doll.
+- Stage light moves: lamps in groups that alternate, screen steps with the beat, the follow-spot lags a little, two broken bulbs.
+- No plastic shine: matte hair, woven cloth. Tears are clear water (scene.py water()), wobble on the way down, one small glint, no shadow.
+- Dark patch on a face for some frames: look for confetti between lamp and face (its shadow) before you touch the face.
+- Thin black line down the left or right picture edge = ink.py compared opposite edges (fixed 24 Dec). Always look at the outer 10 pixels at full size.
+- Closing black bars are ONE special moment in a reel (dad's fall). Used again on the crying face the person called them unnecessary. For a quiet face shot fill the dark instead: one visible lamp behind him, fog, a rim on the shoulders, phone lights coming on one by one, tears.
+### Fights and blood (DAD CALLING version 2, 24 Dec)
+- A hit that is felt = slow loaded pose (~.5 s), strike in 2 to 4 frames, 2 to 4 flipping black/white/red pictures (`animefx.manga2`, frame counter from the contact), torn burst ON the knuckles of this frame (`splat` at the live fist, never at the old contact point: the target has already flown away), then .6 s of slow motion. New angle for every hit, cut on the beat.
+- Write the poses in a plain clock and bend the song beats onto it with a table (WQ / BQ in dad-calling-end): slow creep, fast strike, slow aftermath, without touching one pose key.
+- `bloodkit.py`: Blood3D = real drops (thrown along the punch, gravity, slow motion, stains that stay on the canvas), Cut = split brow with one line that follows the head. Drops only, no gore.
+- Face close-ups under a hard ring lamp burn out: same lamps, about a tenth of the energy, for these shots only. Look for hall lamps shining into the face too. Tears without outline (pass index 999).
+- Likes come at the ending: give the emotional end the most room and keep the last card about one second.
+- "Only the wrist moves" (person): a punch needs the wind-up IN the picture. `pose(tw=degrees)` turns the shoulders against the hips; `drive()` in dad-calling-end/ring.py gives every hit load (sit down, lean back, shoulder back, glove far behind) and drive (hips in, lean, arm straight through the target). The camera follows the middle between both fighters, never a fixed point.
+- Too long? Leave out a whole bar (4 beats) of song AND picture at the same place: CA, CB in common.py. All keys stay in song beats.
+- Blood or tears on a face: sink the line into the skin (radius a little under the head's), thinner lower down, matt and dark. Standing on the skin it looks like a pipe.
+- Memories: no framed panels. `memfx.py` Smoke(...) lets a picture grow out of the punch as smoke behind the people, the next punch burns it away (glowing edge, ash). Needs ZFULL=1 so ink.py saves the full depth.
+- A camera that goes round a ring runs into the corner posts and side ropes: set `visible_camera = False` for them per shot (their shadows stay), never per frame, or they pop.
+- The man who gets hit flies to the picture's edge: move the aim point with him within .14 beat, or his head leaves the picture in the strongest frame.
+- Footwork: feet are planted, then on top a small bounce, front foot stamp, back heel turning out on each punch, stagger back when hit. Boxers who only move their arms look like statues.
+- Yaw of exactly 90 degrees swaps the near and far arm: use PI/2 + .002. Arms to a fixed world point look cut off from behind; keep hand targets within reach of the shoulder and keep the gloves on.
+- Tears: trail radius .0026, nearly white, sunk into the skin; .0058 in blue looked like pipes.
+- Closing words go on AFTER rendering (dad-calling-end/endline.py), so they can change without a new render.
+- FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
+- The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
+- `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.

@@ -1,1 +1,1 @@
-blender/reels/all-good/pay 1 4 834 1121 pay_draft2
+blender/reels/all-good/pay 2 10 834 1121 pay_full

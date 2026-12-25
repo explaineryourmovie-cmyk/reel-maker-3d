@@ -1,0 +1,41 @@
+{
+ "dur": 19.204,
+ "max_dur": 50,
+ "hero": "hero",
+ "beats": "beats.json",
+ "sets": [
+  [
+   0.0,
+   5.397,
+   "street"
+  ],
+  [
+   5.397,
+   8.086,
+   "envelopes"
+  ],
+  [
+   8.086,
+   12.129,
+   "mirror"
+  ],
+  [
+   12.129,
+   19.204,
+   "plates"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [],
+ "swings": [],
+ "hits": [],
+ "closeups": [],
+ "size": [
+  0.1,
+  0.5
+ ],
+ "montage": [],
+ "fx": false,
+ "detail": 0,
+ "human": {}
+}

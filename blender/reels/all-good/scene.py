@@ -8,6 +8,7 @@ from lightkit import *
 from wetkit import Storm, wetstone, tick
 from fogfx import Mist, source, capsules
 from handkit import Grip
+from live_chat import Chat
 import timing
 from timing import beat, time as at_
 WARM_, COOL, RED = (1, .66, .34), (.50, .66, 1), (1, .12, .10)
@@ -26,6 +27,7 @@ class Trails:
 def s_street(c, cam):
     world((.05, .07, .13), .30); wetstone('wetr', (.050, .054, .07), .47); city(c, -5.4, 7.0, 6.4, seed=4, lit=.42, skyk=dict(lo=(.055, .07, .13), mid=(.03, .04, .085), hi=(.008, .012, .035), e=.6, cloud=.6, name='skn'))
     street_things(c, 1, 2.2, (-2.3, 2.5)); wires(c, 4.4, 5.4, 3); L1, P1 = lamp(c, .86, 1.75, 2.42, 1500, (1, .70, .40), -1); L2, P2 = lamp(c, -3.6, 1.8, 3.35, 420, (1, .70, .40), 1)
+    CH = Chat(pic=pic_mom(), clock='23:41', batt=.14, show=(3.03, 5.40), wet=.8, blood=4.62, old=[('them', 'ARE YOU OK?', '23:40')], ev=[('type', 3.33, 3.62, 'I fell'), ('del', 3.86, 4.0), ('type', 4.06, 4.52, 'ALL GOOD, MOM.'), ('send', 4.62, '23:41'), ('ticks', 4.74, 1), ('ticks', 4.86, 2), ('ticks', 5.05, 3)])
     h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',)); sc_ = ride(c); ph = bigphone(c, pic_call(), .185); g = Grip('hh', c, MATS['heroB']); bl = gloss('blood', (.42, .008, .012), .16); MI = Mist(.075, low=(.5, .30), far=16.)
     pizza_box(c, (-.17, -1.40, .0), .34, .31, 30); [slice_(c, q, a, .23, 44, tl, k) for k, (q, a, tl) in enumerate((((-.20, -1.43, .02), 2.4, (0, 0)), ((.13, -1.74, .012), .5, (0, 0)), ((.70, -1.15, .012), -2.3, (.04, 0)), ((-.80, -.62, .012), -1.2, (0, 0)), ((.80, -.30, .012), 1.4, (0, 0)), ((-.20, -1.86, .012), 2.3, (0, 0))))]
     back = light('SPOT', (-1.6, 2.6, 3.0), (.1, -.5, .2), 900, COOL, .25, c, 50, .5); key = light('SPOT', (1.9, -2.6, 3.2), (-.1, -.5, .2), 330, (.62, .74, 1), .3, c, 40, .6); pl = light('AREA', (.3, -1.3, .35), (.0, -.5, .35), 5, (.5, .74, 1), .2, c); hd = light('SPOT', (0, 0, 0), (1, 0, 0), 420, (1, .88, .66), .05, c, 46, .8)
@@ -50,7 +52,7 @@ def s_street(c, cam):
         sm = Storm(W3, lambda x, y: 0. if y < 1.35 else .13, n=3000, box=(-4.5, 4.5, -3., 5), top=6.5); body = capsules(J); bodies = [(J['head'], .16), (J['ns'], .08), (J['fs'], .08), (V(SP) + V((0, 0, .25)), .2)]; pre = [sm.depth, MI.grab]
         LA = [source(P1 - V((0, 0, .1)), (1, .66, .36), .9, to=(P1.x, P1.y - .6, 0), ang=120, reach=6), source(P2, (1, .66, .36), .4, reach=5), source((-1.6, 2.6, 3.0), COOL, .10, to=(.1, -.5, .2), ang=50, reach=8), source(HL + HD * .05, (1, .86, .60), 3.2, to=tuple(HL + HD * 3), ang=44, reach=6, core=.35, soft=.8), source(PH + V((0, -.03, 0)), (.42, .66, 1), .006, reach=1.2)]
         rain = lambda p: sm.paint(p, a + 3, cm[0], bodies, speed=1.)
-        return dict(cam=cm, roll=-5., caps=[], air=dict(focus=5.4, blur=1.6, top=.85, sat=1.10, gain=1.34, halos=[(HL + HD * .02, .16, (1, .88, .66), .55), (P1, .30, (1, .74, .44), .40)]), pre=pre, post=[lambda p: MI.paint(p, t, LA, body), rain], figs=dict(hero=h), held=[])
+        return dict(cam=cm, roll=-5., caps=[('CHAT', CH, t)] if 3.0 <= t < 5.40 else [], air=dict(focus=5.4, blur=1.6, top=.85, sat=1.10, gain=1.34, halos=[(HL + HD * .02, .16, (1, .88, .66), .55), (P1, .30, (1, .74, .44), .40)]), pre=pre, post=[lambda p: MI.paint(p, t, LA, body), rain], figs=dict(hero=h), held=[])
     return upd
 # ---------- mom's home: one table, three chairs, one window ----------
 SEAT = (-.50, 0., .50)

@@ -278,3 +278,11 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Blood: drops in a row read as a pattern. One patch, one drop running down.
 - Two people holding hands: both hand targets on ONE point, 5 cm apart, above the plates, or the camera shows a gap.
 - Fingers seen from behind: Grip radius .031, thinner ones look like bones.
+
+## A chat that lives: live_chat.py (2026-12-25, ALL GOOD). Use it for every message on screen; chat_card.py is only for old reels
+- `CH = Chat(name='Mom', pic=..., show=(t0, t1), old=[...], ev=[...])` once at the top of the set, `caps=[('CHAT', CH, t)]` in upd(). The docstring lists every event. `python3 live_chat.py demo.mp4 [mom.png]` films all of it in about a minute.
+- What makes it real: the pressed key lights up and pops, uneven thumb rhythm, he types the truth, deletes it, sends the lie; the bubble comes out from behind the bar and pushes the list up; clock -> 1 tick -> 2 ticks -> blue.
+- The hush after a lively chat: keyboard goes down (`('keys', t, 0)`), nothing changes any more, `cam` goes in on 'ticks', then on 'status'. Only the slow push stays, so it is quiet but not a frozen picture.
+- Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
+- Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
+- Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.

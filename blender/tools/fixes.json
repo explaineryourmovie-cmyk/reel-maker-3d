@@ -1035,6 +1035,29 @@
    "src": "all-good, 2026-12-25 (\"him falling from the bike doesn't feel like that\")",
    "kind": "human",
    "ask": "For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest?"
+  },
+  {
+   "id": "water-not-paper",
+   "fix": "A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper",
+   "src": "all-good, 2026-12-25 (own check of the landing)",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "class Splash:"
+  },
+  {
+   "id": "one-sharp-line",
+   "fix": "The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark",
+   "src": "all-good, 2026-12-25 (last seen yesterday, when the song dies)",
+   "kind": "auto",
+   "file": "live_chat.py",
+   "proof": "def focus("
+  },
+  {
+   "id": "around-not-through",
+   "fix": "A leg goes around the thing he sits on, never through it: legs2(..., wide=1) in weight.py",
+   "src": "all-good, 2026-12-25 (his near leg cut through the scooter)",
+   "kind": "human",
+   "ask": "For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size."
   }
  ]
 }

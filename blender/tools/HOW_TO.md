@@ -280,6 +280,7 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Fingers seen from behind: Grip radius .031, thinner ones look like bones.
 
 ## A chat that lives: live_chat.py (2026-12-25, ALL GOOD). Use it for every message on screen; chat_card.py is only for old reels
+- The line that carries the story ("last seen yesterday, 21:47") must be the only sharp thing: camera 'status' at 2.1 plus `look=[(t0, 0), (t1, 1), (t2, 1), (t3, 0)]`: the messages sink into the dark and out of focus, then come back.
 - `CH = Chat(name='Mom', pic=..., show=(t0, t1), old=[...], ev=[...])` once at the top of the set, `caps=[('CHAT', CH, t)]` in upd(). The docstring lists every event. `python3 live_chat.py demo.mp4 [mom.png]` films all of it in about a minute.
 - What makes it real: the pressed key lights up and pops, uneven thumb rhythm, he types the truth, deletes it, sends the lie; the bubble comes out from behind the bar and pushes the list up; clock -> 1 tick -> 2 ticks -> blue.
 - The hush after a lively chat: keyboard goes down (`('keys', t, 0)`), nothing changes any more, `cam` goes in on 'ticks', then on 'status'. Only the slow push stays, so it is quiet but not a frozen picture.
@@ -294,6 +295,8 @@ Nothing is broken, but everything is too even. Check these before the person has
 - `spring` (a slap on the chest, a parked scooter that rocks), `settle` (knees after a landing, start it with the speed of the fall), `hop` (free flight: a jump of one beat rises 31 cm, not more), `sprint` (the first half second of a run), `Flutter` (banknotes, letters). Times in SECONDS, not beats. Worked example: all-good/scene_pay.py `paid`, `runs`, `bike`.
 - Run from standing: lean 45 degrees into the first step, one foot stays planted until the hip is .4 m past it, first step short, arms against the legs. `legs2` + `foot` in scene_pay.py keep the feet on fixed places.
 - A thing that falls needs a visible hit first (his foot passes it in that frame), then hop() with the landing on the beat, then it topples and rocks.
+- Water: `SPL = Splash()` (wetkit.py), one `SPL.hit(second, place, strength, radius, push)` per landing or step, `SPL.depth` in `pre`, `SPL.paint(path, t, light)` in `post`. Strength 1.7 = jump into a puddle, .9 = running step, push = the way he runs away from. Never balls in 3D: the blur turns them into paper bits.
+- Sitting on a bike or chair: `legs2(hip, yaw, near, far, wide=1)` leans the leg out to its place on the ground, else it cuts through the seat.
 - Hands that go from the belly to above the head must swing out in front, or the elbow flips in one frame (gate POP).
 - Look at the movement BEFORE rendering: `scene.py --frames a b --dump x.json`, then `python3 tools/strip.py x.json strip.jpg` draws every frame as a stick drawing in seconds. That finds bad poses, sliding feet and cut-off bodies for free.
 - Evening sun that looks like gold: sun lamp low from the FRONT left (azimuth 212, 17 degrees), world light cool violet and weak, thin mist, sky colours dark and strong (strength .6): a bright sky turns grey in the grade.

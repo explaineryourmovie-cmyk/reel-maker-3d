@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (46)
+## Built into the kit (48)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -50,6 +50,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds _(all-good, 2026-12-25 ("the chat must look very realistic, without animation it felt like a still"))_
 - The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
 - Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters _(all-good, 2026-12-25 ("the real physics is still not there"))_
+- A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper _(all-good, 2026-12-25 (own check of the landing))_
+- The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
 
 ## Checked before every render (41)
 
@@ -108,7 +110,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (29)
+## Only a person can judge (the plan must answer it) (30)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -139,3 +141,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Night or show scene: is every glow made by a lamp in the picture, and is black still black? _(dad-calling v1, 2026-12-24 ("glowing without reason"))_
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
 - For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest? _(all-good, 2026-12-25 ("him falling from the bike doesn't feel like that"))_
+- For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size. _(all-good, 2026-12-25 (his near leg cut through the scooter))_

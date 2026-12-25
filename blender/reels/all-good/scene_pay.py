@@ -6,13 +6,12 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from props import *
 from lightkit import *
-from wetkit import Storm, ripples, clock, tick
+from wetkit import Storm, Splash, ripples, clock, tick
 from fogfx import Mist, source, capsules
 from handkit import Grip
 from live_chat import Chat
 from timing import beat, time as at_, BEAT
-from weight import spring, settle, hop, sprint, Flutter
-from bloodkit import Blood3D
+from weight import spring, settle, hop, sprint, Flutter, legs2
 import hitfx, animefx
 GOLD_, COOL_, LAMPC = (1, .60, .28), (.50, .66, 1), (1, .70, .40)
 B0, B1 = 31, 50
@@ -85,18 +84,6 @@ class Boss:
         for o, (z, q) in zip(s.b, ((.20, .1255), (.50, .1265))): o.matrix_world = M @ Matrix.Translation((0, 0, z)) @ Matrix.Diagonal((q, q, .10, 1))
         return J
 # ---------- legs from the places of the feet ----------
-def legs2(hip, yaw, n=None, f=None, sc=1., wide=0.):
-    """angles that put the ankles on world points (x, y, height of the sole). Works for every yaw because it measures along the way he faces.
-    wide=1: the leg also leans sideways to its point (0 = straight below the hip), so his leg goes around the scooter, not through it"""
-    o = {}; F = V((math.cos(yaw), math.sin(yaw), 0)); A, B = .42 * sc, .39 * sc; sd = V((-F.y, F.x, 0)); sd = sd if sd.y >= 0 else -sd
-    for k, p in (('n', n), ('f', f)):
-        if p is None: continue
-        d = V((p[0], p[1], 0)) - V((hip[0], hip[1], 0)); dx = d.dot(F); dz = p[2] + .062 * sc - hip[2]; q = 1.
-        if wide: rl = wide * math.atan2(-d.dot(sd) - (.0525 if k == 'n' else -.0525) * sc, -dz); q = 1 / math.cos(rl); o[k + 'roll'] = rl / D; dz *= q
-        for _ in range(3):
-            L = max(.12, min(math.hypot(dx, dz), (A + B) * .998)); ph = math.atan2(dx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; toe = math.sin((th - kn) * .55) * .13 * sc; dz = (p[2] + .062 * sc + max(0, -toe) - hip[2]) * q
-        o[k + 'th'], o[k + 'kn'] = th / D, kn / D
-    return o
 # ---------- the phone conversation ----------
 HERE_ = os.path.dirname(os.path.abspath(__file__)); PHOTO = os.path.join(HERE_, 'pics', 'pay_photo.jpg')
 def chats():
@@ -124,9 +111,8 @@ def s_pay(c, cam):
     su = bpy.data.lights.new('sun', 'SUN'); su.angle = .03; SU = bpy.data.objects.new('sun', su); c.objects.link(SU); SU.visible_glossy = False
     fil = light('AREA', (-2.2, -4.2, 2.8), (.1, 0, 1.0), 100, (1, .84, .70), 2.4, c); back = light('SPOT', (-1.9, 4.4, 3.3), (.0, 1.1, .5), 0, COOL_, .25, c, 50, .5); key = light('SPOT', (2.0, -1.6, 3.0), (.0, 1.1, .5), 0, (.62, .74, 1), .3, c, 40, .6); pl = light('POINT', (0, 0, -5), None, 0, (.55, .75, 1), .05, c); HELD = []
     for L in (fil, back, key, pl): L.visible_glossy = False
-    WM = Blood3D(c, gloss('wdropp', (.72, .82, .96), .04, .12), .0, (0, 0, 0, 0)); WM.burst(at_(34), (LAND.x, LAND.y - .04, .02), (0, -.25, 1), 130, 2.5, 7, .75, .017); WM.burst(at_(48), (OUT.x, OUT.y - .06, .03), (0, -.35, 1), 70, 1.7, 9, .8, .012)
-    WM.burst(at_(47.78), (-.60, 1.10, .02), (.35, -.45, .9), 60, 2.0, 11, .65, .012); WM.burst(at_(48.34), (OUT.x + .02, OUT.y - .02, .03), (0, -.5, .8), 26, 1.1, 12, .7, .008)
-    WM.done()
+    SPL = Splash(); L_ = (LAND.x, LAND.y); SPL.hit(at_(34), (L_[0] - .19, L_[1] - .07, .0), 1.7, .085, (-.25, -.20, 0), 90, 3); SPL.hit(at_(34) + .012, (L_[0] + .10, L_[1] + .03, .0), 1.5, .085, (.30, -.10, 0), 80, 4)     # both shoes in the puddle
+    SPL.hit(at_(47.60), (KERB.x + .13, .99, .0), .55, .05, (1.1, -.2, .3), 40, 5); SPL.hit(at_(47.78), (-.60, 1.10, .0), .95, .075, (.55, -.25, 0), 70, 6); SPL.hit(at_(48), (OUT.x, OUT.y - .03, .0), .85, .12, (0, -.35, 0), 70, 7); SPL.hit(at_(48.23), (-1.50, 1.02, .0), .8, .07, (.6, -.2, 0), 50, 8)     # push, step, the pay, step
     # ---------- by the scooter ----------
     HL = (Matrix.Translation(SP) @ Euler((0, 0, SY)).to_matrix().to_4x4()).inverted() @ SEATH; LOW = V((.55, -.05, .69)); _, VUP, VDN = hop(0, .87, .80, BEAT)     # his place on the seat, seen from the scooter; deepest point of the crouch; speeds of the jump
     def paid(r):
@@ -191,7 +177,7 @@ def s_pay(c, cam):
         T_ = (48 - KICK) * BEAT; b_ = max(0., min(T_, (r - KICK) * BEAT)); f = b_ / T_; p0, a0 = BESIDE; l_ = (r - 48) * BEAT; top_ = max(0., min(1., l_ / .17)) ** 2
         PE.put((mix(p0.x, OUT.x, f), mix(p0.y, OUT.y, f), hop(b_, p0.z, OUT.z, T_)[0]), (mix(mix(a0[0], -.42, f), -.79, top_) + abs(spring(l_ - .17, .9, 3.2, .3)), mix(a0[1], .04, f) + .42 * math.sin(PI * f), mix(a0[2], -.13, f) + .5 * math.sin(PI * f)), 1., at_(r)); return J
     def upd(t, a):
-        r = beat(t); tick(a + 3); WM(t); PE.soak(K(r, (47.95, 0.), (48.5, .45, 'o'), (50., 1.))); d = day(r); ra = rain(r); on = lamp_on(r); RA.default_value = ra; out = {}
+        r = beat(t); tick(a + 3); PE.soak(K(r, (47.95, 0.), (48.5, .45, 'o'), (50., 1.))); d = day(r); ra = rain(r); on = lamp_on(r); RA.default_value = ra; out = {}
         # the evening
         g = max(0., 1 - d); el = mix(3., 17., ss(g)) * D; az = 212 * D; sd = V((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))); SU.rotation_euler = (-sd).to_track_quat('-Z', 'Y').to_euler(); su.energy = 6.5 * g ** .8; su.color = mix((1, .26, .10), (1, .58, .26), g); S_w = bpy.context.scene.world.node_tree.nodes['Background']; S_w.inputs[0].default_value = (*between(r, (.40, .40, .62), (.17, .19, .36), (.05, .07, .13)), 1); S_w.inputs[1].default_value = between(r, .48, .52, .30)
         lo, mid, hi, cl, e = between(r, SKY['gold'], SKY['dusk'], SKY['night']); SK.put(lo, mid, hi, cl, e, .8, r * .25 + 1.6 * d); L1.data.energy, L2.data.energy, GL.default_value = 760 * on, 420 * on, GL0 * on + .03; [setattr(s_, 'default_value', b_ * between(r, .42, .80, 1.)) for s_, b_ in WIN]
@@ -208,6 +194,7 @@ def s_pay(c, cam):
         body = capsules(J); pre, post = [MI.grab], [lambda p: MI.paint(p, t, LA, body)]
         if ra > .02:
             W3 = [(P1, (1, .72, .42), 2.6 * on), (P2, (1, .72, .42), 1.6 * on), (V((0, 4.6, 1.2)), (1, .6, .3), 2.0), (V((.0, -.6, 1.6)), (.42, .52, .72), .30)]; sm = Storm(W3, lambda x, y: 0. if y < 1.35 else .13, n=int(3000 * ra), box=(-4.5, 4.5, -2.2, 5), top=6.5); bodies = [(J['head'], .16), (J['ns'], .08), (J['fs'], .08), (PE.at(0, .5), .12)]; pre = [sm.depth] + pre; post.append(lambda p: sm.paint(p, a + 3, cm[0], bodies, speed=1.))
+        if SPL.on(t): gold = V((1., .90, .76)) * .95; pre = [SPL.depth] + pre; post.append(lambda p: SPL.paint(p, t, (lambda q: gold) if A_ else (lambda q: sm.lit(q) * 1.6 + V((.16, .18, .22)))))
         if r < 32: post.append(lambda p: animefx.burst_lines(p, animefx.proj(PE.at(0, .5)), .55 * math.exp(-(t - at_(31)) * 16), 3, (255, 236, 200), 60, .30))
         sh = kick(t, [at_(31)], .022, 15, 10) + kick(t, [at_(34)], .016, 13, 9) + .0028 * math.sin(t * 7.3) + .0018 * math.sin(t * 12.7 + 1)
         cp = [('CHAT', CA, t)] if CA.show[0] <= t < CA.show[1] else [('CHAT', CB, t)] if CB.show[0] <= t < CB.show[1] else []

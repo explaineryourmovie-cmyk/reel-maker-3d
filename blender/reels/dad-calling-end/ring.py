@@ -4,7 +4,7 @@ feet are planted by autostep(). The ropes on his side are real curves: his back 
 from common import *
 from bloodkit import Blood3D, Cut
 import importlib.util, bisect as _b
-_s = importlib.util.spec_from_file_location('dc_opening', os.path.join(HERE, '../dad-calling-opening/scene.py')); op = importlib.util.module_from_spec(_s); _s.loader.exec_module(op)
+_s = importlib.util.spec_from_file_location('dc_opening', os.path.join(HERE, '../dad-calling-opening/hallkit.py')); op = importlib.util.module_from_spec(_s); _s.loader.exec_module(op)
 from handkit import Grip, Taped
 import shatter
 from hitfx import *

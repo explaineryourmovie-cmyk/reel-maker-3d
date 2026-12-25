@@ -1,2 +1,2 @@
-blender/reels/all-good 2 10 1156 1188 home_a scene_home.py
-blender/reels/all-good 2 10 1282 1298 home_b scene_home.py
+blender/reels/all-good 2 10 1156 1188 home_in scene_home.py
+blender/reels/all-good 2 10 1282 1298 home_hand scene_home.py

@@ -150,7 +150,7 @@ def s_home(c, cam):
         if r < 52.9:   # gone when the door frame has left the picture, or it rains in the room
             rn_ = 1 - ss((r - 52.25) / .62); sm = Storm([(FR.P, (1, .70, .40), .8 * rn_), (V((0, -.6, 1.4)), (1, .72, .44), .35 * rn_), (V((-1.5, -4.6, 3.0)), (.50, .64, 1), 1.2 * rn_)], lambda x, y: 0., amb=(.30 * rn_, .38 * rn_, .52 * rn_), n=2200, box=(-2.4, 2.4, -5.4, YD - .20), top=4.6, near=.9); pre = [sm.depth] + pre; post.append(lambda p: sm.paint(p, a + 3, cm[0], [(J['head'], .16)] if r < 50.4 else [], speed=1.))
         sh = kick(t, [at_(50)], .012, 11, 8) + .0016 * math.sin(t * 5.3) + .0010 * math.sin(t * 8.7 + 1)
-        return dict(cam=cm, shake=sh, travel=1, caps=[('GO HOME FOR DINNER.', (.5, .745), 1.6 * K(r, (TEXT, .92), (TEXT + .5, 1., 'o')))] if r >= TEXT else [], air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 54.4 else dict(dad=d))
+        return dict(cam=cm, shake=sh, travel=1, whip_max=0. if 53 < r < 54.4 else 1e4, caps=[('GO HOME FOR DINNER.', (.5, .745), 1.6 * K(r, (TEXT, .92), (TEXT + .5, 1., 'o')))] if r >= TEXT else [], air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 54.4 else dict(dad=d))
     return upd
 def PAY_foot(r, S_):
     """one foot: stands on its place, then (lifts, lands, next place, height of the arc)"""

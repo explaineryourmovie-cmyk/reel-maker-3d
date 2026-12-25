@@ -1048,6 +1048,75 @@
    "src": "all-good, 2026-12-25",
    "kind": "human",
    "ask": "In every shot from behind: does a hand or prop sit on top of a head?"
+  },
+  {
+   "id": "chat-big-enough",
+   "fix": "Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar",
+   "src": "all-good, 2026-12-25 (fall clip: small text on a big dark screen)",
+   "kind": "gate",
+   "codes": [
+    "CHAT TOO SMALL"
+   ]
+  },
+  {
+   "id": "real-weight",
+   "fix": "Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters",
+   "src": "all-good, 2026-12-25 (\"the real physics is still not there\")",
+   "kind": "auto",
+   "file": "weight.py",
+   "proof": "def hop("
+  },
+  {
+   "id": "who-hits-moves",
+   "fix": "Every push is seen: whoever hits, lands or lets go moves back himself, the head comes after the chest, the thing that was hit rocks and settles",
+   "src": "all-good, 2026-12-25 (\"him falling from the bike doesn't feel like that\")",
+   "kind": "human",
+   "ask": "For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest?"
+  },
+  {
+   "id": "water-not-paper",
+   "fix": "A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper",
+   "src": "all-good, 2026-12-25 (own check of the landing)",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "class Splash:"
+  },
+  {
+   "id": "one-sharp-line",
+   "fix": "The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark",
+   "src": "all-good, 2026-12-25 (last seen yesterday, when the song dies)",
+   "kind": "auto",
+   "file": "live_chat.py",
+   "proof": "def focus("
+  },
+  {
+   "id": "around-not-through",
+   "fix": "A leg goes around the thing he sits on, never through it: legs2(..., wide=1) in weight.py",
+   "src": "all-good, 2026-12-25 (his near leg cut through the scooter)",
+   "kind": "human",
+   "ask": "For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size."
+  },
+  {
+   "id": "hand-turns-and-holds",
+   "fix": "Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top",
+   "src": "all-good, 2026-12-25 (dad and son at the table, no words)",
+   "kind": "auto",
+   "file": "handkit.py",
+   "proof": "def hold("
+  },
+  {
+   "id": "screen-shows-something",
+   "fix": "Whatever has a screen or a page shows a picture (wallpaper, a white banner, a red badge). A plain bright rectangle reads as a sheet of paper, even in a hand",
+   "src": "all-good, 2026-12-25 (his phone in the doorway)",
+   "kind": "human",
+   "ask": "For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide?"
+  },
+  {
+   "id": "spare-hand-same-dirt",
+   "fix": "A hand with fingers that takes the place of the round one carries the same dirt, wounds and jewellery as its arm (all-good/scene_home.py muddy)",
+   "src": "all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist)",
+   "kind": "human",
+   "ask": "When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on?"
   }
  ]
 }

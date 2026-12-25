@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (47)
+## Built into the kit (51)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -51,8 +51,12 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
 - Motion blur of a crash shows one clear shape with soft ends: enough sub-pictures for the fastest thing (subs()), the middle ones count most. Equal copies looked like a row of balloons _(all-good, 2026-12-25 ("his legs when he falls glitched and look like ballon that overlapped"))_
 - Water that sprays up is paler than the lamp that lights it, drops and mist; warm mist looked like fire _(all-good, 2026-12-25)_
+- Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters _(all-good, 2026-12-25 ("the real physics is still not there"))_
+- A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper _(all-good, 2026-12-25 (own check of the landing))_
+- The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
+- Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
 
-## Checked before every render (40)
+## Checked before every render (41)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -94,6 +98,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A reel without its plan cannot be rendered _(marry-me)_
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
+- Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar _(all-good, 2026-12-25 (fall clip: small text on a big dark screen))_
 
 ## Checked on the picture and the finished video (10)
 
@@ -108,7 +113,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (31)
+## Only a person can judge (the plan must answer it) (35)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -141,3 +146,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Was every picture of the fall looked at full size, cropped round the legs and hands, and do they read as legs in each one? _(all-good, 2026-12-25 (same message))_
 - For every flying thing: how close does it come to him (numbers), and what does it cover on the picture? _(all-good, 2026-12-25)_
 - In every shot from behind: does a hand or prop sit on top of a head? _(all-good, 2026-12-25)_
+- For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest? _(all-good, 2026-12-25 ("him falling from the bike doesn't feel like that"))_
+- For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size. _(all-good, 2026-12-25 (his near leg cut through the scooter))_
+- For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide? _(all-good, 2026-12-25 (his phone in the doorway))_
+- When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on? _(all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist))_

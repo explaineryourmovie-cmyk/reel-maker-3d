@@ -4,7 +4,7 @@ Puts the finished parts into one video: pictures from PARTS (later lines win whe
 import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 30
 PARTS = [('out/open_draft.mp4', 0, 393), ('out/open_fix_a.mp4', 60, 93), ('out/open_fix_b.mp4', 205, 232), ('out/open_fix_c.mp4', 364, 393), ('out/open_smoke_a.mp4', 22, 62), ('out/open_smoke_b.mp4', 222, 250),
-         ('out/open_boy.mp4', 324, 363),   # the opening (scene_open.py)
+         ('out/open_boy.mp4', 324, 363), ('out/open_burst.mp4', 364, 393),   # the opening (scene_open.py)
          ('out/h_draft.mp4', 394, 833),                                          # the grind (scene_grind.py)
          ('pay/out/pay_full.mp4', 834, 1121), ('pay/out/pay_859.mp4', 859, 859),   # payday; pay_859 = one cleaned picture
          ('out/home_full.mp4', 1122, 1427), ('out/home_in.mp4', 1156, 1188), ('out/home_hand.mp4', 1282, 1298)]  # dinner; no rain indoors, nobody vanishes at the edge

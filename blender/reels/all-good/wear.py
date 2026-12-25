@@ -1,9 +1,9 @@
 """What the month does to him (person, 2026-12-25: "make it look as crazy as possible with him actually getting fucked up"). The same marks in every scene, so the damage only ever grows:
-    w = Wear(h, c)                      once, after the Actor (and after bothsides / quiet_skin)
+    w = Wear(h, c)                      once, after the Actor (and after bothsides / quiet_skin); mirror=True for his twin in a mirror (levels 0 and 1)
     w.put(level, yaw, t=t)              after EVERY pose (it reads h.J, so also after side_head)
 level 0 nothing · 1 fresh bandage with a red spot, scraped knee, raw knuckles (night 1) · 2 grey bandage, mud up to the knees, sweat, left hand wrapped, plasters (doors) · 3 blood coming through, black eye, torn shirt (warehouse, dishes)
       4 left sleeve gone, shirt in rags, blood dried on his face, dirt everywhere (desk, the slide, payday, the ending)
-wind=(x, y, z) blows the two loose ends of the bandage; tails=(point, point) pulls them straight to two world points (his hands tie the knot). wet=1: soaked, darker cloth and shine. fresh=0..1: how red the spot is
+wind=(x, y, z) blows the two loose ends of the bandage; tails=(point, point) pulls them straight to two world points (his hands tie the knot). wet=1: soaked, darker cloth and shine. fresh=0..1: how far the red has come through. wrap=False: left hand still bare. bleed: size of the blood on the wrapped hand. mud=0..1: more dirt than the level has (a lorry splash)
 Left and right are HIS OWN: the spot, the black eye, the wrapped hand and the lost sleeve are on his left (right side of the picture when he faces us).
 How: dirt, sweat and scrapes live INSIDE his materials (noise that is fixed to his body, limbs carry a 'rest' position for it), only bandage, blood, black eye, plasters and holes are extra shapes."""
 import bpy, math, random
@@ -109,8 +109,8 @@ GAUZE = {1: ((.90, .88, .84), (.72, .68, .60), .1), 2: ((.74, .69, .60), (.36, .
 DIRT = {0: 0., 1: .24, 2: .46, 3: .60, 4: .72}   # how much of him is dirty
 def basis(d, x=None): return d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
 class Wear:
-    def __init__(s, h, c):
-        s.h, s.c, s.lv, s.wt = h, c, None, None; N = h.name; s.all = []; HD, TE = h.head.pass_index, h.tee.pass_index; B, F = N + 'B', N + 'F'; mud, sk = (.120, .080, .050), (.215, .155, .105); far = lambda k, a: a if k == 'n' else tuple(.8 * q for q in a)
+    def __init__(s, h, c, mirror=False):
+        s.h, s.c, s.lv, s.mi = h, c, None, -1 if mirror else 1; N = h.name; s.all = []; HD, TE = h.head.pass_index, h.tee.pass_index; B, F = N + 'B', N + 'F'; mud, sk = (.120, .080, .050), (.215, .155, .105); far = lambda k, a: a if k == 'n' else tuple(.8 * q for q in a)
         s.lim = [(h.arm[k], 'arm', k) for k in 'nf'] + [(h.leg[k], 'leg', k) for k in 'nf'] + [(h.slv[k], 'slv', k) for k in h.slv] + [(h.sho[k], 'sho', k) for k in h.sho] + [(h.foot[k], 'foot', k) for k in 'nf']; s.obj = [h.head, h.neck.o, h.tee, h.hand['n'], h.hand['f']] + [q[0].o for q in s.lim]
         for o, nm, k in s.lim: b = {'arm': B if k == 'n' else F, 'leg': B if k == 'n' else F, 'slv': N + 'slv' + k, 'sho': N + 'sh' + k, 'foot': N + 'shoe' + k}[nm]; o.o.data.materials[0] = grime(b, b + 'w', 'limb', far(k, sk if nm in ('arm', 'leg') else mud), .88 if nm != 'sho' else .6); o.o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
         h.tee.data.materials[0] = grime(N + 'tee', N + 'teew', 'tee', mud, .90); h.head.data.materials[0] = grime(B, B + 'h', 'head', sk, .62); h.hand['n'].data.materials[0] = h.head.data.materials[0]; h.hand['f'].data.materials[0] = grime(F, F + 'h', 'head', far('f', sk), .62); s.shirt = {0: h.tee.data, 3: rags(.17), 4: rags(.30, 7)}; [s.shirt[k].materials.append(h.tee.data.materials[0]) for k in (3, 4)]
@@ -121,7 +121,7 @@ class Wear:
         b1, b2, kn = fid(), fid(), fid(); s.head = [(add(disc(on_ball(a, b, 1.007 + .002 * n_), sd, rg), m, HD, lo, hi), az, el, tw) for n_, (m, az, el, a, b, sd, rg, tw, lo, hi) in enumerate((
             (br0, .52, -.20, .50, .40, 3, .10, .2, 3, 9), (br1, .50, -.18, .41, .32, 3, .12, .2, 3, 9), (br2, .47, -.14, .29, .20, 5, .14, .1, 3, 9)))]
         s.head += [(add(drip(.036, .56, 1.018), run, 999, 3, 3), .20, .16, -.08), (add(drip(.044, .74, 1.018), dry, 999, 4), .18, .16, -.08), (add(drip(.028, .40, 1.018, 8), dry, 999, 4), -.02, .16, .06)]   # blood that ran out under the bandage, red first, dry later
-        s.band = [add(band(.46, .02, 0., .180), s.G[1], b1, 1), add(band(.31, .18, 1.1, .130, 1.045, rag=.06), s.G[1], b2, 1)]
+        s.band = [add(band(.46, .02, 0., .180), s.G[1], b1, 1), add(band(.31, .18, 1.1 * s.mi, .130, 1.045, rag=.06), s.G[1], b2, 1)]
         s.spot = [(add(disc(on_ball(a, a * .72, 1.056 + .003 * j), sd, .16), m, 999, lo, hi), az, el, 0.) for j, (m, az, el, a, sd, lo, hi) in enumerate(((bl, .30, .42, .23, 3, 1, 1), (bl, .30, .42, .30, 3, 2, 2), (bl, .30, .41, .42, 4, 3, 3), (bd, .32, .40, .52, 4, 4, 9), (bl, .28, .41, .24, 7, 4, 9)))]; s.head += s.spot
         def strip(az, el, tw, lo, a=.30, b=.105): i = fid(); s.head += [(add(disc(on_ball(a, b, 1.020), 2, 0, 5, soft=False), pl, i, lo), az, el, tw), (add(disc(on_ball(a * .30, b * .72, 1.026), 2, 0, 6, soft=False), pd, 999, lo), az, el, tw)]
         strip(-.50, -.16, .55, 3); strip(-.50, -.16, -.75, 4)
@@ -139,13 +139,13 @@ class Wear:
         """where every point of a limb sits on his body: x to the front, y to his left, z along the limb from the elbow or knee (metres). Dirt and scrapes hang on this, so they never swim"""
         n, k = s.Rn[id(L)]; co = np.empty(n * 24 * 3, np.float32); L.o.data.vertices.foreach_get('co', co); co = co.reshape(n, 24, 3); C = co.mean(1); z = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; z -= z[k]; t = V(C[min(n - 1, 8)] - C[5]).normalized(); a = t.cross(side); a = a.normalized() if a.length > 1e-3 else t.orthogonal(); b = t.cross(a); q = co[7] - C[7]; r = max(1e-5, np.linalg.norm(q[0])); ca, sa = q @ np.array(a) / r * .054, q @ np.array(b) / r * .054
         w = np.empty((n, 24, 3), np.float32); w[..., 0] = ca + off; w[..., 1] = sa; w[..., 2] = z[:, None]; return w
-    def put(s, lv, yaw, nod=0., t=0., wind=(0, 0, 0), tails=None, wet=0., fresh=None):
-        h, J = s.h, s.h.J; sc, R = h.sc, h.R; f = V((math.cos(yaw), math.sin(yaw), 0)); side = V((-f.y, f.x, 0)); flip = f.x < 0; L, Q = ('n', 'f') if flip else ('f', 'n'); nm = dict(L=L, R=Q); T = Matrix.Translation; rot = basis
+    def put(s, lv, yaw, nod=0., t=0., wind=(0, 0, 0), tails=None, wet=0., fresh=None, wrap=None, bleed=1., mud=None):
+        h, J = s.h, s.h.J; sc, R = h.sc, h.R; f = V((math.cos(yaw), math.sin(yaw), 0)); side = V((-f.y, f.x, 0)); flip = f.x < 0; L, Q = ('n', 'f') if flip == (s.mi > 0) else ('f', 'n'); nm = dict(L=L, R=Q); mi = s.mi; T = Matrix.Translation; rot = basis
         if lv != s.lv:
             s.lv = lv; [setattr(o, 'hide_render', not lo <= lv <= hi) for o, lo, hi in s.all]; h.tee.data = s.shirt[4 if lv >= 4 else 3 if lv >= 3 else 0]
             if lv:
                 for o in s.band + [s.knot] + [q.o for q in s.tail] + s.wrap + [s.wrist]: o.data.materials[0] = s.G[max(1, min(4, lv))]
-        for o in s.obj: o['dirt'] = DIRT.get(lv, 1.); o['wet'] = float(wet); o['cut'] = 0.; o.update_tag()
+        for o in s.obj: o['dirt'] = DIRT.get(lv, 1.) if mud is None else mud; o['wet'] = float(wet); o['cut'] = 0.; o.update_tag()
         for k in 'LR': h.leg[nm[k]].o['cut'] = float(lv >= (1 if k == 'L' else 3)); h.arm[nm[k]].o['cut'] = float(lv >= (4 if k == 'L' else 3))
         for i, (o, n_, k) in enumerate(s.lim):
             w = s.rest(o, None, 0., side)
@@ -158,26 +158,26 @@ class Wear:
         if not lv: return
         for k in 'LR':   # the ink number follows the hand, near and far change places when he turns
             for o in s.raw[k]: o.pass_index = h.hand[nm[k]].pass_index
-        for o, az, el, tw in s.head: d = sy(az, el); x = V((-math.sin(az), math.cos(az), 0)); y = d.cross(x); o.matrix_world = MH @ Matrix((x, y, d)).transposed().to_4x4() @ Matrix.Rotation(tw, 4, 'Z')
+        for o, az, el, tw in s.head: az, tw = az * mi, tw * mi; d = sy(az, el); x = V((-math.sin(az), math.cos(az), 0)); y = d.cross(x); o.matrix_world = MH @ Matrix((x, y, d)).transposed().to_4x4() @ Matrix.Rotation(tw, 4, 'Z')
         for o in s.band: o.matrix_world = MH
         if fresh is not None and lv == 1: s.spot[0][0].matrix_world = s.spot[0][0].matrix_world @ Matrix.Diagonal((max(.02, fresh), max(.02, fresh), 1, 1))
         # the knot sits behind his right ear, the two ends hang from it, swing with him and stream in the wind
-        kd = sy(-2.25, .10); K = MH @ (kd * 1.07); x = V((-kd.y, kd.x, 0)).normalized(); s.knot.matrix_world = MH @ T(kd * 1.03) @ Matrix((x, kd.cross(x), kd)).transposed().to_4x4() @ Matrix.Diagonal((.20, .16, .18, 1)); cam = bpy.context.scene.camera; face = (V(cam.matrix_world.translation) - H).normalized() if cam else V((0, -1, 0)); w = V(wind); out = (MH.to_3x3() @ kd).normalized()
+        kd = sy(-2.25 * mi, .10); K = MH @ (kd * 1.07); x = V((-kd.y, kd.x, 0)).normalized(); s.knot.matrix_world = MH @ T(kd * 1.03) @ Matrix((x, kd.cross(x), kd)).transposed().to_4x4() @ Matrix.Diagonal((.20, .16, .18, 1)); cam = bpy.context.scene.camera; face = (V(cam.matrix_world.translation) - H).normalized() if cam else V((0, -1, 0)); w = V(wind); out = (MH.to_3x3() @ kd).normalized()
         for j, q in enumerate(s.tail):
-            if tails: E = V(tails[j]); S0 = MH @ (sy((1.35, -1.35)[j], .10) * 1.04); P = [S0.lerp(E, i / 12) - V((0, 0, .010 * math.sin(math.pi * i / 12))) for i in range(13)]
+            if tails: E = V(tails[j]); S0 = MH @ (sy((1.35, -1.35)[j] * mi, .10) * 1.04); P = [S0.lerp(E, i / 12) - V((0, 0, .010 * math.sin(math.pi * i / 12))) for i in range(13)]
             else:
                 p = K.copy(); P = [p.copy()]; Ln = (.31, .22)[j] * sc / 12
                 for i in range(12): e = i / 12; d = V((0, 0, -1)) * (1 - .55 * math.exp(-e * 5)) + out * (1.05 * math.exp(-e * 4) + .16 * j) + w * (.35 + e) + V((math.sin(t * 9 + j * 2 - e * 5), math.cos(t * 7.3 + j - e * 4), .4 * math.sin(t * 11 - e * 6 + j))) * (.05 + .30 * min(1.4, w.length)) * e; p = p + d.normalized() * Ln; P.append(p.copy())
             q.put(P, .0265 * sc, face)
         [setattr(o, 'matrix_world', h.tee.matrix_world) for o in s.tee]
         if h.slv and lv >= 3: h.slv[L].put([J[L + 's'], J[L + 's'].lerp(J[L + 'e'], .13 if lv >= 4 else .33)], R * 1.36)   # torn off, only the seam is left
-        cd = face; ra = R * 1.42
+        cd = face; ra = R * 1.42; wr = lv >= 2 if wrap is None else wrap; [setattr(o, 'hide_render', not wr) for o in s.wrap + [s.wrist]]; [setattr(o, 'hide_render', not (wr and lv >= lo)) for o, lo in zip(s.wb, (3, 4))]
         for k in 'LR':
             q = nm[k]; a, u = V(J[q + 'h']), (V(J[q + 'h']) - V(J[q + 'e'])).normalized(); d = (u * .55 + cd * .75 + V((0, 0, .35))).normalized(); h.hand[q].matrix_world = T(a) @ rot(u) @ Matrix.Scale(ra, 4)
             if k == 'L':
                 Mw = T(a) @ rot(u) @ Matrix.Scale(ra, 4); s.wrap[0].matrix_world = Mw @ Matrix.Scale(1.06, 4); [setattr(o, 'matrix_world', Mw) for o in s.wrap[1:3]]; s.wrap[3].matrix_world = Mw @ Matrix.Rotation(1.25, 4, 'X')   # the last turn runs over the knuckles
-                along(s.wrist, a - u * .135 * sc, a - u * .050 * sc, R * 1.16); [setattr(o, 'matrix_world', T(a) @ rot((u * z + cd * .9 + V((0, 0, g_))).normalized()) @ Matrix.Scale(ra, 4)) for o, z, g_ in zip(s.wb, (.45, .45), (.25, .25))]
+                along(s.wrist, a - u * .135 * sc, a - u * .050 * sc, R * 1.16); [setattr(o, 'matrix_world', T(a) @ rot((u * z + cd * .9 + V((0, 0, g_))).normalized()) @ Matrix.Scale(ra, 4)) for o, z, g_ in zip(s.wb, (.45, .45), (.25, .25))]; [setattr(o, 'matrix_world', o.matrix_world @ Matrix.Rotation(0, 4, 'Z') @ Matrix.Diagonal((bleed, bleed, 1, 1))) for o in s.wb if bleed != 1.]
             else: e = (cd * .85 + V((0, 0, .12)) - u * .30).normalized(); [setattr(o, 'matrix_world', T(a) @ rot(e) @ Matrix.Rotation(.5, 4, 'Z') @ Matrix.Scale(ra, 4)) for o in s.hp]
-            hide = k == 'L' and lv >= 2; [setattr(o, 'hide_render', hide or lv < lo) for o, lo in zip(s.raw[k], (1, 2))]; [setattr(o, 'matrix_world', T(a) @ rot(d) @ Matrix.Rotation(.3, 4, 'Z') @ Matrix.Scale(ra, 4)) for o in s.raw[k]]
+            hide = k == 'L' and wr; [setattr(o, 'hide_render', hide or lv < lo) for o, lo in zip(s.raw[k], (1, 2))]; [setattr(o, 'matrix_world', T(a) @ rot(d) @ Matrix.Rotation(.3, 4, 'Z') @ Matrix.Scale(ra, 4)) for o in s.raw[k]]
             if k == 'R':   # plaster on the right shin, below the knee, where the leg is straight
                 Kn, F_ = V(J[q + 'k']), V(J[q + 'f']); y = (Kn - F_).normalized(); z = f * .6 + cd; z = (z - y * z.dot(y)).normalized(); x = y.cross(z); M = T(Kn.lerp(F_, .30)) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Rotation(0., 4, 'Z') @ Matrix.Scale(R, 4); [setattr(o, 'matrix_world', M) for o in s.kp]

@@ -35,15 +35,15 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     at(M.boom(1.0, 41.2), -21, .55); at(braam(1.3), -21, .20)   # FEES DUE
     at(click(1500, .05), -20.15, .50); at(click(3100, .03), -20.12, .22)   # the lid
     for r, d in ((-20, .278), (-19.2, .252)): at(low(bz(d), 900), r, .34); at(hp(bz(d), 1500), r, .13); [at(low(M.slap(60), 1500), r + k * .11, .10) for k in range(5)]
-    at(M.whoosh(.40, 260, 6500), -18.95, .42)
+    at(M.whoosh(.40, 260, 6500), -18.95, .60)
     # ---- his phone, mom's phone, his phone again
-    for k_, (C, a, b, g) in enumerate(((timing.CHAT1, 2.9, 5.2, 1.25), (timing.CHM, 6.2, 6.85, .55), (timing.CHAT2, 6.86, 7.6, 1.35))): c = chat_sound(Chat(**C), dur, kinds={'up': 0, 'buzz': 0})[:N]; i, j = int(a * SR), int(b * SR); fx[i:min(j, len(c))] += c[i:j] * g
-    at(M.whoosh(.36, 300, 6000), -14.0, .40)
+    for k_, (C, a, b, g) in enumerate(((timing.CHAT1, 2.9, 5.2, 1.25), (timing.CHM, 6.2, 6.85, .55), (timing.CHAT2, 6.86, 7.6, 1.35))): c = chat_sound(Chat(**C), dur, kinds={'up': 0, 'buzz': 0, 'key': .27, 'space': .30, 'del': .26})[:N]; i, j = int(a * SR), int(b * SR); fx[i:min(j, len(c))] += c[i:j] * g
+    at(M.whoosh(.36, 300, 6000), -14.0, .62)
     # ---- mom's table: she coughs on the boom, the money goes into FEES on -11
     hum = np.interp(R, [-14.0, -13.4, -10.7, -10.3], [0, 1, 1, 0]); fx += M.st(np.sin(tau * 100 * t) * .6 + np.sin(tau * 200 * t) * .3 + np.sin(tau * 300 * t) * .18) * (hum * .010)[:, None]
     C1, C2, C3 = cut(cough, .24, .78), cut(cough, .80, 1.20), cut(cough, 1.27, 1.75); at(room(C1), -13.25, .66); at(room(C2), -12.58, .60); at(room(C3), -10.68, .40)
     at(cut(paper, .20, .60), -12.30, .42); at(M.cloth(.34), -11.85, .16); at(cut(paper, .55, .90), -11.36, .46); at(low(M.slap(28), 2400), -11, .55); at(M.boom(.26, 84), -11, .45); at(low(imp, 1200), -11, .30)
-    at(M.whoosh(.32, 300, 6000), -10.85, .36); at(M.boom(.5, 52), timing.beat(6.90), .30); at(M.whoosh(.32, 300, 5200), -9.36, .30)
+    at(M.whoosh(.32, 300, 6000), -10.85, .55); at(M.boom(.5, 52), timing.beat(6.90), .30); at(M.whoosh(.32, 300, 5200), -9.36, .52)
     # ---- he looks at the cigarette and stubs it out on DUE
     at(breath(.34, 500, 2800), -9.05, .20); at(M.whoosh(.16, 300, 2600), -8.32, .20); at(low(M.slap(22), 2600), -8, .85); at(imp, -8, .42); at(M.boom(.5, 60), -8, .55); q = T_(.55); at(hp(M.noise(.55, 2600, 12000), 2600) * (np.minimum(1, q * 220) * np.exp(-q * 8.5) * (.7 + .3 * np.sin(tau * 17 * q)))[:, None], -7.99, .62); at(crackle(.30, 26, 6), -7.98, .42); at(cut(paper, .30, .46), -7.98, .30); at(low(M.slap(34), 2200), -7.70, .36); at(crackle(.16, 10, 7), -7.69, .26)
     # ---- the mirror: the tube flickers on, three wipes, one memory each

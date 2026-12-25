@@ -1,9 +1,9 @@
 """Sounds of beats 50 to 70 (scene_home.py), on the same beats as the picture. sfx.py calls part(...) with its own tools:
-    import sfx_home; sfx_home.part(globals(), at, add, fx, t, R, imp, M.onset(rd('door')), rain)
+    import sfx_home; sfx_home.part(globals(), at, add, fx, t, R, imp, paper, splash, rain, M.onset(rd('door')))      (door.wav lies in the sound folder)
 at(sound, beat, loudness), add(sound, second, loudness), fx = the track, t / R = seconds / beats of every sample.
 The door is the last loud thing in the reel. After it only small, near sounds: the phone on the floor, two men breathing, a clock on the beat, his limping steps, one hand on the other."""
 import numpy as np
-def part(X, at, add, fx, t, R, imp, door, rain):
+def part(X, at, add, fx, t, R, imp, paper, splash, rain, door=None):
     M, SR, click, breath, hp, T_ = (X[k] for k in ('M', 'SR', 'click', 'breath', 'hp', 'T_')); fade = lambda x, a=.004, b=.03: x * np.minimum(1, np.minimum(np.arange(len(x)) / (a * SR), (len(x) - np.arange(len(x))) / (b * SR)))[:, None]
     def room(x, top=4200, wet=1.):
         """a small room answers"""
@@ -17,6 +17,7 @@ def part(X, at, add, fx, t, R, imp, door, rain):
         return room(x * k, 3000)
     def shaky(d, lo, hi, f=8.5, a=.55): x = breath(d, lo, hi); q = T_(d)[:len(x)]; return x * (1 - a * (.5 + .5 * np.sin(2 * np.pi * f * q * (1 + .12 * q))))[:, None]
     def modes(d, l): q = T_(d); return M.st(sum(a * np.sin(2 * np.pi * f * q) * np.exp(-q * k) for f, a, k in l))
+    if door is None: door = np.zeros((SR // 2, 2), np.float32); door[:len(imp[:SR // 2])] += M.lp(imp[:SR // 2], 1800) * .8
     # ---- the rain outside, then only through the walls
     lev = np.interp(R, [50, 52.3, 53.4, 54.5, 57, 66, 69, 70], [.22, .24, .22, .24, .20, .18, .15, .08]) * (R >= 50) * (R < 70.05); dull = np.interp(R, [50, 52.6, 54.4], [.12, .25, 1.])[:, None]; fx += (rain * (1 - dull) + (M.lp(rain, 420) * 1.5 + M.lp(rain, 2400) * .95) * dull) * lev[:, None]   # the brighter half too: a phone speaker has no 420 Hz
     # ---- he bursts through the door: his shoulder, the leaf hits the wall inside and shivers
@@ -26,7 +27,7 @@ def part(X, at, add, fx, t, R, imp, door, rain):
     # ---- he sees it. Breath, then none
     at(breath(.30, 500, 3000), 50.70, .30); at(breath(.34, 600, 3400), 51.35, .28); at(breath(.36, 450, 2600), 52.55, .24); at(shaky(.40, 700, 3600), 53.35, .20)
     ph = modes(.16, ((760, .9, 46), (1390, .6, 60), (2480, .32, 85))) * .55; ph[:len(click(1700))] += click(1700) * .5
-    for r, g in ((51.77, .66), (52.06, .32), (52.34, .15)): at(room(ph), r, g); at(M.boom(.12, 130), r, g * .45)   # it slips at 51.05 and falls .37 s
+    for r, g in ((51.80, .66), (52.08, .32), (52.36, .15)): at(room(ph), r, g); at(M.boom(.12, 130), r, g * .45)   # it slips at 51.05 and falls .38 s
     # ---- the clock goes on, on the beat of the song that has died
     for i, r in enumerate(range(54, 70, 2)): g = np.interp(r, [54, 58, 62, 66, 68], [.16, .20, .26, .26, .20]); at(room(click(2150 if i % 2 == 0 else 1720, .03) * .9 + modes(.03, ((620, .4, 130),)), 5200, 1.3), r, g)
     # ---- dad: small sobs behind his hand, he hears somebody, looks up

@@ -1,6 +1,6 @@
 """ALL GOOD, beats 50 to 70 (37.40 to 47.58 s): he comes home too late. One camera move without a cut.
 It stands behind him in the rain when he bursts through the door and stops dead (50), goes past him and looks where he looks: her photo with a candle, her empty chair, her full plate (54), over to dad (57),
-down dad's arm to his hand next to her plate (60.8). His son's raw hand comes down on it (61.6), on 62 dad's hand turns and closes. Slowly back until both sit at the table with her chair between them (66). GO HOME FOR DINNER.
+down dad's arm to his hand next to her plate (60.8). His son's raw hand comes down on it (61.6), on 62 dad's hand turns and closes. Slowly back until both sit at the table with her chair between them (66.5). Then GO HOME FOR DINNER. over the calm picture, and nothing else but the candle and a tear.
 r = beats, 0 = the drop. SHOTS + SETS + FX at the bottom are what the lead joins into scene.py.
 film it alone: python3 scene_home.py --beats=50,54,62 --rs 1 --spp 6 --out /tmp/h"""
 import sys, os, json
@@ -19,7 +19,7 @@ YD = -1.62                             # the wall with the front door
 HX, HY = .30, -1.24                    # where he stops, holding himself on the door frame
 PALM, FWD = V((-.075, .150, .802)), V((.67, -.74, 0))      # dad's left hand on the table: its fingers touch the rim of her plate
 TOP = V((-.030, .118, .872))           # where his son's hand lies on it
-SLIP, SEE, IN, TURN = 51.05, 52.3, 61.6, 62.0      # the phone slips out of his hand; the camera leaves him; the hand lands; dad's hand turns
+SLIP, SEE, IN, TURN, TEXT = 51.05, 52.3, 61.6, 62.0, 66.7      # the phone slips out of his hand; the camera leaves him; the hand lands; dad's hand turns; the words, once the camera stands still
 def linked(L, objs):
     """a light that only reaches these things: the street lamp must not shine into the room through a wall that is only there for the lens"""
     k = bpy.data.collections.new('only'); [k.objects.link(o) for o in objs]; L.light_linking.receiver_collection = k
@@ -85,7 +85,7 @@ def s_home(c, cam):
         q = P(lean=K(r, (50, 27.), (50.5, 24.), (50.95, 15.), (51.25, 3., 'o'), (52.2, 9.)) + 2.4 * br, nk=K(r, (50, -16.), (51.1, -10.), (51.4, -2.), (52.6, 5.)) - 2. * br)
         ft = PAY_foot; n_ = ft(r, [(.30, -2.30, 0), (50.12, 50.62, (.38, -1.42, 0), .13), (51.05, 51.35, (.42, -1.20, 0), .05)]); f_ = ft(r, [(.16, -2.02, 0), (50.55, 51.0, (.12, -1.14, 0), .11)])
         q.update(legs2((x, y, z), yaw, n_, f_)); J = h.pose(q, (x, y), yaw, rz=z); post = V((.392, YD - .03, 1.31)); hip = V(J['hip']); sh = V(J['fs'])
-        fh = V(K(r, (50, (x - .20, y + .34, 1.18)), (50.7, (x - .24, y + .20, 1.02)), (51.3, tuple(sh + V((-.10, .06, -.50))), 'o'), (54, tuple(sh + V((-.10, .05, -.51)))))); nh = V(K(r, (50, (x + .06, y + .42, 1.28)), (50.60, (.42, YD + .10, 1.33)), (51.0, tuple(post)), (54, tuple(post + V((0, 0, -.02))))))
+        fh = V(Sp(r, (50, (x - .20, y + .34, 1.18)), (50.35, tuple(sh + V((-.08, .35, -.17)))), (50.75, tuple(sh + V((-.08, .35, -.33)))), (51.05, tuple(sh + V((-.09, .20, -.465)))), (51.4, tuple(sh + V((-.10, .06, -.505)))), (54, tuple(sh + V((-.10, .05, -.51)))))); nh = V(K(r, (50, (x + .06, y + .42, 1.28)), (50.60, (.42, YD + .10, 1.33)), (51.0, tuple(post)), (54, tuple(post + V((0, 0, -.02))))))
         J = h.pose(q, (x, y), yaw, rz=z, nh=tuple(nh), fh=tuple(fh)); W.put(4, yaw, 0, t, wind=(0, -max(0., 1.2 - t * 2.2), 0), wet=1.); hp = V(J['fh'])
         s_ = (r - SLIP) * BEAT; tl = K(r, (50, -.34), (50.7, -.55), (SLIP, -.90)); PH(hp + V((-.012, .035, .085)), (tl, .10, -.16))
         if s_ > 0 and slip:   # he stops, the phone does not: it slips out, flies on into the room, lands flat. The screen looks up at him and goes out
@@ -94,7 +94,7 @@ def s_home(c, cam):
     slip = []; a_, b_ = (V(comes(q)['fh']) + V((-.012, .035, .085)) for q in (SLIP - .05, SLIP)); slip += [b_, (b_ - a_) / (.05 * BEAT)]
     def sits(r):
         """from 60.6 on he sits in his chair, wet and beaten up. His right hand comes over the table, waits above dad's hand for a breath, comes down on it"""
-        b_ = math.sin((r - 60) * 2.1) * .7 + .9 * abs(math.sin((r - 60) * 5.2)) * ss((r - 63) / 1.5); lift = .030 * math.sin(PI * ss((r - TURN) / .75 / .62)); top = TOP + V((0, 0, lift - .004 * K(r, (62.6, 0.), (62.9, 1.), (63.4, .4)))); F = V((-.965, .17, -.10)).normalized()
+        b_ = math.sin((r - 60) * 2.1) * .7 + .9 * abs(math.sin((r - 60) * 5.2)) * ss((r - 63) / 1.5) * (1 - .65 * ss((r - 65.4) / 1.2)); lift = .030 * math.sin(PI * ss((r - TURN) / .75 / .62)); top = TOP + V((0, 0, lift - .004 * K(r, (62.6, 0.), (62.9, 1.), (63.4, .4)))); F = V((-.965, .17, -.10)).normalized()
         p = V(K(r, (60.7, (.44, .10, 1.02)), (61.12, tuple(TOP + V((.075, -.005, .075)))), (61.32, tuple(TOP + V((.050, 0, .066)))), (61.6, tuple(TOP), 'i'), (62, tuple(TOP)))) if r < 62 else top; p.z += .006 * math.sin(r * 23) * (1 - ss((r - 61.3) / .3)); wr = p - F * .108 + V((0, .012, .014))
         q = add(SITF, lean=19 + .8 * b_, nk=K(r, (62, 10.), (64.5, 15.), (70, 17.)) + b_); J = h.pose(q, (.47, .44), y2, rz=.60, nh=(.655, .03, .848), fh=tuple(wr)); W.put(4, y2, 0, at_(r), wet=1.); T1.put(r, J['head'], y2, .32 + .1 * ss((r - 62) / 2)); wr = V(J['fh'])
         curl = K(r, (61.45, .15), (61.7, .0), (62.4, .1), (63.0, 1.3)); L = gh.lay(p, F, (0, 0, 1), wr, spread=.10, curl=curl, thumb=1, tuck=.8); mud(V((.878, -.479, 0))); N = V((0, 0, 1)); side = N.cross(F)
@@ -102,30 +102,30 @@ def s_home(c, cam):
         M_ = Matrix.Translation(p - F * .012 + N * .0372 + side * .012) @ Matrix((F * math.cos(.5) + side * math.sin(.5), side * math.cos(.5) - F * math.sin(.5), N)).transposed().to_4x4(); [setattr(o, 'matrix_world', M_ @ Matrix.Translation((0, 0, .0012 * k))) for k, o in enumerate(pq)]; [setattr(o, 'hide_render', True) for o in (h.hand['f'], *[q[0] for q in ()], *W.raw['R'], *W.hp)]; return J
     def dad(r):
         """alone at three full plates, one hand over his eyes. He hears his son, takes the hand away and looks up (57.6), his head sinks again. When the other hand has closed round his he covers his eyes again"""
-        t = at_(r); env = .55 + .45 * math.sin(r * 1.35 + .6); sb = abs(math.sin(t * 8.6)) * env * K(r, (50, .7), (57, .8), (57.8, 1.5), (60.2, 1.1), (62, .9), (64, 1.3), (70, 1.)); up = K(r, (57.3, 0.), (57.9, 1.), (58.8, 1.), (59.7, .15), (62, 0.)); face = K(r, (56.9, 1.), (57.55, 0.), (63.9, 0.), (64.9, 1.)); y_ = y1 + .16 * up
+        t = at_(r); env = .55 + .45 * math.sin(r * 1.35 + .6); sb = abs(math.sin(t * 8.6)) * env * K(r, (50, .7), (57, .8), (57.8, 1.5), (60.2, 1.1), (62, .9), (64, 1.2), (66.4, .5), (70, .35)); up = K(r, (57.3, 0.), (57.9, 1.), (58.8, 1.), (59.7, .15), (62, 0.)); face = K(r, (56.9, 1.), (57.55, 0.), (63.9, 0.), (64.9, 1.)); y_ = y1 + .16 * up
         still = 1 - ss((r - IN) / .15); tr = still * .0028; pd = PALM + V((tr * math.sin(t * 41), 0, tr * .6 * math.sin(t * 53))); pd.z -= .003 * K(r, (IN - .05, 0.), (IN + .05, 1.), (IN + .4, .3)); F = FWD.normalized(); wr = pd - F * .108 + V((0, 0, .012)); q = add(SITF, lean=15 + 1.5 * sb - 3 * up, nk=12 + 1.8 * sb - 15 * up); at = (-.50, .46)
         J = d.pose(q, at, y_, rz=.60 + .004 * sb, nh=(-.70, .06, .86), fh=tuple(wr)); f = V((math.cos(y_), math.sin(y_), 0)); eye = V(J['head']) + V((-.020, -.180, -.022)); rest_ = V((-.690, .075, .850)); nh = mix(tuple(rest_), tuple(eye), face); J = d.pose(q, at, y_, rz=.60 + .004 * sb, nh=nh, fh=tuple(wr)); T2.put(r, J['head'], y_, (27 + 1.5 * sb - 18 * up) * D)
         q_ = (r - TURN) / .75; O = TOP + V((0, 0, .030 * math.sin(PI * ss(q_ / .62)))) - V((0, 0, .004 * K(r, (62.6, 0.), (62.9, 1.), (63.4, .4)))); L = gd.hold(pd, F, V(J['fh']), O, q_, thumb=-1, fwd2=(.22, -.975, 0)); a, b = L[2][1], L[2][2]; e = (b - a).normalized() * .0062; m_ = a.lerp(b, .15); along(ring, m_ - e, m_ + e, .0350); d.hand['f'].hide_render = True; return J
     def upd(t, a):
         r = beat(t); tick(a + 3); ins = r > 53.9
-        cm = (Sp(r, (50, (-.10, -4.60, 1.34)), (51.5, (-.10, -4.44, 1.36)), (SEE, (-.13, -4.05, 1.40)), (53.2, (-.17, -2.75, 1.45)), (54.1, (-.05, -2.04, 1.47)), (55.2, (.02, -1.88, 1.46)), (56.0, (.05, -1.72, 1.45)), (57.3, (.07, -1.36, 1.41)), (59.0, (.06, -1.25, 1.39)), (60.1, (.10, -1.08, 1.42)), (61.1, (.12, -.97, 1.45)), (62.2, (.11, -.96, 1.44)), (63.4, (.10, -1.02, 1.43)), (64.7, (.05, -2.30, 1.50)), (66.1, (.01, -4.25, 1.665)), (67.2, (0, -4.85, 1.72)), (70, (0, -5.10, 1.745))),
-              Sp(r, (50, (.04, .2, 1.13)), (51.7, (.03, .2, 1.13)), (SEE, (.03, .4, 1.19)), (53.2, (.05, .8, 1.27)), (54.1, (.08, 1.1, 1.17)), (55.2, (.06, 1.1, 1.02)), (56.0, (-.03, .95, 1.03)), (57.3, (-.42, .22, 1.24)), (59.0, (-.42, .20, 1.23)), (60.1, (-.22, .145, 1.03)), (61.1, (-.045, .10, .870)), (62.2, (-.02, .095, .868)), (63.4, (-.01, .09, .880)), (64.7, (0, .05, 1.03)), (66.1, (0, 0, 1.13)), (67.2, (0, 0, 1.155)), (70, (0, 0, 1.17))),
-              Sp(r, (50, 44.), (51.5, 43.5), (SEE, 42.), (53.2, 40.), (54.1, 40.), (55.2, 40.), (56.0, 38.5), (57.3, 30.), (59.0, 28.5), (60.1, 27.), (61.1, 26.), (62.2, 25.), (63.4, 25.5), (64.7, 28.), (66.1, 29.), (70, 29.)))
+        cm = (Sp(r, (50, (-.10, -4.60, 1.34)), (51.5, (-.10, -4.44, 1.36)), (SEE, (-.13, -4.05, 1.40)), (53.2, (-.17, -2.75, 1.45)), (54.1, (-.05, -2.04, 1.47)), (55.2, (.02, -1.88, 1.46)), (56.0, (.05, -1.72, 1.45)), (57.3, (.07, -1.36, 1.41)), (59.0, (.06, -1.25, 1.39)), (60.1, (.10, -1.08, 1.42)), (61.1, (.12, -.97, 1.45)), (62.2, (.11, -.96, 1.44)), (63.3, (.10, -1.01, 1.43)), (64.4, (.06, -1.75, 1.47)), (65.5, (.02, -3.55, 1.61)), (66.5, (0, -4.74, 1.71)), (70, (0, -4.92, 1.73))),
+              Sp(r, (50, (.04, .2, 1.13)), (51.7, (.03, .2, 1.13)), (SEE, (.03, .4, 1.19)), (53.2, (.05, .8, 1.27)), (54.1, (.08, 1.1, 1.17)), (55.2, (.06, 1.1, 1.02)), (56.0, (-.03, .95, 1.03)), (57.3, (-.42, .22, 1.24)), (59.0, (-.42, .20, 1.23)), (60.1, (-.22, .145, 1.03)), (61.1, (-.045, .10, .870)), (62.2, (-.02, .095, .868)), (63.3, (-.01, .09, .880)), (64.4, (-.003, .07, .955)), (65.5, (0, .02, 1.09)), (66.5, (0, 0, 1.15)), (70, (0, 0, 1.16))),
+              Sp(r, (50, 44.), (51.5, 43.5), (SEE, 42.), (53.2, 40.), (54.1, 40.), (55.2, 40.), (56.0, 38.5), (57.3, 30.), (59.0, 28.5), (60.1, 27.), (61.1, 26.), (62.2, 25.), (63.3, 25.5), (64.4, 27.), (65.5, 28.6), (66.5, 29.), (70, 29.)))
         look(cam, *cm); bpy.context.view_layer.update(); FR.put(r, ins); on = r >= 60.6
         if on: J = sits(r)
         elif r < 54.4: J = comes(r)
         else: J = h.pose(P(), (2.6, -1.0), PI / 2, rz=.86); W.put(4, PI / 2, 0, t, wet=1.)
         if not on: T1.off()
         DJ = dad(r); [setattr(o, 'hide_render', not on) for o in [gh.palm] + gh.neck.t + [o for L in gh.f + [gh.th] for o in L.t] + raw + pq]; h.hand['f'].hide_render = on; [setattr(o, 'hide_render', on) for o in W.raw['R'] + W.hp]
-        close = K(r, (59.6, 0.), (60.2, 1.), (63.6, 1.), (64.3, 0.)) > .5; gd.fine(close); gh.fine(close)
+        close = K(r, (59.6, 0.), (60.2, 1.), (64.6, 1.), (65.4, 0.)) > .5; gd.fine(close); gh.fine(close)
         if r >= 53.9: PH((0, 0, -20)); pl.data.energy = 0.
-        out_ = 1 - ss((r - 53.0) / .8); BK.data.energy, LN.data.energy = 150 * out_, 26 * out_; near_ = K(r, (59.6, 0.), (61.0, 1.), (63.4, 1.), (65.4, 0.)); wm.data.energy = mix(13, 5., near_); po.data.energy = mix(46, 30, near_); cl.data.energy = 9 * (1 + .07 * math.sin(t * 11) + .05 * math.sin(t * 17.3 + 1)); foc = Sp(r, (50, 3.6), (51.6, 3.7), (52.6, 5.6), (53.4, 4.6), (54.1, 3.5), (55.6, 3.0), (57.3, 1.70), (59.0, 1.58), (60.1, 1.34), (61, 1.24), (63.4, 1.26), (64.7, 2.6), (66.1, 4.7), (67.2, 5.4), (70, 5.6))
+        out_ = 1 - ss((r - 53.0) / .8); BK.data.energy, LN.data.energy = 150 * out_, 26 * out_; near_ = K(r, (59.6, 0.), (61.0, 1.), (63.4, 1.), (65.4, 0.)); wm.data.energy = mix(13, 5., near_); po.data.energy = mix(46, 30, near_); cl.data.energy = 9 * (1 + .07 * math.sin(t * 11) + .05 * math.sin(t * 17.3 + 1)); foc = Sp(r, (50, 3.6), (51.6, 3.7), (52.6, 5.6), (53.4, 4.6), (54.1, 3.5), (55.6, 3.0), (57.3, 1.70), (59.0, 1.58), (60.1, 1.34), (61, 1.24), (63.3, 1.24), (64.4, 1.95), (65.5, 3.75), (66.5, 4.95), (70, 5.15))
         LA = [source(CN, (1, .62, .28), .10, reach=2.2, core=.02), source((-.98, 1.6, 1.9), COOL, .34, to=(.1, -.6, .8), ang=80, reach=4.5)]; wall = [source(FR.P + V((0, -.05, 0)), (1, .68, .36), .10 * out_, reach=2.)] if out_ > .02 else []
         pre, post = [MI.grab], [lambda p: MI.paint(p, t, LA + wall, capsules(J) + capsules(DJ, 1.06))]
         if r < 54.0:
             rn_ = 1 - ss((r - 52.9) / 1.05); sm = Storm([(FR.P, (1, .70, .40), .8 * rn_), (V((0, -.6, 1.4)), (1, .72, .44), .35 * rn_), (V((-1.5, -4.6, 3.0)), (.50, .64, 1), 1.2 * rn_)], lambda x, y: 0., amb=(.30 * rn_, .38 * rn_, .52 * rn_), n=2200, box=(-2.4, 2.4, -5.4, YD - .20), top=4.6, near=.9); pre = [sm.depth] + pre; post.append(lambda p: sm.paint(p, a + 3, cm[0], [(J['head'], .16)] if r < 50.4 else [], speed=1.))
         sh = kick(t, [at_(50)], .012, 11, 8) + .0016 * math.sin(t * 5.3) + .0010 * math.sin(t * 8.7 + 1)
-        return dict(cam=cm, shake=sh, travel=1, caps=pop('GO HOME FOR DINNER.', (.5, .745), 1.6, t, at_(66.3)), air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 53.4 else dict(dad=d))
+        return dict(cam=cm, shake=sh, travel=1, caps=[('GO HOME FOR DINNER.', (.5, .745), 1.6 * K(r, (TEXT, .92), (TEXT + .5, 1., 'o')))] if r >= TEXT else [], air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 53.4 else dict(dad=d))
     return upd
 def PAY_foot(r, S_):
     """one foot: stands on its place, then (lifts, lands, next place, height of the arc)"""

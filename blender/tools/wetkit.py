@@ -1,6 +1,7 @@
 """Real rain and real wet ground (2026-12-23, DAD CALLING round 2: "rain looks unrealistic", "his reflection doesn't ripple", "cheap glow").
 ripples(g, v, T)      height of rain rings for a glossy material, so everything mirrored in it wobbles where a drop lands. T = the value node of clock(g)
 wetstone(name, ..)    stone or asphalt under running rain: worn grain, standing water in the hollows, rings in the water
+Spray(..)             water thrown up by a body or a wheel, and sparks of metal on the road: painted streaks, not 3D beads
 Storm(..).paint(path) draws the rain AFTER the render, hidden behind things by the depth picture, and only bright where a lamp or the neon is near. Use it in the scene's `pre` list, before air().
 Splash()              water thrown up by a foot or a thing that lands in a puddle: hit(...) for each one, depth in `pre`, paint in `post` (3D drops turn into little white boxes in the motion blur)"""
 import math, random, os
@@ -27,7 +28,7 @@ def wetstone(name, col=(.05, .055, .07), puddle=.5, joint=None, wall=False):
     h = g.add(g.mul(g.mul(gr, .45), g.m_('SUBTRACT', 1.0, g.mul(p, .95))), g.add(g.mul(g.noise(v, 6.0, 2), g.mul(p, .16)), g.mul(ripples(g, v, T), g.add(.08, g.mul(p, .42))))); g.bump(h, .55, .012); return g.m
 class Storm:
     """lamps = [(world pos, colour 0-1, power)], floor(x, y) = height of what a drop lands on, box = (x0, x1, y0, y1)"""
-    def __init__(s, lamps, floor, box=(-5, 6, -4.5, 5), n=1500, slant=.16, seed=3, top=7.5, amb=(.30, .38, .52)): s.L, s.fl, s.bx, s.n, s.sl, s.sd, s.top, s.amb = lamps, floor, box, n, slant, seed, top, amb
+    def __init__(s, lamps, floor, box=(-5, 6, -4.5, 5), n=1500, slant=.16, seed=3, top=7.5, amb=(.30, .38, .52), near=.7): s.L, s.fl, s.bx, s.n, s.sl, s.sd, s.top, s.amb, s.near = lamps, floor, box, n, slant, seed, top, amb, near   # near: no drop closer to the lens than this (a drop at .8 m becomes a fat pale pole)
     def lit(s, p):
         c = V(s.amb) * .16
         for q, col, e in s.L: d = (V(q) - p).length_squared; c += V(col) * (e / (.35 + d))
@@ -45,7 +46,7 @@ class Storm:
             return 0 <= i < zh and 0 <= j < zw and float(z[i, j]) > (p - cl).length * .97
         def dot(p, r, k, col):
             x, y = proj(p)
-            if vis(p, x, y): d = (p - cl).length; q = max(.55 * u, r * W * 1.9 / d); c = tuple(int(min(255, 255 * v * k)) for v in col); dr[1].ellipse((x * W - q, y * H - q, x * W + q, y * H + q), fill=c)
+            if (p - cl).length > s.near and vis(p, x, y): d = (p - cl).length; q = max(.55 * u, r * W * 1.9 / d); c = tuple(int(min(255, 255 * v * k)) for v in col); dr[1].ellipse((x * W - q, y * H - q, x * W + q, y * H + q), fill=c)
         for i in range(s.n):
             r0 = random.Random(i * 7919 + s.sd); T = s.top / vel; uu = a / T * r0.uniform(.92, 1.1) + r0.random() * 9; cyc = math.floor(uu); f = uu - cyc
             for back in (0, 1):
@@ -55,7 +56,7 @@ class Storm:
                     h = s.top * (1 - f)
                     if h < g: continue
                     p = V((x + s.sl * (h - g), y, h)); ln = rn.uniform(.22, .46) * max(.09, min(1, speed)); q = p - fd * ln; A, B = proj(p), proj(q); d = (p - cl).length
-                    if d < .7 or not vis(p, *A): continue
+                    if d < s.near or not vis(p, *A): continue
                     c = s.lit(p); near = d < 2.6; k = (.6 if near else 1.7) * rn.uniform(.45, 1.0) * min(1, 6.5 / d); w = max(1, int(round(W * .0042 / d * 1.6 * (2.2 if near else 1)))); col = tuple(int(min(210, 255 * v * k)) for v in c); m = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); L = dr[2 if near else 0]
                     L.line((A[0] * W, A[1] * H, m[0] * W, m[1] * H), fill=col, width=w); L.line((m[0] * W, m[1] * H, B[0] * W, B[1] * H), fill=tuple(v // 2 for v in col), width=w)
                     if speed < .5: m_ = w * .62; L.ellipse((A[0] * W - m_, A[1] * H - m_, A[0] * W + m_, A[1] * H + m_), fill=col)
@@ -142,3 +143,59 @@ class Splash:
                     q = (b - land) / .22; l_ = fly(land); l_.z = p.z + .003; X1 = pr(l_)
                     if vis(l_, X1): A, B = pr(l_ + V((.055 * q + .006, 0, 0))), pr(l_ + V((0, .055 * q + .006, 0))); ex, ey = abs(A[0] - X1[0]), max(.8, abs(B[1] - X1[1])); d.ellipse((X1[0] - ex, X1[1] - ey, X1[0] + ex, X1[1] + ey), outline=col(c, .42 * (1 - q)), width=max(1, round(1.2 * u)))
         A = np.asarray(im, np.float32); m = np.asarray(dark.filter(ImageFilter.GaussianBlur(1. * u)).resize((w0, h0), Image.BOX), np.float32)[..., None] / 255; B = np.asarray(wat.filter(ImageFilter.GaussianBlur(.5 * u)).resize((w0, h0), Image.BOX), np.float32); A = A * (1 - .55 * m); Image.fromarray(np.clip(255 - (255 - A) * (255 - B) / 255, 0, 255).astype(np.uint8)).save(path)
+class Spray:
+    """a crash on a wet road, painted over the finished picture (2026-12-25: 3D drops looked like little crystals, 3D sparks like white beads). Every drop flies its own curve and is a short streak, as long as it moves while the shutter is open.
+    burst(t0, pos, dir, n, speed, seed, spread, big) as in Blood3D, then done(). paint(path, t, lit): lit(p) -> colour of the light there (Storm.lit), z = depth picture. hot=True: sparks, yellow to red, they jump once off the road"""
+    def __init__(s, hot=False, floor=0.): s.hot, s.fl, s.P, s.M = hot, floor, [], []
+    def burst(s, t0, pos, d, n, speed, seed=1, spread=.5, big=.012, mist=0.):
+        rn = random.Random(seed); d = V(d).normalized()
+        for _ in range(int(n)):
+            f = rn.random() ** 3; v = (d + V((rn.gauss(0, spread), rn.gauss(0, spread), rn.gauss(0, spread * .8)))) * speed * rn.uniform(.22, 1.2) * (1 - .3 * f)
+            if v.z < 0: v.z *= -.6
+            s.P.append((t0 + rn.uniform(0, .03), *(V(pos) + V([rn.uniform(-.06, .06) for _ in range(3)])), *v, .0016 + (big - .0016) * f, rn.uniform(.16, .55)))
+        if mist: s.M.append((t0, V(pos), d * speed * .22, mist, seed))   # the fine cloud that hangs behind the drops
+    def done(s):
+        import numpy as np
+        A = s.A = np.array(s.P or [(9e9,) + (0,) * 8], np.float64); h = np.maximum(.001, A[:, 3] - s.fl); vz = A[:, 6]; s.T = (vz + np.sqrt(vz * vz + 19.62 * h)) / 9.81; return s
+    def at(s, a):
+        """places after a seconds each; sparks go on after the first landing"""
+        import numpy as np
+        A = s.A; b = np.minimum(a, s.T); p = A[:, 1:4] + A[:, 4:7] * b[:, None]; p[:, 2] -= 4.905 * b * b
+        if s.hot: e = np.maximum(0, a - s.T); vz = (9.81 * s.T - A[:, 6]) * .42; p[:, :2] += A[:, 4:6] * .6 * e[:, None]; p[:, 2] = np.where(e > 0, np.maximum(s.fl + .004, s.fl + vz * e - 4.905 * e * e), p[:, 2])
+        return p
+    def paint(s, path, t, lit=None, z=None, k=1., shut=.5 / 30):
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+        A = s.A; a = t - A[:, 0]; on = np.where((a > 0) & (a < (A[:, 8] if s.hot else s.T)))[0]; mi = [m for m in s.M if 0 <= t - m[0] < .5]
+        if not len(on) and not mi: return
+        im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.z.npy') if z is None else z; zh, zw = z.shape[:2]; bpy.context.view_layer.update(); cam = S.camera; C = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=1080, y=1920) @ cam.matrix_world.inverted()); eye = np.array(cam.matrix_world.translation)
+        def pr(p): q = np.c_[p, np.ones(len(p))] @ C.T; w = np.maximum(q[:, 3], 1e-6); return np.c_[(q[:, 0] / w + 1) / 2 * W, (1 - q[:, 1] / w) / 2 * H, q[:, 3]]
+        sh = shut * (1.5 if s.hot else 1.); p = s.at(a)[on]; q0, q1 = pr(s.at(np.maximum(0, a - sh))[on]), pr(p); L = [Image.new('RGB', (W, H)) for _ in range(2)]; D_ = [ImageDraw.Draw(q) for q in L]; dist = np.linalg.norm(p - eye, axis=1); r_ = A[on, 7]; age = a[on]; life = A[on, 8]; grid = {}
+        for i in range(len(on)):
+            (x0, y0, w0), (x1, y1, w1) = q0[i], q1[i]
+            if w0 < .25 or w1 < .25 or not (0 <= x1 < W and 0 <= y1 < H) or float(z[int(y1 / H * zh), int(x1 / W * zw)]) < dist[i] * .97: continue
+            if s.hot: u = min(1, age[i] / life[i]); c = np.array((1., .80 - .50 * u, .42 - .40 * u)) * 330 * (1 - u) ** .7; wd = max(1, W * .0030 / dist[i])
+            else:
+                g = tuple(np.round(p[i] * 4).astype(int)); c0 = grid.get(g)
+                if c0 is None: c0 = np.array(lit(V(p[i]))); c0 = grid[g] = c0 * .35 + c0.mean() * np.array((.60, .66, .72))   # water shines paler than the lamp that lights it, else it looks like sparks
+                wd = max(1, r_[i] * W * 1.9 / dist[i]); st = math.hypot(x1 - x0, y1 - y0); c = c0 * 255 * 1.5 * min(1, .35 + wd * 1.6 / max(wd, st)) + 7   # a long streak spreads the same light over more picture
+            c = tuple(int(min(255, v * k)) for v in c); d = D_[1 if (not s.hot and dist[i] < 1.3) else 0]; wd = int(round(wd)); d.line((x0, y0, x1, y1), fill=c, width=wd)
+            if wd > 2: e = wd / 2 - .5; [d.ellipse((x - e, y - e, x + e, y + e), fill=c) for x, y in ((x0, y0), (x1, y1))]
+        u = W / 1080; B = [np.asarray(L[0].filter(ImageFilter.GaussianBlur(.6 * u)), np.float32), np.asarray(L[1].filter(ImageFilter.GaussianBlur(3 * u)), np.float32)]
+        if s.hot: sm = L[0].resize((W // 4, H // 4), Image.BOX); B.append(np.asarray(sm.filter(ImageFilter.GaussianBlur(5 * u)).resize((W, H), Image.BICUBIC), np.float32) * 2.2)   # they light the wet air around them
+        if mi:
+            q4 = Image.new('RGB', (W // 4, H // 4)); lay = np.zeros((H // 4, W // 4, 3), np.float32)
+            for t0, pos, v, m, sd in mi:
+                e = t - t0; rn = random.Random(sd)
+                for j in range(7):
+                    pp = pos + v * (1 - math.exp(-5 * e)) / 5 * rn.uniform(.5, 2.4) + V((rn.gauss(0, .12), rn.gauss(0, .10), rn.uniform(0, .10))) * (1 + 5 * e); R = (.05 + .55 * (1 - math.exp(-6 * e))) * rn.uniform(.5, 1); x, y, w = pr(np.array([pp]))[0]
+                    if w < .5: continue
+                    i_, j_ = min(zh - 1, max(0, int(y / H * zh))), min(zw - 1, max(0, int(x / W * zw)))
+                    if float(z[i_, j_]) < w * .9: continue
+                    rr = R * W * 1.05 / w / 4; X, Y = x / 4, y / 4; x0, x1, y0, y1 = int(max(0, X - 2.4 * rr)), int(min(W // 4, X + 2.4 * rr)), int(max(0, Y - 2 * rr)), int(min(H // 4, Y + 1.4 * rr))
+                    if x1 <= x0 or y1 <= y0: continue
+                    gx, gy = np.meshgrid(np.arange(x0, x1) - X, np.arange(y0, y1) - Y); gg = np.exp(-(gx * gx + (gy * 1.25) ** 2) / (rr * rr) * 1.6) * m * (1 - e / .5) ** 1.6 * min(1, e / .03); lay[y0:y1, x0:x1] += gg[..., None] * np.array(lit(pp), np.float32) * 95
+            B.append(np.asarray(Image.fromarray(np.clip(lay, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2 * u)).resize((W, H), Image.BICUBIC), np.float32))
+        A_ = np.asarray(im, np.float32)
+        for q in B: A_ = 255 - (255 - A_) * (255 - np.clip(q, 0, 255)) / 255
+        Image.fromarray(np.clip(A_, 0, 255).astype(np.uint8)).save(path)

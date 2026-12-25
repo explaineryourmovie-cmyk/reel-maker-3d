@@ -48,11 +48,21 @@ def call_screen(t=0., gone=0.):
         d.arc((x - 38, 816, x + 38, 890), 200, 340, fill=(255, 255, 255), width=17) if not a else d.arc((x - 40, 786, x + 36, 862), 60, 200, fill=(255, 255, 255), width=17)
     if gone > .4: im = Image.blend(im, Image.new('RGB', (W, H), (4, 8, 12)), min(1, (gone - .4) / .6) * .55)
     return im
+def way_screen():
+    """what the phone shows while he rides: the way to the customer"""
+    from PIL import Image, ImageDraw
+    W, H = 480, 960; im = Image.new('RGB', (W, H), (30, 38, 52)); d = ImageDraw.Draw(im)
+    for a, b in (((0, 250), (480, 170)), ((0, 560), (480, 470)), ((0, 830), (480, 760)), ((110, 0), (150, 960)), ((330, 0), (380, 960))): d.line((*a, *b), fill=(66, 80, 102), width=30)
+    for x, y, w, h in ((180, 250, 130, 200), (20, 300, 80, 210), (400, 230, 80, 200), (180, 560, 150, 190), (20, 620, 90, 160), (190, 40, 120, 130)): d.rectangle((x, y, x + w, y + h), fill=(42, 52, 70))
+    d.line([(146, 900), (132, 535), (346, 494), (330, 200)], fill=(70, 160, 255), width=26, joint='curve'); d.ellipse((288, 96, 376, 184), fill=(240, 70, 62)); d.polygon([(298, 160), (366, 160), (332, 226)], fill=(240, 70, 62)); d.ellipse((316, 124, 348, 156), fill=(255, 255, 255)); d.ellipse((106, 860, 186, 940), fill=(255, 255, 255)); d.polygon([(146, 868), (174, 926), (146, 912), (118, 926)], fill=(70, 160, 255))
+    return im
 def pic_call(): return picture('call', call_screen(), .3, 1.5, .5)
-def bigphone(c, m, w=.165):
+def bigphone(c, m, w=.165, holder=False):
     """phone with its screen towards the viewer (-y), origin in the middle"""
     def fn(): rbox((0, 0, 0), (w, .02, w * 2), gloss('phA', (.02, .022, .03), .12), c, r=.018); card(c, (0, -.0112, 0), w * .9, w * 1.82, m)
-    return grp(c, fn)
+    def clamp():   # the holder broke off the handlebar with it: two jaws and a foot, that is why the phone can stand
+        fn(); k = gloss('hold', (.03, .03, .035), .4); [rbox((q * (w / 2 + .006), .004, -.02), (.016, .044, .10), k, c, r=.006) for q in (-1, 1)]; rbox((0, .03, -.02), (w + .03, .016, .06), k, c, r=.006); rbox((0, .055, -w * .72), (.05, .09, .03), k, c, r=.008)
+    return grp(c, clamp if holder else fn)
 def pic_env(word, col, name):
     """old brown envelope, one word written on it by hand with a thick marker"""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter

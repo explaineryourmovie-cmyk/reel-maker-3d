@@ -113,6 +113,10 @@ class Fig:
         for k, t in (('n', nh), ('f', fh)):
             if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend, -sd if k == 'n' else sd)
         J['nb'], J['fb'] = J['nh'], J['fh']   # tells first_render_gates.py that this figure has hands
+        return s.draw(J, f, sd, ss_ if q_ else sd, bulk)
+    def draw(s, J, f, sd, ss_=None, bulk=1.0):
+        """put the body on given joints: J as pose() makes it, f = to his front, sd = to his far side, ss_ = far side of the turned shoulders. For falls that come out of a simulation (all-good/fallsim.py)"""
+        sc = s.sc; up = Vector((0, 0, 1)); ss_ = sd if ss_ is None else ss_; q_ = ss_ is not sd
         s.J = J; R = s.R; at(s.head, J['head'], .155 * sc)
         if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames. Kept small: at .4 the head looked squashed (DID YOU EAT? motion test)
             v = Vector(s.sm); k = min(.14, max(0, v.length - .05) * 2.6)

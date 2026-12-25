@@ -19,6 +19,13 @@ def fig(c): h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_sk
 class Grab:
     """keeps the depth picture for what is painted later (air() eats the file)"""
     def __call__(s, p): import numpy as np; s.z = np.load(p + '.z.npy')
+def swirl(w, h, t, seed=3):
+    """threads and eddies in the smoke: noise pushed around by slower noise, its ridges are the threads. About 1 on average"""
+    import numpy as np
+    from PIL import Image
+    rn_ = np.random.default_rng(seed); f = lambda c: np.asarray(Image.fromarray((rn_.random((c * 3, c)) * 255).astype(np.uint8)).resize((w * 2, h * 3), Image.BICUBIC), np.float32) / 255
+    A, B, C, D = f(9), f(11), f(15), f(31); yy, xx = np.mgrid[0:h, 0:w]; at = lambda F, x, y: F[y.astype(int) % (h * 3), x.astype(int) % (w * 2)]; u = t * h * .10
+    dx, dy = (at(A, xx, yy + u) - .5) * w * .55, (at(B, xx + w // 2, yy + u * .7) - .5) * w * .55; q = lambda F, k: 1 - abs(2 * at(F, xx + dx * k + w // 3, yy + dy * k + u * 1.6) - 1); r = .54 * q(C, 1.) + .46 * q(D, .8); return .40 + 1.12 * np.clip(r, 0, 1) ** 1.7
 class Smoke:
     """cigarette smoke, painted over the finished picture: many small puffs that rise, curl and grow, thin where they are young. lit(p) = colour of the light there, so it is only seen where something shines on it.
     stream(t0, t1, pos(t), rate) from the tip, breath(t0, pos, dir, n) blown out"""
@@ -42,7 +49,7 @@ class Smoke:
             if x1 <= x0 or y1 <= y0 or float(z[min(zh - 1, max(0, int(y / h * zh))), min(zw - 1, max(0, int(x / w * zw)))]) < -c.z * .985: continue
             gx, gy = np.meshgrid(np.arange(x0, x1) - x, np.arange(y0, y1) - y); al = a * min(1, e / .06) * (1 - e / life) ** 1.3 * (r0 / (r0 + gr * e)) ** .62; D_[y0:y1, x0:x1] += (np.exp(-(gx * gx + gy * gy) / (r * r) * 1.5) * al * k)[..., None] * np.array(lit(q), np.float32); on = 1
         if not on: return
-        r = np.random.default_rng(3); n = np.asarray(Image.fromarray((r.random((60, 34)) * 255).astype(np.uint8)).resize((w, h * 2), Image.BICUBIC), np.float32) / 255; j = int(t * 90 * h / 640) % h; D_ *= (.55 + .9 * n[j:j + h])[..., None]
+        D_ *= swirl(w, h, t)[..., None]
         lay = np.stack([np.asarray(Image.fromarray(D_[..., i]).resize((W, H), Image.BICUBIC)) for i in range(3)], -1); A = np.asarray(im, np.float32); lay = np.clip(lay, 0, None); lay = 235 * (1 - np.exp(-lay)); Image.fromarray(np.clip(255 - (255 - A) * (1 - lay / 255), 0, 255).astype(np.uint8)).save(path)
 # ---------- his room, the same one he studies in later (scene_grind.s_gdesk): one table, one window, the night outside ----------
 def den(c):
@@ -144,7 +151,7 @@ def s_hook(c, cam):
             return tuple(min(1.2, x) for x in o)
         LA = [source(LT.p, (1, .54, .20), .013 * (fire * fk + .5 * strike), reach=1.6, core=.02), source(V((.74, 1.6, 1.95)), COOL, .16 * (.3 + .7 * dk), to=(.1, -.4, .8), ang=70, reach=4), source(T0['phone'] + V((0, -.03, .05)), (.45, .68, 1), .012 * lit, reach=1.0)]
         return dict(cam=((cm[0] + jt, cm[1], cm[2] + jt), (cm[3], cm[4], cm[5] + jt * .4), cm[6]), travel=t < 3.4, soft=t > 3.35, caps=[('CHAT', CH, t)] if t >= CH.show[0] else [], air=dict(focus=2.6, blur=2.2, top=1., sat=1.10, gain=1.16), pre=[GZ_, MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J)), lambda p: SM.paint(p, t, lit_, GZ_.z), lambda p: SK.paint(p, t, None, GZ_.z) if t < 1.3 else None], figs=dict(hero=h), held=[])
-    SM.stream(at_(ON + .4), at_(-18), lambda u: (lambda md: md[0] + md[1] * .178)(mouth(u)), 70); SM.breath(at_(-22.0), mouth(at_(-22.0))[0], (-.15, -.62, -.75), 170, .95, .55)
+    SM.stream(at_(ON + .4), at_(-18), lambda u: (lambda md: md[0] + md[1] * .178)(mouth(u)), 70); SM.breath(at_(-22.15), mouth(at_(-22.15))[0], (-.34, -.58, -.74), 300, 1.55, .60, 1.7)
     return upd
 MP = V((.008, -.115, .812)); DIVEM = over(MP)   # mom's phone, between the two envelopes
 CHM = dict(timing.CHM, pic=pic_son())

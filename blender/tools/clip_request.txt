@@ -1,3 +1,2 @@
-blender/reels/all-good 1 6 60 93 open_fix_a scene_open.py
-blender/reels/all-good 1 6 205 232 open_fix_b scene_open.py
-blender/reels/all-good 1 6 364 393 open_fix_c scene_open.py
+blender/reels/all-good 1 6 22 62 open_smoke_a scene_open.py
+blender/reels/all-good 1 6 222 250 open_smoke_b scene_open.py

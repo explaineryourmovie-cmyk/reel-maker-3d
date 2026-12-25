@@ -11,7 +11,7 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     at(M.cloth(.35), 32.5, .16); at(M.whoosh(.34, 300, 3000), 32.86, .20); at(clank(M, T_), 32.95, .10); at(splash, 34, .55); at(M.lp(M.slap(20), 1500), 34, .60); at(M.boom(.25, 80), 34, .34); at(M.cloth(.25), 34.1, .14)
     at(click(2600, .025), 34.47, .55); at(click(1700, .035), 34.47 + .11, .50)
     # ---- evening, the lamp comes on, the first drops, the rain
-    at(click(3400, .05), 39.95, .22); at(click(3400, .05), 40.16, .16); at(click(3400, .05), 40.36, .20)
+    at(click(3400, .05), 40.10, .22); at(click(3400, .05), 40.31, .16); at(click(3400, .05), 40.51, .20)
     lev = np.interp(R, [40.2, 41.5, 44, 46.9, 47.2, 49.6, 50], [0, .12, .34, .34, .30, .30, .22]) * (R >= 40.2) * (R < 50); dull = np.interp(R, [40.75, 41.1, 46.9, 47.2], [0, .6, .6, 0])[:, None]; fx += (rain * (1 - dull) + M.lp(rain, 420) * 1.5 * dull) * lev[:, None]
     at(buzz(.42, 4.8), 45.35, .26); at(buzz(.30, 4.8), 46.35, .18)
     # ---- he runs: knee and shoe on the kerb, the pay flies, his steps go away in the rain

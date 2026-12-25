@@ -36,10 +36,10 @@ class Sky:
 SKY = {'gold': ((1., .30, .06), (1., .36, .12), (.50, .24, .42), (1., .52, .20), .62), 'dusk': ((.62, .26, .30), (.20, .17, .38), (.05, .07, .22), (.46, .24, .36), .7), 'night': ((.055, .07, .13), (.03, .04, .085), (.008, .012, .035), (.07, .08, .13), .6)}
 def day(r):
     """0 = evening sun, 1 = dusk, 2 = night"""
-    return K(r, (39.0, 0.), (40.15, 1.), (43., 1.75), (46., 2.))
+    return K(r, (39.2, 0.), (40.4, 1.), (43., 1.75), (46., 2.))
 def between(r, a, b, c): d = day(r); return mix(a, b, d) if d <= 1 else mix(b, c, d - 1)
 def rain(r): return K(r, (40.2, 0.), (41.5, .45), (45.5, 1.))
-def lamp_on(r): return 0. if r < 39.95 or 40.07 <= r < 40.16 or 40.30 <= r < 40.36 else 1.
+def lamp_on(r): return 0. if r < 40.10 or 40.22 <= r < 40.31 or 40.45 <= r < 40.51 else 1.
 # ---------- props ----------
 class Pay:
     """the envelope FIRST PAY, thick with notes. put(p, rot, open): origin = middle of its foot, front = -y. open 0 = a few edges look out, 1 = the notes have sprung up into a fan"""
@@ -101,9 +101,9 @@ def legs2(hip, yaw, n=None, f=None, sc=1., wide=0.):
 HERE_ = os.path.dirname(os.path.abspath(__file__)); PHOTO = os.path.join(HERE_, 'pics', 'pay_photo.jpg')
 def chats():
     b = at_; pic = pic_mom(); ph = [('pic', b(35.05), PHOTO, '18:32'), ('ticks', b(35.95), 1)] if os.path.exists(PHOTO) else []; old = [('me', 'SOON, MOM.', '19:20', 3), ('them', 'PROUD OF YOU, SON ❤', '21:47'), ('day', 'Today')]
-    A = Chat(pic=pic, clock='18:32', batt=.62, status='last seen yesterday, 21:47', show=(b(34.68), b(39.25)), old=old, ev=ph + [('type', b(35.75), b(37.55), 'BUY SOMETHING FOR YOU, MOM ❤'), ('send', b(38), '18:32'), ('ticks', b(38.4), 1)], cam=[(b(35.1), 1.06, 'card'), (b(35.65), 1.33, 'write'), (b(37.95), 1.36, 'write'), (b(38.45), 1.46, 'last')])
+    A = Chat(pic=pic, clock='18:32', batt=.62, status='last seen yesterday, 21:47', show=(b(34.68), b(39.6)), old=old, ev=ph + [('type', b(35.5), b(37.25), 'BUY SOMETHING FOR YOU, MOM ❤'), ('send', b(38), '18:32'), ('ticks', b(38.4), 1)], cam=[(b(35.1), 1.06, 'card'), (b(35.5), 1.33, 'write'), (b(37.95), 1.36, 'write'), (b(38.45), 1.46, 'last')])
     o2 = old[1:] + ([('pic', PHOTO, '18:32', 1)] if ph else []) + [('me', 'BUY SOMETHING FOR YOU, MOM ❤', '18:32', 1)]
-    B = Chat(pic=pic, clock='19:04', batt=.58, status='last seen yesterday, 21:47', show=(b(40.75), b(47.2)), wet=.75, old=o2, ev=[('type', b(41.2), b(41.8), 'MOM?'), ('send', b(42), '19:04'), ('ticks', b(42.35), 1), ('keys', b(42.7), 0), ('note', b(45.35), 'Dad', '{n} missed calls', (1, 17, .36))], cam=[(b(40.95), 1.06, 'card'), (b(41.4), 1.33, 'write'), (b(42.0), 1.36, 'write'), (b(42.5), 1.5, 'last'), (b(42.85), 1.52, 'last'), (b(43.9), 2.2, 'status'), (b(45.3), 2.28, 'status'), (b(45.75), 1.6, 'note'), (b(47), 1.64, 'note')], seed=3)
+    B = Chat(pic=pic, clock='19:04', batt=.58, status='last seen yesterday, 21:47', show=(b(40.95), b(47.2)), wet=.75, old=o2, ev=[('type', b(41.35), b(41.85), 'MOM?'), ('send', b(42), '19:04'), ('ticks', b(42.35), 1), ('keys', b(42.7), 0), ('note', b(45.35), 'Dad', '{n} missed calls', (1, 17, .36))], cam=[(b(41.12), 1.06, 'card'), (b(41.5), 1.33, 'write'), (b(42.0), 1.36, 'write'), (b(42.5), 1.5, 'last'), (b(42.85), 1.52, 'last'), (b(43.9), 2.1, 'status'), (b(45.3), 2.2, 'status'), (b(45.75), 1.6, 'note'), (b(47), 1.64, 'note')], look=[(b(43.4), 0), (b(44.0), 1), (b(45.3), 1), (b(45.6), 0)], seed=3)
     return A, B
 # ---------- the scene ----------
 FX = dict(cuts=[], hits=[[round(at_(31), 3), .4], [round(at_(34), 3), .25]], pulse=[], bursts=[[round(at_(31), 3), .4]])   # edit look of this part, goes into the plan of the full reel
@@ -115,7 +115,7 @@ OFF = 32.80      # his weight leaves the seat
 def bike(r):
     """the parked scooter lives: it dips and rolls with the slap, springs up when his weight leaves the seat"""
     a, b = (r - 31) * BEAT, (r - OFF) * BEAT; roll, pit = spring(a, 30, 2.1, .2) + spring(b, -52, 1.9, .2), -spring(a, 24, 2.4, .25); return Matrix.Translation(SP + V((0, 0, settle(b, -.020, .28, 0., 2.6, .22) - .006 * spring(a, 12, 2.6, .3)))), (roll * D, pit * D, SY)
-SWAP = 38.80     # the phone starts to leave: behind it the picture changes from the scooter to the kerb
+SWAP = 39.10     # the phone starts to leave: behind it the picture changes from the scooter to the kerb
 PHOTOCAM = []    # pay/scene.py --photo fills this
 def s_pay(c, cam):
     world((.6, .42, .36), .5); RA = road('wetr'); city(c, -5.4, 7.0, 6.4, seed=4, lit=.42, sky_=False); SK = Sky(c); street_things(c, 1, 2.2, (-2.3, 2.5)); wires(c, 4.4, 5.4, 3); L1, P1 = lamp(c, .86, 1.75, 2.42, 1500, LAMPC, -1); L2, P2 = lamp(c, -3.6, 1.8, 3.35, 420, LAMPC, 1)
@@ -189,7 +189,7 @@ def s_pay(c, cam):
         J = freehand(h, (q, hx[:2], yaw, dict(rz=hx[2])), K(r, (47.22, 0.), (47.58, 1.)), tuple(g + V((.075, .004, -.05))), tuple(g + V((-.075, .004, -.05)))); hn = V(J['nh']); k = K(r, (47.14, 0.), (47.45, 1.)); PH(mix(tuple(g), tuple(hn + V((-.03, -.045, .05))), k), (mix(.62, .1, k), .06, mix(PI - .10, PI - .9, k))); scr_e.default_value = 3.6; HELD[:] = [('phone', 'hero', 'n', mix(tuple(g + V((.066, 0, -.05))), tuple(hn + V((-.03, -.045, .05))), k))]; pl.data.energy = 2.2 * (1 - k) + .5; pl.location = g + V((0, .09, .07)) if k < .5 else hn + V((0, -.09, .05))
         # the pay: hit, half a turn in the air, lands on its lower edge on beat 48, topples back against the kerb stone
         T_ = (48 - KICK) * BEAT; b_ = max(0., min(T_, (r - KICK) * BEAT)); f = b_ / T_; p0, a0 = BESIDE; l_ = (r - 48) * BEAT; top_ = max(0., min(1., l_ / .17)) ** 2
-        PE.put((mix(p0.x, OUT.x, f), mix(p0.y, OUT.y, f), hop(b_, p0.z, OUT.z, T_)[0]), (mix(mix(a0[0], -.42, f), -1.10, top_) + abs(spring(l_ - .17, .9, 3.2, .3)), mix(a0[1], .04, f) + .42 * math.sin(PI * f), mix(a0[2], -.13, f) + .5 * math.sin(PI * f)), 1., at_(r)); return J
+        PE.put((mix(p0.x, OUT.x, f), mix(p0.y, OUT.y, f), hop(b_, p0.z, OUT.z, T_)[0]), (mix(mix(a0[0], -.42, f), -.79, top_) + abs(spring(l_ - .17, .9, 3.2, .3)), mix(a0[1], .04, f) + .42 * math.sin(PI * f), mix(a0[2], -.13, f) + .5 * math.sin(PI * f)), 1., at_(r)); return J
     def upd(t, a):
         r = beat(t); tick(a + 3); WM(t); PE.soak(K(r, (47.95, 0.), (48.5, .45, 'o'), (50., 1.))); d = day(r); ra = rain(r); on = lamp_on(r); RA.default_value = ra; out = {}
         # the evening
@@ -212,7 +212,7 @@ def s_pay(c, cam):
         sh = kick(t, [at_(31)], .022, 15, 10) + kick(t, [at_(34)], .016, 13, 9) + .0028 * math.sin(t * 7.3) + .0018 * math.sin(t * 12.7 + 1)
         cp = [('CHAT', CA, t)] if CA.show[0] <= t < CA.show[1] else [('CHAT', CB, t)] if CB.show[0] <= t < CB.show[1] else []
         fl = .20 * math.exp(-(t - at_(34.47)) * 14) if t >= at_(34.47) and A_ else 0.
-        out = dict(cam=cm, shake=sh, travel=1, sub=0 if A_ else 1, caps=cp, figs={} if cp and (CA if A_ else CB).show[0] + .15 < t else figs, held=[] if cp and (CA if A_ else CB).show[0] + .15 < t else list(HELD), flash=fl, air=dict(focus=5.4 if A_ else 4.6, blur=1.6, top=between(r, 1., .92, .85), sat=between(r, 1.20, 1.10, 1.10), gain=between(r, 1.38, 1.26, 1.36), halos=[(P1, .30, (1, .74, .44), .40 * on * min(1, d))] if on else []), pre=pre, post=post)
+        out = dict(cam=cm, shake=sh, travel=1, sub=0 if A_ else 1, caps=cp, figs={} if cp and (CA if t < CA.show[1] else CB).show[0] + .15 < t else figs, held=[] if cp and (CA if t < CA.show[1] else CB).show[0] + .15 < t else list(HELD), flash=fl, air=dict(focus=5.4 if A_ else 4.6, blur=1.6, top=between(r, 1., .92, .85), sat=between(r, 1.20, 1.10, 1.10), gain=between(r, 1.38, 1.26, 1.36), halos=[(P1, .30, (1, .74, .44), .40 * on * min(1, d))] if on else []), pre=pre, post=post)
         for C_ in (CA, CB): out['soft'] = out.get('soft') or C_.show[0] + .42 <= t < C_.show[1] - .24   # only a dim blur is left of the street then
         if PHOTOCAM: bo.pose(P(), (30, 30), 0.); out.update(cam=((-.12, -2.55, 1.34), (-.31, -.86, 1.235), 38.), caps=[], flash=0., shake=0., figs=dict(hero=h)); PH((0, 0, -20)); fl_e.default_value = 0.; pl.data.energy = 0.; [setattr(o, 'hide_render', True) for o in [h.hand['n'], h.head] + h.arm['n'].t + h.slv['n'].t]
         return out

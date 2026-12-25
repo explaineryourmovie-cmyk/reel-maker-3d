@@ -11,7 +11,7 @@ Everything is a pure function of the time, so any frame can be rendered on its o
 events, all in seconds:  ('type', t0, t1, text) letter by letter, uneven like a thumb   ('del', t0, t1[, what stays]) backspace   ('send', t, clock) the bar text becomes a bubble
   ('ticks', t, n) last own message: 1 grey, 2 grey, 3 blue (a small clock shows until the first tick)   ('dots', t0, t1) the other one is typing   ('in', t, text, clock) their bubble   ('pic', t, file, clock) he sends a photo
   ('status', t, text)   ('keys', t, 0/1) keyboard down / up   ('day', t, text) grey chip   ('note', t, title, text) banner from the top; text may hold {n}, then add (from, to, seconds): it counts up
-cam=[(t, zoom, where)] camera on the phone, where = 'card' 'write' 'bar' 'status' 'last' 'ticks' 'note' or (x, y) in card units.
+cam=[(t, zoom, where)] camera on the phone, where = 'card' 'write' 'bar' 'status' 'last' 'ticks' 'note' or (x, y) in card units.   look=[(t, 0..1)] 1 = only the head with name and last seen is in focus, the messages sink into the dark (for the one line that must be read).
   READ IT AT ONCE (person's reel, 25 Dec: small text on a big dark screen was too weak): show the whole phone for a third of a second, then (t, 1.35, 'write') = last bubble, message bar and upper keys edge to edge; a short text ('I fell') bears 1.9 on 'bar'; one small bubble 2 on 'last'.   wet=0-1 raindrops on the glass   blood=t a red thumb print stays on the send key from t on.
 still=t: from here nothing on the phone moves any more except the slow push (the silence after a message that nobody reads)."""
 import math, os, random, sys
@@ -29,8 +29,8 @@ out3 = lambda x: 1 - (1 - sat(x)) ** 3
 def back(x, k=1.9): x = sat(x) - 1; return 1 + (k + 1) * x ** 3 + k * x * x      # shoots a little past 1 and settles
 
 class Chat:
-    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), still=1e9, seed=1):
-        s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed)
+    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), look=(), still=1e9, seed=1):
+        s.look = sorted(look); s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed)
         s.cam = sorted(cam, key=lambda q: q[0]); s.ev = sorted(ev, key=lambda q: q[1]); s.C = {}; s.T = None
         s.kb = [(-1e9, 1. if keys else 0.)] + [(e[1], float(e[2])) for e in s.ev if e[0] == 'keys']; s.st = [(-1e9, status)] + [(e[1], e[2]) for e in s.ev if e[0] == 'status']; s.notes = [e for e in s.ev if e[0] == 'note']; s.press = []; s.bars = [(-1e9, '')]; s.items = []
         for m in old: s.items.append(dict(who='me' if m[0] == 'pic' else m[0], text='' if m[0] == 'pic' else m[1], pic=m[1] if m[0] == 'pic' else None, clock=m[2] if len(m) > 2 else '', born=-1e9, end=1e9, ticks=[(-1e9, m[3] if len(m) > 3 else 3)]))
@@ -282,6 +282,7 @@ class Chat:
         if s.T != T: s.T = T; s.C = {}; [m.pop('L', None) for m in s.items]
         ts = min(t, s.still); scr, A = s.screen(ts)
         if s.wet: s.drops(scr, t)
+        scr = s.focus(scr, t)
         k = T; bz = round(BEZ * k); w, h = scr.width + 2 * bz, scr.height + 2 * bz; body = s.C.get('body')
         if body is None:   # metal edge, black frame, round corners
             B = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(B); r = 74 * k * 2; [d.rounded_rectangle((q, q, 2 * w - 1 - q, 2 * h - 1 - q), r - q, fill=c) for q, c in ((0, (46, 52, 60, 255)), (2 * k, (112, 122, 134, 255)), (5 * k, (58, 64, 72, 255)), (8 * k, (4, 5, 7, 255)))]; M = Image.new('L', (scr.width * 2, scr.height * 2), 0); ImageDraw.Draw(M).rounded_rectangle((0, 0, M.width - 1, M.height - 1), 60 * k * 2, fill=255)
@@ -299,6 +300,15 @@ class Chat:
         if s.blur and on > .01: sm = im.resize((W // 4, H // 4), Image.BOX).filter(ImageFilter.GaussianBlur(s.blur * u / 4 * 1.4)).resize((W, H), Image.BICUBIC); bg = Image.blend(im, sm, on)
         bg = Image.blend(bg, Image.new('RGB', im.size), (1 - s.dim) * on) if s.dim < 1 else bg; S = al.resize((W // 8, H // 8), Image.BOX); far = S.filter(ImageFilter.GaussianBlur(5 * u)).transform(S.size, Image.AFFINE, (1, 0, 0, 0, 1, -4 * u)).resize((W, H), Image.BICUBIC); glow = S.filter(ImageFilter.GaussianBlur(22 * u)).resize((W, H), Image.BICUBIC)
         bg = ImageChops.add(bg, Image.merge('RGB', [glow.point(lambda v, q=q: int(v * q)) for q in (.05, .115, .135)])); bg.paste((0, 0, 0), (0, 0), far.point(lambda v: int(v * .55))); return ImageChops.add(ImageChops.multiply(bg, Image.merge('RGB', [ImageChops.invert(al)] * 3)), Image.merge('RGB', lay.split()[:3]))
+    def focus(s, im, t):
+        """look=[(t, 0..1)]: at 1 only the head of the chat (name, last seen) is sharp and bright, the rest lies out of focus in the dark, like a lens very close to the glass"""
+        v = 0.
+        for i, (tk, q) in enumerate(s.look):
+            a = s.look[i - 1][0] if i else s.show[0]
+            if t > a: v += (q - v) * ease((t - a) / max(.01, tk - a))
+        if v < .01: return im
+        T = s.T; im = im.convert('RGB'); w, h = im.size; Y0, Y1 = (SBAR + HEAD - 6) * T, (SBAR + HEAD + 120) * T; far = im.resize((w // 4, h // 4), Image.BOX).filter(ImageFilter.GaussianBlur(2.6 * T * v)).resize((w, h), Image.BICUBIC).point(lambda q: int(q * (1 - .62 * v)))
+        m = Image.new('L', (1, h), 0); m.putdata([int(255 * ease((y - Y0) / (Y1 - Y0))) for y in range(h)]); near = im.crop((0, 0, w, int(Y1))).point(lambda q: min(255, int(q * (1 + .30 * v)))); im.paste(near, (0, 0)); return Image.composite(far, im, m.resize((w, h)))
     # ---------- for the gates and the sound ----------
     def box(s, t):
         """like capbox() in captions.py: every text on the phone that must stay long enough to be read, plus the area"""

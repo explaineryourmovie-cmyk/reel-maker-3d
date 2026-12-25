@@ -85,14 +85,16 @@ class Boss:
         for o, (z, q) in zip(s.b, ((.20, .1255), (.50, .1265))): o.matrix_world = M @ Matrix.Translation((0, 0, z)) @ Matrix.Diagonal((q, q, .10, 1))
         return J
 # ---------- legs from the places of the feet ----------
-def legs2(hip, yaw, n=None, f=None, sc=1.):
-    """angles that put the ankles on world points (x, y, height of the sole). Works for every yaw because it measures along the way he faces"""
-    o = {}; F = V((math.cos(yaw), math.sin(yaw), 0)); A, B = .42 * sc, .39 * sc
+def legs2(hip, yaw, n=None, f=None, sc=1., wide=0.):
+    """angles that put the ankles on world points (x, y, height of the sole). Works for every yaw because it measures along the way he faces.
+    wide=1: the leg also leans sideways to its point (0 = straight below the hip), so his leg goes around the scooter, not through it"""
+    o = {}; F = V((math.cos(yaw), math.sin(yaw), 0)); A, B = .42 * sc, .39 * sc; sd = V((-F.y, F.x, 0)); sd = sd if sd.y >= 0 else -sd
     for k, p in (('n', n), ('f', f)):
         if p is None: continue
-        d = V((p[0], p[1], 0)) - V((hip[0], hip[1], 0)); dx = d.dot(F); dz = p[2] + .062 * sc - hip[2]
+        d = V((p[0], p[1], 0)) - V((hip[0], hip[1], 0)); dx = d.dot(F); dz = p[2] + .062 * sc - hip[2]; q = 1.
+        if wide: rl = wide * math.atan2(-d.dot(sd) - (.0525 if k == 'n' else -.0525) * sc, -dz); q = 1 / math.cos(rl); o[k + 'roll'] = rl / D; dz *= q
         for _ in range(3):
-            L = max(.12, min(math.hypot(dx, dz), (A + B) * .998)); ph = math.atan2(dx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; toe = math.sin((th - kn) * .55) * .13 * sc; dz = p[2] + .062 * sc + max(0, -toe) - hip[2]
+            L = max(.12, min(math.hypot(dx, dz), (A + B) * .998)); ph = math.atan2(dx, -dz); al = math.acos(max(-1, min(1, (A * A + L * L - B * B) / (2 * A * L)))); be = math.acos(max(-1, min(1, (B * B + L * L - A * A) / (2 * B * L)))); th, kn = ph + al, al + be; toe = math.sin((th - kn) * .55) * .13 * sc; dz = (p[2] + .062 * sc + max(0, -toe) - hip[2]) * q
         o[k + 'th'], o[k + 'kn'] = th / D, kn / D
     return o
 # ---------- the phone conversation ----------
@@ -136,9 +138,9 @@ def s_pay(c, cam):
         hx = tuple(hx); yaw = K(r, (32.7, SY), (33.1, PI + .75), (33.9, PI + .62), (34.45, PI + .30))
         ln = K(r, (31.0, 0.), (31.6, 2.), (32.36, 7.), (32.72, 31.), (33.0, 1., 'i'), (33.45, -12.), (33.85, -4.), (34.0, 5.), (34.6, 2.)) - (rec if r < 32.5 else 0.) + spring(dn, 300, 1.8, .55); nk = K(r, (31.0, -2.), (31.5, 20.), (32.3, 25.), (32.72, 2.), (33.0, -18.), (33.7, -24.), (34.0, -2.), (34.4, 8.)) + (spring(a, 330, 2.3, .36) if r < 32.5 else 0.) + spring(dn - .03, 200, 2.3, .5)   # the head comes after the chest
         q = P(lean=ln, nk=nk); ft = V((.52, -.42, 0)); fb = sc(.10, -.10, .30)
-        if r < 33.0: q.update(legs2(hx, yaw, tuple(ft), tuple(fb)))
+        if r < 33.0: q.update(legs2(hx, yaw, tuple(ft), tuple(fb), wide=1.))
         elif u < 1:
-            g = legs2(hx, yaw, (LAND.x - .13, LAND.y - .05, 0), (LAND.x + .16, LAND.y + .05, 0)); w = ss((u - .62) / .38); j0 = legs2((.47, -.24, .87), PI + .75, tuple(ft), tuple(sco(.10, -.10, .30))); air_ = dict(nth=K(u, (0, j0['nth']), (.25, 16.), (.55, 40.), (1, 30.)), nkn=K(u, (0, j0['nkn']), (.25, 58.), (.55, 88.), (1, 40.)), fth=K(u, (0, j0['fth']), (.25, 4.), (.55, -14.), (1, -4.)), fkn=K(u, (0, j0['fkn']), (.25, 66.), (.55, 72.), (1, 30.))); q.update({k: mix(air_[k], g[k], w) for k in air_})
+            g = legs2(hx, yaw, (LAND.x - .13, LAND.y - .05, 0), (LAND.x + .16, LAND.y + .05, 0)); w = ss((u - .62) / .38); j0 = legs2((.47, -.24, .87), PI + .75, tuple(ft), tuple(sco(.10, -.10, .30)), wide=1.); g.update(nroll=0., froll=0.); air_ = dict(nroll=K(u, (0, j0['nroll']), (.45, 0.)), froll=K(u, (0, j0['froll']), (.45, 0.)), nth=K(u, (0, j0['nth']), (.25, 16.), (.55, 40.), (1, 30.)), nkn=K(u, (0, j0['nkn']), (.25, 58.), (.55, 88.), (1, 40.)), fth=K(u, (0, j0['fth']), (.25, 4.), (.55, -14.), (1, -4.)), fkn=K(u, (0, j0['fkn']), (.25, 66.), (.55, 72.), (1, 30.))); q.update({k: mix(air_[k], g[k], w) for k in air_})
         else: q.update(legs2(hx, yaw, (LAND.x - .13, LAND.y - .05, 0), (LAND.x + .16, LAND.y + .05, 0)))
         J = h.pose(q, hx[:2], yaw, rz=hx[2]); ch = V(J['neck']).lerp(V(J['hip']), .30); F = V((math.cos(yaw), math.sin(yaw), 0)); hd = V(J['head'])
         # the envelope: its edge hits his chest, he takes it in both hands and opens it. From the jump on it hangs on his far hand

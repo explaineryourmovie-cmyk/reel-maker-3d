@@ -89,7 +89,11 @@ def sounds(folder, dur):
             m = importlib.import_module(n); have = dict(X=dict(globals(), fo=folder), G=dict(globals(), fo=folder), at=at, add=add, fx=fx, t=t, R=R, imp=imp, paper=paper, splash=splash, rain=rain, door=M.onset(rd('door'))); m.part(*(have[k] for k in inspect.signature(m.part).parameters)); hasattr(m, 'chat') and m.chat(fx)
     a = abs(fx); return np.where(a < .7, fx, np.sign(fx) * (.7 + .28 * np.tanh((a - .7) / .5))).astype(np.float32)
 if __name__ == '__main__':
-    fo, song, out = sys.argv[1:4]; a, b = (float(x) for x in (sys.argv[4:6] or (0, 47.577))); s = M.rd(song); D = min(len(s) / SR, max(b, 12.2)); fx = sounds(fo, D); s = np.resize(s, (len(fx), 2)) if len(s) < len(fx) else s[:len(fx)]; i, j = int(a * SR), int(b * SR); v_, d_ = (k[:, None] for k in song_shape(np.arange(len(s)) / SR)); s = ((s * (1 - d_) + M.lp(s, 900) * .9 * d_) * v_).astype(np.float32)
+    fo, song, out = sys.argv[1:4]; a, b = (float(x) for x in (sys.argv[4:6] or (0, 47.577))); s = M.rd(song); D = min(len(s) / SR, max(b, 12.2)); fx = sounds(fo, D); s = np.resize(s, (len(fx), 2)) if len(s) < len(fx) else s[:len(fx)]; i, j = int(a * SR), int(b * SR); v_, d_ = song_shape(np.arange(len(s)) / SR); R_ = timing.beat(np.arange(len(s)) / SR)
+    for n in ('sfx_grind', 'sfx_pay', 'sfx_home'):   # a part may also shape the song: song(R) = (volume, dull share)
+        m = importlib.import_module(n) if os.path.exists(HERE + '/' + n + '.py') else None
+        if hasattr(m, 'song'): q = m.song(R_); v_, d_ = v_ * q[0], np.maximum(d_, q[1])
+    v_, d_ = v_[:, None], d_[:, None]; s = ((s * (1 - d_) + M.lp(s, 900) * .9 * d_) * v_).astype(np.float32)
     if os.environ.get('SFX'): M.save(os.environ['SFX'], fx[i:j])
     x = M.master((s + fx)[i:j] * float(os.environ.get('GAIN', 1)), min(.96, abs((s + fx)[i:j]).max())); k = min(len(x) // 4, 2400); x[-k:] *= np.linspace(1, 0, k)[:, None]; M.save(out, x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
     for u, v, n in ((0, .46, 'thrown'), (.5, .9, 'SLAM'), (.9, 1.26, 'slide'), (1.264, 1.5, 'kerb'), (1.52, 2.7, 'ring'), (2.96, 5.35, 'chat'), (5.4, 6.1, 'cough'), (6.1, 7.6, 'money'), (7.6, 8.08, 'lamp'), (8.1, 12.1, 'mirror'), (12.13, 20, 'grind 1'), (20, 27.8, 'grind 2'), (27.8, 34.3, 'pay'), (34.4, 37.3, 'gutter'), (37.4, 42, 'home 1'), (42, 47.5, 'home 2')):

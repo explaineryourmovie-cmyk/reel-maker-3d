@@ -19,6 +19,7 @@ YD = -1.62                             # the wall with the front door
 HX, HY = .30, -1.24                    # where he stops, holding himself on the door frame
 PALM, FWD = V((-.075, .150, .802)), V((.67, -.74, 0))      # dad's left hand on the table: its fingers touch the rim of her plate
 TOP = V((-.030, .118, .872))           # where his son's hand lies on it
+GO = .34                               # the camera goes past him (53 to 54.2): so far he drifts to the side, otherwise he is still in the picture when he is taken away
 SLIP, SEE, IN, TURN, SHUT, TEXT = 51.05, 52.3, 61.6, 62.0, 1.05, 66.8      # the phone slips out of his hand; the camera leaves him; the hand lands; dad's hand turns; how many beats until it is closed; the words, once the camera stands still
 def linked(L, objs):
     """a light that only reaches these things: the street lamp must not shine into the room through a wall that is only there for the lens"""
@@ -105,10 +106,10 @@ def s_home(c, cam):
     y1, y2 = -PI / 2 + .42, -PI / 2 - .50
     def comes(r):
         """50 to 54: two stumbling steps through the door, stops dead, holds himself on the frame, only his back still breathes. His phone slips out of his hand"""
-        t = (r - B0) * BEAT; w = ss((r - 51.0) / .5); br = math.sin(t * 2 * PI * 1.35) * w; yaw = PI / 2 - .10; x = K(r, (50, .20), (51.1, HX)); y = K(r, (50, -2.16), (50.45, -1.62, 'l'), (51.1, HY, 'o')); z = K(r, (50, .79), (50.32, .83), (50.62, .775), (51.0, .77), (51.7, .815)) + .006 * br
+        t = (r - B0) * BEAT; w = ss((r - 51.0) / .5); br = math.sin(t * 2 * PI * 1.35) * w; yaw = PI / 2 - .10; o_ = GO * ss((r - 53.) / 1.2); x = K(r, (50, .20), (51.1, HX)) + o_; y = K(r, (50, -2.16), (50.45, -1.62, 'l'), (51.1, HY, 'o')); z = K(r, (50, .79), (50.32, .83), (50.62, .775), (51.0, .77), (51.7, .815)) + .006 * br
         q = P(lean=K(r, (50, 27.), (50.5, 24.), (50.95, 15.), (51.25, 3., 'o'), (52.2, 9.)) + 2.4 * br, nk=K(r, (50, -16.), (51.1, -10.), (51.4, -2.), (52.6, 5.)) - 2. * br)
         ft = PAY_foot; n_ = ft(r, [(.30, -2.30, 0), (50.12, 50.62, (.38, -1.42, 0), .13), (51.05, 51.35, (.42, -1.20, 0), .05)]); f_ = ft(r, [(.16, -2.02, 0), (50.55, 51.0, (.12, -1.14, 0), .11)])
-        q.update(legs2((x, y, z), yaw, n_, f_)); J = h.pose(q, (x, y), yaw, rz=z); post = V((.392, YD - .03, 1.31)); hip = V(J['hip']); sh = V(J['fs'])
+        n_, f_ = ((v[0] + o_, *v[1:]) for v in (n_, f_)); q.update(legs2((x, y, z), yaw, n_, f_)); J = h.pose(q, (x, y), yaw, rz=z); post = V((.392 + o_, YD - .03, 1.31)); hip = V(J['hip']); sh = V(J['fs'])
         fh = V(Sp(r, (50, (x - .20, y + .34, 1.18)), (50.35, tuple(sh + V((-.08, .35, -.17)))), (50.75, tuple(sh + V((-.08, .35, -.33)))), (51.05, tuple(sh + V((-.09, .20, -.465)))), (51.4, tuple(sh + V((-.10, .06, -.505)))), (54, tuple(sh + V((-.10, .05, -.51)))))); nh = V(K(r, (50, (x + .06, y + .42, 1.28)), (50.60, (.42, YD + .10, 1.33)), (51.0, tuple(post)), (54, tuple(post + V((0, 0, -.02))))))
         J = h.pose(q, (x, y), yaw, rz=z, nh=tuple(nh), fh=tuple(fh)); W.put(4, yaw, 0, t, wind=(0, -max(0., 1.2 - t * 2.2), 0), wet=1.); hp = V(J['fh'])
         s_ = (r - SLIP) * BEAT; tl = K(r, (50, -.34), (50.7, -.55), (SLIP, -.90)); PH(hp + V((-.012, .035, .085)), (tl, .10, -.16))
@@ -119,7 +120,7 @@ def s_home(c, cam):
     def sits(r):
         """from 60.6 on he sits in his chair, wet and beaten up. His right hand comes over the table, waits above dad's hand for a breath, comes down on it"""
         b_ = math.sin((r - 60) * 2.1) * .7 + .9 * abs(math.sin((r - 60) * 5.2)) * ss((r - 63) / 1.5) * (1 - .65 * ss((r - 65.4) / 1.2)); lift = .085 * math.sin(PI * ss((r - TURN) / SHUT / .62)); top = TOP + V((0, 0, lift - .004 * K(r, (62.95, 0.), (63.2, 1.), (63.7, .4)))); F = V((-.965, .17, -.10)).normalized()
-        p = V(K(r, (60.7, (.44, .10, 1.02)), (61.12, tuple(TOP + V((.075, -.005, .075)))), (61.32, tuple(TOP + V((.050, 0, .066)))), (61.6, tuple(TOP), 'i'), (62, tuple(TOP)))) if r < 62 else top; p.z += .006 * math.sin(r * 23) * (1 - ss((r - 61.3) / .3)); wr = p - F * .108 + V((0, .012, .014))
+        p = V(Sp(r, *[(q_, tuple(TOP + V(v_))) for q_, v_ in ((60.6, (.47, -.018, .148)), (60.85, (.24, -.012, .110)), (61.05, (.135, -.006, .088)), (61.25, (.070, -.002, .070)), (61.42, (.028, 0, .046)), (IN, (0, 0, 0)))])) if r < 62 else top; p.z += .006 * math.sin(r * 23) * (1 - ss((r - 61.3) / .3)); wr = p - F * .108 + V((0, .012, .014))
         q = add(SITF, lean=19 + .8 * b_, nk=K(r, (62, 10.), (64.5, 15.), (70, 17.)) + b_); J = h.pose(q, (.47, .44), y2, rz=.60, nh=(.655, .03, .848), fh=tuple(wr)); W.put(4, y2, 0, at_(r), wet=1.); T1.put(r, J['head'], y2, .32 + .1 * ss((r - 62) / 2)); wr = V(J['fh'])
         curl = K(r, (61.45, .15), (61.7, .0), (62.6, .1), (63.2, 1.3)); L = gh.lay(p, F, (0, 0, 1), wr, spread=.10, curl=curl, thumb=1, tuck=.8); mud(V((.878, -.479, 0))); N = V((0, 0, 1)); side = N.cross(F)
         for i, (o, f_) in enumerate(zip(raw, L)): a = f_[0].lerp(f_[1], .35) + N * .0265; o.matrix_world = Matrix.Translation(a) @ Matrix((F, side, N)).transposed().to_4x4() @ Matrix.Diagonal((.0145 + .003 * (i % 2), .0125, .0065, 1))
@@ -146,10 +147,10 @@ def s_home(c, cam):
         out_ = 1 - ss((r - 53.0) / .8); BK.data.energy, LN.data.energy = 150 * out_, 26 * out_; near_ = K(r, (59.6, 0.), (61.0, 1.), (63.7, 1.), (65.7, 0.)); wm.data.energy = mix(13, 5., near_); po.data.energy = mix(46, 30, near_); cl.data.energy = 9 * (1 + .07 * math.sin(t * 11) + .05 * math.sin(t * 17.3 + 1)); foc = Sp(r, (50, 3.6), (51.6, 3.7), (52.6, 5.6), (53.4, 4.6), (54.1, 3.5), (55.6, 3.0), (57.3, 1.70), (59.0, 1.58), (60.1, 1.34), (61, 1.24), (63.6, 1.24), (64.7, 1.95), (65.75, 3.75), (66.7, 4.95), (70, 5.15))
         LA = [source(CN, (1, .62, .28), .10, reach=2.2, core=.02), source((-.98, 1.6, 1.9), COOL, .34, to=(.1, -.6, .8), ang=80, reach=4.5)]; wall = [source(FR.P + V((0, -.05, 0)), (1, .68, .36), .10 * out_, reach=2.)] if out_ > .02 else []
         pre, post = [MI.grab], [lambda p: MI.paint(p, t, LA + wall, capsules(J) + capsules(DJ, 1.06))]
-        if r < 54.0:
-            rn_ = 1 - ss((r - 52.9) / 1.05); sm = Storm([(FR.P, (1, .70, .40), .8 * rn_), (V((0, -.6, 1.4)), (1, .72, .44), .35 * rn_), (V((-1.5, -4.6, 3.0)), (.50, .64, 1), 1.2 * rn_)], lambda x, y: 0., amb=(.30 * rn_, .38 * rn_, .52 * rn_), n=2200, box=(-2.4, 2.4, -5.4, YD - .20), top=4.6, near=.9); pre = [sm.depth] + pre; post.append(lambda p: sm.paint(p, a + 3, cm[0], [(J['head'], .16)] if r < 50.4 else [], speed=1.))
+        if r < 52.9:   # gone when the door frame has left the picture, or it rains in the room
+            rn_ = 1 - ss((r - 52.25) / .62); sm = Storm([(FR.P, (1, .70, .40), .8 * rn_), (V((0, -.6, 1.4)), (1, .72, .44), .35 * rn_), (V((-1.5, -4.6, 3.0)), (.50, .64, 1), 1.2 * rn_)], lambda x, y: 0., amb=(.30 * rn_, .38 * rn_, .52 * rn_), n=2200, box=(-2.4, 2.4, -5.4, YD - .20), top=4.6, near=.9); pre = [sm.depth] + pre; post.append(lambda p: sm.paint(p, a + 3, cm[0], [(J['head'], .16)] if r < 50.4 else [], speed=1.))
         sh = kick(t, [at_(50)], .012, 11, 8) + .0016 * math.sin(t * 5.3) + .0010 * math.sin(t * 8.7 + 1)
-        return dict(cam=cm, shake=sh, travel=1, caps=[('GO HOME FOR DINNER.', (.5, .745), 1.6 * K(r, (TEXT, .92), (TEXT + .5, 1., 'o')))] if r >= TEXT else [], air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 53.4 else dict(dad=d))
+        return dict(cam=cm, shake=sh, travel=1, whip_max=0. if 53 < r < 54.4 else 1e4, caps=[('GO HOME FOR DINNER.', (.5, .745), 1.6 * K(r, (TEXT, .92), (TEXT + .5, 1., 'o')))] if r >= TEXT else [], air=dict(focus=foc, blur=1.0, top=.85, sat=1.06, gain=mix(1.14, 1.04, near_), halos=[(FR.P, .16, (1, .70, .40), .30 * out_)] if out_ > .05 else []), pre=pre, post=post, figs=dict(hero=h, dad=d) if on or r < 54.4 else dict(dad=d))
     return upd
 def PAY_foot(r, S_):
     """one foot: stands on its place, then (lifts, lands, next place, height of the arc)"""

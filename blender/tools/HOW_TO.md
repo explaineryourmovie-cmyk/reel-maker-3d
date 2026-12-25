@@ -321,7 +321,9 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Whoever stops dead: the thing in his hand does not stop. The phone flies on, lands flat, hops twice, goes dark (`comes()`).
 - A phone in 3D needs a picture on its screen (`pic_missed()`), a white one reads as paper.
 - What the camera passes closer than half a metre gets its own fine version: `meal()` has real grains of rice, a smooth roast and round dots, `ring` is one smooth band. The simple food stays for the wide shot.
-- Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
+- Rain that ends at a door: turn its lamps down over half a beat, never off in one frame, and be done when the door frame leaves the picture. After that the viewer thinks he is inside, even if the lens is still half a metre in front of the wall.
+- Who stays behind while the camera goes on is taken away only when nothing of him is in the picture (gate VANISH). `GO` in `comes()`: he drifts .34 to the side in 1.2 beats, nobody sees it because the camera moves too. Keep him in `figs` until he is gone, or the gates are blind, and set `whip_max=0.` meanwhile, or his drift blurs the whole picture sideways.
+- A hand that comes to comfort: one move that gets slower all the way (`Sp`, .5 s, enters at the edge of the picture, last 5 cm downwards), landing on the beat. Fast in and then waiting in the air looked mechanical.
 - Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
 
 - Rain that ends at a door: turn its lamps down over one beat, never off in one frame.

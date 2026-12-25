@@ -19,7 +19,7 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain, door=None):
     def modes(d, l): q = T_(d); return M.st(sum(a * np.sin(2 * np.pi * f * q) * np.exp(-q * k) for f, a, k in l))
     if door is None: door = np.zeros((SR // 2, 2), np.float32); door[:len(imp[:SR // 2])] += M.lp(imp[:SR // 2], 1800) * .8
     # ---- the rain outside, then only through the walls
-    lev = np.interp(R, [50, 52.3, 53.4, 54.5, 57, 66, 69, 70], [.22, .24, .22, .24, .20, .18, .15, .08]) * (R >= 50) * (R < 70.05); dull = np.interp(R, [50, 52.6, 54.4], [.12, .25, 1.])[:, None]; fx += (rain * (1 - dull) + (M.lp(rain, 420) * 1.5 + M.lp(rain, 2400) * .95) * dull) * lev[:, None]   # the brighter half too: a phone speaker has no 420 Hz
+    lev = np.interp(R, [50, 52.3, 53.4, 54.5, 57, 66, 69, 70], [.22, .24, .22, .24, .20, .18, .15, .08]) * (R >= 50) * (R < 70.05); dull = np.interp(R, [50, 52.4, 53.8], [.12, .25, 1.])[:, None]; fx += (rain * (1 - dull) + (M.lp(rain, 420) * 1.5 + M.lp(rain, 2400) * .95) * dull) * lev[:, None]   # the brighter half too: a phone speaker has no 420 Hz
     # ---- he bursts through the door: his shoulder, the leaf hits the wall inside and shivers
     at(M.whoosh(.16, 200, 2600), 49.70, .22); at(M.lp(M.slap(22), 2200), 50, .62); at(click(1500, .05), 50.01, .40); at(imp, 50.17, .92); at(M.boom(.8, 52), 50.17, .74); at(door[:int(.5 * SR)], 50.17, .80)
     for k in range(5): at(modes(.10, ((190, .8, 60), (430, .5, 75))), 50.42 + .115 * k, .22 * .68 ** k)

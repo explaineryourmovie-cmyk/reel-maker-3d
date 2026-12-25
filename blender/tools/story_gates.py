@@ -1,6 +1,6 @@
 """Gates 2 of 2 on the scene dump (2026-12-22): the reel notes that were only written down until now.
 usage: python3 story_gates.py dump.json plan.json     exit 1 on FAIL. Normally called by run_gates.py, which also runs reel_gates + first_render_gates.
-Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, CHAT TOO SMALL, FLASH COUNT, NOT HELD, NO ENDING LINE.
+Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, VANISH, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, CHAT TOO SMALL, FLASH COUNT, NOT HELD, NO ENDING LINE.
 plan.json keys used here (all optional): insert [[t0,t1]] = shots where framing rules rest, closeups [[t0,t1]] = object close-ups (no body in view), montage [[t0,t1]], max_cut 3.5, max_dead 5,
 cta "text", floor_free [[t0,t1]] = no feet on the ground on purpose (jump, bike, bed),
 hidden [[t0,t1]] = figures swap pose in the dark or behind something."""
@@ -24,6 +24,10 @@ def proj(p, fr):
 def height(J, fr):
     """standing height of a figure as a share of the frame, whatever the pose"""
     h = sum(math.dist(J[a], J[b]) for a, b in (('head', 'neck'), ('neck', 'hip'), ('np', 'nk'), ('nk', 'nf'))) + .155; q = proj(J['hip'], fr); return h * fr['lens'] / (24 * q[2]) if q else 0
+BONES = (('head', 'neck'), ('neck', 'hip'), ('ns', 'ne'), ('ne', 'nh'), ('fs', 'fe'), ('fe', 'fh'), ('np', 'nk'), ('nk', 'nf'), ('fp', 'fk'), ('fk', 'ff'))
+def seen(J, fr):
+    """is any bit of this figure in the picture? Looks along the limbs: an arm can cross a corner of the picture while shoulder and elbow are both outside"""
+    return any(v and 0 < v[0] < 1 and 0 < v[1] < 1 for a, b in BONES if a in J and b in J for v in (proj([p + (q - p) * k / 6 for p, q in zip(J[a], J[b])], fr) for k in range(7)))
 def check(D, Pn):
     F, W = [], []; dt = D[1]['t'] - D[0]['t']; end = D[-1]['t'] + dt; H = Pn.get('hero', 'hero')
     win = lambda k: (lambda t: any(a <= t < b for a, b in Pn.get(k, []))); ins, free, dark = win('insert'), win('floor_free'), win('hidden')
@@ -47,9 +51,13 @@ def check(D, Pn):
     for a, b in segs(fl, D, dt): F.append('CAMERA INSIDE camera is under 1.2 m from a body %.2f-%.2f s' % (a, b))
     # teleporting limbs, sliding feet, feet under the floor
     edge = [e for k in ('insert', 'closeups') for w in Pn.get(k, []) for e in w[:2]]   # a planned cut-in swaps the picture there, that is a cut and not a glitch
-    slide = {n: [False] * len(D) for n in names}; pops, under = {}, {}
+    slide = {n: [False] * len(D) for n in names}; pops, under, gone = {}, {}, {}
     for i in range(1, len(D)):
         a, b = D[i - 1], D[i]
+        for n, J in a['figs'].items():   # taken away (or put somewhere else) while an arm or the head is still in the picture (all-good: his arm filled a third of it)
+            if not same(a, b) or dark(b['t']) or any(isinstance(c, list) and c[0].startswith(('WA ', 'CHAT')) for c in b['caps']) or any(abs(b['t'] - e) < .07 for e in edge) or n in b['figs'] and math.dist(J['hip'], b['figs'][n]['hip']) < .42 + math.dist(a['cam'], b['cam']): continue
+            q = P[i].get(n, {}).get('hip')
+            if not (q and 0 < q[0] < 1 and 0 < q[1] < 1) and seen(J, a): gone.setdefault(n, []).append(b['t'])
         for n, J in b['figs'].items():
             q = P[i][n]['hip']; vis = q and -.2 < q[0] < 1.2 and -.2 < q[1] < 1.2
             if not vis: continue
@@ -62,6 +70,7 @@ def check(D, Pn):
             g = [math.dist(I[k][:2], J[k][:2]) for k in ('nf', 'ff') if J[k][2] < .085 and I[k][2] < .085]
             slide[n][i] = bool(g) and min(g) > .03 and math.hypot(*dc) < .2 and not free(b['t'])
     for n, ts in pops.items(): F.append('POP a hand, foot or the body of %s jumps over 0.4 m in one frame, %d times, first %.2f s' % (n, len(ts), ts[0]))
+    for n, ts in gone.items(): F.append('VANISH %s is taken away while a part of them is still in the picture, first %.2f s: let the camera pass them first, and keep them in figs until then' % (n, ts[0]))
     for n, ts in under.items(): F.append('UNDER FLOOR feet of %s sink into the ground on %d frames, first %.2f s' % (n, len(ts), ts[0]))
     for n in names:
         s = [x for x in segs(slide[n], D, dt) if x[1] - x[0] > .2]

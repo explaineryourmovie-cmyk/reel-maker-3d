@@ -1183,6 +1183,21 @@
    "src": "all-good, 2026-12-25",
    "kind": "human",
    "ask": "Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other?"
+  },
+  {
+   "id": "leaves-before-gone",
+   "fix": "Nobody is taken out of the scene while an arm or the head is still in the picture: the camera passes them, they drift to the side, and only then they go",
+   "src": "all-good, 2026-12-25 (the son's arm filled a third of the picture and was gone in the next one)",
+   "kind": "auto",
+   "file": "story_gates.py",
+   "proof": "VANISH"
+  },
+  {
+   "id": "rain-stays-outside",
+   "fix": "Rain in front of the lens is gone when the door frame has left the picture, not when the camera is really past the wall: without the frame everybody thinks we are inside",
+   "src": "all-good, 2026-12-25 (it rained over the dinner table for half a second)",
+   "kind": "human",
+   "ask": "On every way from outside to inside: is there one picture with rain, snow or wind in which you can't see the door or window any more?"
   }
  ]
 }

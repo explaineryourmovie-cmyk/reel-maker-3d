@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (52)
+## Built into the kit (53)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -56,6 +56,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
 - Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
 - A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py _(all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand))_
+- Nobody is taken out of the scene while an arm or the head is still in the picture: the camera passes them, they drift to the side, and only then they go _(all-good, 2026-12-25 (the son's arm filled a third of the picture and was gone in the next one))_
 
 ## Checked before every render (42)
 
@@ -115,7 +116,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (42)
+## Only a person can judge (the plan must answer it) (43)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -159,3 +160,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams? _(all-good, 2026-12-25 ("the door part looks so bad": three polite handovers, seen straight from the front))_
 - Does anything in the pose read the camera? Then set the camera first and pose again. _(all-good, 2026-12-25)_
 - Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other? _(all-good, 2026-12-25)_
+- On every way from outside to inside: is there one picture with rain, snow or wind in which you can't see the door or window any more? _(all-good, 2026-12-25 (it rained over the dinner table for half a second))_

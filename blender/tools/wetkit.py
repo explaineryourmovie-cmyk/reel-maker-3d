@@ -105,7 +105,7 @@ class Spray:
         from PIL import Image, ImageDraw, ImageFilter
         A = s.A; a = t - A[:, 0]; on = np.where((a > 0) & (a < (A[:, 8] if s.hot else s.T)))[0]; mi = [m for m in s.M if 0 <= t - m[0] < .5]
         if not len(on) and not mi: return
-        im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.z.npy') if z is None else z; zh, zw = z.shape[:2]; bpy.context.view_layer.update(); cam = S.camera; C = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=1080, y=1920) @ cam.matrix_world.inverted()); eye = np.array(cam.matrix_world.translation)
+        im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.z.npy') if z is None else z; zh, zw = z.shape[:2]; bpy.context.view_layer.update(); cam = S.camera; C = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=S.render.resolution_x, y=S.render.resolution_y) @ cam.matrix_world.inverted()); eye = np.array(cam.matrix_world.translation)
         def pr(p): q = np.c_[p, np.ones(len(p))] @ C.T; w = np.maximum(q[:, 3], 1e-6); return np.c_[(q[:, 0] / w + 1) / 2 * W, (1 - q[:, 1] / w) / 2 * H, q[:, 3]]
         sh = shut * (1.5 if s.hot else 1.); p = s.at(a)[on]; q0, q1 = pr(s.at(np.maximum(0, a - sh))[on]), pr(p); L = [Image.new('RGB', (W, H)) for _ in range(2)]; D_ = [ImageDraw.Draw(q) for q in L]; dist = np.linalg.norm(p - eye, axis=1); r_ = A[on, 7]; age = a[on]; life = A[on, 8]; grid = {}
         for i in range(len(on)):

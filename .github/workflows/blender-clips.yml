@@ -34,7 +34,7 @@ jobs:
       - run: |
           which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
           mkdir -p done; while read R RS S A B N F; do [ -n "$N" ] || continue; n=$(ls new/$N/f*.png | wc -l); [ $n = $((B-A+1)) ] || echo "::error::$N has $n of $((B-A+1)) frames"
-            ffmpeg -v error -y -framerate 30 -pattern_type glob -i "new/$N/f*.png" -c:v libx264 -crf $([ $RS = 2 ] && echo 14 || echo 19) -pix_fmt yuv420p -movflags +faststart done/$N.mp4 || true; echo $R > done/reel; done < blender/tools/clip_request.txt
+            ffmpeg -nostdin -v error -y -framerate 30 -pattern_type glob -i "new/$N/f*.png" -c:v libx264 -crf $([ $RS = 2 ] && echo 14 || echo 19) -pix_fmt yuv420p -movflags +faststart done/$N.mp4 || true; echo $R > done/reel; done < blender/tools/clip_request.txt
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com; R=$(cat done/reel)
           for i in 1 2 3 4; do git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p $R/out; cp done/*.mp4 $R/out/; git add -f $R/out; git commit -qm "clips rendered [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 4; done
       - uses: actions/upload-artifact@v4

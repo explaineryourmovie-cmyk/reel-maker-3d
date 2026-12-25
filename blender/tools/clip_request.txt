@@ -1,1 +1,1 @@
-blender/reels/all-good 1 4 0 161 fall2_draft
+blender/reels/all-good/mem 1 8 0 134 mem_full

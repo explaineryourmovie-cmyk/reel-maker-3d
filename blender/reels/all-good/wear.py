@@ -31,8 +31,8 @@ def grime(base, name, kind, dirt, k):
     else: tc = q.N.new('ShaderNodeTexCoord'); mp = q.N.new('ShaderNodeMapping'); q.L.new(tc.outputs['Object'], mp.inputs[0]); mp.inputs[3].default_value = (1, 1, .52) if kind == 'tee' else (.155,) * 3; v = mp.outputs[0]
     xyz = q.N.new('ShaderNodeSeparateXYZ'); q.L.new(v, xyz.inputs[0]); X, Y, Z = xyz.outputs; big, fine = q.noise(v, 9., 5., .62), q.noise(v, 34., 4., .7); n = q.m_('ADD', q.m_('MULTIPLY', big, .74), q.m_('MULTIPLY', fine, .26))
     low = q.step(Z, .16, .02) if kind == 'tee' else q.step(Z, .02, .34) if kind == 'limb' else q.step(Z, .02, -.12)   # dirt comes from below: hem, shins, chin
-    x = q.m_('ADD', n, q.m_('MULTIPLY', low, .16)); thr = q.m_('SUBTRACT', .80, q.m_('MULTIPLY', D, .46)); f = q.m_('MULTIPLY', q.step(x, thr, q.m_('ADD', thr, .13)), k); f = q.m_('MULTIPLY', f, q.m_('GREATER_THAN', D, .001)); col = q.mix(f, c0, dirt)
-    veil = q.m_('MULTIPLY', D, q.m_('MULTIPLY', q.step(big, .30, .62), .34)); col = q.mix(veil, col, tuple(.45 * a + .55 * b for a, b in zip(c0, dirt)))
+    x = q.m_('ADD', n, q.m_('MULTIPLY', low, .16)); D_ = q.m_('MINIMUM', D, .72); thr = q.m_('SUBTRACT', .80, q.m_('MULTIPLY', D_, .46)); f = q.m_('MULTIPLY', q.step(x, thr, q.m_('ADD', thr, .13)), k); f = q.m_('MULTIPLY', f, q.m_('GREATER_THAN', D, .001)); col = q.mix(f, c0, dirt)
+    veil = q.m_('MULTIPLY', D_, q.m_('MULTIPLY', q.step(big, .30, .62), .34)); col = q.mix(veil, col, tuple(.45 * a + .55 * b for a, b in zip(c0, dirt))); tm = q.m_('SUBTRACT', .67, q.m_('MULTIPLY', D, .20)); mk = q.m_('MULTIPLY', q.step(n, tm, q.m_('ADD', tm, .020)), q.step(D, .745, .79)); col = q.mix(mk, col, (.150, .082, .038))   # above every level (level 4 = .72 stays as it was): splats of thick wet mud with clean skin between them, a lorry splash
     if kind == 'tee':   # sweat: dark at the collar, under the arms and down the middle
         sw = q.m_('ADD', q.step(q.m_('ADD', Z, q.m_('MULTIPLY', big, .22)), .40, .56), q.m_('MULTIPLY', q.step(q.m_('ADD', q.m_('ABSOLUTE', Y), q.m_('MULTIPLY', big, .05)), .118, .150), q.step(Z, .16, .34))); col = q.mix(q.m_('MULTIPLY', q.m_('MULTIPLY', sw, D, clamp=True), .55), col, tuple(a * .34 for a in c0))
     if kind == 'limb':   # scraped: red and raw, only at the front of the knee or elbow
@@ -125,7 +125,7 @@ class Wear:
         s.spot = [(add(disc(on_ball(a, a * .72, 1.056 + .003 * j), sd, .16), m, 999, lo, hi), az, el, 0.) for j, (m, az, el, a, sd, lo, hi) in enumerate(((bl, .30, .42, .23, 3, 1, 1), (bl, .30, .42, .30, 3, 2, 2), (bl, .30, .41, .42, 4, 3, 3), (bd, .32, .40, .52, 4, 4, 9), (bl, .28, .41, .24, 7, 4, 9)))]; s.head += s.spot
         def strip(az, el, tw, lo, a=.30, b=.105): i = fid(); s.head += [(add(disc(on_ball(a, b, 1.020), 2, 0, 5, soft=False), pl, i, lo), az, el, tw), (add(disc(on_ball(a * .30, b * .72, 1.026), 2, 0, 6, soft=False), pd, 999, lo), az, el, tw)]
         strip(-.50, -.16, .55, 3); strip(-.50, -.16, -.75, 4)
-        s.knot = add(disc(lambda x, y: (x, y, .55 * (1 - x * x - y * y) if x * x + y * y < 1 else 0), 2, .1, soft=False), s.G[1], kn, 1); s.tail = [Ribbon(c, s.G[1], fid()) for _ in range(2)]; [s.all.append((q.o, 1, 9)) for q in s.tail]
+        s.knot = add(disc(lambda x, y: (x, y, .55 * (1 - x * x - y * y) if x * x + y * y < 1 else 0), 2, .1, soft=False), s.G[1], kn, 1); ti = fid(); s.tail = [Ribbon(c, s.G[1], ti) for _ in range(2)]; [s.all.append((q.o, 1, 9)) for q in s.tail]
         # ---- shirt: blood from the head, and holes with the skin behind them
         s.tee = [add(disc(on_tee(az, z, da, dz, 1.015 + .002 * n_), sd, .16), m, TE, lo, hi) for n_, (m, az, z, da, dz, sd, lo, hi) in enumerate(((bl, .40, .80, .30, .09, 11, 3, 3), (bd, .38, .78, .44, .14, 11, 4, 9), (bl, .22, .60, .13, .055, 12, 3, 3), (bd, .20, .58, .18, .07, 12, 4, 9), (bd, .62, .44, .12, .05, 13, 4, 9)))]
         for az, z, da, dz, tw, sd, lo in ((-.34, .30, .24, .20, .5, 21, 3), (.72, .60, .22, .24, -.45, 22, 3), (.30, .10, .20, .17, -.7, 23, 4), (1.6, .36, .26, .22, .4, 24, 4), (-1.5, .55, .26, .24, -.4, 25, 3), (2.7, .50, .30, .26, .5, 26, 4)):   # long rips, the skin under them grazed
@@ -166,11 +166,11 @@ class Wear:
         for j, q in enumerate(s.tail):
             if tails: E = V(tails[j]); S0 = MH @ (sy((1.35, -1.35)[j] * mi, .10) * 1.04); P = [S0.lerp(E, i / 12) - V((0, 0, .010 * math.sin(math.pi * i / 12))) for i in range(13)]
             else:
-                p = K.copy(); P = [p.copy()]; Ln = (.31, .22)[j] * sc / 12
+                p = K - face * .012 * j; P = [p.copy()]; Ln = (.31, .22)[j] * sc / 12
                 for i in range(12): e = i / 12; d = V((0, 0, -1)) * (1 - .55 * math.exp(-e * 5)) + out * (1.05 * math.exp(-e * 4) + .16 * j) + w * (.35 + e) + V((math.sin(t * 9 + j * 2 - e * 5), math.cos(t * 7.3 + j - e * 4), .4 * math.sin(t * 11 - e * 6 + j))) * (.05 + .30 * min(1.4, w.length)) * e; p = p + d.normalized() * Ln; P.append(p.copy())
             q.put(P, .0265 * sc, face)
         [setattr(o, 'matrix_world', h.tee.matrix_world) for o in s.tee]
-        if h.slv and lv >= 3: h.slv[L].put([J[L + 's'], J[L + 's'].lerp(J[L + 'e'], .13 if lv >= 4 else .33)], R * 1.36)   # torn off, only the seam is left
+        if h.slv and lv >= 3: Mi = h.slv[L].o.matrix_basis.inverted(); h.slv[L].put([Mi @ J[L + 's'], Mi @ J[L + 's'].lerp(J[L + 'e'], .13 if lv >= 4 else .33)], R * 1.36)   # torn off, only the seam is left. On the bike the skins hang on the bike's matrix (rigid()): without Mi the sleeve flew next to his hand like an orange ball
         cd = face; ra = R * 1.42; wr = lv >= 2 if wrap is None else wrap; [setattr(o, 'hide_render', not wr) for o in s.wrap + [s.wrist]]; [setattr(o, 'hide_render', not (wr and lv >= lo)) for o, lo in zip(s.wb, (3, 4))]
         for k in 'LR':
             q = nm[k]; a, u = V(J[q + 'h']), (V(J[q + 'h']) - V(J[q + 'e'])).normalized(); d = (u * .55 + cd * .75 + V((0, 0, .35))).normalized(); h.hand[q].matrix_world = T(a) @ rot(u) @ Matrix.Scale(ra, 4)

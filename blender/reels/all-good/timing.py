@@ -8,6 +8,7 @@ beat = lambda t: (t - DROP) / BEAT
 # first 12 seconds, fitted to the song (script v1 had the drop at the same second, but 9-12 s was a dinner table; the mirror needs that place now)
 FALL, CALL, CHAT, MOM, FOG, W1, W2, W3 = -24, -21, -18, -13.32, -8, -6, -4, -2   # W1-W3 = mirror wipes, MOM = first boom (5.40 s)
 HUSH, PAY, DIES, END = 29, 31, 44, 70
+CHAT = dict(clock='23:41', batt=.14, show=(3.28, 5.75), wet=.8, blood=4.68, old=[('them', 'ARE YOU OK?', '23:40')], ev=[('type', 3.54, 3.80, 'I fell'), ('del', 4.0, 4.12), ('type', 4.16, 4.60, 'ALL GOOD, MOM.'), ('send', 4.68, '23:41'), ('ticks', 4.78, 1), ('ticks', 4.88, 2), ('ticks', 5.05, 3)])   # seconds; used by the picture and by sfx.py
 # places on screen. The grind (0 to 44) is not built yet, so the ending follows the mirror for now
 SETS = [(FALL, MOM, 'street'), (MOM, FOG, 'envelopes'), (FOG, 0, 'mirror'), (0, 14, 'plates')]
 if __name__ == '__main__':

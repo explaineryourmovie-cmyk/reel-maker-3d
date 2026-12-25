@@ -293,7 +293,7 @@ def hero_pic(name, box):
     """the picture on a piece of the mirror"""
     from PIL import Image, ImageDraw
     if name in ('good', 'fees'): return Image.open(os.path.join(HERE, 'pics', dict(good='good.png', fees='fees_due.jpg')[name])).convert('RGB')
-    im = Image.open(os.path.join(HERE, 'pics', 'mem', name + '.jpg')).convert('RGB'); W, H = im.size; return im.crop((int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))).resize((512, int(512 * (box[3] - box[1]) * H / ((box[2] - box[0]) * W))), Image.LANCZOS).point(lambda v: min(255, int(v * 1.15 + 6)))
+    im = Image.open(os.path.join(HERE, 'pics', 'mem', name + '.jpg')).convert('RGB'); W, H = im.size; return im.crop((int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))).resize((512, int(512 * (box[3] - box[1]) * H / ((box[2] - box[0]) * W))), Image.LANCZOS).point(lambda v: min(255, int(v * (1.5 if name[0] == '2' else 1.15) + 6)))
 # ---------- the drop ----------
 BY, BK, END = 6., 2.1, V((-.10, 1.0, 1.80))   # the first picture of the grind stands BY metres behind the wall; its wide surroundings are BK times as big; from END it fills the frame exactly (fov 42)
 def beyond(small=False):
@@ -340,7 +340,7 @@ def turns(ax, a):
     import numpy as np
     ax = ax / np.linalg.norm(ax, axis=1, keepdims=True); c_, s_ = np.cos(a)[:, None, None], np.sin(a)[:, None, None]; K_ = np.zeros((len(a), 3, 3)); K_[:, 0, 1], K_[:, 0, 2], K_[:, 1, 0], K_[:, 1, 2], K_[:, 2, 0], K_[:, 2, 1] = -ax[:, 2], ax[:, 1], ax[:, 2], -ax[:, 0], -ax[:, 1], ax[:, 0]; return np.eye(3) * c_ + s_ * K_ + (1 - c_) * ax[:, :, None] * ax[:, None, :]
 HERO5 = (   # the pieces that carry a memory: picture, what part of it (x0, y0, x1, y1), size, where on the glass it starts, where it hangs in the picture (x, y, metres before the lens), where it leaves
-    ('4_08', (.02, .27, .66, .60), .285, (-.42, 2.18), (.245, .175, 1.22), (-.9, .75)), ('1_24', (.12, .10, .86, .98), .235, (.16, 2.10), (.80, .245, 1.30), (.95, .8)), ('2_20', (.18, .12, .98, .98), .245, (-.50, 1.45), (.215, .735, 1.26), (-1., -.6)), ('fees', (0, 0, 1, 1), .235, (.22, 1.46), (.79, .70, 1.32), (.95, -.55)), ('good', (0, 0, 1, 1), .225, (-.02, 1.22), (.47, .915, 1.45), (.1, -1.)))   # all of them are HIS memories: he never saw mom's blood, so she is not in them
+    ('4_08', (.02, .27, .66, .60), .285, (-.42, 2.18), (.245, .175, 1.22), (-.9, .75)), ('1_24', (.04, .16, .64, .88), .245, (.16, 2.10), (.80, .245, 1.30), (.95, .8)), ('2_20', (.18, .12, .98, .98), .245, (-.50, 1.45), (.215, .735, 1.26), (-1., -.6)), ('fees', (0, 0, 1, 1), .235, (.22, 1.46), (.79, .70, 1.32), (.95, -.55)), ('good', (0, 0, 1, 1), .225, (-.02, 1.22), (.47, .915, 1.45), (.1, -1.)))   # all of them are HIS memories: he never saw mom's blood, so she is not in them
 def s_burst(c, cam):
     """beats 0 to 2, pictures 364 to 393. His fist comes through the glass from the other side; two pictures in three flat tones; the pieces hang in the air with his memories in them; behind the hole it rains, and we fly through it until the first picture of the grind fills the frame"""
     import numpy as np

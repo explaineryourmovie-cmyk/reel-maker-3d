@@ -696,7 +696,9 @@ def seen(fn):
 SHOTS = dict(g_mirror=s_gmirror, g_lift=s_glift, g_light=s_glight, g_ride=s_gride, g_door1=s_gd1, g_door2=s_gd2, g_door3=s_gd3, g_ware=s_gware, g_home1=s_ghome(0), g_dish=s_gdish, g_home2=s_ghome(1), g_desk=s_gdesk, g_home3=s_ghome(2), g_slide=s_gslide)
 SHOTS = {k: seen(v) for k, v in SHOTS.items()}
 SETS = [(0, 2, 'g_mirror'), (2, 3.5, 'g_lift'), (3.5, 4, 'g_light'), (4, 5.76, 'g_ride'), (5.76, 7.16, 'g_door1'), (7.16, 8.32, 'g_door2'), (8.32, 9.24, 'g_door3'), (9.24, 11.84, 'g_ware'), (11.84, 14.88, 'g_home1'), (14.88, 18, 'g_dish'), (18, 20, 'g_home2'), (20, 25.8, 'g_desk'), (25.8, 28.96, 'g_home3'), (28.96, 31, 'g_slide')]
-FX = dict(cuts=[], hits=[], pulse=[], bursts=[])
+# edit look on the finished picture: the blow snaps the picture in, tips it and splits its colours for 4 frames; every beat of the work gives a small punch, his home stays still
+FX = dict(cuts=[], hits=[[0, .45], [1, .30], [5.16, (.70, 1.4)], [7, (.75, -1.2)], [8, (.65, 1.2)], [9, (.95, -2.2)], [10, (.75, 1.2)], [11, (1., -1.8)], [16, (.75, 1.4)], [17, (.80, -1.2)], [21.5, .30], [22, (.60, 1.)], [23, .45], [25, .50], [25.5, .30], [30, (.60, -1.2)]],
+          pulse=[[4, 11.8, .013], [15, 17.9, .013], [20, 25.8, .010]], bursts=[[0, .45], [9, .30], [11, .40]])
 class Part(Reel):
     """this part alone, on the clock of the whole reel (frame 364 = the drop)"""
     def __init__(s, sets, shots, fx):

@@ -1,2 +1,2 @@
-blender/reels/all-good 2 10 364 450 grind1a_full scene_grind.py
-blender/reels/all-good 2 10 498 542 grind1c_full scene_grind.py
+blender/reels/all-good 1 4 364 393 g_draft_a scene_grind.py
+blender/reels/all-good 1 4 543 833 g_draft_b scene_grind.py

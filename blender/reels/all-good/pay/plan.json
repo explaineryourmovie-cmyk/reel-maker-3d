@@ -1,0 +1,45 @@
+{
+ "dur": 37.398,
+ "max_dur": 50,
+ "hero": "hero",
+ "beats": "beats.json",
+ "sets": [
+  [
+   27.796,
+   37.398,
+   "pay"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [],
+ "swings": [],
+ "hits": [],
+ "closeups": [],
+ "size": [
+  0.1,
+  0.5
+ ],
+ "montage": [],
+ "fx": {
+  "cuts": [],
+  "hits": [
+   [
+    27.796,
+    0.7
+   ],
+   [
+    29.312,
+    0.35
+   ]
+  ],
+  "pulse": [],
+  "bursts": [
+   [
+    27.796,
+    0.5
+   ]
+  ]
+ },
+ "detail": 0,
+ "human": {}
+}

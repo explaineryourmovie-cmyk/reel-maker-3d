@@ -1,1 +1,1 @@
-blender/reels/all-good 1 6 364 393 open_burst scene_open.py
+blender/reels/all-good 1 6 339 366 kid_near scene_kid.py

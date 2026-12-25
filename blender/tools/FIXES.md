@@ -118,7 +118,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (46)
+## Only a person can judge (the plan must answer it) (47)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -166,3 +166,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Can you see daylight between him and the saddle, and do both feet stand behind the back wheel? _(all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter))_
 - Every blow: are there 6 clear pictures after it before the next cut begins to blur? _(all-good, 2026-12-25 (the door in his face was swallowed by the falling cut))_
 - What makes him get up: can you see it with the sound off and without reading? _(all-good, 2026-12-25 (his phone shows the table with his covered plate))_
+- Go through the montage beat by beat: does every beat show one single new thing, and is there no flash with a new place and new people at once? _(all-good, 2026-12-25 (person: "this one felt rushed in the middle, it is actually hard to catch up"))_

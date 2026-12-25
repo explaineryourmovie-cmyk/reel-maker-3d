@@ -252,7 +252,7 @@ class Chat:
         """zoom, point of the card that is looked at, where that point sits on the 1080 x 1920 frame, turn in degrees"""
         z, F, C = s.size, (SW / 2, s.H / 2), s.at; v = 0.
         for i, (tk, zz, w) in enumerate(s.cam):
-            nxt = s.cam[i - 1] if i else (s.show[0], 1., 'card'); dur = tk - nxt[0]; e = ease((t - nxt[0]) / max(.01, dur)); q = s.anchor(w, A); q = (min(q[0], SW + 14 - 540 / (zz * s.size)), q[1]) if w in ('last', 'ticks') else q   # the edge of the phone stays the edge of the picture
+            nxt = s.cam[i - 1] if i else (s.show[0], 1., 'card'); dur = tk - nxt[0]; e = ease((t - nxt[0]) / max(.01, dur)); q = s.anchor(w, A); q = (min(q[0], SW + 14 - 540 / (zz * s.size)), q[1]) if w in ('last', 'ticks') else (min(q[0], 540 / (zz * s.size) - 14), q[1]) if w == 'bar' else q   # the edge of the phone stays the edge of the picture: typed words start at the left, never cut a bubble there
             if t <= nxt[0]: break
             z = z * (s.size * zz / z) ** e; F = tuple(a + (b - a) * e for a, b in zip(F, q)); tg = (540, 700) if w != 'card' else s.at; C = tuple(a + (b - a) * e for a, b in zip(C, tg)); v = v + ((1 if zz > 1.3 else 0) - v) * e
         a = t - s.show[0]; b = s.show[1] - t; up = back(a / .42, 1.15); dn = sat((.24 - b) / .24) ** 2; z *= 1 + .016 * max(0, a)

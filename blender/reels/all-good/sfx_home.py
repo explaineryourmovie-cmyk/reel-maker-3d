@@ -40,5 +40,5 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain, door=None):
     q = T_(.34); f = 310 + 90 * np.sin(np.pi * q / .34); s = np.sin(2 * np.pi * np.cumsum(f) / SR); at(room(fade(M.st(np.tanh(2.2 * s) * (np.sin(2 * np.pi * 27 * q * (1 + q)) > -.2)), .04, .10), 1900), 60.72, .030)
     # ---- his hand on dad's. Dad's hand turns and closes: skin on skin, the lowest thump of the song
     at(M.cloth(.30), 61.05, .07); at(M.lp(M.slap(34), 1000), 61.6, .60); at(M.boom(.42, 56), 61.6, .34)
-    at(M.lp(M.cloth(.36), 1700), 62.05, .20); at(M.lp(M.slap(26), 700), 62.66, .42); at(M.boom(.50, 48), 62.66, .30)
-    at(shaky(.46, 850, 3300, 9., .7), 63.10, .22); at(M.cloth(.40), 63.95, .11); at(shaky(.85, 360, 1900, 6., .6), 64.35, .22)
+    at(M.lp(M.cloth(.46), 1700), 62.05, .20); at(M.lp(M.slap(26), 700), 62.92, .42); at(M.boom(.50, 48), 62.92, .30)
+    at(shaky(.46, 850, 3300, 9., .7), 63.35, .22); at(M.cloth(.40), 63.95, .11); at(shaky(.85, 360, 1900, 6., .6), 64.35, .22)

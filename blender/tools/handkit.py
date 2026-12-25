@@ -31,9 +31,13 @@ class Grip:
         """a flat hand resting on somebody (a hug, a pat): palm at p, fingers along fwd, nrm = away from the body it lies on, root = the wrist"""
         return s._set(root, V(p) - V(fwd).normalized() * .03, *s.flat(p, fwd, nrm, spread, curl, thumb, tuck))
     def hold(s, p, fwd, root, O, q, thumb=-1, fwd2=None, rx=.100, rz=.066, spread=.12):
-        """a hand lies flat on the table with another hand on it (q = 0), turns its palm up and closes round it (q = 1). O = middle of the hand on top, its fingers come up on the side fwd2 points to. Give the hand on top a little lift while this one turns: .03 * sin(pi * ss(q / .62))"""
-        e = lambda x: (lambda y: y * y * (3 - 2 * y))(max(0., min(1., x))); O, up = V(O), V((0, 0, 1)); F = V(fwd).normalized().lerp(V(fwd2 or fwd).normalized(), e(q * 1.2)).normalized(); S0 = up.cross(F); a = math.pi * e(q / .62); N = up * math.cos(a) - S0 * thumb * math.sin(a); p = V(p).lerp(O - up * (rz + .006) - F * .012, e(q * 1.2))
-        M, L, T = s.flat(p, F, N, spread, .0, thumb); w = e((q - .42) / .58)
+        """a hand lies flat on the table with another hand on it (q = 0), turns its palm up and closes round it (q = 1). O = middle of the hand on top, its fingers come up on the side fwd2 points to. While it turns it stands on its edge with the fingers half closed, so they do not reach into the plate: lift the hand on top by .085 * sin(pi * ss(q / .62)) meanwhile"""
+        e = lambda x: (lambda y: y * y * (3 - 2 * y))(max(0., min(1., x))); O, up = V(O), V((0, 0, 1)); F = V(fwd).normalized().lerp(V(fwd2 or fwd).normalized(), e(q * 1.2)).normalized(); S0 = up.cross(F); a = math.pi * e(q / .62); N = up * math.cos(a) - S0 * thumb * math.sin(a); p = V(p).lerp(O - up * (rz + .006) - F * .012, e(q * 1.2)) + up * .03 * math.sin(a)
+        M, L, T = s.flat(p, F, N, spread, .0, thumb); w = e((q - .42) / .58); c = .55 * math.sin(a)
+        T = [x + N.cross(F).normalized() * -thumb * .038 * math.sin(a) for x in T]   # the thumb keeps close to the fingers, or it pokes through the hand on top
+        for f in L:   # every joint bends a little more than the one before
+            d = f[1] - f[0]; l = d.length; d = d / l; n = (N - d * N.dot(d)).normalized()
+            for i in range(1, 5): f[i] = f[i - 1] + (d * math.cos(c * (i - .5)) - n * math.sin(c * (i - .5))) * l
         if w > 0:
             U = S0 * thumb; ring = lambda h, d: O + U * h + F * math.sin(d * D) * rx - up * math.cos(d * D) * rz   # U = from the thumb to the little finger, now that the palm looks up
             L = [[x.lerp(ring((j - 1.5) * .037, d), w) for x, d in zip(f, (22, 60, 94, 120, 120 + 26 * (.9, 1.0, .96, .8)[j]))] for j, f in enumerate(L)]; T = [x.lerp(y, w) for x, y in zip(T, (p - U * .045, O - U * .080 - F * .066 - up * .012, O - U * .104 - F * .058 + up * (rz - .010), O - U * .124 - F * .002 + up * (rz + .024)))]

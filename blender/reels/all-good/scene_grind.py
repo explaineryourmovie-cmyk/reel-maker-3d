@@ -9,6 +9,7 @@ from hitfx import dust, drops
 from animefx import burst_lines, ring as shock_ring
 AT = at_
 TAU = 2 * PI; UP = V((0, 0, 1)); CAPY = (.5, .745)
+def night(n, t, a, b): return pop('NIGHT %d' % n, (.5, .13), 1.7, t, AT(a), AT(b))   # one month: night 1 .. night 30, then the first pay
 def hitk(r, beats, d=7.): return max([math.exp(-(r - b) * d) for b in beats if b <= r] or [0.])   # 1 on the beat, gone after about half a beat
 def bump(t, beats, a=.02, f=15, d=9): return kick(t, [AT(b) for b in beats], a, f, d)
 def Mx(p, yaw=0., tilt=0., pitch=0.): return Matrix.Translation(V(p)) @ Euler((0, 0, yaw)).to_matrix().to_4x4() @ Euler((0, pitch, 0)).to_matrix().to_4x4() @ Euler((tilt, 0, 0)).to_matrix().to_4x4()
@@ -54,21 +55,22 @@ def s_gmirror(c, cam):
     for _ in range(150):   # water left on the clean glass, thicker at the rim
         x, z = rn.uniform(-.66, .66), rn.uniform(GZ - .9, GZ + .9)
         if max(abs(x) / .66, abs(z - GZ) / .9) < rn.uniform(.35, 1.05): continue
-        q = rn.uniform(.003, .008); dw.blob((x, -.012, z), (q, .003, q * 1.35), dm, 8); rn.random() < .3 and dw.tube((x, -.012, z), (x + rn.uniform(-.006, .006), -.012, z + rn.uniform(.05, .22)), .0024, dm, 5)
+        q = rn.uniform(.003, .0085); dw.blob((x, -.012, z), (q, .003, q * 1.35), dm, 8)
+        if rn.random() < .22: l_ = rn.uniform(.05, .20); w_ = rn.uniform(.002, .005); dw.path([(x + w_ * math.sin(j * 1.3 + q * 900) * (j > 0), -.012, z + l_ * j / 6) for j in range(7)], .0015, dm)   # a thin crooked trail, not a pin
     dw.done()
     h = hero(c); w = Actor('twin', c, **{**HERO, 'emit': 0.}); bothsides(w); quiet_skin(('twin',), .4, .45); scr_ = Scrape(c); MI = Mist(.07, far=6.)
-    a1 = light('AREA', (0, -.16, 2.93), (.1, -.9, 1.3), 18, (.62, .80, 1), .6, c); a2 = light('AREA', (0, .22, 2.93), (.14, .9, 1.45), 34, (.72, .86, 1), .6, c); bk = light('SPOT', (-1.7, -2.6, 2.7), (.2, -.8, 1.3), 95, COOL, .2, c, 40, .6); rm = light('SPOT', (-1.5, 2.4, 2.6), (.2, .8, 1.4), 170, (1, .60, .30), .12, c, 44, .6); [setattr(L_, 'visible_glossy', False) for L_ in (a1, a2, bk, rm)]
+    a1 = light('AREA', (0, -.16, 2.93), (.1, -.9, 1.3), 18, (.62, .80, 1), .6, c); a2 = light('AREA', (0, .22, 2.93), (.14, .9, 1.45), 34, (.72, .86, 1), .6, c); bk = light('SPOT', (-1.7, -2.6, 2.7), (.2, -.8, 1.3), 150, COOL, .2, c, 40, .6); rm = light('SPOT', (-1.5, 2.4, 2.6), (.2, .8, 1.4), 300, (1, .60, .30), .12, c, 44, .6); [setattr(L_, 'visible_glossy', False) for L_ in (a1, a2, bk, rm)]
     W0 = V((.30, -.125, 1.94)); G0 = V((.02, -.34, .93)); S1, S2 = V((-.03, -.40, .915)), V((.51, -.40, .915))
     def upd(t, a):
         r = beat(t); loose(h); loose(w); yaw = PI / 2 + .12; hit = hitk(r, (1,), 6)
         nh = Sp(r, (0, tuple(W0)), (.16, (.05, -.13, 1.66)), (.34, (-.22, -.24, 1.36)), (.62, (-.16, -.50, 1.42)), (.84, (-.06, -.46, 1.28)), (1.0, tuple(S1)), (2.2, tuple(S1))); fh = Sp(r, (0, tuple(G0)), (.45, (.40, -.50, 1.18)), (.76, (.55, -.47, 1.36)), (1.0, tuple(S2)), (2.2, tuple(S2)))
         br = .5 + .5 * math.sin((r - 1.1) * 3.2); ln = Sp(r, (0, 9), (.5, 5), (.8, 4), (1.0, 23), (1.25, 18), (2.1, 21)); nk = Sp(r, (0, 6), (.5, -4), (1.0, 14), (1.3, -10), (2.1, -15)); q = P(lean=ln, nk=nk, nth=14, nkn=12, fth=-10, fkn=8); rz = .80 - .02 * hit
         J = h.pose(q, (.23, -.80), yaw, rz=rz, nh=nh, fh=fh); mi = lambda v: (v[0], -v[1], v[2]); JW = w.pose(q, (.23, .80), -yaw, rz=rz, nh=mi(J['fh']), fh=mi(J['nh'])); scr_.put(JW['head'], -yaw, (ln + nk) * D * .9)
-        fl = 1 + 1.6 * hitk(r, (0,), 6) - .7 * (.17 < r < .24) - .45 * (.98 < r < 1.08) + .25 * hit; a1.data.energy, a2.data.energy = 18 * fl, 34 * fl; tb_.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 5 * min(1.6, fl)
+        fl = 1 + 1.6 * hitk(r, (0,), 6) - .7 * (.17 < r < .24) - .45 * (.98 < r < 1.08) + .25 * hit; a1.data.energy, a2.data.energy = 26 * fl, 54 * fl; tb_.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 5 * min(1.6, fl)
         go = K(r, (1.05, 0.), (2.0, 1., 'i')); k0 = K(r, (0, 0.), (1.0, 1., 'o')); lc = mix(mix((-.22, -3.15, 1.62), (-.46, -2.62, 1.66), k0), (-.40, -1.42, 1.66), go); tg = mix(mix((-.12, 0, 1.72), (.02, .3, 1.60), k0), (.215, .80, 1.52), go); fv = mix(mix(40., 37., k0), 30., go) * punch(t, [AT(0), AT(1)], .07)
         LA = [source((0, -.12, 2.93), (.62, .82, 1), .22 * fl, reach=2.2), source((0, .14, 2.93), (.62, .82, 1), .30 * fl, reach=2.4), source((-1.5, 2.4, 2.6), (1, .6, .3), .10, to=(.2, .8, 1.4), ang=44, reach=3)]
         wet_ = [lambda p: drops(p, V((-.2, -.10, 1.36)), (r - .2) * timing.BEAT, 1.6, (-.8, -.6, .3), (205, 226, 240), T=.55, seed=3)] if .2 < r < 1.2 else []; wet_ += [lambda p, q_=q_: drops(p, q_, (r - 1) * timing.BEAT, 1.3, (0, -.3, 1), (205, 226, 240), T=.45, seed=7) for q_ in (S1, S2)] if 1 <= r < 1.9 else []
-        return dict(cam=(lc, tg, fv), shake=bump(t, (0, 1), .016), sub=0, air=dict(focus=9, blur=.4, top=.85, sat=1.10, gain=1.10 + .5 * hitk(r, (0,), 9)), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J) + capsules(JW))] + wet_, figs=dict(hero=h, twin=w))
+        return dict(cam=(lc, tg, fv), shake=bump(t, (0, 1), .016), sub=0, air=dict(focus=9, blur=.4, top=.85, sat=1.14, gain=1.42 + .55 * hitk(r, (0,), 9) + .16 * hit), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J) + capsules(JW))] + wet_, figs=dict(hero=h, twin=w))
     return upd
 # ---------- bodies from world points ----------
 def body(h, hip, yaw, lean=0., nk=0., LH=None, RH=None, LF=None, RF=None, breath=.4, tw=0., flat=True, **k):
@@ -139,7 +141,7 @@ def water(path, E, f=1., seed=1, closed=False, col=(150, 172, 204), warm=.22, dr
     if f <= .02 or len(E) < 3 or max(e[2] for e in E) < .012: return
     im = Image.open(path).convert('RGB'); W, H = im.size; q = 2; rn = random.Random(seed); u = _unit(E[len(E) // 2][0], W, H) * q; LL = [Image.new('L', (W * q, H * q), 0) for _ in range(4)]; DD = [ImageDraw.Draw(l) for l in LL]
     def at(e, s_, k=1.): p, v, t_ = e; t_ *= k; c = p + v * s_ * t_ - V((0, 0, 4.9 * t_ * t_)); c.z = max(c.z, p.z); return c
-    pp = lambda c: tuple(v * q for v in _px(c, W, H)); jag = [.78 + .20 * math.sin(i * .9 + seed) + .10 * math.sin(i * 2.3 + 2 * seed) for i in range(len(E))]
+    pp = lambda c: tuple(v * q for v in _px(c, W, H)); jag = [.80 + .17 * math.sin(i * .62 + seed) + .06 * math.sin(i * 1.7 + 2 * seed) for i in range(len(E))]
     if closed: m_ = len(E) - 1; jag = [.80 + .16 * math.sin(i / m_ * TAU * 4 + seed) + .10 * math.sin(i / m_ * TAU * 7 + 2 * seed) for i in range(m_ + 1)]
     def curve(P):   # round tongues, no glass splinters
         o = []
@@ -147,14 +149,15 @@ def water(path, E, f=1., seed=1, closed=False, col=(150, 172, 204), warm=.22, dr
             a, b, c, d = P[i - 1] if i else (P[-2] if closed else P[0]), P[i], P[i + 1], P[i + 2] if i + 2 < len(P) else (P[1] if closed else P[-1])
             for k in range(4): x = k / 4; o.append(tuple(.5 * (2 * b[z] + (c[z] - a[z]) * x + (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * x * x + (3 * b[z] - a[z] - 3 * c[z] + d[z]) * x ** 3) for z in (0, 1)))
         return o + [P[-1]]
-    top, mid, low = (curve([pp(at(e, j_ * k)) for e, j_ in zip(E, jag)]) for k in (1., .58, 0.)); DD[0].polygon(top + low[::-1], fill=int(88 * f)); DD[0].polygon(mid + low[::-1], fill=int(132 * f)); DD[1].line(top, fill=int(190 * f), width=max(2, int(.008 * u)), joint='curve')
-    for _ in range(int(len(E) * 1.6)):   # threads
-        i = rn.randrange(len(E)); e = E[i]; a, b = rn.uniform(.05, .45), rn.uniform(.6, 1.02); DD[1].line([pp(at(e, jag[i] * (a + (b - a) * k / 5))) for k in range(6)], fill=int(rn.uniform(40, 130) * f), width=max(1, int(rn.uniform(.003, .010) * u)), joint='curve')
-    for _ in range(int(len(E) * 2.6 * drops_)):   # drops off the edge
-        i = rn.randrange(len(E)); p, v, t_ = E[i]; v2 = v * jag[i] * rn.uniform(.75, 1.4) + V((rn.gauss(0, .30), rn.gauss(0, .30), rn.gauss(.1, .30))); c = p + v2 * t_ - V((0, 0, 4.9 * t_ * t_))
+    top, mid, low, hz = (curve([pp(at(e, j_ * k)) for e, j_ in zip(E, jag)]) for k in (1., .55, 0., 1.14)); M_ = Image.new('L', (W * q // 4, H * q // 4), 0); ImageDraw.Draw(M_).polygon([(x / 4, y / 4) for x, y in hz + low[::-1]], fill=int(104 * f))   # haze of fine drops round the sheet
+    DD[0].polygon(top + low[::-1], fill=int(74 * f)); DD[0].polygon(mid + low[::-1], fill=int(136 * f)); DD[1].line(top, fill=int(105 * f), width=max(2, int(.006 * u)), joint='curve')
+    for _ in range(int(len(E) * 1.1)):   # threads
+        i = rn.randrange(len(E)); e = E[i]; a, b = rn.uniform(.05, .45), rn.uniform(.6, .98); DD[1].line([pp(at(e, jag[i] * (a + (b - a) * k / 5))) for k in range(6)], fill=int(rn.uniform(26, 84) * f), width=max(1, int(rn.uniform(.004, .013) * u)), joint='curve')
+    for _ in range(int(len(E) * 5.5 * drops_)):   # drops off the edge: many fine ones, a few big ones
+        i = rn.randrange(len(E)); p, v, t_ = E[i]; big = rn.random() < .22; v2 = v * jag[i] * rn.uniform(.55, 1.32) + V((rn.gauss(0, .34), rn.gauss(0, .34), rn.gauss(.12, .34))); c = p + v2 * t_ - V((0, 0, 4.9 * t_ * t_))
         if c.z <= p.z + .005 or not _far(c, .45): continue
-        b = p + v2 * max(0, t_ - .016) - V((0, 0, 4.9 * max(0, t_ - .016) ** 2)); (x, y), (x2, y2) = pp(c), pp(b); w = max(1.2, rn.choice((.0035, .005, .007, .011)) * u * (.55 + .45 * f)); g = math.hypot(x2 - x, y2 - y) or 1; nx, ny = -(y2 - y) / g * w * .85, (x2 - x) / g * w * .85; L = DD[3 if rn.random() < warm else 2]; L.polygon([(x + nx, y + ny), (x2, y2), (x - nx, y - ny)], fill=int(210 * f)); L.ellipse((x - w, y - w, x + w, y + w), fill=int(245 * f ** .5))
-    im.paste(col, (0, 0), LL[0].resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(W / 540))); im.paste((224, 236, 250), (0, 0), LL[1].resize((W, H), Image.LANCZOS)); im.paste((206, 222, 242), (0, 0), LL[2].resize((W, H), Image.LANCZOS)); im.paste((255, 216, 160), (0, 0), LL[3].resize((W, H), Image.LANCZOS)); im.save(path)
+        tb = max(0, t_ - (.007 if big else .012)); b = p + v2 * tb - V((0, 0, 4.9 * tb * tb)); (x, y), (x2, y2) = pp(c), pp(b); w = max(1., (rn.uniform(.0055, .0100) if big else rn.uniform(.0016, .0040)) * u * (.55 + .45 * f)); g = math.hypot(x2 - x, y2 - y) or 1; nx, ny = -(y2 - y) / g * w * .9, (x2 - x) / g * w * .9; L = DD[3 if rn.random() < warm * .6 else 2]; al = 1. if big else rn.uniform(.45, .95); L.polygon([(x + nx, y + ny), (x2, y2), (x - nx, y - ny)], fill=int(190 * al * f)); L.ellipse((x - w, y - w, x + w, y + w), fill=int(235 * al * f ** .5))
+    im.paste(tuple(min(255, int(v * 1.12)) for v in col), (0, 0), M_.filter(ImageFilter.GaussianBlur(max(1, .030 * u / 4))).resize((W, H), Image.BILINEAR)); im.paste(col, (0, 0), LL[0].resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(W / 420))); im.paste((224, 236, 250), (0, 0), LL[1].resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(W / 1080))); im.paste((214, 228, 246), (0, 0), LL[2].resize((W, H), Image.LANCZOS)); im.paste((255, 216, 160), (0, 0), LL[3].resize((W, H), Image.LANCZOS)); im.save(path)
 def crown(p, age, k=1., seed=1, T=.5, lean=(0, 0, 0)):   # something heavy lands in the wet: a ring of water stands up and falls back
     p = V(p); L = V(lean); return lambda path: age >= 0 and water(path, [(p + V((math.cos(a) * .10 * k, math.sin(a) * .10 * k, 0)), V((math.cos(a) * 1.5, math.sin(a) * 1.5, 2.15)) * k ** .5 + L, age) for a in (TAU * i / 26 for i in range(27))], 1 - max(0., age / T), seed, True)
 def wings(where, now, t0, dur, v=(0, 1.3, 2.3), k=1., seed=1, T=.55):
@@ -201,7 +204,7 @@ def s_gride(c, cam):
         wh = lambda dx: (lambda q_: V((X(beat(q_)) - dx, by, .002))); sp_ = [lambda p_, k=k: water(p_, [(wh(-.55)(t - .20 * j / 14), V((-3.2, k * .34, 1.75 + .25 * math.sin(j * 2.1 + t * 60))) * (1 - .25 * j / 14), .20 * j / 14) for j in range(15)], .62, int(t * 30) * 3 + k, drops_=1.4) for k in (-1, 1)]
         sp_ += [wings(wh(.6), t, AT(4.985), .20, (-1.4, 1.25, 2.7), 1.15, 5), wings(wh(-.55), t, AT(5.12), .22, (-1.6, 1.45, 3.0), 1.2, 9)] if r > 4.9 else []
         from animefx import whip
-        return dict(cam=cm, roll=Sp(r, (4, -2.5), (5, 1.), (6, 2.5)), shake=bump(t, (5,), .035) + bump(t, (4.55,), .02), caps=pop('NIGHT 1', (.5, .13), 1.7, t, AT(4.05), AT(5.95)), air=dict(focus=5.2, blur=1.2, top=.85, sat=1.14, gain=1.36, halos=[(p, .14, (1, .88, .66), .6)] + [(q, .30, (1, .74, .44), .3) for q in (P1, P2, P3)]), pre=[sm.depth, MI.grab, lambda q: whip(q, .085, 0, far=4.7, shutter=.8, hero=.04)], post=[lambda q: MI.paint(q, t, LA, capsules(J))] + sp_ + [lambda q: sm.paint(q, a + 3, cm[0], [(J['head'], .16), (J['ns'], .08)])], figs=dict(hero=h))
+        return dict(cam=cm, roll=Sp(r, (4, -2.5), (5, 1.), (6, 2.5)), shake=bump(t, (5,), .035) + bump(t, (4.55,), .02), caps=night(1, t, 4.05, 5.95), air=dict(focus=5.2, blur=1.2, top=.85, sat=1.14, gain=1.36, halos=[(p, .14, (1, .88, .66), .6)] + [(q, .30, (1, .74, .44), .3) for q in (P1, P2, P3)]), pre=[sm.depth, MI.grab, lambda q: whip(q, .085, 0, far=4.7, shutter=.8, hero=.04)], post=[lambda q: MI.paint(q, t, LA, capsules(J))] + sp_ + [lambda q: sm.paint(q, a + 3, cm[0], [(J['head'], .16), (J['ns'], .08)])], figs=dict(hero=h))
     return upd
 # ---------- 6-9 three doors, three deliveries, three seasons ----------
 def pic_pizza(name='pzl'):
@@ -265,7 +268,8 @@ def pic_carton(seed=0):
     d.rectangle((300, 34, 424, 118), fill=(236, 232, 220)); [d.rectangle((310 + i * 9, 44, 310 + i * 9 + rn.choice((2, 4, 6)), 92), fill=(20, 20, 22)) for i in range(12)]; d.rectangle((310, 98, 400, 104), fill=(90, 90, 90)); return picture('ctn%d' % seed, im, .8, .02)
 def carton_(c, w=.46, d=.40, h=.32, seed=0):
     k, tp = paint('kraftb', (.36, .19, .080), (.5, .3, .16), age=.4, world=False), gloss('tape', (.60, .38, .16), .25, .02)
-    def fn(): b = Batch(c); b.box((0, 0, 0), (w, d, h), k, r=.010); b.box((0, 0, h / 2 + .001), (w * .12, d + .004, .003), tp, r=.0005); b.box((0, 0, h / 2 - .0), (w - .02, .006, .004), paint('kraftd', (.20, .10, .045), age=.4, world=False), r=.0005); b.done(); card(c, (0, -d / 2 - .0015, 0), w * .985, h * .97, pic_carton(seed), idx=999)
+    i = nid()   # box and picture share one ink number, else the ink line breaks into dashes
+    def fn(): b = Batch(c, i); b.box((0, 0, 0), (w, d, h), k, r=.010); b.box((0, 0, h / 2 + .001), (w * .12, d + .004, .003), tp, r=.0005); b.box((0, 0, h / 2 - .0), (w - .02, .006, .004), paint('kraftd', (.20, .10, .045), age=.4, world=False), r=.0005); b.done(); card(c, (0, -d / 2 - .0015, 0), w * .985, h * .97, pic_carton(seed), idx=i)
     return grp(c, fn)
 def pic_clock(txt='03:12'):
     from PIL import Image, ImageDraw, ImageFilter
@@ -293,7 +297,7 @@ def s_gware(c, cam):
     k0 = light('SPOT', tuple(LP[0] - V((0, 0, .06))), (.15, .1, .4), 420, (1, .80, .54), .10, c, 92, .6); [light('SPOT', tuple(q - V((0, 0, .06))), (q.x, q.y, 0), 420, (.80, .90, 1), .12, c, 100, .7) for q in LP[1:]]; ky = light('SPOT', (-1.7, -2.7, 2.7), (.1, .1, .9), 260, (.66, .80, 1), .4, c, 44, .6); rm = light('SPOT', (1.7, 2.9, 2.8), (.0, .2, 1.1), 620, COOL, .2, c, 40, .6); [setattr(q, 'visible_glossy', False) for q in (ky, rm)]
     h = hero(c); f = Boss_(c); MI = Mist(.055, far=9.); BT = (9, 10, 11, 12); PK = V((-.66, .03, BZ + .005 + H_ / 2)); pick = lambda i: 9 + i - .60
     def path(i, r):   # where carton i is
-        k = 9 + i; e = V((X0, Y0, zl(i + 1))); up_ = max(1.12, e.z + .34)
+        k = 9 + i; e = V((X0, Y0, zl(i + 1))); up_ = max(1.12, e.z + (.34, .34, .30, .125)[min(3, i)])
         if r < pick(i): return PK - V((.80 * (pick(i) - r), 0, 0))
         return V(Sp(r, (pick(i), tuple(PK)), (k - .46, (-.60, -.10, PK.z + .10)), (k - .28, (-.10, -.22, up_)), (k - .13, (.52, -.12, up_ + .04)), (k, tuple(e)), (k + 3, tuple(e)))) if r < k else e
     def upd(t, a):
@@ -302,18 +306,19 @@ def s_gware(c, cam):
             x = r - max([b_ for b_ in BT if b_ <= r] or [r + 9]); e_ = math.exp(-x * 5.5) if x >= 0 else 0.; return V((.010 * n * math.sin(x * 21 + n) * e_, 0, -.009 * n * e_ * abs(math.cos(x * 17)))), .045 * math.sin(x * 19 + n * 1.7) * e_ * min(1, n * .5)
         q0 = jolt(0); old[0](tuple(V((X0, Y0, zl(0))) + jolt(.5)[0]), (0, 0, .03 + jolt(.5)[1])); [old[1 + n]((1.24, Y0 + .01, zl(n)), (0, 0, (-.04, .05, -.02, .03)[n] + .25 * jolt(n + 1)[1])) for n in range(4)]
         for j, m in enumerate(mv): jo = jolt(j + 1) if r >= 9 + j else (V((0, 0, 0)), 0.); m(tuple(path(j, r) + jo[0]), (0, .10 * math.sin(max(0, min(1, (r - pick(j)) / .6)) * PI) * (r < 9 + j), .30 * (1 - K(r, (9 + j - .3, 0.), (9 + j, 1.))) * (r > pick(j)) + (.05, -.05, .03, -.02, 0, 0)[j] + jo[1]))
-        q = path(i, r); g = lambda s_, q: q + V((s_ * (W_ / 2 + .045), -.03, -.02)); prev = path(i - 1, k - 1) if i else q; e = K(r, (k - 1 + .06, 0.), (pick(i) - .01, 1.)) if r < pick(i) and i else 1.
+        q = path(i, r); un = K(r, (k - .44, 0.), (k - .27, 1.)) if i == 3 else 0.; g = lambda s_, q: q + V((s_ * (W_ / 2 + .045), -.03, -.02)).lerp(V((s_ * .15, -.05, -H_ / 2 - .045)), un); prev = path(i - 1, k - 1) if i else q; e = K(r, (k - 1 + .06, 0.), (pick(i) - .01, 1.)) if r < pick(i) and i else 1.
         if e < 1: arc = V((0, -.14, .16)) * math.sin(e * PI); HL, HR = (g(s_, prev).lerp(g(s_, PK), e) + arc for s_ in (1, -1))
         else: HL, HR = g(1, q if r >= pick(i) else PK), g(-1, q if r >= pick(i) else PK)
         KY = [(8, -PI / 2 - .6)]; HX, LN, HZ, NK = [(8, -.2)], [(8, 14)], [(8, .84)], [(8, 0)]
         for j in range(4): B_ = 9 + j; top = zl(j + 1); KY += [(B_ - .62, -PI / 2 - .72), (B_ - .28, -PI / 2 - .05), (B_, -PI / 2 + .62), (B_ + .10, -PI / 2 + .60)]; HX += [(B_ - .62, -.20), (B_ - .28, -.02), (B_, .20), (B_ + .10, .20)]; LN += [(B_ - .62, 27), (B_ - .28, -7), (B_, 30 - 20 * max(0, top - .77)), (B_ + .12, 24 - 16 * max(0, top - .77))]; HZ += [(B_ - .74, .77), (B_ - .62, .73), (B_ - .28, .865), (B_, .77 + .10 * max(0, top - .77)), (B_ + .10, .73 + .10 * max(0, top - .77))]; NK += [(B_ - .62, 6), (B_ - .28, -8), (B_, 6), (B_ + .12, 12)]
         loose(h); J = body(h, (Sp(r, *HX), .42, Sp(r, *HZ)), Sp(r, *KY), Sp(r, *LN), Sp(r, *NK), LH=HL, RH=HR, LF=(.24, .30, 0), RF=(-.24, .36, 0), breath=1.2)
+        sw_ = Sp(r, *[q_ for B_ in (9, 10, 11, 12) for q_ in ((B_ - .60, 1.), (B_ - .30, .55), (B_, -.10), (B_ + .10, 0.))])   # the camera swings with the work: left for the next carton, back with it, stops dead on the slam
         pt = hitk(r, (8.5, 9.5, 10.5, 11.5), 4); JB = body(f, (-1.18, 1.65, .86), -PI / 2 + .75, 3 + 5 * pt, -4 - 6 * pt, LH=(-1.18 + .52, 1.65 - .30, 1.22 + .16 * pt), RH=(-1.44, 1.52, .95), LF=(-1.06, 1.58, 0), RF=(-1.30, 1.70, 0))
-        cm = (Sp(r, (8.7, (1.86, -2.62, .42)), (9.0, (1.74, -2.74, .48)), (10, (1.02, -3.28, .80)), (11, (-.16, -3.34, 1.18)), (12, (-1.0, -3.05, 1.62)), (12.3, (-1.1, -3.0, 1.7))), Sp(r, (8.7, (.32, .2, .90)), (9, (.33, .2, .90)), (10, (.32, .2, .94)), (11, (.36, .2, 1.0)), (12, (.42, .2, 1.08)), (12.3, (.42, .2, 1.1))), 44. * punch(t, [AT(q_) for q_ in BT], .05))
+        cm = (Sp(r, (8.7, (1.86, -2.62, .42)), (9.0, (1.74, -2.74, .48)), (10, (1.02, -3.28, .80)), (11, (-.16, -3.34, 1.18)), (12, (-1.0, -3.05, 1.62)), (12.3, (-1.1, -3.0, 1.7))), Sp(r, (8.7, (.32, .2, .90)), (9, (.33, .2, .90)), (10, (.32, .2, .94)), (11, (.36, .2, 1.0)), (12, (.42, .2, 1.08)), (12.3, (.42, .2, 1.1))), 45. * punch(t, [AT(q_) for q_ in BT], .06)); sx_ = -sw_ * (.10 if r < 9.4 else .30); cm = ((cm[0][0] + sx_ * .5, cm[0][1], cm[0][2]), (cm[1][0] + sx_, cm[1][1], cm[1][2]), cm[2])
         LA = [source(LP[0] - V((0, 0, .02)), (1, .80, .52), .55, to=(.15, .1, 0), ang=92, reach=4.5)] + [source(q_ - V((0, 0, .02)), (.76, .88, 1), .42, to=(q_.x, q_.y, 0), ang=100, reach=5) for q_ in LP[1:]] + [source((1.7, 2.9, 2.8), COOL, .10, to=(0, .2, 1.1), ang=40, reach=5)]
         ds = [lambda p, B_=B_, z_=zl(B_ - 9 + 1) - H_ / 2, j=j: dust(p, (X0 - .24 + .16 * j, Y0 - .22, z_ + .01), (r - B_) * timing.BEAT + .012, .42, ((j - 1.5) * .8, -.9, .10), (.80, .68, .52), T=.7, spread=.62, seed=int(B_) * 5 + j, grains=.9) for B_ in BT for j in range(4) if 0 <= (r - B_) * timing.BEAT < .68]
         sw = [lambda p, B_=B_: sweat(p, J['head'], (r - B_) * timing.BEAT, int(B_)) for B_ in BT if 0 <= r - B_ < .95]
-        return dict(cam=cm, shake=bump(t, BT, .026), roll=Sp(r, (8.8, -2.), (10, 1.), (11, -.8), (12, 1.5)), air=dict(focus=3.3, blur=1.3, top=.9, sat=1.12, gain=1.38, halos=[(q_, .26, (1, .84, .60), .45) for q_ in LP]), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J) + capsules(JB))] + ds + sw, figs=dict(hero=h, boss=f.f))
+        return dict(cam=cm, shake=bump(t, BT, .026), roll=Sp(r, (8.8, -2.), (10, 1.), (11, -.8), (12, 1.5)), caps=night(12, t, 8.95, 11.75), air=dict(focus=3.3, blur=1.3, top=.9, sat=1.12, gain=1.38, halos=[(q_, .26, (1, .84, .60), .45) for q_ in LP]), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J) + capsules(JB))] + ds + sw, figs=dict(hero=h, boss=f.f))
     return upd
 # ---------- home: the same table three times, his plate waits, she gets weaker ----------
 def pic_chat(name='chat2'):   # her phone from far away: a dark chat, one green bubble

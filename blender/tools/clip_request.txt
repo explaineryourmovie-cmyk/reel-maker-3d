@@ -1,2 +1,1 @@
-blender/reels/all-good/pay 2 10 1026 1072 pay_status
-blender/reels/all-good/pay 2 10 1096 1121 pay_gutter
+blender/reels/all-good/pay 2 10 834 1121 pay_full

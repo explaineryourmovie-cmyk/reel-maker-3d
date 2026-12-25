@@ -12,6 +12,7 @@ from handkit import Grip
 from live_chat import Chat
 from timing import beat, time as at_, BEAT
 from weight import spring, settle, hop, sprint, Flutter, legs2
+from wear import Wear
 import hitfx, animefx
 GOLD_, COOL_, LAMPC = (1, .60, .28), (.50, .66, 1), (1, .70, .40)
 B0, B1 = 31, 50
@@ -103,11 +104,11 @@ def bike(r):
     """the parked scooter lives: it dips and rolls with the slap, springs up when his weight leaves the seat"""
     a, b = (r - 31) * BEAT, (r - OFF) * BEAT; roll, pit = spring(a, 30, 2.1, .2) + spring(b, -52, 1.9, .2), -spring(a, 24, 2.4, .25); return Matrix.Translation(SP + V((0, 0, settle(b, -.020, .28, 0., 2.6, .22) - .006 * spring(a, 12, 2.6, .3)))), (roll * D, pit * D, SY)
 SWAP = 39.10     # the phone starts to leave: behind it the picture changes from the scooter to the kerb
-PHOTOCAM = []    # pay/scene.py --photo fills this
+PHOTOCAM, PCAM = [], ((-.175, -2.55, 1.34), (-.365, -.86, 1.235), 38.)    # pay/scene.py --photo fills the first one; the camera of his phone
 def s_pay(c, cam):
     world((.6, .42, .36), .5); RA = road('wetr'); city(c, -5.4, 7.0, 6.4, seed=4, lit=.42, sky_=False); SK = Sky(c); street_things(c, 1, 2.2, (-2.3, 2.5)); wires(c, 4.4, 5.4, 3); L1, P1 = lamp(c, .86, 1.75, 2.42, 1500, LAMPC, -1); L2, P2 = lamp(c, -3.6, 1.8, 3.35, 420, LAMPC, 1)
     em = lambda n: MATS[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; WIN = [(em(n), em(n).default_value) for n in MATS if n.startswith(('winl', 'wincu', 'shopin', 'farw', 'far', 'sg'))]; GL = em('lampg%s' % str(LAMPC)); GL0 = GL.default_value
-    h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',)); bo = Boss(c); ride_ = ride(c); PE = Pay(c); PH, scr_e, fl_e = handy(c); CA, CB = chats(); MI = Mist(.05, low=(.5, .22), far=16.)
+    h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',)); WE = Wear(h, c); bo = Boss(c); ride_ = ride(c); PE = Pay(c); PH, scr_e, fl_e = handy(c); CA, CB = chats(); MI = Mist(.05, low=(.5, .22), far=16.)
     su = bpy.data.lights.new('sun', 'SUN'); su.angle = .03; SU = bpy.data.objects.new('sun', su); c.objects.link(SU); SU.visible_glossy = False
     fil = light('AREA', (-2.2, -4.2, 2.8), (.1, 0, 1.0), 100, (1, .84, .70), 2.4, c); back = light('SPOT', (-1.9, 4.4, 3.3), (.0, 1.1, .5), 0, COOL_, .25, c, 50, .5); key = light('SPOT', (2.0, -1.6, 3.0), (.0, 1.1, .5), 0, (.62, .74, 1), .3, c, 40, .6); pl = light('POINT', (0, 0, -5), None, 0, (.55, .75, 1), .05, c); HELD = []
     for L in (fil, back, key, pl): L.visible_glossy = False
@@ -122,7 +123,7 @@ def s_pay(c, cam):
         elif u < 1: hx = V((mix(.47, LAND.x, u), mix(-.24, LAND.y, u), hop(u * BEAT, .87, .80, BEAT)[0]))
         else: hx = V((LAND.x + spring(dn, -.61, 1.4, .6), LAND.y + spring(dn, -.83, 1.4, .6), min(.872, settle(dn, .80, VDN, .872, 1.95, .52))))
         hx = tuple(hx); yaw = K(r, (32.7, SY), (33.1, PI + .75), (33.9, PI + .62), (34.45, PI + .30))
-        ln = K(r, (31.0, 0.), (31.6, 2.), (32.36, 7.), (32.72, 31.), (33.0, 1., 'i'), (33.45, -12.), (33.85, -4.), (34.0, 5.), (34.6, 2.)) - (rec if r < 32.5 else 0.) + spring(dn, 300, 1.8, .55); nk = K(r, (31.0, -2.), (31.5, 20.), (32.3, 25.), (32.72, 2.), (33.0, -18.), (33.7, -24.), (34.0, -2.), (34.4, 8.)) + (spring(a, 330, 2.3, .36) if r < 32.5 else 0.) + spring(dn - .03, 200, 2.3, .5)   # the head comes after the chest
+        ln = K(r, (31.0, 10.), (31.6, 5.), (32.36, 8.), (32.72, 31.), (33.0, 1., 'i'), (33.45, -12.), (33.85, -4.), (34.0, 5.), (34.6, 2.)) - (rec if r < 32.5 else 0.) + spring(dn, 300, 1.8, .55); nk = K(r, (31.0, 15.), (31.5, 21.), (32.3, 25.), (32.72, 2.), (33.0, -18.), (33.7, -24.), (34.0, -2.), (34.4, 8.)) + (spring(a, 330, 2.3, .36) if r < 32.5 else 0.) + spring(dn - .03, 200, 2.3, .5)   # the head comes after the chest
         q = P(lean=ln, nk=nk); ft = V((.52, -.42, 0)); fb = sc(.10, -.10, .30)
         if r < 33.0: q.update(legs2(hx, yaw, tuple(ft), tuple(fb), wide=1.))
         elif u < 1:
@@ -138,7 +139,7 @@ def s_pay(c, cam):
         fhp = K(r, (31.0, tuple(bar_f)), (31.22, tuple(bar_f)), (31.60, tuple(far_)), (32.66, tuple(far_)), (32.90, tuple(hd + V((-.40, .0, -.06)))), (33.16, tuple(hd + V((.27, .04, .33 - wig)))), (33.8, tuple(hd + V((.29, .04, .30 + wig)))), (34.12, tuple(hd + V((-.16, -.20, -.46)))), (34.44, (LAND.x - .47, LAND.y - .20, 1.13), 'b'))
         if r >= 32.7:
             J = h.pose(q, hx[:2], yaw, rz=hx[2], nh=nhp, fh=fhp); w = ss((r - 32.7) / .3); a_ = K(r, (32.7, (-.18, .04, .02)), (33.1, (-.05, .30, .10)), (33.8, (-.05, .22, .10)), (34.42, (-.10, .05, .12))); M_ = Euler(a_).to_matrix(); PE.put(mix(tuple(e), tuple(V(J['fh']) + V((0, -.004, .040)) + M_ @ V((-.02, .058, 0))), w), a_, op)
-        J = h.pose(q, hx[:2], yaw, rz=hx[2], nh=nhp, fh=tuple(fhp)); on = r >= 34.2
+        J = h.pose(q, hx[:2], yaw, rz=hx[2], nh=nhp, fh=tuple(fhp)); on = r >= 34.2; vz = VUP - 9.81 * u * BEAT if 0 < u < 1 else 0.; WE.put(4, yaw, 0, at_(r), wind=(.15 * (0 < u < 1) - .05 * rec / 12, .2 * (0 < u < 1), -.24 * vz + .5 * max(0., 1 - abs(r - 34.12) / .25)))   # the ends of the bandage fly with the slap and the jump
         if on: hp = V(J['nh']); PH(hp + V((-.012, -.045, .075)), (0, .10, PI / 2 + .55)); fl_e.default_value = 60. if 34.47 <= r < 34.67 else .02; scr_e.default_value = 3.2; pl.location = hp + V((-.06, -.02, .08)); pl.data.color, pl.data.energy = ((1, .96, .88), 18.) if 34.47 <= r < 34.67 else ((.55, .75, 1), .6)
         else: PH((0, 0, -20)); pl.data.energy = 0
         HELD[:] = [('envelope', 'boss', 'n', PE.at(-.86, .50, .045))] if r < 31.3 else [('envelope', 'hero', 'n', PE.at(.80, -.26, -.02)), ('envelope', 'hero', 'f', PE.at(-.42, -.30, -.01))] if 31.72 <= r < 32.7 else [('envelope', 'hero', 'f', V(J['fh']))] if r >= 33.1 else []; HELD.extend([('phone', 'hero', 'n', V(J['nh']) + V((-.012, -.045, .075)))] if on else []); return J, on
@@ -155,7 +156,7 @@ def s_pay(c, cam):
         """39 to 47: sits on the kerb and looks at one grey tick, the pay for her stands next to him. The sun goes, the lamp comes on, he feels the first drops, he stays"""
         hx = KERB; tap = max(0., math.sin((r - 38.9) * 2 * PI)) * K(r, (39.0, 1.), (39.9, 1.), (40.2, 0.)); lk = K(r, (40.35, 0.), (40.6, 1.), (40.9, 1.), (41.2, 0.)); ln = K(r, (39.0, 25.), (40., 28.), (41.2, 33.)) - 6 * lk; nk = K(r, (39.0, 10.), (40., 16.), (41.2, 22.)) - 44 * lk + 1.2 * math.sin(r * 2.1)
         q = P(lean=ln, nk=nk, nroll=-7., froll=7., **legs2(hx, KY, (hx.x + .11, 1.0, 0), (hx.x - .07, .985, 0))); q['ntoe'] = 24 * tap; g = V((hx.x - .03, .965, .585 + .010 * math.sin(r * 2.3))); PH(g, (.62, .06, PI - .10)); scr_e.default_value = 3.6; fl_e.default_value = .02; PE.put(*BESIDE, 1.)
-        J = h.pose(q, hx[:2], KY, rz=hx.z, nh=tuple(g + V((.075, .004, -.050))), fh=tuple(g + V((-.075, .004, -.050)))); pl.location = g + V((0, .09, .07)); pl.data.color, pl.data.energy = (.55, .75, 1), K(r, (39.4, .4), (40.6, 2.4)); HELD[:] = [('phone', 'hero', 'n', g + V((.066, 0, -.05))), ('phone', 'hero', 'f', g + V((-.066, 0, -.05)))]; return J
+        J = h.pose(q, hx[:2], KY, rz=hx.z, nh=tuple(g + V((.075, .004, -.050))), fh=tuple(g + V((-.075, .004, -.050)))); WE.put(4, KY, 0, at_(r), wet=K(r, (40.6, 0.), (43., .6), (46., 1.))); pl.location = g + V((0, .09, .07)); pl.data.color, pl.data.energy = (.55, .75, 1), K(r, (39.4, .4), (40.6, 2.4)); HELD[:] = [('phone', 'hero', 'n', g + V((.066, 0, -.05))), ('phone', 'hero', 'f', g + V((-.066, 0, -.05)))]; return J
     G0, KICK = 47.30, 47.47     # he starts to run; his far foot hits the pay
     N0, F0 = (KERB.x + .11, 1.0, 0.), (KERB.x - .07, .985, 0.); PE.throw(at_(KICK), *BESIDE, 1., {0: (-1.5, -1.1, 1.7), 2: (-.5, -1.9, 2.3), 4: (.5, -1.5, 2.7), 5: (-1.1, -2.4, 1.9), 7: (.9, -1.0, 2.0), 8: (.2, -2.6, 1.5)})
     def foot(r, S_):
@@ -168,11 +169,11 @@ def s_pay(c, cam):
         return p
     def runs(r):
         """47 to 50: he gets up in a turn, leans far in, pushes off, his foot sends the pay into the gutter. He does not look at it, he runs home to the left"""
-        t = (r - G0) * BEAT; go = sprint(t, 8.6, 1.0, 7.5); yaw = K(r, (46.86, KY), (47.34, -PI + .06)); hx = V(K(r, (46.80, tuple(KERB)), (47.05, (.155, 1.33, .43)), (47.30, (.10, 1.17, .66), 'l'), (47.60, (.10, 1.13, .745)), (47.9, (.10, 1.10, .775)), (48.3, (.10, 1.08, .80)))) - V((go, 0, 0)); hx = tuple(hx)
+        t = (r - G0) * BEAT; go = sprint(t, 8.6, 1.0, 7.5); yaw = K(r, (46.86, KY), (47.34, -PI + .06)); hx = V(K(r, (46.80, tuple(KERB)), (47.05, (.155, 1.33, .43)), (47.30, (.10, 1.17, .66), 'l'), (47.60, (.10, 1.13, .745)), (47.9, (.10, 1.10, .775)), (48.3, (.10, 1.08, .80)))) - V((go, 0, .040 * math.exp(-((r - 47.46) / .11) ** 2) + .05 * math.exp(-((r - 48.42) / .13) ** 2))); hx = tuple(hx)   # his left leg gives way each time it has to carry him
         q = P(lean=K(r, (46.80, 33.), (47.05, 47.), (47.32, 45.), (47.7, 37.), (48.4, 22.)), nk=K(r, (46.72, 22.), (46.92, -8., 'o'), (47.3, -30.), (47.8, -27.), (48.4, -16.)), nroll=-7. * (1 - ss((r - 46.8) / .4)), froll=7. * (1 - ss((r - 46.8) / .4)), nsh=K(r, (47.2, 20.), (47.62, 58.), (48.2, -58.)), nel=K(r, (47.2, 70.), (47.62, 88.), (48.2, 76.)), fsh=K(r, (47.2, 10.), (47.62, -62.), (48.2, 58.)), fel=K(r, (47.2, 60.), (47.62, 74.), (48.2, 90.)))
         q.update(legs2(hx, yaw, foot(r, [N0, (47.60, 48.23, (-1.52, 1.02, 0.), .40)]), foot(r, [F0, (47.29, 47.78, (-.60, 1.12, 0.), .20), (48.18, 48.72, (-2.7, 1.12, 0.), .4)])))
         J = h.pose(q, hx[:2], yaw, rz=hx[2]); hd = V(J['head']); g0 = V((KERB.x - .03, .965, .585)); g = V(K(r, (46.86, tuple(g0)), (47.24, tuple(hd + V((-.20, -.24, -.40))))))
-        J = freehand(h, (q, hx[:2], yaw, dict(rz=hx[2])), K(r, (47.22, 0.), (47.58, 1.)), tuple(g + V((.075, .004, -.05))), tuple(g + V((-.075, .004, -.05)))); hn = V(J['nh']); k = K(r, (47.14, 0.), (47.45, 1.)); PH(mix(tuple(g), tuple(hn + V((-.03, -.045, .05))), k), (mix(.62, .1, k), .06, mix(PI - .10, PI - .9, k))); scr_e.default_value = 3.6; HELD[:] = [('phone', 'hero', 'n', mix(tuple(g + V((.066, 0, -.05))), tuple(hn + V((-.03, -.045, .05))), k))]; pl.data.energy = 2.2 * (1 - k) + .5; pl.location = g + V((0, .09, .07)) if k < .5 else hn + V((0, -.09, .05))
+        J = freehand(h, (q, hx[:2], yaw, dict(rz=hx[2])), K(r, (47.22, 0.), (47.58, 1.)), tuple(g + V((.075, .004, -.05))), tuple(g + V((-.075, .004, -.05)))); WE.put(4, yaw, 0, at_(r), wind=(min(1.3, .2 * max(0., 8.6 * t)), 0, .05), wet=1.); hn = V(J['nh']); k = K(r, (47.14, 0.), (47.45, 1.)); PH(mix(tuple(g), tuple(hn + V((-.03, -.045, .05))), k), (mix(.62, .1, k), .06, mix(PI - .10, PI - .9, k))); scr_e.default_value = 3.6; HELD[:] = [('phone', 'hero', 'n', mix(tuple(g + V((.066, 0, -.05))), tuple(hn + V((-.03, -.045, .05))), k))]; pl.data.energy = 2.2 * (1 - k) + .5; pl.location = g + V((0, .09, .07)) if k < .5 else hn + V((0, -.09, .05))
         # the pay: hit, half a turn in the air, lands on its lower edge on beat 48, topples back against the kerb stone
         T_ = (48 - KICK) * BEAT; b_ = max(0., min(T_, (r - KICK) * BEAT)); f = b_ / T_; p0, a0 = BESIDE; l_ = (r - 48) * BEAT; top_ = max(0., min(1., l_ / .17)) ** 2
         PE.put((mix(p0.x, OUT.x, f), mix(p0.y, OUT.y, f), hop(b_, p0.z, OUT.z, T_)[0]), (mix(mix(a0[0], -.42, f), -.79, top_) + abs(spring(l_ - .17, .9, 3.2, .3)), mix(a0[1], .04, f) + .42 * math.sin(PI * f), mix(a0[2], -.13, f) + .5 * math.sin(PI * f)), 1., at_(r)); return J
@@ -184,9 +185,11 @@ def s_pay(c, cam):
         fil.data.energy = between(r, 26., 60., 0.); fil.data.color = between(r, (.78, .80, 1), (.60, .70, 1), (.6, .7, 1)); n_ = max(0., d - 1); back.data.energy, key.data.energy = 900 * n_, 330 * n_
         A_ = r < SWAP; LA = []
         if A_:
-            T_, R_ = bike(r); ride_(tuple(T_.translation), R_); ride_.lamp.default_value = 2.; J, cam_on = paid(r); BJ = foreman(r, PE.at(-.86, .50, .045)); figs = dict(hero=h, boss=bo.f); cm = (Sp(r, (31., (.10, -4.6, 1.25)), (31.35, (.16, -4.5, 1.27)), (31.9, (.12, -4.2, 1.30)), (32.55, (.10, -4.1, 1.30)), (33.25, (-.06, -3.85, .42)), (34.0, (-.06, -3.75, .50)), (34.6, (-.10, -3.6, 1.08)), (35.2, (-.08, -3.5, 1.15))), Sp(r, (31., (.12, 0, .97)), (31.35, (.18, 0, 1.03)), (31.9, (.24, 0, 1.17)), (32.55, (.26, 0, 1.20)), (33.25, (.13, -.3, 1.46)), (33.6, (.11, -.35, 1.44)), (34.0, (.02, -.5, 1.04)), (34.6, (-.12, -.6, 1.15)), (35.2, (-.13, -.6, 1.17))), Sp(r, (31., 40.), (31.35, 36.), (31.9, 26.), (32.55, 24.5), (33.25, 46.), (34.0, 45.), (34.6, 36.), (35.2, 35.)))
+            cm = (Sp(r, (31., (.10, -4.6, 1.25)), (31.35, (.16, -4.5, 1.27)), (31.9, (.12, -4.2, 1.30)), (32.55, (.10, -4.1, 1.30)), (33.25, (-.06, -3.85, .42)), (34.0, (-.06, -3.75, .50)), (34.6, (-.10, -3.6, 1.08)), (35.2, (-.08, -3.5, 1.15))), Sp(r, (31., (.12, 0, .97)), (31.35, (.18, 0, 1.03)), (31.9, (.24, 0, 1.17)), (32.55, (.26, 0, 1.20)), (33.25, (.13, -.3, 1.46)), (33.6, (.11, -.35, 1.44)), (34.0, (.02, -.5, 1.04)), (34.6, (-.12, -.6, 1.15)), (35.2, (-.13, -.6, 1.17))), Sp(r, (31., 40.), (31.35, 36.), (31.9, 26.), (32.55, 24.5), (33.25, 46.), (34.0, 45.), (34.6, 36.), (35.2, 35.))); look(cam, *(PCAM if PHOTOCAM else cm)); bpy.context.view_layer.update()   # the camera first: his plasters and the ends of the bandage turn towards it
+            T_, R_ = bike(r); ride_(tuple(T_.translation), R_); ride_.lamp.default_value = 2.; J, cam_on = paid(r); BJ = foreman(r, PE.at(-.86, .50, .045)); figs = dict(hero=h, boss=bo.f)
         else:
-            ride_((0, 0, -20)); figs = dict(hero=h); bo.pose(P(), (30, 30), 0.); J = waits(r) if r < 46.72 else runs(r); cm = (Sp(r, (38.5, (-.05, -2.35, .78)), (41.3, (-.02, -2.15, .74)), (46.7, (.02, -2.10, .60)), (47.2, (-.02, -2.12, .60)), (47.9, (-.24, -2.10, .60)), (48.5, (-.34, -2.05, .60)), (50., (-.38, -1.88, .70))), Sp(r, (38.5, (.10, 1.2, .72)), (41.3, (.10, 1.2, .68)), (46.7, (.06, 1.2, .72)), (47.2, (-.02, 1.2, .72)), (47.9, (-.44, 1.2, .64)), (48.6, (-.42, 1.15, .42)), (50., (-.41, 1.05, .20))), Sp(r, (38.5, 40.), (41.3, 37.), (46.7, 41.), (47.8, 41.), (48.6, 35.), (50., 25.)))
+            cm = (Sp(r, (38.5, (-.05, -2.35, .78)), (41.3, (-.02, -2.15, .74)), (46.7, (.02, -2.10, .60)), (47.2, (-.02, -2.12, .60)), (47.9, (-.24, -2.10, .60)), (48.5, (-.34, -2.05, .60)), (50., (-.38, -1.88, .70))), Sp(r, (38.5, (.10, 1.2, .72)), (41.3, (.10, 1.2, .68)), (46.7, (.06, 1.2, .72)), (47.2, (-.02, 1.2, .72)), (47.9, (-.44, 1.2, .64)), (48.6, (-.42, 1.15, .42)), (50., (-.41, 1.05, .20))), Sp(r, (38.5, 40.), (41.3, 37.), (46.7, 41.), (47.8, 41.), (48.6, 35.), (50., 25.))); look(cam, *cm); bpy.context.view_layer.update()
+            ride_((0, 0, -20)); figs = dict(hero=h); bo.pose(P(), (30, 30), 0.); J = waits(r) if r < 46.72 else runs(r)
         # what the air does
         if g > .02: LA.append(source(V((.3, 0, .8)) + sd * 9, (1, .56, .24), 5. * g, to=(.3, 0, .8), ang=70, reach=22, core=2.))
         if on: LA += [source(P1 - V((0, 0, .1)), (1, .66, .36), .9 * min(1, d), to=(P1.x, P1.y - .6, 0), ang=120, reach=6), source(P2, (1, .66, .36), .4 * min(1, d), reach=5)]
@@ -201,6 +204,6 @@ def s_pay(c, cam):
         fl = .20 * math.exp(-(t - at_(34.47)) * 14) if t >= at_(34.47) and A_ else 0.
         out = dict(cam=cm, shake=sh, travel=1, sub=0 if A_ else 1, caps=cp, figs={} if cp and (CA if t < CA.show[1] else CB).show[0] + .15 < t else figs, held=[] if cp and (CA if t < CA.show[1] else CB).show[0] + .15 < t else list(HELD), flash=fl, air=dict(focus=5.4 if A_ else 4.6, blur=1.6, top=between(r, 1., .92, .85), sat=between(r, 1.20, 1.10, 1.10), gain=between(r, 1.38, 1.26, 1.36), halos=[(P1, .30, (1, .74, .44), .40 * on * min(1, d))] if on else []), pre=pre, post=post)
         for C_ in (CA, CB): out['soft'] = out.get('soft') or C_.show[0] + .42 <= t < C_.show[1] - .24   # only a dim blur is left of the street then
-        if PHOTOCAM: bo.pose(P(), (30, 30), 0.); out.update(cam=((-.12, -2.55, 1.34), (-.31, -.86, 1.235), 38.), caps=[], flash=0., shake=0., figs=dict(hero=h)); PH((0, 0, -20)); fl_e.default_value = 0.; pl.data.energy = 0.; [setattr(o, 'hide_render', True) for o in [h.hand['n'], h.head] + h.arm['n'].t + h.slv['n'].t]
+        if PHOTOCAM: bo.pose(P(), (30, 30), 0.); out.update(cam=PCAM, caps=[], flash=0., shake=0., figs=dict(hero=h)); PH((0, 0, -20)); fl_e.default_value = 0.; pl.data.energy = 0.; [setattr(o, 'hide_render', True) for o in [h.hand['n'], h.head] + h.neck.t + h.arm['n'].t + h.slv['n'].t + [q[0] for q in WE.head] + WE.band + [WE.knot, WE.wrist] + [q.o for q in WE.tail] + WE.wrap + WE.wb]
         return out
     return upd

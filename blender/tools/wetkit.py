@@ -138,7 +138,7 @@ class Splash:
                 if b < land:
                     p1, p0 = fly(b), fly(max(0, b - shut)); X1, X0 = pr(p1), pr(p0)
                     if not vis(p1, X1): continue
-                    g = max(.75 * u, rr * W * 1.9 / max(.5, far(p1))); f = 1. / (1 + .16 * math.dist(X1, X0) / g); line(X0, X1, c, .75 * f, 1.8 * g); bead(X1, g, c, .5 + .5 * f)
+                    g = max(.75 * u, rr * W * 1.9 / max(.5, far(p1))); L = max(1e-3, math.dist(X1, X0)); e = .34 + .62 / (1 + .16 * L / g); nx, ny = (X0[1] - X1[1]) / L * g, (X1[0] - X0[0]) / L * g; d.polygon([(X0[0] + nx * .3, X0[1] + ny * .3), (X1[0] + nx, X1[1] + ny), (X1[0] - nx, X1[1] - ny), (X0[0] - nx * .3, X0[1] - ny * .3)], fill=col(c, e)); bead(X1, g, c, e); dk.line(X0 + X1, fill=int(150 * e), width=max(1, round(1.8 * g)) + 2)   # streak and head equally bright, a brighter head looked like a pin
                 elif b < land + .22:   # and it leaves a small ring
                     q = (b - land) / .22; l_ = fly(land); l_.z = p.z + .003; X1 = pr(l_)
                     if vis(l_, X1): A, B = pr(l_ + V((.055 * q + .006, 0, 0))), pr(l_ + V((0, .055 * q + .006, 0))); ex, ey = abs(A[0] - X1[0]), max(.8, abs(B[1] - X1[1])); d.ellipse((X1[0] - ex, X1[1] - ey, X1[0] + ex, X1[1] + ey), outline=col(c, .42 * (1 - q)), width=max(1, round(1.2 * u)))

@@ -139,8 +139,8 @@ class Wear:
         """where every point of a limb sits on his body: x to the front, y to his left, z along the limb from the elbow or knee (metres). Dirt and scrapes hang on this, so they never swim"""
         n, k = s.Rn[id(L)]; co = np.empty(n * 24 * 3, np.float32); L.o.data.vertices.foreach_get('co', co); co = co.reshape(n, 24, 3); C = co.mean(1); z = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; z -= z[k]; t = V(C[min(n - 1, 8)] - C[5]).normalized(); a = t.cross(side); a = a.normalized() if a.length > 1e-3 else t.orthogonal(); b = t.cross(a); q = co[7] - C[7]; r = max(1e-5, np.linalg.norm(q[0])); ca, sa = q @ np.array(a) / r * .054, q @ np.array(b) / r * .054
         w = np.empty((n, 24, 3), np.float32); w[..., 0] = ca + off; w[..., 1] = sa; w[..., 2] = z[:, None]; return w
-    def put(s, lv, yaw, nod=0., t=0., wind=(0, 0, 0), tails=None, wet=0., fresh=None, wrap=None, bleed=1., mud=None):
-        h, J = s.h, s.h.J; sc, R = h.sc, h.R; f = V((math.cos(yaw), math.sin(yaw), 0)); side = V((-f.y, f.x, 0)); flip = f.x < 0; L, Q = ('n', 'f') if flip == (s.mi > 0) else ('f', 'n'); nm = dict(L=L, R=Q); mi = s.mi; T = Matrix.Translation; rot = basis
+    def put(s, lv, yaw, nod=0., t=0., wind=(0, 0, 0), tails=None, wet=0., fresh=None, wrap=None, bleed=1., mud=None, left=None):
+        h, J = s.h, s.h.J; sc, R = h.sc, h.R; f = V((math.cos(yaw), math.sin(yaw), 0)); side = V((-f.y, f.x, 0)); flip = f.x < 0; L, Q = ('n', 'f') if flip == (s.mi > 0) else ('f', 'n'); L, Q = (left, 'nf'['fn'.index(left)]) if left else (L, Q); nm = dict(L=L, R=Q); mi = s.mi; T = Matrix.Translation; rot = basis   # left = 'n' or 'f': which of his arms is the left one, when he was posed facing +x and turned afterwards (on the bike)
         if lv != s.lv:
             s.lv = lv; [setattr(o, 'hide_render', not lo <= lv <= hi) for o, lo, hi in s.all]; h.tee.data = s.shirt[4 if lv >= 4 else 3 if lv >= 3 else 0]
             if lv:

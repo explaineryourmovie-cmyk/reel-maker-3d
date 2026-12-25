@@ -300,3 +300,16 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Hands that go from the belly to above the head must swing out in front, or the elbow flips in one frame (gate POP).
 - Look at the movement BEFORE rendering: `scene.py --frames a b --dump x.json`, then `python3 tools/strip.py x.json strip.jpg` draws every frame as a stick drawing in seconds. That finds bad poses, sliding feet and cut-off bodies for free.
 - Evening sun that looks like gold: sun lamp low from the FRONT left (azimuth 212, 17 degrees), world light cool violet and weak, thin mist, sky colours dark and strong (strength .6): a bright sky turns grey in the grade.
+
+## A quiet ending in one move (2026-12-25, ALL GOOD, all-good/scene_home.py)
+- One camera move without a cut, and every stretch follows something: his back in the door, her photo with the candle, down over her empty chair to her full plate, along dad's arm to his face, down the same arm to his hand, back until both sit there. Nobody says what happened, the empty chair does.
+- The feeling first (two hands, 2 s with nothing else), then the words over the living picture. Nothing new after them.
+- `Grip.hold(p, fwd, root, O, q, thumb, fwd2)`: dad's hand lies under his son's (q = 0), turns its palm up and closes round it (q = 1). The hand on top: `Grip.lay(...)`, lifted .03 while the other one turns. Thumb over the wrist, not up in the air (that reads as a thumbs up). Finger ends short enough that both hands stay visible.
+- A hand with fingers in place of the round one gets the dirt of its arm: `muddy(W, grip)`.
+- `wear.py` and everything drawn ON a figure reads the camera: in upd() work out the camera first, `look(cam, *cm); bpy.context.view_layer.update()`, then the poses and `W.put`. Otherwise the wounds sit where the camera was one frame ago.
+- A wall that is only there for the lens (house front, camera flies through the door): `visible_shadow / diffuse / glossy / transmission = False`, its lamps get `light_linking.receiver_collection` (`linked()`), hide it once the camera is inside. The light in the room stays the same.
+- Things that only appear later (tears, the second hand) lie at the origin until their first pose: hide them, a tear ball filled the doorway.
+- Whoever stops dead: the thing in his hand does not stop. The phone flies on, lands flat, hops twice, goes dark (`comes()`).
+- A phone in 3D needs a picture on its screen (`pic_missed()`), a white one reads as paper.
+- Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
+- Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.

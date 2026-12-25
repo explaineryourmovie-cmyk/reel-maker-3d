@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (48)
+## Built into the kit (49)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -52,6 +52,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters _(all-good, 2026-12-25 ("the real physics is still not there"))_
 - A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper _(all-good, 2026-12-25 (own check of the landing))_
 - The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
+- Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
 
 ## Checked before every render (41)
 
@@ -110,7 +111,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (30)
+## Only a person can judge (the plan must answer it) (32)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -142,3 +143,5 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
 - For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest? _(all-good, 2026-12-25 ("him falling from the bike doesn't feel like that"))_
 - For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size. _(all-good, 2026-12-25 (his near leg cut through the scooter))_
+- For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide? _(all-good, 2026-12-25 (his phone in the doorway))_
+- When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on? _(all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist))_

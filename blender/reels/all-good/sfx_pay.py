@@ -1,7 +1,16 @@
-"""Sounds of beats 31 to 50 (scene_pay.py), on the same beats as the picture. sfx.py calls part(...) with its own tools:
-    import sfx_pay; sfx_pay.part(globals(), at, add, fx, t, R, imp, paper, splash, rain)
+"""Sounds of beats 31 to 50 (scene_pay.py), on the same beats as the picture. sfx.py calls part(...) with its own tools, and chat(...) for the two conversations on his phone:
+    import sfx_pay; sfx_pay.part(globals(), at, add, fx, t, R, imp, paper, splash, rain); sfx_pay.chat(fx)
 at(sound, beat, loudness), add(sound, second, loudness), fx = the track, t / R = seconds / beats of every sample."""
+import os
 import numpy as np
+def chat(fx, gains=(1.9, .93)):
+    """typing, sending, the buzz of the missed calls. The script of both conversations is read out of scene_pay.py, which itself can only be loaded inside Blender"""
+    from PIL import Image
+    from live_chat import Chat, chat_sound
+    import timing
+    here = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(here, 'scene_pay.py')).read(); g = dict(os=os, Chat=Chat, at_=timing.time, PHOTO=os.path.join(here, 'pics', 'pay_photo.jpg'), pic_mom=lambda *a, **k: Image.new('RGB', (400, 400), (200, 200, 200)))
+    exec(src[src.index('def chats():'):src.index('# ---------- the scene ----------')], g)
+    for C, k in zip(g['chats'](), gains): c = chat_sound(C, len(fx) / 48000)[:len(fx)]; fx[:len(c)] += c * k
 def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     M, SR, click, breath, buzz, plop, hp, T_ = (X[k] for k in ('M', 'SR', 'click', 'breath', 'buzz', 'plop', 'hp', 'T_')); cut = lambda x, a, b: x[int(a * SR):int(b * SR)]
     # ---- the pay lands on his chest, the notes spring up

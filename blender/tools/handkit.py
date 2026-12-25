@@ -21,22 +21,22 @@ class Grip:
             for i in range(5): B.append(b0 + tip * (.045 * i * ln) + (fr * (.004 * i * i) if limp else fr * (.03 + .010 * i) - side * .012 * i))
             L.put([x.lerp(y, q) for x, y in zip(B, A)], s.r * (1.0 if j < 3 else .92))
         sg = -1 if limp else 1; A = [p + fr * .03 + up * .03 * sg, arc(38 * D, .085 * sg), arc(76 * D, .098 * sg), arc(112 * D, .092 * sg)]; B = [p + fr * .035, p + fr * .06 + tip * .03 - side * .02, p + fr * .075 + tip * .06 - side * .03, p + fr * .08 + tip * .085 - side * .035]; s.th.put([x.lerp(y, q) for x, y in zip(B, A)], s.r * 1.08)
-    def flat(s, p, fwd, nrm, spread=.12, curl=.0, thumb=-1):
-        """where the parts of a flat hand are: palm matrix, four fingers, thumb. nrm = out of its back. thumb: on its right side (-1) or left side (1), looking along the fingers with the back of the hand up: a left hand has -1, a right hand 1"""
+    def flat(s, p, fwd, nrm, spread=.12, curl=.0, thumb=-1, tuck=0.):
+        """where the parts of a flat hand are: palm matrix, four fingers, thumb. nrm = out of its back. thumb: on its right side (-1) or left side (1), looking along the fingers with the back of the hand up: a left hand has -1, a right hand 1. tuck = 1: the thumb lies along the fingers"""
         p, F, N = V(p), V(fwd).normalized(), V(nrm).normalized(); U = N.cross(F).normalized() * -thumb; M = Matrix.Translation(p) @ Matrix((N, F, U)).transposed().to_4x4() @ Matrix.Diagonal((.036, .062, .07, 1)); L = []
         for j in range(4): h = (j - 1.5) * .037; ln = (.9, 1.0, .96, .8)[j]; d = (F + U * (j - 1.5) * spread).normalized(); L.append([p + U * h + F * .035 + d * (.034 * i * ln) - N * (.006 + curl * i * i * .004) for i in range(5)])
-        q = p - U * .045; d = (F * .75 - U * .75).normalized(); return M, L, [q + d * (.03 * i) - N * .004 for i in range(4)]
+        q = p - U * .045; d = (F * (.75 + .2 * tuck) - U * (.75 - .5 * tuck)).normalized(); return M, L, [q + d * (.03 * i) - N * .004 for i in range(4)]
     def _set(s, root, wrist, M, L, T): s.palm.matrix_world = M; s.neck.put([V(root), wrist], .046); [f.put(q, s.r * (1 if j < 3 else .92)) for j, (f, q) in enumerate(zip(s.f, L))]; s.th.put(T, s.r * 1.05); s.pts = L; return L
-    def lay(s, p, fwd, nrm, root, spread=.12, curl=.0, thumb=-1):
+    def lay(s, p, fwd, nrm, root, spread=.12, curl=.0, thumb=-1, tuck=0.):
         """a flat hand resting on somebody (a hug, a pat): palm at p, fingers along fwd, nrm = away from the body it lies on, root = the wrist"""
-        return s._set(root, V(p) - V(fwd).normalized() * .03, *s.flat(p, fwd, nrm, spread, curl, thumb))
+        return s._set(root, V(p) - V(fwd).normalized() * .03, *s.flat(p, fwd, nrm, spread, curl, thumb, tuck))
     def hold(s, p, fwd, root, O, q, thumb=-1, fwd2=None, rx=.100, rz=.066, spread=.12):
         """a hand lies flat on the table with another hand on it (q = 0), turns its palm up and closes round it (q = 1). O = middle of the hand on top, its fingers come up on the side fwd2 points to. Give the hand on top a little lift while this one turns: .03 * sin(pi * ss(q / .62))"""
         e = lambda x: (lambda y: y * y * (3 - 2 * y))(max(0., min(1., x))); O, up = V(O), V((0, 0, 1)); F = V(fwd).normalized().lerp(V(fwd2 or fwd).normalized(), e(q * 1.2)).normalized(); S0 = up.cross(F); a = math.pi * e(q / .62); N = up * math.cos(a) - S0 * thumb * math.sin(a); p = V(p).lerp(O - up * (rz + .006) - F * .012, e(q * 1.2))
         M, L, T = s.flat(p, F, N, spread, .0, thumb); w = e((q - .42) / .58)
         if w > 0:
             U = S0 * thumb; ring = lambda h, d: O + U * h + F * math.sin(d * D) * rx - up * math.cos(d * D) * rz   # U = from the thumb to the little finger, now that the palm looks up
-            L = [[x.lerp(ring((j - 1.5) * .037, d), w) for x, d in zip(f, (22, 66, 108, 142, 142 + 30 * (.9, 1.0, .96, .8)[j]))] for j, f in enumerate(L)]; T = [x.lerp(y, w) for x, y in zip(T, (p - U * .045, O - U * .070 - F * .060 - up * .030, O - U * .066 - F * .072 + up * .030, O - U * .046 - F * .024 + up * (rz + .006)))]
+            L = [[x.lerp(ring((j - 1.5) * .037, d), w) for x, d in zip(f, (22, 60, 94, 120, 120 + 26 * (.9, 1.0, .96, .8)[j]))] for j, f in enumerate(L)]; T = [x.lerp(y, w) for x, y in zip(T, (p - U * .045, O - U * .080 - F * .062 - up * .030, O - U * .095 - F * .066 + up * .028, O - U * .100 - F * .012 + up * (rz - .004)))]
         return s._set(root, p - F * .03, M, L, T)
 class Taped:
     """dad's arm: jacket sleeve down to the middle of the forearm, then turns of boxing tape to the knuckles and one loose end"""

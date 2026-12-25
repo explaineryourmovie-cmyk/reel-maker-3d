@@ -1058,6 +1058,28 @@
    "src": "all-good, 2026-12-25 (his near leg cut through the scooter)",
    "kind": "human",
    "ask": "For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size."
+  },
+  {
+   "id": "hand-turns-and-holds",
+   "fix": "Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top",
+   "src": "all-good, 2026-12-25 (dad and son at the table, no words)",
+   "kind": "auto",
+   "file": "handkit.py",
+   "proof": "def hold("
+  },
+  {
+   "id": "screen-shows-something",
+   "fix": "Whatever has a screen or a page shows a picture (wallpaper, a white banner, a red badge). A plain bright rectangle reads as a sheet of paper, even in a hand",
+   "src": "all-good, 2026-12-25 (his phone in the doorway)",
+   "kind": "human",
+   "ask": "For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide?"
+  },
+  {
+   "id": "spare-hand-same-dirt",
+   "fix": "A hand with fingers that takes the place of the round one carries the same dirt, wounds and jewellery as its arm (all-good/scene_home.py muddy)",
+   "src": "all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist)",
+   "kind": "human",
+   "ask": "When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on?"
   }
  ]
 }

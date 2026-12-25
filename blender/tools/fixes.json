@@ -1270,6 +1270,36 @@
    "src": "all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter)",
    "kind": "human",
    "ask": "Can you see daylight between him and the saddle, and do both feet stand behind the back wheel?"
+  },
+  {
+   "id": "no-holes-in-a-clip",
+   "fix": "A crashed machine leaves no silent hole: the clip keeps its length and says which pictures are missing",
+   "src": "all-good, 2026-12-25 (430 of 440 pictures, everything after the hole ran ahead of the song)",
+   "kind": "auto",
+   "file": "clip_holes.py",
+   "proof": ".missing.txt"
+  },
+  {
+   "id": "dry-run-first",
+   "fix": "Every painter runs on every picture once before a clip is requested",
+   "src": "all-good, 2026-12-25 (the hit on beat 19 had no place yet on one single picture)",
+   "kind": "auto",
+   "file": "dry_run.py",
+   "proof": "CRASH in pictures"
+  },
+  {
+   "id": "blow-stays-visible",
+   "fix": "After a blow the picture stays clear for at least 6 pictures before the next cut effect starts",
+   "src": "all-good, 2026-12-25 (the door in his face was swallowed by the falling cut)",
+   "kind": "human",
+   "ask": "Every blow: are there 6 clear pictures after it before the next cut begins to blur?"
+  },
+  {
+   "id": "reason-is-a-picture",
+   "fix": "The turning point shows its reason as a picture everybody gets in a blink, not as a word",
+   "src": "all-good, 2026-12-25 (his phone shows the table with his covered plate)",
+   "kind": "human",
+   "ask": "What makes him get up: can you see it with the sound off and without reading?"
   }
  ]
 }

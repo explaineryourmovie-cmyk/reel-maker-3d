@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (53)
+## Built into the kit (55)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -57,6 +57,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
 - A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py _(all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand))_
 - Nobody is taken out of the scene while an arm or the head is still in the picture: the camera passes them, they drift to the side, and only then they go _(all-good, 2026-12-25 (the son's arm filled a third of the picture and was gone in the next one))_
+- A crashed machine leaves no silent hole: the clip keeps its length and says which pictures are missing _(all-good, 2026-12-25 (430 of 440 pictures, everything after the hole ran ahead of the song))_
+- Every painter runs on every picture once before a clip is requested _(all-good, 2026-12-25 (the hit on beat 19 had no place yet on one single picture))_
 
 ## Checked before every render (43)
 
@@ -117,7 +119,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (52)
+## Only a person can judge (the plan must answer it) (54)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -171,3 +173,5 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Hand-over: do you see what it is, who gives it, who takes it, and his empty hand? _(all-good, 2026-12-25 ("we don't see him delivering anything"))_
 - Each grind shot: what heavy thing is his body fighting, and does it nearly win? _(all-good, 2026-12-25 ("washing plates isn't a grind, it's more like emotional"))_
 - Can you see daylight between him and the saddle, and do both feet stand behind the back wheel? _(all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter))_
+- Every blow: are there 6 clear pictures after it before the next cut begins to blur? _(all-good, 2026-12-25 (the door in his face was swallowed by the falling cut))_
+- What makes him get up: can you see it with the sound off and without reading? _(all-good, 2026-12-25 (his phone shows the table with his covered plate))_

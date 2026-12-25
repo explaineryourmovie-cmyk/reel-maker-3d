@@ -1117,6 +1117,20 @@
    "src": "all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist)",
    "kind": "human",
    "ask": "When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on?"
+  },
+  {
+   "id": "close-up-own-prop",
+   "fix": "What the camera passes closer than half a metre gets its own fine version (grains of rice, a smooth roast, a smooth ring), the simple one stays for the wide shot: meal() and crust() in all-good/scene_home.py",
+   "src": "all-good, 2026-12-25 (mom's plate looked like toy blocks when the camera went past it)",
+   "kind": "human",
+   "ask": "Which things fill more than a quarter of the picture at any moment? Render those frames at full size: do you see corners, flat patches or edges of triangles?"
+  },
+  {
+   "id": "held-sheet-body-behind",
+   "fix": "Who bends over a thing he holds pushes a shoulder or a knee through it for a frame or two: keep the thing 5 cm further away while he crouches. If only one finished picture is hit, paint that one picture and join it as its own mp4",
+   "src": "all-good, 2026-12-25 (a black square on the pay envelope, frame 859 = the outline of his shoulder)",
+   "kind": "human",
+   "ask": "For every crouch and every bend with something in his hands: look at each frame of it at full size, not at every third one."
   }
  ]
 }

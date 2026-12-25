@@ -113,7 +113,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (35)
+## Only a person can judge (the plan must answer it) (37)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -150,3 +150,5 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size. _(all-good, 2026-12-25 (his near leg cut through the scooter))_
 - For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide? _(all-good, 2026-12-25 (his phone in the doorway))_
 - When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on? _(all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist))_
+- Which things fill more than a quarter of the picture at any moment? Render those frames at full size: do you see corners, flat patches or edges of triangles? _(all-good, 2026-12-25 (mom's plate looked like toy blocks when the camera went past it))_
+- For every crouch and every bend with something in his hands: look at each frame of it at full size, not at every third one. _(all-good, 2026-12-25 (a black square on the pay envelope, frame 859 = the outline of his shoulder))_

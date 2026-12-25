@@ -131,7 +131,7 @@ class Spray:
                     if float(z[i_, j_]) < w * .9: continue
                     rr = R * W * 1.05 / w / 4; X, Y = x / 4, y / 4; x0, x1, y0, y1 = int(max(0, X - 2.4 * rr)), int(min(W // 4, X + 2.4 * rr)), int(max(0, Y - 2 * rr)), int(min(H // 4, Y + 1.4 * rr))
                     if x1 <= x0 or y1 <= y0: continue
-                    gx, gy = np.meshgrid(np.arange(x0, x1) - X, np.arange(y0, y1) - Y); gg = np.exp(-(gx * gx + (gy * 1.25) ** 2) / (rr * rr) * 1.6) * m * (1 - e / .5) ** 1.6 * min(1, e / .03); lay[y0:y1, x0:x1] += gg[..., None] * np.array(lit(pp), np.float32) * 95
+                    gx, gy = np.meshgrid(np.arange(x0, x1) - X, np.arange(y0, y1) - Y); gg = np.exp(-(gx * gx + (gy * 1.25) ** 2) / (rr * rr) * 1.6) * m * (1 - e / .5) ** 1.6 * min(1, e / .03); cl = np.array(lit(pp), np.float32); lay[y0:y1, x0:x1] += gg[..., None] * (cl * .35 + cl.mean() * np.array((.60, .66, .74), np.float32)) * 95   # pale like the drops, warm mist looked like fire
             B.append(np.asarray(Image.fromarray(np.clip(lay, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2 * u)).resize((W, H), Image.BICUBIC), np.float32))
         A_ = np.asarray(im, np.float32)
         for q in B: A_ = 255 - (255 - A_) * (255 - np.clip(q, 0, 255)) / 255

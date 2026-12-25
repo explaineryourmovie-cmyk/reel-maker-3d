@@ -48,5 +48,31 @@ LIE = {"hip": [-0.52, -0.1, 0.155], "neck": [-0.1103, -0.4201, 0.1652], "head": 
 BEST = {"v": 5.12743, "dir": -0.33343, "vz": -0.52616, "z0": 0.84831, "pitch0": 0.60062, "roll0": 0.24252, "yaw0": 0.25679, "wp": 8.17136, "wr": 1.54679, "wy": 2.99078}
 def aligned(P):   # turned and shifted so that the last picture is the lying pose
     E = np.array([LIE[k] for k in N]); a, b = P[-1, 1, :2] - P[-1, 0, :2], E[1, :2] - E[0, :2]; th = np.arctan2(b[1], b[0]) - np.arctan2(a[1], a[0]); c, s = np.cos(th), np.sin(th); return (P - P[-1, 0] * [1, 1, 0]) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]).T + E[0] * [1, 1, 0]
-if __name__ == '__main__':
-    P = aligned(run({k: np.array([v]) for k, v in BEST.items()}, LIE)[0][0]); np.savez_compressed(HERE + '/fall.npz', J=P.astype(np.float32), names=np.array(N), fps=240); print('fall.npz', P.shape)
+def legs(J, sub=4):
+    """The legs once more, hung on the body of the picked throw. In the first version a thigh swung up over the belly and one foot flew past the head: drawn as round tubes that looked like balloons on top of each other (person, 25 Dec).
+    Now real joints: a thigh goes at most 16 degrees back, 3 to 13 out, the knee bends one way only, both legs stay together, trail behind him, fly up when he dives and slap down after the hip. Returns joints + per picture near / far: thigh, out, knee in degrees"""
+    dt = 1 / (240. * sub); n = len(J); out = J.copy(); C, S = lambda a: np.cos(np.radians(a)), lambda a: np.sin(np.radians(a)); TH, SH = .42, .39; ky = lambda t, k: float(np.interp(t, [a for a, _ in k], [b for _, b in k])); log = []
+    WANT = dict(n=(((0, 74), (.10, 46), (.22, 18), (.34, 2), (.46, 0), (.56, 0), (.75, 2), (1.2, 10), (1.6, 11)), ((0, 16), (.2, 7), (.5, 5), (.7, 8), (1.6, 5)), ((0, 95), (.10, 84), (.22, 58), (.34, 46), (.46, 40), (.54, 62), (.72, 26), (1.0, 30), (1.6, 12))),
+                f=(((0, 51), (.10, 22), (.22, 0), (.34, -9), (.46, -10), (.56, -8), (.75, 0), (1.2, 10), (1.6, 14)), ((0, 20), (.2, 8), (.5, 6), (.7, 9), (1.6, 5)), ((0, 102), (.10, 76), (.22, 40), (.34, 26), (.46, 24), (.54, 48), (.72, 20), (1.0, 24), (1.6, 22))))   # what his muscles want: thigh, out, knee
+    def thigh(X, Y, Z, sg, fl, ab): u = X * S(fl) * C(ab) + Y * sg * S(ab) - Z * C(fl) * C(ab); y = Y - u * (Y @ u); y /= np.linalg.norm(y); F = np.cross(y, -u); return u, y, F if F @ X > 0 or abs(F @ X) < .2 else -F
+    st = {q: [J[0, I[q + 'k']].copy(), J[0, I[q + 'f']].copy(), (J[1, I[q + 'k']] - J[0, I[q + 'k']]) * 240, (J[1, I[q + 'f']] - J[0, I[q + 'f']]) * 240, None] for q in 'nf'}
+    for m in range((n - 1) * sub + 1):
+        t = m * dt; i = min(n - 1.001, m / sub); k = int(i); P = J[k] * (1 - (i - k)) + J[k + 1] * (i - k); X, Y, Z = (a[0] for a in frame(P[None])); w_ = ky(t, ((0, 26), (.30, 17), (.46, 13), (.50, 8), (.75, 8), (1.1, 12), (1.7, 24))); hi, wide = ky(t, ((0, 82), (.15, 82), (.45, 12), (1.0, 14), (1.3, 22))), ky(t, ((0, 22), (.15, 22), (.40, 12), (.50, 8), (1.0, 9), (1.4, 13))); row = []   # w_ = how tense he is. hi, wide = how far a thigh may go: after the landing it stays in line with him (a thigh that pointed at us looked like a ball stuck to his shirt)
+        for q, sg in (('n', -1), ('f', 1)):
+            K_, F_, vk, vf, old = st[q]; H = P[I[q + 'p']]; a, b, c = (ky(t, k_) for k_ in WANT[q]); u, y, F = thigh(X, Y, Z, sg, a, b); T = (H + u * TH, H + u * TH + (u * C(c) - F * S(c)) * SH); old = old or T; v = []
+            for p, v0, k_ in ((K_, vk, 0), (F_, vf, 1)): a = w_ * w_ * (T[k_] - p) + 1.5 * w_ * ((T[k_] - old[k_]) / dt - v0); a[2] -= g * .8; v.append(v0 + a * dt)
+            Kn, Fn = K_ + v[0] * dt, F_ + v[1] * dt
+            for _ in range(6):
+                u = unit(Kn - H); fl = np.clip(np.degrees(np.arctan2(u @ X, -(u @ Z))), -16, hi); ab = np.clip(np.degrees(np.arcsin(np.clip((u @ Y) * sg, -1, 1))), 3, wide); u, y, F = thigh(X, Y, Z, sg, fl, ab); Kn = H + u * TH
+                w = unit(Fn - Kn); kn = np.degrees(np.arctan2(-(w @ F), w @ u)); kn = np.clip(kn if kn > -120 else 135, 5, 118); la = np.clip(w @ y, -.10, .10); Fn = Kn + ((u * C(kn) - F * S(kn)) * np.sqrt(1 - la * la) + y * la) * SH; Kn[2], Fn[2] = max(Kn[2], .068), max(Fn[2], .066)
+            vk, vf = (Kn - K_) / dt, (Fn - F_) / dt
+            for v, p, mu in ((vk, Kn, 2.2), (vf, Fn, 2.6)):
+                if p[2] < .070: v[:2] *= 1 - mu * dt; v[2] = max(v[2], -.22 * v[2])
+                v *= min(1, 13. / max(1e-6, np.linalg.norm(v)))
+            st[q] = [Kn, Fn, vk, vf, T]; row += [fl, ab, kn]
+        if m % sub == 0:
+            log.append(row)
+            for q in 'nf': out[m // sub, I[q + 'k']], out[m // sub, I[q + 'f']] = st[q][0], st[q][1]
+    return out, np.array(log)
+if __name__ == '__main__':   # the body stays the one kept in fall.npz (the throw is chaotic: BEST with rounded numbers lands 3 cm beside it); "new" throws him again
+    P = aligned(run({k: np.array([v]) for k, v in BEST.items()}, LIE)[0][0]) if 'new' in sys.argv else np.load(HERE + '/fall.npz')['J'].astype(float); P = legs(P)[0]; np.savez_compressed(HERE + '/fall.npz', J=P.astype(np.float32), names=np.array(N), fps=240); print('fall.npz', P.shape)

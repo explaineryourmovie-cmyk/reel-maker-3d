@@ -82,6 +82,13 @@ def glide(d, r, keys, loc, tgt, fov):
     if w <= 0: return d
     l0, t0, f0 = d['cam']; f = math.exp(mix(math.log(f0), math.log(fov), w)); k = (f0 - f) / (f0 - fov) if abs(f0 - fov) > .5 else w
     d['cam'] = (mix(tuple(l0), tuple(loc), k), mix(tuple(t0), tuple(tgt), k), f); d['travel'] = 1; return d
+def onpic(p, cam):
+    """where point p sits in the picture of cam = (loc, target, fov): x, y from 0 (left, top) to 1, distance; None behind the camera"""
+    from mathutils import Vector as V
+    l, t = V(cam[0]), V(cam[1]); f = (t - l).normalized(); r = f.cross(V((0, 0, 1))).normalized(); u = r.cross(f); d = V(p) - l; z = d.dot(f); h = 2 * math.tan(cam[2] * D / 2); return (.5 + d.dot(r) / z / h * 16 / 9, .5 - d.dot(u) / z / h, z) if z > .15 else None
+def subs(pts, t, step=7., top=16, open_=.5):
+    """how many sub-pictures (mb) a picture needs: pts(t) = places on the picture (onpic) of everything that moves. The fastest one may jump `step` pixels between two copies, then they melt together; still pictures get 0 and cost nothing extra"""
+    a, b = pts(max(0, t - open_ / 2 / FPS)), pts(t + open_ / 2 / FPS); m = max([math.hypot((p[0] - q[0]) * 1080, (p[1] - q[1]) * 1920) for p, q in zip(a, b) if p and q and any(-.05 < o[0] < 1.05 and -.05 < o[1] < 1.05 for o in (p, q))], default=0); n = math.ceil(m / step) + 1; return 0 if m < 5 else max(3, min(top, n))
 def camblur(path, c0, c1, y=-.3, shutter=.5):
     """shutter blur of a travelling camera, from the camera of the frame before (c0) and of this one (c1). y = depth of what we look at"""
     import numpy as np
@@ -164,12 +171,13 @@ class Reel:
             finish(draw, r.get('caps', []))
         return i, r
     def blur(s, draw, t, n, ink, open_=.5):
-        """mb=n: real motion blur for a crash: n pictures inside the time the shutter is open (half a frame), added up as light. Together they take the samples of one picture and a little more"""
+        """mb=n: real motion blur for a crash: n pictures inside the time the shutter is open (half a frame), added up as light. Together they take the samples of one picture and a little more.
+        The middle ones count most, so there is one clear shape with soft ends, not a stack of equal copies (they looked like a row of balloons). Take n from subs(): too few and the copies show"""
         import numpy as np
         from PIL import Image
-        S_ = stickfig.bpy.context.scene; keep = S_.cycles.samples; S_.cycles.samples = max(2, round(keep * 1.4 / n)); L = 0
+        S_ = stickfig.bpy.context.scene; keep = S_.cycles.samples; S_.cycles.samples = max(2, round(keep * 1.4 / n)); L = 0; wt = lambda u: .35 + .65 * math.cos(math.pi * u * FPS / open_) ** 2; tot = sum(wt((k / (n - 1) - .5) * open_ / FPS) for k in range(n))
         for u in sorted([(k / (n - 1) - .5) * open_ / FPS for k in range(n)], key=lambda q: -abs(q)):   # the middle one last: its depth and its poses stay
-            q = s.upd(max(0, t + u)); look(s.cam, *q['cam'], q.get('roll', 0)); shoot(draw, ink=ink, inkz=9); L = L + (np.asarray(Image.open(draw).convert('RGB'), np.float32) / 255) ** 2.2 / n
+            q = s.upd(max(0, t + u)); look(s.cam, *q['cam'], q.get('roll', 0)); shoot(draw, ink=ink, inkz=9); L = L + (np.asarray(Image.open(draw).convert('RGB'), np.float32) / 255) ** 2.2 * (wt(u) / tot)
         S_.cycles.samples = keep; Image.fromarray((np.clip(L, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(draw)
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
         for q in filter(None, os.environ.get('CARRY', '').split(',')):

@@ -1321,6 +1321,13 @@
    "src": "all-good, 2026-12-25 (the first version froze two pictures after the hit)",
    "kind": "human",
    "ask": "Do pieces pass the camera before the slow motion starts?"
+  },
+  {
+   "id": "one-thing-per-beat",
+   "fix": "At most one new thing to understand per beat (.5 s). A flash that brings a new place, a new person and a new number at once goes out, its time goes to the scenes that carry the story",
+   "src": "all-good, 2026-12-25 (person: \"this one felt rushed in the middle, it is actually hard to catch up\")",
+   "kind": "human",
+   "ask": "Go through the montage beat by beat: does every beat show one single new thing, and is there no flash with a new place and new people at once?"
   }
  ]
 }

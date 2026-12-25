@@ -119,7 +119,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (57)
+## Only a person can judge (the plan must answer it) (58)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -178,3 +178,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Does the big hit have a build-up of at least two smaller ones, each leaving more damage? _(all-good, 2026-12-25 (person: 'it feels so light if we compare it to our last video'))_
 - Look at the three pictures after the hit: who is thrown back by it? _(all-good, 2026-12-25 (mirror, second version))_
 - Do pieces pass the camera before the slow motion starts? _(all-good, 2026-12-25 (the first version froze two pictures after the hit))_
+- Go through the montage beat by beat: does every beat show one single new thing, and is there no flash with a new place and new people at once? _(all-good, 2026-12-25 (person: "this one felt rushed in the middle, it is actually hard to catch up"))_

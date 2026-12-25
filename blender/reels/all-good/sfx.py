@@ -86,7 +86,7 @@ def sounds(folder, dur):
     # ---- the other parts bring their own sounds: part(...) names what it needs: X or G = this module, at, add, fx, t, R, imp, paper, splash, rain, door
     for n in ('sfx_grind', 'sfx_pay', 'sfx_home'):
         if dur > at_(1) and os.path.exists(HERE + '/' + n + '.py'):
-            m = importlib.import_module(n); have = dict(X=globals(), G=globals(), at=at, add=add, fx=fx, t=t, R=R, imp=imp, paper=paper, splash=splash, rain=rain, door=M.onset(rd('door'))); m.part(*(have[k] for k in inspect.signature(m.part).parameters)); hasattr(m, 'chat') and m.chat(fx)
+            m = importlib.import_module(n); have = dict(X=dict(globals(), fo=folder), G=dict(globals(), fo=folder), at=at, add=add, fx=fx, t=t, R=R, imp=imp, paper=paper, splash=splash, rain=rain, door=M.onset(rd('door'))); m.part(*(have[k] for k in inspect.signature(m.part).parameters)); hasattr(m, 'chat') and m.chat(fx)
     a = abs(fx); return np.where(a < .7, fx, np.sign(fx) * (.7 + .28 * np.tanh((a - .7) / .5))).astype(np.float32)
 if __name__ == '__main__':
     fo, song, out = sys.argv[1:4]; a, b = (float(x) for x in (sys.argv[4:6] or (0, 47.577))); s = M.rd(song); D = min(len(s) / SR, max(b, 12.2)); fx = sounds(fo, D); s = np.resize(s, (len(fx), 2)) if len(s) < len(fx) else s[:len(fx)]; i, j = int(a * SR), int(b * SR); v_, d_ = (k[:, None] for k in song_shape(np.arange(len(s)) / SR)); s = ((s * (1 - d_) + M.lp(s, 900) * .9 * d_) * v_).astype(np.float32)

@@ -5,7 +5,8 @@ import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 30
 PARTS = [('out/fall_full.mp4', 0, 161), ('out/fall_a.mp4', 0, 60),               # the street; fall_a = his new legs
          ('out/envelopes_full.mp4', 162, 242),                                   # mom's table
-         ('out/mirror_full.mp4', 243, 363), ('out/mirror_b.mp4', 350, 363)]      # the mirror; mirror_b = the hand stays open
+         ('out/mirror_full.mp4', 243, 363), ('out/mirror_b.mp4', 350, 363),       # the mirror; mirror_b = the hand stays open
+         ('pay/out/pay_full.mp4', 834, 1121), ('pay/out/pay_859.mp4', 859, 859)]  # payday; pay_859 = one cleaned picture
 def pieces(a, b):
     """[(file, first picture in the file, how many)] for the pictures a to b of the reel"""
     who = {}

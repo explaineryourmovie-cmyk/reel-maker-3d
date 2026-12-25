@@ -57,7 +57,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
 - A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py _(all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand))_
 
-## Checked before every render (42)
+## Checked before every render (43)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -101,6 +101,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
 - Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar _(all-good, 2026-12-25 (fall clip: small text on a big dark screen))_
 - Every sleeve, shoe, hand and limb lies on the body in every frame: Fig.stray() measures it, the dump carries it, the check stops the render _(all-good, 2026-12-25 (an orange ball beside his hand in the bike slide was his torn sleeve, posed in world points while his skins hung on the bike's matrix; two wrong guesses came first))_
+- A hand really ends on the thing it holds: Fig.pose() measures the gap (Fig.miss), the dump carries it, the check warns _(all-good, 2026-12-25 (his hands closed on air beside the grips, arms too short for sitting upright))_
 
 ## Checked on the picture and the finished video (10)
 
@@ -115,7 +116,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (40)
+## Only a person can judge (the plan must answer it) (44)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -157,3 +158,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams? _(all-good, 2026-12-25 ("the door part looks so bad": three polite handovers, seen straight from the front))_
 - Does anything in the pose read the camera? Then set the camera first and pose again. _(all-good, 2026-12-25)_
 - Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other? _(all-good, 2026-12-25)_
+- Add up the seconds of every shot: does each story moment have 1.5 s or more, and the turning point the most? _(all-good, 2026-12-25 ("the delivery scene isn't clear enough, it feels rushed": 12 shots in 16 s, the turning point had 1 s))_
+- Hand-over: do you see what it is, who gives it, who takes it, and his empty hand? _(all-good, 2026-12-25 ("we don't see him delivering anything"))_
+- Each grind shot: what heavy thing is his body fighting, and does it nearly win? _(all-good, 2026-12-25 ("washing plates isn't a grind, it's more like emotional"))_
+- Can you see daylight between him and the saddle, and do both feet stand behind the back wheel? _(all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter))_

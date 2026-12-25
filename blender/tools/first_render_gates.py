@@ -75,6 +75,12 @@ fly = {}
 for fr in D:
     for n, d in fr.get('stray', []): fly.setdefault(n, []).append((round(fr['t'], 2), d))
 for n, q in fly.items(): F.append('BODY PART FLIES: %s is %.2f m away from the body on %d frames, first %.2f s. Posed in the wrong space?' % (n, max(d for _, d in q), len(q), q[0][0]))
+# a hand that stops short of what it should hold: a warning, because an arm may also just point at something far away
+ms = {}
+for fr in D:
+    for n, k, d in fr.get('miss', []): ms.setdefault((n, k), []).append((fr['t'], d))
+for (n, k), q in ms.items():
+    if len(q) >= 3: Wn.append('HAND MISSES: %s hand of %s ends up to %.2f m short of what it should hold on %d frames, first %.2f s. Bend him, step closer or move the thing (the arm is .55 m)' % ({'n': 'near', 'f': 'far'}[k], n, max(d for _, d in q), len(q), q[0][0]))
 # frozen picture: camera and every character hold perfectly still
 still = 0; first = 0
 for x, y in zip(D, D[1:] + [None]):

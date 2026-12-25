@@ -1169,6 +1169,43 @@
    "src": "all-good, 2026-12-25",
    "kind": "human",
    "ask": "Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other?"
+  },
+  {
+   "id": "hand-reaches",
+   "fix": "A hand really ends on the thing it holds: Fig.pose() measures the gap (Fig.miss), the dump carries it, the check warns",
+   "src": "all-good, 2026-12-25 (his hands closed on air beside the grips, arms too short for sitting upright)",
+   "kind": "gate",
+   "codes": [
+    "HAND MISSES"
+   ]
+  },
+  {
+   "id": "seconds-on-paper",
+   "fix": "Every shot gets its seconds on paper before it is built: a story moment (hand-over, fall, turning point) needs 1.5 to 3 s, about .6 s of it clear between two cut effects",
+   "src": "all-good, 2026-12-25 (\"the delivery scene isn't clear enough, it feels rushed\": 12 shots in 16 s, the turning point had 1 s)",
+   "kind": "human",
+   "ask": "Add up the seconds of every shot: does each story moment have 1.5 s or more, and the turning point the most?"
+  },
+  {
+   "id": "handover-reads",
+   "fix": "A hand-over shows both people, the front of the thing turned to the camera and an empty hand afterwards",
+   "src": "all-good, 2026-12-25 (\"we don't see him delivering anything\")",
+   "kind": "human",
+   "ask": "Hand-over: do you see what it is, who gives it, who takes it, and his empty hand?"
+  },
+  {
+   "id": "grind-is-work",
+   "fix": "A grind shows a body against something heavy (hill, dead bike, cartons, slammed door), not a chore at a sink",
+   "src": "all-good, 2026-12-25 (\"washing plates isn't a grind, it's more like emotional\")",
+   "kind": "human",
+   "ask": "Each grind shot: what heavy thing is his body fighting, and does it nearly win?"
+  },
+  {
+   "id": "beside-not-on",
+   "fix": "Someone who pushes a bike has his hips well behind the saddle, legs long and one behind the other, both hands on the near half of the bar",
+   "src": "all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter)",
+   "kind": "human",
+   "ask": "Can you see daylight between him and the saddle, and do both feet stand behind the back wheel?"
   }
  ]
 }

@@ -332,3 +332,13 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Something odd in a still: `dev/pick.py <frame> x,y` names the object under that point. The check BODY PART FLIES (`Fig.stray()`) finds limbs that left the body.
 - Sound: `sfx_grind.py`: slams sit 5 dB over the song, the song ducks a moment before each one and goes dull when he is under water or asleep.
 - Test sheets: a new file name every time (an old picture with the same name fooled us twice), and look at fast shots at full size, cropped round the hands.
+
+## Heavy work on a hill, and one delivery that reads (2026-12-25, ALL GOOD, person: "we don't see him delivering anything, it feels rushed", "washing plates isn't a grind, it's more like emotional")
+- Seconds on paper first. 12 shots in 16 s was the real fault: the turning point had 1 s. Now: hand-over 2 s, uphill fight 3 s, the slide he holds 1.7 s, flashes .4 s. A story picture stays at least .6 s clear between two cut effects (a cut effect eats .17 s before and .27 s after).
+- Hand-over (`s_gdeliver`): he runs in, knocks twice on the beat, the door opens with warm light, the LID with the pizza picture is turned to the camera, the customer grabs it on the beat, his open empty hand stays in the air, slam. Other nights are flashes after it, never before it.
+- Hill (`s_gpush`): keep the road flat at z = 0 (rain, puddles, feet, wheels and manga2 need nothing new) and lean the houses, the lamps and the CAMERA by the same angle (`hill()`, `level(cam)`). Water threads running down the road tell the eye it is steep.
+- Pushing a dead bike: hips .45 m behind the saddle, trunk 62 degrees, legs long, one behind the other, both hands on the near half of the bar, else he looks as if he rides it. Steps on half beats, then he slips: knees 19, hand and foot stop the bike 20, he looks up at the phone that says MOM 20.5, gets up 21, shoves 22, the engine catches. The reason to get up is IN the picture.
+- Smoke from a dead engine needs its own painter (`smoke()`, soft puffs with the depth of the pixel): the mist of the set looked like fog, then like nothing.
+- Which side is bandaged: `w.put(..., left='f')` on a vehicle, because the pose is made at yaw 0 and turned afterwards.
+- Joining shots: whip where he runs, zoom into what he looks at, `drop` when something falls on him, a light that grows until it IS the next lamp (`flood()`: headlight into desk lamp). One join, one reason.
+- `Fig.miss` = metres between a hand and what it should hold; the dump carries it, `HAND MISSES` warns.

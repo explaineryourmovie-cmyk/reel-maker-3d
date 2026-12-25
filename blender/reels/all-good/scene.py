@@ -53,7 +53,7 @@ def bike(s):
 def rigid(yw, ro): return Euler((0, 0, yw)).to_matrix() @ Euler((ro * D, 0, 0)).to_matrix()
 def s_street(c, cam):
     """beats -24 to -13.32. Picture 1: he is already flying off the bike, pizza in the air. He slams into the road on beat -23, slides towards us, the bike hits the kerb on -21.5, the phone stops in front of him and lights up on -21: mom calls. He reaches for it, then the chat (from second 2.96)"""
-    CH = Chat(pic=pic_mom(), **timing.CHAT); FL = Fall()
+    CH = Chat(pic=pic_mom(), **timing.STREET_CHAT); FL = Fall()
     world((.05, .07, .13), .30); wetstone('wetr', (.050, .054, .07), .47); city(c, -5.4, 12.0, 6.4, seed=4, lit=.42, skyk=dict(lo=(.055, .07, .13), mid=(.03, .04, .085), hi=(.008, .012, .035), e=.6, cloud=.6, name='skn')); city(c, -13.6, -5.4, 6.4, seed=9, lit=.36, sky_=False, far=False)
     street_things(c, 1, 2.2, (-2.3, 2.5)); wires(c, 4.4, 5.4, 3); L1, P1 = lamp(c, .86, 1.75, 2.42, 1500, (1, .70, .40), -1); L2, P2 = lamp(c, -3.6, 1.8, 3.35, 620, (1, .70, .40), 1); L3, P3 = lamp(c, 6.6, 1.8, 3.35, 620, (1, .70, .40), -1); L4, P4 = lamp(c, -7.6, 1.8, 3.35, 420, (1, .70, .40), 1)
     h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',)); sc_ = ride(c); ph = bigphone(c, pic_call(), .185, True); g = Grip('hh', c, MATS['heroB']); bl = gloss('blood', (.42, .008, .012), .16); MI = Mist(.075, low=(.5, .30), far=16.)

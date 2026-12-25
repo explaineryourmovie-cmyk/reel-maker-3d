@@ -9,6 +9,10 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scene import *
 import scene as LEAD
+from PIL import Image as _I
+import animefx, stick_stage, timing
+from animefx import burst_lines
+from shatter import cells
 from wear import Wear
 UP = V((0, 0, 1))
 def fig(c): h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',), .45, .4); return h
@@ -63,7 +67,7 @@ def wallet(c):
             b = Batch(c, nid()); X = s_ * .077; b.box((X, -.026, .016), (.150, .126, .009), l2, r=.004); [b.box((X + k * .0104, -.082, .0212), (.006, .0016, .001), st, r=.0002) for k in range(-6, 7)]; [b.box((X + s_ * .068, -.026 + k * .0104, .0212), (.0016, .006, .001), st, r=.0002) for k in range(-5, 6)]; b.done()
         for k in range(3): b = Batch(c, nid()); b.box((-.077, -.012 - .022 * k, .0225 + .0022 * k), (.118, .050, .0022), le if k % 2 == 0 else l2, r=.001); b.done()   # three empty slots, one step lower each
         i = nid(); b = Batch(c, i); b.box((.077, -.026, .0216), (.096, .098, .003), dk, r=.001); b.done(); card(c, (.077, -.026, .0238), .082, .084, picture('walpic', im, .3, .04, .4), rot=(-PI / 2, 0, 0), idx=i)
-        b = Batch(c); b.box((0, -.024, .010), (.006, .126, .010), dk, r=.001); b.done()
+        b = Batch(c); b.box((0, -.024, .010), (.006, .126, .010), dk, r=.001); co = metal('coin', (.62, .42, .13), .25, .2); [b.tube((x, y, .0255), (x, y, .030), .0135, co, 18) for x, y in ((-.107, -.046), (-.064, -.040))]; b.done()   # two coins are all that is left
     return grp(c, fn)
 def pic_son(size=400):
     """his picture on mom's phone, the twin of pic_mom()"""
@@ -102,10 +106,10 @@ def cig_(c, n=1., name='cg'):
     def fn(): b = Batch(c, nid()); b.tube((0, 0, 0), (.052, 0, 0), .0122, fi, 14); b.tube((.052, 0, 0), (LE, 0, 0), .0118, wh, 14); b.tube((LE, 0, 0), (LE + .010, 0, 0), .0112, ash, 12, .0095); b.done()
     g = grp(c, fn); o = new(ball(), tm, c, 999); e = tm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; L = light('POINT', (0, 0, 0), None, 0., (1, .30, .07), .012, c); L.visible_glossy = False
     def put(p, d, glow=.3, show=True):
-        d = V(d).normalized(); q = V((1, 0, 0)).rotation_difference(d); g(p, tuple(q.to_euler())); tip = V(p) + d * (LE + .008); o.matrix_world = Matrix.Translation(tip) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((.008, .0105, .0105, 1)); o.hide_render = glow <= .02 or not show; e.default_value = 1.2 + 11 * glow; L.location = tip + V((0, -.02, .005)); L.data.energy = .16 * glow * show; show or g((0, 0, -9)); put.tip = tip; return tip
+        d = V(d).normalized(); q = V((1, 0, 0)).rotation_difference(d); g(p, tuple(q.to_euler())); tip = V(p) + d * (LE + .008); o.matrix_world = Matrix.Translation(tip) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((.008, .0105, .0105, 1)); o.hide_render = glow <= .02 or not show; e.default_value = 1. + 2.3 * glow; L.location = tip + V((0, -.02, .005)); L.data.energy = .16 * glow * show; show or g((0, 0, -9)); put.tip = tip; return tip
     return put
 T0 = {k: V(p) for k, p in dict(wallet=(.012, -.222, .76), due=(.0, .040, .765), phone=(-.300, -.090, .808)).items()}   # one above the other, so one tall picture holds both
-CHAT1 = dict(clock='23:41', batt=.14, show=(2.93, 5.11), rise=False, H=1740, at=(540, 960), tilt=-.4, blood=4.66, old=[('them', 'ARE YOU OK?', '23:40')], cam=[(3.10, 1.03, 'card'), (3.36, 1.9, 'bar'), (3.90, 1.95, 'bar'), (4.22, 1.35, 'write'), (4.80, 1.5, 'last'), (5.04, .965, 'card')], ev=[('type', 3.24, 3.38, 'NO'), ('del', 3.92, 4.04), ('type', 4.14, 4.55, 'ALL GOOD, MOM.'), ('send', 4.66, '23:41'), ('ticks', 4.76, 1), ('ticks', 4.86, 2), ('ticks', 5.03, 3)])   # sfx.py uses it too
+CHAT1, CHAT2 = timing.CHAT1, timing.CHAT2   # sfx_open.py uses them too
 PR = (-1.32, 0, -.10)   # how a phone lies on a table
 def over(p, k=1.): n = Euler(PR).to_matrix() @ V((0, -1, 0)); q = V(p) + n * .0112; return (*(q + n * .887 * k), *q)   # the camera straight above a phone, where it is exactly as big as the chat card that opens there (fov 22.2)
 DIVE = over(T0['phone'])
@@ -115,7 +119,7 @@ def chat_pic(CH, t, T=.66):
     return CH.screen(t)[0].convert('RGB')
 def s_hook(c, cam):
     sk = den(c); h = fig(c); w = Wear(h, c); LT = Lighter(c); CG = cig_(c); gr = Grip('lh', c, MATS['heroB'], r=.0195); ph = bigphone(c, picture('lock', lock_screen(0), .25, 1.6, .5), .165); em = MATS['lock'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; wl = wallet(c); wl(T0['wallet'], (0, 0, .05)); card(c, tuple(T0['due']), .250, .304, pic_due(), rot=(-PI / 2, 0, -.045), curl=.10); CH = Chat(pic=pic_mom(), **CHAT1); MI = Mist(.055, far=8.); GZ_, SM, SK = Grab(), Smoke(4), Spray(hot=True, floor=.77, wide=1.7)
-    b = Batch(c); co = metal('coin', (.62, .42, .13), .25, .2); [b.tube((x, y, .7855), (x, y, .790), .0135, co, 18) for x, y in ((-.095, -.268), (-.052, -.262))]; b.done(); ashtray(c, (.50, .10, .76), 6)
+    ashtray(c, (.50, .10, .76), 6)
     ml = rim(c, (1.25, 1.30, 2.35), (.0, .25, 1.15), 0, COOL, 46, .25); pl = light('AREA', (-.29, -.13, 1.02), (-.20, .2, 1.2), 0., (.55, .76, 1), .22, c); fl_ = light('AREA', (-.9, -2.4, 1.9), (0, 0, 1.0), .2, (.42, .55, 1), 1.4, c)
     S1, S2, ON, OUT, BUZZ = -24., -23.5, -23., -20.15, -20.   # two sparks, the flame, the thumb lets go, the phone
     yaw = -PI / 2 + .50; t_ = at_
@@ -143,8 +147,7 @@ def s_hook(c, cam):
     SM.stream(at_(ON + .4), at_(-18), lambda u: (lambda md: md[0] + md[1] * .178)(mouth(u)), 70); SM.breath(at_(-22.0), mouth(at_(-22.0))[0], (-.15, -.62, -.75), 170, .95, .55)
     return upd
 MP = V((.008, -.115, .812)); DIVEM = over(MP)   # mom's phone, between the two envelopes
-CHM = dict(name='Son', pic=pic_son(), clock='23:58', batt=.52, rise=False, H=1740, old=[('me', 'ARE YOU OK?', '23:40', 3), ('them', 'ALL GOOD, MOM.', '23:41')], ev=[('type', 6.30, 6.58, 'FEES PAID \u2764'), ('send', 6.72, '23:58'), ('ticks', 6.82, 1), ('ticks', 6.90, 2)])
-CHAT2 = dict(clock='23:58', batt=.09, show=(6.86, 7.50), rise=False, H=1740, at=(540, 960), tilt=-.4, old=[('them', 'ARE YOU OK?', '23:40'), ('me', 'ALL GOOD, MOM.', '23:41', 3)], ev=[('in', 6.90, 'FEES PAID \u2764', '23:58')], cam=[(6.89, 1.01, 'card'), (7.07, 1.86, 'last'), (7.27, 1.92, 'last'), (7.42, .965, 'card')])
+CHM = dict(timing.CHM, pic=pic_son())
 def s_moms(c, cam):
     """beats -14.1 to -10.1. We come out of her phone: ALL GOOD, MOM. On the boom she coughs, blood on the cloth. The last money hangs over MEDICINE, which is empty from the first picture to the last; she carries it over and pushes it into FEES on beat -11. Then back into her phone: FEES PAID"""
     BL = home(c, 'ill'); m = Mum('mom', c, dress=TEAL_, emit=0.); bothsides(m); quiet_skin(('mom',), .5, .3); sw = Shawl(c); photo(c, x=.09, gone=False, im=pic_family()); MI = Mist(.05, far=8.); GZ_ = Grab()
@@ -191,18 +194,196 @@ def s_paid(c, cam):
         glow = .45 + .55 * K(r, (-8.9, 0.), (-8.6, 1.), (-8.3, .4)); fire = K(r, (HIT, 1.), (HIT + .10, .55), (HIT + .34, .0)); L_ = .062 + .108 * NC; fr = p - d * (L_ - .135 + .008)
         if r < HIT: CG(fr, d, glow); CB((0, 0, -9), (1, 0, 0), 0., False)
         else: CG((0, 0, -9), (1, 0, 0), 0., False); e = V((math.sin(tw), 0, 0)) * .010; CB(X + V((0, 0, .004)) - (d + e) * (.062 + .108 * .30 + .008), d + e, .9 * fire)
-        ashes.hide_render = r < HIT; tip = V(tipat(r)); lit = K(r, (-7.96, 1.), (-7.90, .35, 'l'), (-7.80, .35), (-7.74, 0., 'l')); em.default_value = 1.2 * lit; pl.data.energy = 3.4 * lit; ml.data.energy = 35 * K(r, (-7.95, 1.), (-7.65, .05)); fl_.data.energy = .8 * K(r, (-7.95, 1.), (-7.65, 0.)); sk.default_value = .31 * K(r, (-7.95, 1.), (-7.65, .15)); repaint('hisph', chat_pic(CT, min(t, 7.3)).resize((580, 1149)))
+        ashes.hide_render = r < HIT; tip = V(tipat(r)); lit = K(r, (-7.96, 1.), (-7.90, .35, 'l'), (-7.80, .35), (-7.74, 0., 'l')); em.default_value = 1.2 * lit; pl.data.energy = 2.6 * lit; ml.data.energy = 35 * K(r, (-7.95, 1.), (-7.65, .05)); fl_.data.energy = .8 * K(r, (-7.95, 1.), (-7.65, 0.)); sk.default_value = .31 * K(r, (-7.95, 1.), (-7.65, .15)); repaint('hisph', chat_pic(CT, min(t, 7.3)).resize((580, 1149)))
         sh = kick(t, [at_(HIT)], .012, 12, 8)
         cm = Sp(r, (-10.2, (*DIVE, 22.2)), (-9.48, (*over(T0['phone'], 1.02), 22.3)), (-9.16, (-.150, -.98, 1.72, -.150, -.06, .86, 29.)), (-8.82, (-.010, -1.36, 1.58, -.012, .04, 1.055, 33.)), (-8.45, (-.004, -1.34, 1.57, -.006, .03, 1.035, 32.)), (-8.02, (.012, -1.16, 1.50, .008, -.01, .925, 30.)), (-7.5, (.014, -1.12, 1.48, .010, -.012, .90, 29.)))
         def lit_(p_):
             o_ = V((.012, .018, .034)) * 1.5
-            for L__, col, k in ((tip, V((1, .30, .08)), .0045 * (glow if r < HIT else 1.6 * fire)), (T0['phone'] + V((0, -.05, .1)), V((.5, .72, 1)), .030 * lit), (V((.74, 1.3, 1.95)), V((.4, .55, 1)), .06)): o_ = o_ + col * (k / ((V(p_) - V(L__)).length_squared + .012))
+            for L__, col, k in ((tip, V((1, .30, .08)), .0045 * (glow if r < HIT else 1.6 * fire)), (T0['phone'] + V((0, -.05, .1)), V((.5, .72, 1)), .055 * lit), (V((.74, 1.3, 1.95)), V((.4, .55, 1)), .11)): o_ = o_ + col * (k / ((V(p_) - V(L__)).length_squared + .012))
             return tuple(min(1.2, x) for x in o_)
         LA = [source((.74, 1.6, 1.95), COOL, .16 * K(r, (-7.95, 1.), (-7.65, .1)), to=(.1, -.4, .8), ang=70, reach=4), source(T0['phone'] + V((0, -.03, .05)), (.45, .68, 1), .016 * lit, reach=1.2), source(tip, (1, .32, .10), .003 * (glow if r < HIT else 3 * fire), reach=.8, core=.02)]
         return dict(cam=((cm[0] + sh * .4, cm[1], cm[2] + sh), (cm[3], cm[4], cm[5] + sh * .5), cm[6]), travel=1, soft=t < CH.show[1] - .14, caps=[('CHAT', CH, t)] if t < CH.show[1] else [], air=dict(focus=2.9, blur=2.0, top=1., sat=1.10, gain=1.16), pre=[GZ_, MI.grab], post=[lambda p_: MI.paint(p_, t, LA, capsules(J)), lambda p_: SM.paint(p_, t, lit_, GZ_.z), lambda p_: SK.paint(p_, t, None, GZ_.z) if t > at_(HIT) - .02 else None], figs=dict(hero=h), held=[])
     SM.stream(at_(-10.5), at_(HIT - .1), lambda u: tipat(beat(u)), 80); SM.stream(at_(HIT + .02), at_(HIT + .75), lambda u: X + V((0, 0, .02)), 130, 1.5); return upd
-SHOTS = dict(o_hook=s_hook, o_moms=s_moms, o_paid=s_paid)
-SETS = [(-24, -14.106, 'o_hook'), (-14.106, -10.083, 'o_moms'), (-10.083, -7.6, 'o_paid')]
+# ---------- the third memory is alive: the boy at the table, then the boy at the glass ----------
+FLK, HP = -1.0, V((-.15, 0, 1.80))   # the light comes back and he stands there; where his fist hits the glass
+FC, FT, FF = V((.34, -5., 1.72)), V((.34, 0, .933)), 35.8   # the camera of the film, its picture covers the whole glass
+def gp(x, z, d):
+    """the point that is seen at x, z on the glass, d metres before the film camera (2.876 = as big as life)"""
+    f = (FT - FC).normalized(); rt = V((1, 0, 0)); up = rt.cross(f); return FC + (f + rt * (x / 2.876) + up * ((z - GZ) / 2.876)) * d
+def shrunk(g, p, k):
+    """makes a finished Grip smaller round the point p (a boy's fist)"""
+    S_ = Matrix.Translation(V(p)) @ Matrix.Scale(k, 4) @ Matrix.Translation(-V(p)); g.palm.matrix_world = S_ @ g.palm.matrix_world; [setattr(o, 'matrix_world', S_) for o in g.objs if o is not g.palm]
+def fistat(g, p, d, root, k=1.):
+    """a closed fist whose knuckles point along d, middle at p"""
+    p, d = V(p), V(d).normalized(); side = V((0, 0, 1)); side = (side - d * side.dot(d)).normalized(); ax = d.cross(side); g.wrap(p - side * .004 - d * .015, ax, side, d, .014, tuple(root), 1., tuple(d)); g.fine(True); k != 1. and shrunk(g, p, k)
+def s_kidfilm(c, cam):
+    """the film in the glass, beats -2.42 to .1: he laughs between mom and dad; the light goes out, and when it is back he stands at the glass and looks at us; draws his fist back in the breath, and hits the glass from his side on the drop"""
+    S_ = stick_stage.S; rs = S_['W'] // 540; S_['W'], S_['H'] = 540 * rs, 740 * rs; S_.render.resolution_x, S_.render.resolution_y = S_['W'], S_['H']
+    BL = home(c, 'kid'); wd_ = bpy.context.scene.world; d = people(c, 1); m = Mum('mom', c, dress=TEAL_, emit=0.); h = Actor('hero', c, sc=.66, **{**HERO, 'emit': 0.}); bothsides(m); bothsides(h); quiet_skin(('mom', 'hero'), .5, .3); [dinner(c, (x, -.10, .76), .34, True, k + 1) for k, x in enumerate(SEAT)]; b = Batch(c); b.box((0, .44, .57), (.36, .34, .16), cloth('cushc', (.2, .3, .5), (.6, .5, .4)), r=.03); b.done(); g = Grip('kf', c, MATS['heroB'], r=.0215)
+    Lp = pool(c, (0, -.05, 2.10), (0, .1, .8), 120, (1, .78, .48), 100, .06); Lb = beam(c, (-1.05, 2.6, 2.3), (.2, -.2, .7), 700, (1, .66, .32), 40); La = light('AREA', (0, -3.4, 2.2), (0, 0, 1), 46, (1, .80, .58), 1.6, c); MI = Mist(.05, far=8.); H0 = gp(-.17, 1.93, 2.15); ky = light('AREA', tuple(H0 + V((.10, -.95, .95))), tuple(H0 + V((0, 0, -.12))), 0., (.70, .84, 1), .34, c); rm = light('SPOT', tuple(H0 + V((-.85, 1.35, .75))), tuple(H0 + V((0, 0, -.15))), 0., (1, .62, .28), .10, c, 40, .6); rm2 = light('SPOT', tuple(H0 + V((.95, 1.2, .5))), tuple(H0 + V((0, 0, -.2))), 0., (1, .62, .28), .10, c, 40, .6)
+    sun = MATS['sunset'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; e0 = sun.default_value; wn = [n for n in wd_.node_tree.nodes if n.type == 'BACKGROUND'][0].inputs['Strength']; w0 = wn.default_value
+    def upd(t, a):
+        r = beat(t); s = t - at_(-2.42); near = r >= FLK - .06; up = .5 + .5 * math.sin(s * 6); la = math.sin(s * 8) * (not near); mo = math.sin(s * 4.5) * (not near); y1, y2 = -PI / 2 + .55, -PI / 2 - .55
+        d.pose(add(SITF, lean=9 + 2.2 * la, nk=8 - 6 * la), (-.52, .46), y1, rz=.60, nh=(-.62, .02, .84), fh=(-.17, .30, 1.10) if not near else (-.42, .02, .84)); m.pose(add(SITF, lean=12 + 1.5 * mo, nk=12 + 4 * mo), (.50, .46), y2, rz=.60, nh=(.13, .30, 1.12) if not near else (.40, .04, .86), fh=(.52, .04, .86))
+        [setattr(o, 'hide_render', not near) for o in g.objs]
+        if not near: J = h.pose(add(SITF, lean=4 + 3 * math.sin(s * 6), nk=-10 + 6 * math.sin(s * 6 + .6)), (0, .42), -PI / 2, rz=.72 + .018 * up, nh=(-.21, .20, 1.36 + .03 * up), fh=(.21, .20, 1.38 - .03 * up))
+        else:
+            pw = K(r, (-.66, 0.), (-.34, 1.), (-.20, 1.), (-.02, 0., 'i')); go = K(r, (-.20, 0.), (-.01, 1., 'i')); br = math.sin(t * 3.) * .8; q = P(lean=-1 + br * .5 - 7 * pw + 20 * go, nk=5 + br - 6 * K(r, (-.95, 0.), (-.80, 1.)) + 4 * go, nth=4, nkn=6, fth=-4, fkn=6, tw=-26 * pw + 30 * go); HD_ = H0.lerp(gp(-.24, 1.93, 1.46), go); hand = V(Sp(r, (-1.1, tuple(gp(-.42, 1.30, 2.14))), (-.70, tuple(gp(-.42, 1.31, 2.12))), (-.48, tuple(gp(-.39, 1.62, 2.10))), (-.33, tuple(gp(-.43, 1.70, 2.42))), (-.20, tuple(gp(-.43, 1.71, 2.45))), (-.09, tuple(gp(-.29, 1.75, 1.62))), (0., tuple(gp(HP.x, HP.z, .98))), (.1, tuple(gp(HP.x, HP.z, .97))))); oth = gp(.06, 1.30, 2.12).lerp(gp(.10, 1.44, 2.15), max(pw, go)); xy, z_ = V((H0.x, H0.y)), .5
+            for _ in range(3): J = h.pose(q, tuple(xy), -PI / 2, rz=z_, nh=tuple(hand), fh=tuple(oth)); e = HD_ - V(J['head']); xy += V((e.x, e.y)); z_ += e.z
+            J = h.pose(q, tuple(xy), -PI / 2, rz=z_, nh=tuple(hand), fh=tuple(oth)); el = V(J['ne']); v = (V(FC) - V(hand)).normalized() if go > 0 else (V(J['nh']) - el).normalized(); v = (V(J['nh']) - el).normalized().lerp((V(FC) - V(hand)).normalized(), go); fistat(g, J['nh'], v, V(J['nh']) - v * .10, .58); h.hand['n'].hide_render = True
+        wm = 1. if not near else .16; Lp.data.energy, Lb.data.energy, La.data.energy, sun.default_value, wn.default_value, BL.default_value = 120 * wm, 700 * wm, 46 * (0 if near else 1), e0 * (1 if not near else .30), w0 * (1 if not near else .30), 9 * (1 if not near else .28); ky.data.energy = 11. * near; rm.data.energy = 130. * near; rm2.data.energy = 95. * near
+        LA = [source((0, -.02, 2.10), (1, .74, .44), .30 * wm, to=(0, 0, .7), ang=100, reach=3.2), source((-1.0, 1.9, 2.1), (1, .60, .26), 1.1 * wm, to=(.2, -.4, .7), ang=50, reach=4)]
+        return dict(cam=(tuple(FC), tuple(FT), FF), air=dict(focus=3.4 if near else 6.2, blur=3.2 if near else 1.2, top=1., sat=1.15, gain=1.06, halos=[] if near else [(V((x, -.1, .98)), .05, (1, .9, .75), .18) for x in SEAT]), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA)], figs=dict(hero=h, mom=m, dad=d))
+    return upd
+class GlassK(Glass):
+    """the foggy mirror; behind the third wipe runs the film of the boy (pics/mem/4_nn.jpg, scene_kid.py). When the light has gone out and come back the fog is gone, only the rim is still white"""
+    def memory(s, k, n):
+        if k < 2: return Glass.memory(s, k, n)
+        import numpy as np
+        from PIL import Image
+        f = os.path.join(HERE, 'pics', 'mem', '4_%02d.jpg' % max(0, min(39, s.fr)))
+        if f not in s.mem: s.mem.clear(); s.mem[f] = np.asarray(Image.open(f).convert('RGB').resize((s.W, s.H), Image.LANCZOS), np.float32) * 1.12
+        return s.mem[f]
+    def __call__(s, r, hx, rx, lamp, glow):
+        import numpy as np
+        from PIL import Image, ImageDraw
+        s.fr = round((12.129 + r * .50538) * 30) - 327
+        if r < FLK - .06: return Glass.__call__(s, r, hx, rx, lamp, glow)
+        if not hasattr(s, 'rim'):
+            y, x = np.mgrid[0:s.H, 0:s.W].astype(np.float32); d = np.minimum(np.minimum(x, s.W - x) / s.W, np.minimum(y, s.H - y) / s.W); s.rim = np.clip((.085 - d + .13 * (s.nz - .5)) / .10, 0, 1)[..., None] * .8
+        A = s.memory(2, 0) * glow; A = A * (1 - s.rim) + (s.fog + 14) * lamp * s.rim; ba = s.ba * np.clip(.25 + s.rim, 0, 1); A = A * (1 - ba) + s.bd * ba * max(lamp, .15); im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, 'RGBA'); rn = random.Random(12)
+        for _ in range(13):   # what is left of the water runs down
+            x, y0, L, w = rn.uniform(40, s.W - 40), rn.uniform(300, 1500), rn.uniform(60, 260), rn.uniform(4, 8); e = min(1, .35 + .25 * (r - FLK) + rn.random() * .4); d.line([(x + 5 * math.sin(q * .8 + w), y0 + L * e * q / 10) for q in range(11)], fill=(120, 140, 152, int(60 * lamp)), width=int(w)); lamp > .3 and s.bead(d, x + 5 * math.sin(8 + w), y0 + L * e, w * 1.1)
+        return im, 1.
+MIRC = ((-1.6, (-.205, -3.14, 1.62, -.12, 0, 1.72)), (-1.0, (-.19, -2.96, 1.63, -.14, 0, 1.755)), (-.6, (-.17, -2.66, 1.665, -.15, 0, 1.79)), (-.2, (-.155, -2.24, 1.71, -.15, 0, 1.80)), (0, (-.15, -2.06, 1.72, -.15, 0, 1.80)))   # the way to the glass, goes on in s_burst
+def washroom(c, pane=True):
+    """tiled wall, frame, basin, tube light. pane=False: a real opening in the wall where the glass was"""
+    b = Batch(c, 1); rn = random.Random(5); T = [gloss('tl%d' % k, mul((.085, .16, .22), q), .14) for k, q in enumerate((1, .8, 1.18, .65))]; gr = wood('grt', (.03, .05, .07), 0); x0, z0, z1 = GW / 2 + .03, GZ - GH / 2 - .03, GZ + GH / 2 + .03
+    if pane: b.box((0, .10, 1.8), (4.4, .1, 4.4), gr)
+    else: [b.box(q, w, gr, r=.001) for q, w in (((-x0 - 1., .10, 1.8), (2., .1, 4.4)), ((x0 + 1., .10, 1.8), (2., .1, 4.4)), ((0, .10, (z0 - .4) / 2), (2 * x0, .1, z0 + .4)), ((0, .10, (z1 + 4.) / 2), (2 * x0, .1, 4. - z1)))]
+    for x in range(20):
+        for z in range(18):
+            px, pz = -1.9 + x * .2 + (z % 2) * .1, .1 + z * .2; k = T[min(3, int(rn.random() ** 2 * 4))]; (pane or abs(px) > GW / 2 + .055 or abs(pz - GZ) > GH / 2 + .055) and b.box((px, .04, pz), (.19, .03, .19), k, r=.01)
+    b.done(); F = wood('mfr', (.16, .085, .045), 2, worn=.9); [rbox(p, q, F, c, idx=4, r=.02) for p, q in (((-GW / 2 - .04, -.03, GZ), (.09, .07, GH + .17)), ((GW / 2 + .04, -.03, GZ), (.09, .07, GH + .17)), ((0, -.03, GZ + GH / 2 + .04), (GW + .17, .07, .09)), ((0, -.03, GZ - GH / 2 - .04), (GW + .17, .07, .09)))]
+    b = Batch(c); ce, st = gloss('cer', (.62, .66, .68), .1), metal('stl', (.6, .62, .65), .2, .15); b.box((0, -.24, .82), (2.6, .5, .08), ce, r=.03); b.path([(-.38, -.10, .86), (-.38, -.10, 1.0), (-.38, -.24, 1.02), (-.38, -.28, .97)], .018, st); b.turn((-.60, -.16, .86), [(0, .04), (.11, .045), (.11, .038), (.01, .036), (.01, .0005)], gloss('cupb', (.6, .3, .08), .15), 24); b.done()
+    b = Batch(c, 999); b.tube((-.36, -.10, 2.96), (.36, -.10, 2.96), .026, gloss('mtube', (.8, .92, 1), .3, 5.), 12); b.done(); return MATS['mtube'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+def s_wipe(c, cam):
+    """beats -7.6 to 0 (scene.s_mirror with the bandage and the boy). The tube flickers on, he hangs over the basin; three wipes on the three booms: tonight's crash, himself on the floor, the three of them at dinner. At -1.1 the light goes out, on -1 it is back: the boy he was stands at the glass and looks at him. GET UP. In the breath he draws his fist back, on the drop he hits the glass from his side"""
+    world((.07, .10, .18), .22); tube_ = washroom(c); GL = GlassK(); mp = picture('mirr', _I.new('RGB', (GL.W, GL.H), (20, 26, 34)), .5, .85, .15); card(c, (0, -.012, GZ), GW, GH, mp, idx=2)
+    h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',), .4, .45); g = Grip('gw', c, MATS['heroB'], r=.031); wr = Wear(h, c); MI = Mist(.09, far=6.)
+    tb = light('AREA', (0, -.16, 2.93), (.1, -.9, 1.3), 16, (.62, .80, 1), .6, c); mem = light('AREA', (-.08, -.03, 1.95), (.15, -1.0, 1.55), 26, (1, .66, .32), .9, c); mem.data.shape = 'RECTANGLE'; mem.data.size, mem.data.size_y = 1.1, .45; bk = light('SPOT', (-1.7, -2.6, 2.7), (.2, -.8, 1.3), 95, COOL, .2, c, 40, .6); mem.visible_glossy = False
+    COLS, POW = ((.62, .76, 1), (.60, .78, .82), (1, .66, .32), (.86, .84, .86)), (17, 9, 26, 12)
+    def upd(t, a):
+        r = beat(t); lamp = K(r, (-7.56, 0., 'l'), (-7.50, .8, 'l'), (-7.40, .06, 'l'), (-7.27, .12, 'l'), (-7.20, .95, 'l'), (-7.12, .30, 'l'), (-6.98, 1., 'l'), (-1.22, 1., 'l'), (-1.18, .25, 'l'), (-1.13, .8, 'l'), (-1.10, .0, 'l'), (-.995, .0, 'l'), (-.975, 1.15, 'l'), (-.91, .45, 'l'), (-.85, 1., 'l')) * (1 - .10 * (math.sin(t * 57) > .93)); glow = K(r, (-1.17, 1., 'l'), (-1.10, 0., 'l'), (-.995, 0., 'l'), (-.975, 1., 'l'))
+        hx = Sp(r, (-8, -.50), (-6.42, -.50), (-6.30, -.485), (-6.0, -.10), (-5.76, .245), (-5.55, .295), (-4.42, .30), (-4.30, .285), (-4.0, -.10), (-3.76, -.45), (-3.55, -.50), (-2.42, -.50), (-2.30, -.485), (-2.0, -.10), (-1.76, .245), (-1.55, .295), (0, .30))
+        hz = 1.90 + Sp(r, (-8, .0), (-6.4, -.02), (-6.0, .065), (-5.6, .0), (-4.4, -.02), (-4., .05), (-3.6, -.02), (-2.4, -.03), (-2., .065), (-1.6, .035), (-1., .03), (0, .03)); up = K(r, (-6.95, 0.), (-6.50, 1.), (-.97, 1.), (-.62, 0.))   # up: the hand leaves the basin and lands on the glass; when the boy stands there it sinks
+        rx = Sp(r, (-8, -.16), (-7.0, -.17), (-6.35, -.30), (-6.0, -.13), (-5.68, .20), (-5.4, .235), (-4.45, .25), (-4.0, .04), (-3.68, -.25), (-3.4, -.275), (-2.45, -.285), (-2., -.13), (-1.68, .20), (-1.3, .232), (-.8, .25), (0, .30)); fr = K(r, (-.99, 0.), (-.90, 1.), (-.6, .7), (0, .8))
+        bow = K(r, (-7.05, 1.), (-6.50, 0.)); sh_ = Sp(r, (-5.2, 0.), (-4.5, 2.), (-3.5, 9.), (-2.9, 13.), (-2.45, 6.), (-1.9, 0.), (-1.2, -5.), (0, -5.)); br_ = math.sin(t * 3.4) * (1 + bow); tw = Sp(r, (-8, 0.), (-6.4, -10.), (-6., 9.), (-5.5, 3.), (-4.45, 9.), (-4., -10.), (-3.5, -3.), (-2.45, -10.), (-2., 9.), (-1.4, 0.), (0, 0.))
+        yaw = PI / 2 + .12 - .10 * (1 - K(r, (-1.7, 0.), (-1., 1.))) * (1 if rx < 0 else 0) + .30 * fr; W = V((hx - .02, -.075, hz + .06)); LN = V((rx - .20, -.36, .90)); W = LN.lerp(W, up) + V((0, -.14 * math.sin(up * PI), 0))
+        J = h.pose(P(lean=9 + 21 * bow + .8 * br_ + .4 * sh_ - 13 * fr, nk=6 + 30 * bow + sh_ + .8 * br_ - 2 * fr, nth=4, nkn=4, fth=-6, fkn=4, tw=tw), (rx, -.80 + .02 * bow - .05 * fr), yaw, rz=.80 - .03 * bow, nh=tuple(W + V((.02, -.05, -.06))), fh=(rx - .21 + .43 * (1 - K(r, (-7.0, 0.), (-6.4, 1.))), -.34, .93)); wr.put(1, yaw, 0, t, wrap=False); clean(wr); w = V(J['nh']); on = up > .55
+        h.hand['n'].hide_render = on; [setattr(o, 'hide_render', not on) for o in g.objs]
+        if on: ti = Sp(r, (-6.4, -.30), (-6., .30), (-5.5, .10), (-4.4, .25), (-4., -.35), (-3.5, -.12), (-2.4, -.30), (-2., .30), (-1.5, .10), (0, .10)); u = ss((up - .55) / .45); g.lay(V((w.x, mix(w.y + .06, -.045, u), w.z + .07)), (ti, .0, 1), (0, -1, 0), w, spread=.24 + .06 * abs(ti), curl=0.); g.fine(True)
+        im, cov = GL(r, hx, rx, .05 + .95 * lamp, glow); repaint('mirr', im); k = 0 if r < -4.1 else 1 if r < -2.1 else 2 if r < FLK - .06 else 3; tube_.default_value = 5 * lamp; tb.data.energy = 16 * lamp; vis = min(1, cov * 3.2) * glow; mem.data.energy = POW[k] * vis; mem.data.color = COLS[k]; mem.location.x = -.08 if k != 1 else .12; bk.data.energy = 95 * (.35 + .65 * lamp)
+        jt = kick(t, [at_(W1), at_(W2)], .010, 10, 8) + kick(t, [at_(W3)], .016, 10, 7) + kick(t, [at_(FLK + .02)], .007, 11, 8)
+        cm = Sp(r, (-8, (.02, -3.80, 1.50, .0, 0, 1.60)), (-6.9, (-.04, -3.52, 1.56, -.06, 0, 1.67)), (-6.3, (-.02, -3.40, 1.60, -.05, 0, 1.70)), (-5.6, (-.22, -3.16, 1.62, -.14, 0, 1.73)), (-4.5, (-.25, -3.02, 1.64, -.16, 0, 1.75)), (-3.6, (.08, -3.14, 1.62, .02, 0, 1.73)), (-2.5, (.11, -2.99, 1.64, .035, 0, 1.75)), *MIRC)
+        LA = [source((0, -.12, 2.93), (.62, .82, 1), .25 * lamp, reach=2.2), source((-.05 if k != 1 else .12, -.06, 1.95), COLS[k], .28 * vis * POW[k] / 26, to=(.0, -2, 1.7), ang=140, reach=2.2)]
+        return dict(cam=((cm[0] + jt * .6, cm[1], cm[2] + jt), (cm[3] + jt * .3, cm[4], cm[5] + jt * .5), 40.), caps=pop('"GET UP."', (.5, .77), 1.95, t, at_(-.84), at_(-.02)), air=dict(focus=3.6, blur=.0, top=.85, sat=1.08, gain=1.04), pre=[MI.grab], post=[lambda p: MI.paint(p, t, LA, capsules(J))], figs=dict(hero=h))
+    return upd
+def hero_pic(name, box):
+    """the picture on a piece of the mirror"""
+    from PIL import Image, ImageDraw
+    if name == 'good': return Image.open(os.path.join(HERE, 'pics', 'good.png')).convert('RGB')
+    im = Image.open(os.path.join(HERE, 'pics', 'mom_cough.jpg') if name == 'mom' else os.path.join(HERE, 'pics', 'mem', name + '.jpg')).convert('RGB'); W, H = im.size; return im.crop((int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))).resize((512, int(512 * (box[3] - box[1]) * H / ((box[2] - box[0]) * W))), Image.LANCZOS).point(lambda v: min(255, int(v * 1.15 + 6)))
+# ---------- the drop ----------
+BY, BK, END = 6., 2.1, V((-.10, 1.0, 1.80))   # the first picture of the grind stands BY metres behind the wall; its wide surroundings are BK times as big; from END it fills the frame exactly (fov 42)
+def beyond(small=False):
+    """what lies behind the mirror: picture 394 (pics/f394.png) in the middle of the same street seen with a very wide lens (pics/wide394.jpg, made by scene_beyond.py). The middle is divided by what air() and finish() do to every picture, so on picture 393 it looks exactly like 394"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    W, H = (540, 960) if small else (1080, 1920); f = np.asarray(Image.open(os.path.join(HERE, 'pics', 'f394.png')).convert('RGB').resize((W, H), Image.LANCZOS), np.float32); yy, xx = np.mgrid[0:H, 0:W]; v = 1 - .5 * np.clip(((xx / W - .5) * 1.1) ** 2 + ((yy / H - .5) * 1.15) ** 2 - .06, 0, 1) * 1.7
+    r = np.random.default_rng(1); n = sum(np.asarray(Image.fromarray((r.random((k * 2, k)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) * q for k, q in ((4, .5), (9, .3), (19, .2))) / 255 - .5; f = f / (v * (1 + n * .125))[..., None]
+    q = np.clip((f - 215) * 6, 0, 255); em = np.asarray(Image.fromarray(q.astype(np.uint8)).resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(W / 90)).resize((W, H), Image.BILINEAR), np.float32); f = Image.fromarray(np.clip(f - .22 * em, 0, 255).astype(np.uint8))   # the glow round lamps is added again by finish()
+    w = Image.open(os.path.join(HERE, 'pics', 'wide394.jpg')).convert('RGB').resize((int(W * BK) // 2 * 2, int(H * BK) // 2 * 2), Image.BICUBIC); m = Image.new('L', (W, H), 0); m.paste(255, (int(W * .03), int(H * .02), int(W * .97), int(H * .98))); m = m.filter(ImageFilter.GaussianBlur(W * .012)); w.paste(f, ((w.width - W) // 2, (w.height - H) // 2), m); return f, w
+def glow_card(c, name, im, p, w, h):
+    """a picture that shines by itself and takes no light: its colours stay exactly as they are"""
+    m = picture(name, im, 1., 1., 0.); b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0.; o = card(c, p, w, h, m, idx=2); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o, b.inputs['Emission Strength']
+def clip_poly(P, x0, x1, z0, z1):
+    for ax, lim, s_ in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)):
+        Q = []
+        for a, b in zip(P, P[1:] + P[:1]):
+            ia, ib = (a[ax] - lim) * s_ >= 0, (b[ax] - lim) * s_ >= 0
+            if ia: Q.append(a)
+            if ia != ib: k = (lim - a[ax]) / (b[ax] - a[ax]); Q.append(tuple(a[i] + (b[i] - a[i]) * k for i in (0, 1)))
+        P = Q
+        if len(P) < 3: return []
+    return P
+class Shards:
+    """the mirror in pieces, one mesh: every piece has a front with its part of the picture, bright ground edges and a dark back. put(poses) gives every piece its place and turn"""
+    def __init__(s, c, polys, uvs, mats, th=.0065):
+        import numpy as np
+        V_, F_, U_, M_, s.own, s.loc, s.mid = [], [], [], [], [], [], []
+        for i, (P, uv, mt) in enumerate(zip(polys, uvs, mats)):
+            n = len(P); cx, cz = sum(p[0] for p in P) / n, sum(p[1] for p in P) / n; s.mid.append((cx, 0., cz)); k = len(V_); q = .93   # the edge is cut at an angle, so it is seen from the front
+            for dy, z_ in ((0, q), (th, 1.)): V_ += [((p[0] - cx) * z_, dy, (p[1] - cz) * z_) for p in P]
+            V_ += [((p[0] - cx), th * .5, (p[1] - cz)) for p in P]; s.own += [i] * (3 * n); uq = [((u - sum(a[0] for a in uv) / n) * q + sum(a[0] for a in uv) / n, (v - sum(a[1] for a in uv) / n) * q + sum(a[1] for a in uv) / n) for u, v in uv]
+            F_.append([k + j for j in range(n)]); U_ += uq; M_.append(mt); F_.append([k + n + j for j in range(n)][::-1]); U_ += uv[::-1]; M_.append(len(s.MATS))
+            for j in range(n):
+                j2 = (j + 1) % n
+                for a, b in ((k, k + 2 * n), (k + 2 * n, k + n)): F_.append([a + j, b + j, b + j2, a + j2]); U_ += [(0, 0)] * 4; M_.append(len(s.MATS) + 1)
+        me = bpy.data.meshes.new('shards'); me.from_pydata(V_, [], F_); U = me.uv_layers.new(); U.data.foreach_set('uv', [x for u in U_ for x in u]); [me.materials.append(m) for m in s.MATS + [metal('gback', (.10, .12, .15), .25, .1), gloss('gedge', (.62, .86, .95), .15, .85)]]; me.polygons.foreach_set('material_index', M_); me.update(); s.o = bpy.data.objects.new('shards', me); s.o.pass_index = 999; c.objects.link(s.o); s.L = np.array(V_, np.float32); s.own = np.array(s.own)
+    def put(s, T, R):
+        """T = places (n x 3), R = turns (n x 3 x 3)"""
+        import numpy as np
+        co = np.einsum('nij,nj->ni', R[s.own], s.L) + T[s.own]; s.o.data.vertices.foreach_set('co', co.astype(np.float32).ravel()); s.o.data.update()
+def turns(ax, a):
+    """rotation matrices for many axes (n x 3) and angles (n)"""
+    import numpy as np
+    ax = ax / np.linalg.norm(ax, axis=1, keepdims=True); c_, s_ = np.cos(a)[:, None, None], np.sin(a)[:, None, None]; K_ = np.zeros((len(a), 3, 3)); K_[:, 0, 1], K_[:, 0, 2], K_[:, 1, 0], K_[:, 1, 2], K_[:, 2, 0], K_[:, 2, 1] = -ax[:, 2], ax[:, 1], ax[:, 2], -ax[:, 0], -ax[:, 1], ax[:, 0]; return np.eye(3) * c_ + s_ * K_ + (1 - c_) * ax[:, :, None] * ax[:, None, :]
+HERO5 = (   # the pieces that carry a memory: picture, what part of it (x0, y0, x1, y1), size, where on the glass it starts, where it hangs in the picture (x, y, metres before the lens), where it leaves
+    ('4_08', (.02, .27, .66, .60), .285, (-.42, 2.18), (.245, .175, 1.22), (-.9, .75)), ('1_24', (.12, .10, .86, .98), .235, (.16, 2.10), (.80, .245, 1.30), (.95, .8)), ('2_20', (.18, .12, .98, .98), .245, (-.50, 1.45), (.215, .735, 1.26), (-1., -.6)), ('mom', (0, 0, 1, 1), .225, (.22, 1.46), (.79, .70, 1.32), (.95, -.55)), ('good', (0, 0, 1, 1), .200, (-.02, 1.22), (.50, .905, 1.45), (.1, -1.)))
+def s_burst(c, cam):
+    """beats 0 to 2, pictures 364 to 393. His fist comes through the glass from the other side; two pictures in three flat tones; the pieces hang in the air with his memories in them; behind the hole it rains, and we fly through it until the first picture of the grind fills the frame"""
+    import numpy as np
+    world((.06, .09, .16), .20); tube_ = washroom(c, False); small = stick_stage.S['W'] < 1000; f_, w_ = beyond(small); hc = 2 * (BY - END.y) * math.tan(21 * D); far1, e1 = glow_card(c, 'wide394', w_, (END.x, BY + .012, END.z), hc * BK * .5625, hc * BK); far2, e2 = glow_card(c, 'f394', f_, (END.x, BY, END.z), hc * .5625, hc)
+    tb = light('AREA', (0, -.16, 2.93), (.0, -.9, 1.5), 16, (.62, .80, 1), .6, c); tb2 = light('AREA', (-.5, .30, 2.75), (-.15, -.1, 1.7), 9, (.70, .84, 1), .4, c); warm = light('AREA', (-.15, .75, 1.9), (-.15, -1.5, 1.8), 10, (1, .72, .42), .5, c); fr = light('AREA', (-.9, -2.6, 2.3), (-.1, 0, 1.8), 5, (.60, .76, 1), .8, c); [setattr(q, 'visible_glossy', False) for q in (warm, fr)]
+    GL = GlassK(); gi, _ = GL(-.02, .3, .3, 1., 1.); rn = random.Random(7); X0, X1, Z0, Z1 = -GW / 2, GW / 2, GZ - GH / 2, GZ + GH / 2; polys, uvs, mats, kind = [], [], [], []
+    Shards.MATS = [picture('gl0', gi, .06, .92, .5)] + [picture('hm%d' % k, hero_pic(q[0], q[1]), .10, 1.0, .35) for k, q in enumerate(HERO5)]
+    for r_, P in cells(4):
+        P = clip_poly([(HP.x + x, HP.z - y) for x, y in P], X0, X1, Z0, Z1)
+        if len(P) < 3: continue
+        A = abs(sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(P, P[1:] + P[:1]))) / 2
+        if A < 9e-5: continue
+        if sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(P, P[1:] + P[:1])) < 0: P = P[::-1]
+        rim_ = min(min(p[0] - X0, X1 - p[0], p[1] - Z0, Z1 - p[1]) for p in P) < .012 and r_ > .5 and rn.random() < .62
+        polys.append(P); uvs.append([((x - X0) / GW, (z - Z0) / GH) for x, z in P]); mats.append(0); kind.append(-2 if rim_ else -1)
+    shp = [((-.50, .16), (-.34, .42), (.05, .50), (.47, .33), (.50, -.12), (.16, -.46), (-.33, -.40)), ((-.46, .38), (.12, .50), (.50, .20), (.42, -.33), (-.05, -.50), (-.50, -.16)), ((-.50, .30), (-.10, .49), (.44, .40), (.50, -.10), (.22, -.48), (-.40, -.42)), ((-.42, .45), (.30, .50), (.50, .02), (.30, -.47), (-.24, -.50), (-.50, -.05)), ((-.50, .24), (.20, .32), (.50, .10), (.44, -.28), (-.18, -.34), (-.46, -.16))]
+    for k, q in enumerate(HERO5): asp = hero_pic(q[0], q[1]).size; h_ = q[2] * asp[1] / asp[0]; P = [(q[3][0] + x * q[2], q[3][1] + z * h_) for x, z in shp[k]][::-1]; polys.append(P); uvs.append([(x + .5, z + .5) for x, z in shp[k]][::-1]); mats.append(k + 1); kind.append(k)
+    SH = Shards(c, polys, uvs, mats); N = len(polys); M0 = np.array(SH.mid); kind = np.array(kind); R_ = np.random.default_rng(5); d_ = M0 - np.array(HP); dist = np.linalg.norm(d_, axis=1) + 1e-4; u_ = d_ / dist[:, None]; size = np.array([math.sqrt(abs(sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(P, P[1:] + P[:1]))) / 2) for P in polys])
+    v0 = u_ * (1.5 + 1.3 * R_.random(N))[:, None] / (1 + .8 * dist)[:, None]; v0[:, 1] = -(5.2 * np.exp(-dist * 1.5) + .8 + 1.5 * R_.random(N)); v0 += R_.normal(0, .22, (N, 3)); ax = R_.normal(0, 1, (N, 3)); ax[:, 1] *= .5; om = R_.uniform(4, 13, N) * np.where(size > .10, .55, 1.); late = np.clip(dist * .010, 0, .02)
+    nc = 420; cp = np.array(HP) + np.c_[R_.normal(0, .16, nc), np.zeros(nc), R_.normal(0, .18, nc)]; cd = cp - np.array(HP); cd /= np.linalg.norm(cd, axis=1, keepdims=True) + 1e-4; cv = cd * R_.uniform(.6, 3.4, nc)[:, None]; cv[:, 1] = -R_.uniform(1.2, 7.5, nc); cs = R_.uniform(.0025, .0105, nc) * (1 + 1.2 * (R_.random(nc) < .1)); cx_, co_ = R_.normal(0, 1, (nc, 3)), R_.uniform(6, 30, nc); tri = R_.normal(0, 1, (nc, 3, 3)); tri -= tri.mean(1, keepdims=True)
+    me = bpy.data.meshes.new('chips'); me.from_pydata([(0, 0, 0)] * (3 * nc), [], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(nc)]); me.materials.append(gloss('gchip', (.72, .88, .96), .08, .75)); co = bpy.data.objects.new('chips', me); co.pass_index = 999; c.objects.link(co)
+    g = Grip('bf', c, MATS.get('heroB') or mat('heroB', (.95, .93, .90)), r=.0215); fa = Limb(3, mat('heroB', (.95, .93, .90)), c, fid()); sl = Limb(3, gloss('kslv', (.93, .36, .06), .5), c, fid()); ARM = g.objs + fa.t + fa.b + sl.t + sl.b
+    def tau(r): return K(r, (0, .0, 'l'), (.10, .062, 'l'), (.22, .088, 'l'), (1.0, .150, 'l'), (1.25, .215, 'l'), (1.5, .33, 'l'), (2., .60, 'l'))
+    CAMS = ((-.3, (*MIRC[-1][1], 40.)), (0, (*MIRC[-1][1], 40.)), (.10, (-.15, -2.27, 1.71, -.15, 0, 1.80, 41.)), (.34, (-.15, -2.24, 1.715, -.15, 0, 1.80, 41.)), (1.0, (-.145, -1.98, 1.735, -.145, .3, 1.80, 40.5)), (1.25, (-.135, -1.50, 1.755, -.135, .8, 1.80, 41.)), (1.52, (-.12, -.42, 1.785, -.12, 1.8, 1.80, 42.)), (1.72, (-.105, .60, 1.798, -.105, 4., 1.80, 42.)), (1.90, (*END, END.x, BY, END.z, 42.)), (2.1, (*END, END.x, BY, END.z, 42.)))
+    def camat(r): return Sp(r, *CAMS)
+    def upd(t, a):
+        r = max(0., beat(t)); T_ = tau(r); cm = camat(r); L0 = np.array(cm[:3])
+        # ---- the pieces
+        tt = np.maximum(0, T_ - late); P_ = M0 + v0 * ((1 - np.exp(-tt * 1.6)) / 1.6)[:, None]; P_[:, 2] -= .5 * 9.8 * tt ** 2 * .8; A_ = om * tt; rimm = kind == -2; P_[rimm] = M0[rimm]; A_ = np.where(rimm, 0., A_); Rm = turns(ax, A_)
+        lk = (V(cm[3:6]) - V(cm[:3])).normalized(); rt = lk.cross(UP).normalized(); up_ = rt.cross(lk); th_ = math.tan(cm[6] * D / 2); go = K(r, (1.0, 0.), (1.62, 1., 'i')); out_ = 1 - (1 - min(1, r / .26)) ** 3
+        for i in np.where(kind >= 0)[0]:
+            q = HERO5[kind[i]]; sx, sy, dd = q[4]; sl_ = min(1, max(0, (r - .2) / .9)); dd = dd * (1 - .12 * sl_) * (1 - go) + .10 * go; ex = 1 + .10 * sl_; W3 = V(cm[:3]) + lk * dd + rt * ((sx - .5) * ex * 2 * th_ * .5625 * dd + q[5][0] * go * .55) + up_ * ((.5 - sy) * ex * 2 * th_ * dd + q[5][1] * go * .55); P_[i] = np.array(V((M0[i][0], M0[i][1], M0[i][2])).lerp(W3, out_)); s_ = (1, -1, 1, -1, 1)[kind[i]]; Rm[i] = np.array(Matrix.Rotation(s_ * (.30 - .34 * sl_ + 1.5 * go), 3, 'Z') @ Matrix.Rotation(-.18 * s_ + .22 * sl_ + 1.2 * go, 3, 'X') @ Matrix.Rotation(s_ * (.16 - .12 * sl_), 3, 'Y'))
+        SH.put(P_, Rm); cq = cp + cv * ((1 - np.exp(-T_ * 2.2)) / 2.2) + np.array((0, 0, -.5 * 9.8 * T_ ** 2 * .7)); Rc = turns(cx_, co_ * T_ * 3); co.data.vertices.foreach_set('co', (np.einsum('nij,nkj->nki', Rc, tri * cs[:, None, None]) + cq[:, None, :]).astype(np.float32).ravel()); co.data.update()
+        # ---- his fist, from the other side
+        fy = Sp(r, (-.1, -.02), (0, -.10), (.08, -.40), (.16, -.50), (.70, -.56), (.86, -.42), (1.02, .30), (1.12, .9), (2.1, .9)); F_ = V((HP.x + .01, fy, HP.z - .01)); el = V((HP.x - .05, fy + .33, HP.z - .10)); sd = V((HP.x - .02, fy + .66, HP.z - .02)); fistat(g, F_, (.04, -1, .03), F_ + V((-.012, .105, -.012)), 1.18); wr_ = F_ + V((-.012, .09, -.012)); fa.put([wr_, el.lerp(wr_, .25), el], .053); sl.put([el.lerp(wr_, .12), el, sd], .078); [setattr(o, 'hide_render', r > 1.06) for o in ARM]
+        fl = 1 + 2.2 * math.exp(-r * 9); tube_.default_value = 5 * fl; tb.data.energy = 15 * fl; tb2.data.energy = 9 * fl; warm.data.energy = 7 * math.exp(-r * 3) + 1.5; e = K(r, (0, .10), (.30, .22), (.75, .50), (1.15, 1.)); e1.default_value = e2.default_value = e; far2.hide_render = False
+        jt = V((math.sin(t * 171) * .5, 0, math.sin(t * 143))) * (.030 * math.exp(-r * 5)); fi = int(round((t - at_(0)) * 30 - .26)); post = []; same = K(r, (1.2, 0.), (1.88, 1.)); mb = 0 if r < .08 else 5 if r < .30 else 3 if r < 1.0 else 9 if r < 1.80 else 5 if r < 1.88 else 0
+        if fi < 2: post.append(lambda p: animefx.manga2(p, animefx.proj(F_), 3.4, mid=(244, 108, 14), seed=21 + fi, flip=fi % 2, rad=.15 + .10 * fi))
+        elif r < .5: post.append(lambda p: burst_lines(p, animefx.proj(F_), .55 * math.exp(-(r - .14) * 7), 5, (226, 240, 255), 70, .42))
+        return dict(cam=(tuple(V(cm[:3]) + jt), tuple(V(cm[3:6]) + jt * .6), cm[6]), roll=1.6 * math.sin(min(1, r / 1.9) * PI) * (r < 1.9), mb=mb, air=dict(focus=99., blur=0., top=1., sat=mix(1.08, 1., same), gain=mix(1.06, 1., same)), pre=[animefx.keepz] if fi < 2 else [], post=post, figs={})
+    return upd
+SHOTS = dict(o_hook=s_hook, o_moms=s_moms, o_paid=s_paid, o_wipe=s_wipe, o_burst=s_burst)
+SETS = [(-24, -14.106, 'o_hook'), (-14.106, -10.083, 'o_moms'), (-10.083, -7.6, 'o_paid'), (-7.6, 0, 'o_wipe'), (0, 1.95, 'o_burst')]
 FX = dict(cuts=[], hits=[], pulse=[], bursts=[])
 AT = at_
 class Part(Reel):
@@ -210,8 +391,9 @@ class Part(Reel):
     def __init__(s, sets, shots, fx):
         s.dir = HERE; B = json.load(open(os.path.join(HERE, 'beats.json')))['beats']; z = lambda a: 0. if a <= -24 else AT(a); s.plan = dict(dur=AT(sets[-1][1]), beats='beats.json', sets=[[z(a), AT(b), n] for a, b, n in sets], fx={k: [[AT(q[0])] + list(q[1:]) if k != 'pulse' else [AT(q[0]), AT(q[1])] + list(q[2:]) for q in v] for k, v in fx.items()}, detail=0); s.B = B; s.shots = shots; s.sm = 0.; DETAIL['amount'] = 0; s.sets = s.plan['sets']; s.cut = [q[0] for q in s.sets]; s.dur = s.plan['dur']
         s.act = Ramps([], s.dur + 1); NOW['act'] = s.act; s.cur = None; s.fx = EditFX.from_plan(s.plan, B); s.fx.dir = HERE
-if __name__ == '__main__':
+def beats_arg():
+    """--beats=-24,-23.5 -> --times in seconds, on the picture that shows this beat"""
     for i_, q in enumerate(sys.argv):
         if q.startswith('--beats='): sys.argv[i_:i_ + 1] = ['--times', ','.join('%.4f' % (max(0, math.ceil((AT(float(v)) - .017) * 30)) / 30) for v in q[8:].split(','))]
 R = Part(SETS, SHOTS, FX)
-if __name__ == '__main__': R.main()
+if __name__ == '__main__': beats_arg(); R.main()

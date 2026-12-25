@@ -98,8 +98,15 @@ def side_head(h, d, k):
 BIKE_HIP, BARS, FLOORB = V((-.27, 0, .875)), V((.44, .33, 1.0)), V((.13, .11, .33))
 def rider(h, M, lean=35., nk=-20., LF=None, RF=None, LH=None, RH=None, up=0., back=0., breath=.3):
     """sits on the scooter whose place in the world is M, leans and tips with it. LF, RF = world point of a foot that is on the road instead of on the board"""
-    loose(h); I = M.inverted(); g = lambda q, d: d if q is None else I @ V(q); fl = lambda s: V((FLOORB.x, s * FLOORB.y, FLOORB.z)); br = lambda s: V((BARS.x, s * BARS.y, BARS.z + .03))
-    body(h, BIKE_HIP + V((-back, 0, up)), 0., lean, nk, g(LH, br(1)), g(RH, br(-1)), g(LF, fl(1)), g(RF, fl(-1)), breath=breath, flat=False); return rigid(h, M)
+    loose(h); I = M.inverted(); g = lambda q, d: d if q is None else I @ V(q); fl = lambda s: V((FLOORB.x, s * FLOORB.y, FLOORB.z)); br = lambda s: V((BARS.x, s * BARS.y, BARS.z + .03)); hp, HL, HR = BIKE_HIP + V((-back, 0, up)), g(LH, br(1)), g(RH, br(-1)); k = grips(hp, lean, HL, HR, h.sc)
+    body(h, hp + V((.12 * k, 0, 0)), 0., lean + 30 * k, nk - 22 * k, HL, HR, g(LF, fl(1)), g(RF, fl(-1)), breath=breath, flat=False); return rigid(h, M)
+def grips(hip, lean, LH, RH, sc=1.):
+    """0 to 1: how far he has to slide forward and bend down until BOTH hands really hold the bar. An arm is .55 long: sitting upright he never reached it, his hands closed on air next to the grips"""
+    def far(k): L = (lean + 30 * k) * D; T = V((math.sin(L), 0, math.cos(L))) * .46 * sc; return max((V(q) - hip - V((.12 * k, s * .0805 * sc, 0)) - T).length for q, s in ((LH, 1), (RH, -1))) - .545 * sc
+    if far(0) <= 0: return 0.
+    a, b = 0., 1.2
+    for _ in range(24): m = (a + b) / 2; a, b = (m, b) if far(m) > 0 else (a, m)
+    return b
 # ---------- the street ----------
 def street(c, x0=-5.4, x1=7.0, seed=4, l1=1500, l2=420, puddle=.47, world_=.30):
     """the same street as the fall (scene.py s_street): same houses, same two lamps"""

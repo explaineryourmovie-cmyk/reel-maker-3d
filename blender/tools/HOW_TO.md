@@ -365,3 +365,14 @@ Nothing is broken, but everything is too even. Check these before the person has
 - A blow needs clear pictures AFTER it: a cut effect starts .17 s early, so leave 6 pictures between the blow and the next cut (the door in his face on beat 11 was swallowed by the falling cut).
 - A slide seen from the side does not look like a slide. When the wheel breaks out swing the camera about 45 degrees round to the front, low, and aim at the middle of the tipped body (`M @ (0, 0, .86)`), not at the road under it.
 - Shiny screens mirror the bike: phone pictures get rough .6 and coat 0. Lamps whose light lies on wet road like yellow sand: `visible_glossy = False`.
+
+## The hit that is the reel (2026-12-25, ALL GOOD mirror, person: "it feels so light ... yeah, he punched, but whatsoever. It doesn't feel like the craziest shit ever")
+One punch and then slow motion is light, however pretty the pieces are. What the heavy hits of "Did you eat?" and "DAD CALLING" had, and what the second version (all-good/scene_open.py, s_kidfilm, s_wipe, s_burst) does:
+1. BUILD-UP: two blows before the big one, on -1 and -.5, in the quiet before the drop. The glass holds, every blow cracks it further (GlassK.cracked: the same pieces as cells(4), so the cracks are the lines along which it bursts later). Then a wind-up with the whole body and a breath of silence.
+2. A VICTIM: somebody has to be hit. He is in the picture with his back to us, his hand is thrown off the glass, he stumbles a step back, on the drop he flies past the camera.
+3. SIZE: on the drop the fist is as wide as half the picture (Grip twice as big as life, 1.4 m before the lens). You see WHO hits: head, shirt and the other fist come through the hole behind it.
+4. THE CAMERA IS HIT TOO: every blow throws it back .2 to .4 m, rolls it a few degrees, opens the lens for a moment; the lamp flickers.
+5. FLAT PICTURES flip: white on black, black on orange, white on black (three in a row on the drop), one more in orange on the second burst.
+6. SPEED FIRST, then slow motion: the middle of the glass passes the lens within .25 s, the ring round it follows with a second blow on beat .5, only then time slows down for the memories (.7 to 1.1).
+7. The picture on which it hits is sharp, the pictures after it are blurred with 7 to 10 copies (5 copies show as five ghost hands).
+Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a hard snap + glass + the pane booming; the last one twice as long.

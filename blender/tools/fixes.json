@@ -1300,6 +1300,27 @@
    "src": "all-good, 2026-12-25 (his phone shows the table with his covered plate)",
    "kind": "human",
    "ask": "What makes him get up: can you see it with the sound off and without reading?"
+  },
+  {
+   "id": "hit-needs-three",
+   "fix": "The big hit of a reel is a series: two blows that crack it, a breath of silence, then the one that breaks it. One single punch feels light",
+   "src": "all-good, 2026-12-25 (person: 'it feels so light if we compare it to our last video')",
+   "kind": "human",
+   "ask": "Does the big hit have a build-up of at least two smaller ones, each leaving more damage?"
+  },
+  {
+   "id": "hit-has-a-victim",
+   "fix": "Somebody or something in the picture is thrown back by every hit: the man, the camera, the lamp",
+   "src": "all-good, 2026-12-25 (mirror, second version)",
+   "kind": "human",
+   "ask": "Look at the three pictures after the hit: who is thrown back by it?"
+  },
+  {
+   "id": "speed-then-slow",
+   "fix": "After a hit the pieces first fly past the lens at full speed (about .3 s), slow motion comes only after that",
+   "src": "all-good, 2026-12-25 (the first version froze two pictures after the hit)",
+   "kind": "human",
+   "ask": "Do pieces pass the camera before the slow motion starts?"
   }
  ]
 }

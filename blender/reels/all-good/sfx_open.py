@@ -53,12 +53,20 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     for r, f in ((-6, 1.), (-4, .90), (-2, 1.14)): at(room(squeak(.40, f)), r - .42, .30); at(M.whoosh(.32, 250, 2600), r - .56, .16); at(M.boom(.6, 52), r, .32)
     at(low(imp, 1800), -5.92, .30); at(low(clang(.6), 2400), -5.90, .20); at(low(bz(.5), 700), -5.3, .05); at(room(low(clink, 5200)), -3.62, .20); at(room(breath(.62, 900, 5200, 1.)), -3.35, .12)
     l_ = cut(laugh, .09, 1.05); l_ = l_ * np.interp(np.linspace(0, 1, len(l_)), [0, .04, .55, 1], [0, 1, .9, 0])[:, None]; at(room(low(cut(laugh, .09, .47), 5200)), -2.34, .56); at(room(low(slow(clink, .6), 6000)), -2.0, .07)   # the light cuts his laugh off
-    # ---- the light goes out, the boy stands there. GET UP.
-    q = T_(.30); at(M.st(np.sin(tau * np.cumsum(180 * np.exp(-q * 7) + 34) / SR) * np.exp(-q * 6)), -1.60, .50); at(M.boom(.7, 43), -1.475, .42); at(braam(.8, (55., 82.4, 110.)), -1.475, .10); [at(M.heart(), r, g) for r, g in ((-1.42, .26), (-.95, .30), (-.48, .34))]
-    at(hp(breath(.20, 900, 6400), 800), -.68, .24); at(M.cloth(.18), -.60, .22); at(swell(.30, 300, 9000, 2.6), -.60, .34); at(M.whoosh(.12, 260, 4200), -.235, .48)
-    # ---- 0 his fist comes through the glass
-    at(imp, 0, 1.); at(slow(imp, 1.5), 0, .55); at(M.slap(18), 0, .55); at(M.boom(1.5, 41.2), 0, .85); at(hp(M.noise(.26, 2400, 13000), 2400) * np.exp(-T_(.26) * 15)[:, None], 0, .95); at(glass(1.1, 240, 5, late=2.6), 0, 1.05); at(glass(.7, 60, 6, 900, 3200), .02, .50); at(crackle(.35, 40, 8), .01, .35)
-    # the pieces hang in the air: everything is slow and wide, his memories go by
-    at(slow(glass(.9, 70, 9, 2600, 7600, 1.), 1.9), .22, .30); q = np.linspace(0, 1, int(1.35 * B_ * SR)); at(M.noise(1.35 * B_, 90, 520)[:len(q)] * (np.sin(np.pi * q) ** 1.4)[:, None], .12, .34); at(pan(room(low(slow(l_, 1.35), 3600)), -.5), .30, .30); at(pan(room(low(slow(clang(.6), 1.5), 2600)), .6), .55, .24); at(pan(room(low(slow(cut(cough, .80, 1.20), 1.3), 3000)), .5), .82, .22); g_ = tone(1046, .4, 9, ((1, 1.), (1.5, .6))); at(pan(room(g_), 0), .95, .06)
+    # ---- the light goes out, the boy stands there. GET UP: two blows from his side, in the silence before the drop
+    def sub(d, f0, f1, k=7.): x = T_(d); y = np.sin(tau * np.cumsum(f1 + (f0 - f1) * np.exp(-x * 11)) / SR) * np.exp(-x * k); return M.st(np.tanh(y * 1.8))   # a blow you feel: the tone falls from f0 to f1
+    def pane(d, g): return room(sum(tone(f, d, k_, ((1, 1.), (2.76, .5), (5.4, .25))) * a for f, k_, a in ((148, 9, 1.), (236, 11, .7), (391, 15, .5))) * g)   # the big glass booms like a drum
+    def snap(d, k): return hp(M.noise(d, 2000, 13000), 2000) * np.exp(-T_(d) * k)[:, None]
+    q = T_(.30); at(M.st(np.sin(tau * np.cumsum(180 * np.exp(-q * 7) + 34) / SR) * np.exp(-q * 6)), -1.60, .50); at(M.boom(.7, 43), -1.475, .42); at(braam(.8, (55., 82.4, 110.)), -1.475, .10); at(M.heart(), -1.42, .26); at(M.whoosh(.12, 260, 4200), -1.22, .40)
+    at(imp, -1, .85); at(sub(.5, 130, 44), -1, .80); at(low(M.slap(20), 3000), -1, .60); at(pane(.5, 1.), -1, .42); at(snap(.12, 34), -1, .55); at(glass(.42, 60, 21, 1500, 6200, 3.), -.995, .55); at(crackle(.30, 34, 9), -.98, .42)
+    at(M.whoosh(.11, 300, 5200), -.71, .46); at(hp(breath(.16, 900, 6400), 800), -.76, .22)
+    at(imp, -.5, 1.); at(slow(imp, 1.3), -.5, .50); at(sub(.6, 150, 38, 6.), -.5, 1.); at(M.slap(18), -.5, .60); at(pane(.6, 1.), -.5, .60); at(snap(.20, 20), -.5, .85); at(glass(.70, 150, 22, 1500, 7000, 2.6), -.495, .90); at(crackle(.40, 60, 10), -.48, .55); at(click(3100, .04), -.47, .5)
+    at(crackle(.30, 9, 11), -.30, .16); at(glass(.30, 9, 23, 2800, 7800, 1.), -.32, .12); at(swell(.17, 300, 9000, 2.4), -.36, .42); at(M.whoosh(.09, 260, 5200), -.17, .60)
+    # ---- 0 he comes through the glass, .5 the rest of the mirror bursts out of its frame
+    at(imp, 0, 1.); at(slow(imp, 1.5), 0, .75); at(sub(.9, 170, 33, 4.2), 0, 1.15); at(M.slap(18), 0, .70); at(M.boom(1.5, 41.2), 0, .85); at(snap(.30, 13), 0, 1.10); at(glass(1.1, 260, 5, late=2.8), 0, 1.10); at(glass(.7, 60, 6, 900, 3200), .02, .60); at(crackle(.35, 60, 8), .01, .45)
+    [at(pan(M.whoosh(.13, 600, 9500), p), r, g) for r, p, g in ((.10, -.8, .40), (.17, .8, .42), (.27, -.5, .36), (.62, .8, .40), (.70, -.8, .38))]
+    at(imp, .5, .85); at(sub(.7, 150, 36, 5.), .5, .85); at(M.slap(20), .5, .5); at(snap(.24, 15), .5, .85); at(glass(1.0, 220, 7, late=2.4), .5, .95); at(low(clang(.5), 3000), .5, .30)
+    # only now time slows down: the pieces hang in the air, his memories go by
+    at(slow(glass(.9, 70, 9, 2600, 7600, 1.), 1.7), .74, .30); q = np.linspace(0, 1, int(.9 * B_ * SR)); at(M.noise(.9 * B_, 90, 520)[:len(q)] * (np.sin(np.pi * q) ** 1.4)[:, None], .62, .34); at(pan(room(low(slow(l_, 1.25), 3600)), -.5), .60, .32); at(pan(room(low(slow(clang(.6), 1.5), 2600)), .6), .80, .22); at(pan(room(low(slow(cut(cough, .80, 1.20), 1.3), 3000)), .5), .92, .20); g_ = tone(1046, .4, 9, ((1, 1.), (1.5, .6))); at(pan(room(g_), 0), 1.0, .06); at(pan(M.whoosh(.24, 160, 5200), .5), 1.12, .50)   # the boy shoots past us
     # through the hole: the pieces rush past left and right, the rain opens up
     [at(pan(M.whoosh(.17, 500, 9000), p) , r, g) for r, p, g in ((1.12, -.8, .30), (1.22, .85, .34), (1.33, -.6, .34), (1.42, .7, .36))]; at(M.whoosh(.46, 200, 7500), 1.02, .62); at(slow(M.whoosh(.30, 120, 1800), 1.3), 1.16, .50); at(M.boom(.5, 48), 1.62, .34); at(glass(.5, 26, 12, 2400, 7600), 1.58, .22)

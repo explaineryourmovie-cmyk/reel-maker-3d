@@ -3,7 +3,7 @@ Puts the finished parts into one video: pictures from PARTS (later lines win whe
 --mb = biggest file size in megabytes (two passes); without it: quality 17."""
 import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 30
-PARTS = [('out/open_a.mp4', 0, 323), ('out/open_b.mp4', 324, 393),               # the opening (scene_open.py)
+PARTS = [('out/open_a.mp4', 0, 323), ('out/open_b.mp4', 324, 393), ('out/open_c.mp4', 380, 382), ('out/open_d.mp4', 389, 389),   # the opening (scene_open.py)
          ('out/h_full_a.mp4', 394, 582), ('out/h_full_b.mp4', 583, 833),         # the grind (scene_grind.py)
          ('pay/out/pay_full.mp4', 834, 1121), ('pay/out/pay_859.mp4', 859, 859),   # payday; pay_859 = one cleaned picture
          ('out/home_full.mp4', 1122, 1427), ('out/home_in.mp4', 1156, 1188), ('out/home_hand.mp4', 1282, 1298)]  # dinner; no rain indoors, nobody vanishes at the door

@@ -1,5 +1,5 @@
-"""python3 fallsim.py [tries]: how a body really falls off a bike. A ragdoll of joints and bones (gravity, contact, wet-road friction, a little bounce, arms that try to catch him) is thrown
-off the saddle many times at once; the best fall is kept in fall.npz: joints per 1/240 s, 0 = the first picture, last = he lies still in the pose scene.py goes on from."""
+"""python3 fallsim.py: how a body really falls off a bike. A ragdoll of joints and bones (gravity, contact, wet-road friction, a little bounce, arms that try to catch him) is thrown
+off the saddle; run() throws many at once with different speeds and turns, the one we picked is BEST, kept in fall.npz: joints per 1/240 s, 0 = the first picture, last = he lies still in the pose scene.py goes on from."""
 import os, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); N = 'hip neck head ns fs ne fe nh fh np fp nk fk nf ff'.split(); I = {k: i for i, k in enumerate(N)}; g = 9.81
 W = 1 / np.array([8, 7, 5, 5, 5, 1.6, 1.6, 1.1, 1.1, 5, 5, 4, 4, 2.2, 2.2], np.float64); RAD = np.array([.15, .14, .158, .10, .10, .055, .055, .06, .06, .115, .115, .065, .065, .065, .065]); MU = np.array([.27, .27, .20, .27, .27, .25, .25, .27, .27, .27, .27, .25, .25, .32, .32])   # cloth on a wet road
@@ -43,3 +43,10 @@ def run(q, end, T=2.0, dt=1 / 960., it=7, keep=4):
         bo = on & (vz < -.9); Q[:, :, 2] = np.where(bo, P[:, :, 2] - np.minimum(.26 * -vz, 1.5) * dt, Q[:, :, 2])
         if (n + 1) % keep == 0: out.append(P.copy())
     return np.stack(out, 1), hit, vmax
+# the pose scene.py goes on from (he lies on his chest, head to the right) and the throw that was picked out of about 6000
+LIE = {"hip": [-0.52, -0.1, 0.155], "neck": [-0.1103, -0.4201, 0.1652], "head": [0.0473, -0.5432, 0.1686], "ns": [-0.2071, -0.4466, 0.1641], "ne": [-0.26, -0.71, 0.09], "nh": [-0.0181, -0.822, 0.06], "np": [-0.5523, -0.1414, 0.155], "nk": [-0.8827, 0.1167, 0.1296], "nf": [-1.1899, 0.3568, 0.1401], "fs": [-0.108, -0.3197, 0.1641], "fe": [0.09, -0.16, 0.09], "fh": [0.2808, -0.4719, 0.06], "fp": [-0.4877, -0.0586, 0.155], "fk": [-0.8186, 0.1999, 0.1492], "ff": [-1.1198, 0.4352, 0.2269]}
+BEST = {"v": 5.12743, "dir": -0.33343, "vz": -0.52616, "z0": 0.84831, "pitch0": 0.60062, "roll0": 0.24252, "yaw0": 0.25679, "wp": 8.17136, "wr": 1.54679, "wy": 2.99078}
+def aligned(P):   # turned and shifted so that the last picture is the lying pose
+    E = np.array([LIE[k] for k in N]); a, b = P[-1, 1, :2] - P[-1, 0, :2], E[1, :2] - E[0, :2]; th = np.arctan2(b[1], b[0]) - np.arctan2(a[1], a[0]); c, s = np.cos(th), np.sin(th); return (P - P[-1, 0] * [1, 1, 0]) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]).T + E[0] * [1, 1, 0]
+if __name__ == '__main__':
+    P = aligned(run({k: np.array([v]) for k, v in BEST.items()}, LIE)[0][0]); np.savez_compressed(HERE + '/fall.npz', J=P.astype(np.float32), names=np.array(N), fps=240); print('fall.npz', P.shape)

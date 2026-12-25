@@ -159,10 +159,18 @@ class Reel:
             if r.get('soft') and rs > 1: R_ = stickfig.bpy.context.scene; big = (R_['W'], R_['H']); R_['W'], R_['H'] = 540, 960; R_.render.resolution_x, R_.render.resolution_y = 540, 960; rs = 1   # soft=True: this picture lies blurred behind a phone, a small render looks the same and costs a fifth
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
             m_ = r.get('whip_max', 1e4); whip = max(-m_, min(m_, whip))   # a runner the camera keeps up with: the street streaks, he stays sharp
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t)
+            s.blur(draw, t, r['mb'], 9 if rs > 1 else 5) if r.get('mb', 0) > 1 else shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t)
             if big: from PIL import Image; Image.open(draw).convert('RGB').resize(big, Image.LANCZOS).save(draw); R_['W'], R_['H'] = big; R_.render.resolution_x, R_.render.resolution_y = big
             finish(draw, r.get('caps', []))
         return i, r
+    def blur(s, draw, t, n, ink, open_=.5):
+        """mb=n: real motion blur for a crash: n pictures inside the time the shutter is open (half a frame), added up as light. Together they take the samples of one picture and a little more"""
+        import numpy as np
+        from PIL import Image
+        S_ = stickfig.bpy.context.scene; keep = S_.cycles.samples; S_.cycles.samples = max(2, round(keep * 1.4 / n)); L = 0
+        for u in sorted([(k / (n - 1) - .5) * open_ / FPS for k in range(n)], key=lambda q: -abs(q)):   # the middle one last: its depth and its poses stay
+            q = s.upd(max(0, t + u)); look(s.cam, *q['cam'], q.get('roll', 0)); shoot(draw, ink=ink, inkz=9); L = L + (np.asarray(Image.open(draw).convert('RGB'), np.float32) / 255) ** 2.2 / n
+        S_.cycles.samples = keep; Image.fromarray((np.clip(L, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(draw)
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
         for q in filter(None, os.environ.get('CARRY', '').split(',')):
             f, n = q.split(':')

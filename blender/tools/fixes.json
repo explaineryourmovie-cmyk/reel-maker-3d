@@ -995,6 +995,22 @@
    "src": "dad-calling v3, 2026-12-24",
    "kind": "human",
    "ask": "Does beat_drift.py show the same offset in every row, from the first to the last beat?"
+  },
+  {
+   "id": "phone-in-hand-chat",
+   "fix": "A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds",
+   "src": "all-good, 2026-12-25 (\"the chat must look very realistic, without animation it felt like a still\")",
+   "kind": "auto",
+   "file": "live_chat.py",
+   "proof": "class Chat:"
+  },
+  {
+   "id": "phone-in-hand-drawn",
+   "fix": "The captions draw the living phone and the gates can read its messages",
+   "src": "all-good, 2026-12-25",
+   "kind": "auto",
+   "file": "captions.py",
+   "proof": "pos.paint(im, k)"
   }
  ]
 }

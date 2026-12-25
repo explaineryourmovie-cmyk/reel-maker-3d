@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (43)
+## Built into the kit (45)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -47,6 +47,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Arms, legs and fingers are one skin with rounded bends: no seam at knees and elbows _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 - Rain is painted after the camera blur; blurred sideways the streaks become little boxes _(dad-calling, 2026-12-23)_
 - A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
+- A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds _(all-good, 2026-12-25 ("the chat must look very realistic, without animation it felt like a still"))_
+- The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
 
 ## Checked before every render (40)
 

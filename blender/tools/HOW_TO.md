@@ -269,3 +269,11 @@ Nothing is broken, but everything is too even. Check these before the person has
 - FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
 - The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
 - `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.
+
+## A chat that lives: live_chat.py (2026-12-25, ALL GOOD). Use it for every message on screen; chat_card.py is only for old reels
+- `CH = Chat(name='Mom', pic=..., show=(t0, t1), old=[...], ev=[...])` once at the top of the set, `caps=[('CHAT', CH, t)]` in upd(). The docstring lists every event. `python3 live_chat.py demo.mp4 [mom.png]` films all of it in about a minute.
+- What makes it real: the pressed key lights up and pops, uneven thumb rhythm, he types the truth, deletes it, sends the lie; the bubble comes out from behind the bar and pushes the list up; clock -> 1 tick -> 2 ticks -> blue.
+- The hush after a lively chat: keyboard goes down (`('keys', t, 0)`), nothing changes any more, `cam` goes in on 'ticks', then on 'status'. Only the slow push stays, so it is quiet but not a frozen picture.
+- Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
+- Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
+- Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.

@@ -13,6 +13,7 @@ events, all in seconds:  ('type', t0, t1, text) letter by letter, uneven like a 
   ('status', t, text)   ('keys', t, 0/1) keyboard down / up   ('day', t, text) grey chip   ('note', t, title, text) banner from the top; text may hold {n}, then add (from, to, seconds): it counts up
 cam=[(t, zoom, where)] camera on the phone, where = 'card' 'write' 'bar' 'status' 'last' 'ticks' 'note' or (x, y) in card units.   look=[(t, 0..1)] 1 = only the head with name and last seen is in focus, the messages sink into the dark (for the one line that must be read).
   READ IT AT ONCE (person's reel, 25 Dec: small text on a big dark screen was too weak): show the whole phone for a third of a second, then (t, 1.35, 'write') = last bubble, message bar and upper keys edge to edge; a short text ('I fell') bears 1.9 on 'bar'; one small bubble 2 on 'last'.   wet=0-1 raindrops on the glass   blood=t a red thumb print stays on the send key from t on.
+rise=False: the phone does not fly in from below, it opens and goes in place within .13 s (no flight). For a camera that dives into a phone lying in the scene: end the dive at the size of the card (width 910 of 1080 at size 1) and give Chat the H of that phone.
 still=t: from here nothing on the phone moves any more except the slow push (the silence after a message that nobody reads)."""
 import math, os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -29,8 +30,8 @@ out3 = lambda x: 1 - (1 - sat(x)) ** 3
 def back(x, k=1.9): x = sat(x) - 1; return 1 + (k + 1) * x ** 3 + k * x * x      # shoots a little past 1 and settles
 
 class Chat:
-    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), look=(), still=1e9, seed=1):
-        s.look = sorted(look); s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed)
+    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), look=(), still=1e9, seed=1, rise=True):
+        s.look = sorted(look); s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed, rise=rise)
         s.cam = sorted(cam, key=lambda q: q[0]); s.ev = sorted(ev, key=lambda q: q[1]); s.C = {}; s.T = None
         s.kb = [(-1e9, 1. if keys else 0.)] + [(e[1], float(e[2])) for e in s.ev if e[0] == 'keys']; s.st = [(-1e9, status)] + [(e[1], e[2]) for e in s.ev if e[0] == 'status']; s.notes = [e for e in s.ev if e[0] == 'note']; s.press = []; s.bars = [(-1e9, '')]; s.items = []
         for m in old: s.items.append(dict(who='me' if m[0] == 'pic' else m[0], text='' if m[0] == 'pic' else m[1], pic=m[1] if m[0] == 'pic' else None, clock=m[2] if len(m) > 2 else '', born=-1e9, end=1e9, ticks=[(-1e9, m[3] if len(m) > 3 else 3)]))
@@ -255,7 +256,7 @@ class Chat:
             nxt = s.cam[i - 1] if i else (s.show[0], 1., 'card'); dur = tk - nxt[0]; e = ease((t - nxt[0]) / max(.01, dur)); q = s.anchor(w, A); q = (min(q[0], SW + 14 - 540 / (zz * s.size)), q[1]) if w in ('last', 'ticks') else (min(q[0], 540 / (zz * s.size) - 14), q[1]) if w == 'bar' else q   # the edge of the phone stays the edge of the picture: typed words start at the left, never cut a bubble there
             if t <= nxt[0]: break
             z = z * (s.size * zz / z) ** e; F = tuple(a + (b - a) * e for a, b in zip(F, q)); tg = (540, 700) if w != 'card' else s.at; C = tuple(a + (b - a) * e for a, b in zip(C, tg)); v = v + ((1 if zz > 1.3 else 0) - v) * e
-        a = t - s.show[0]; b = s.show[1] - t; up = back(a / .42, 1.15); dn = sat((.24 - b) / .24) ** 2; z *= 1 + .016 * max(0, a)
+        a = t - s.show[0]; b = s.show[1] - t; up = back(a / .42, 1.15) if s.rise else 1.; dn = sat((.24 - b) / .24) ** 2 if s.rise else 0.; z *= 1 + .016 * max(0, a)
         nx, ny, nr = s.nudge(t); return z, F, (C[0] + 2.2 * math.sin(t * 1.7 + 1) + nx, C[1] + (1 - up) * 1500 + dn * 1700 + 3. * math.sin(t * 1.23) + ny), s.tilt * (1 - .5 * v) + 9 * (1 - up) + .22 * math.sin(t * .9) - 6 * dn + nr
     def zoom(s, t):
         """how big the phone is at the time t (1 = whole phone)"""
@@ -296,6 +297,7 @@ class Chat:
         for i in range(n):   # its own motion blur: only while it really flies
             g, fx, fy, cx, cy, c, sn = inv(t - i / max(1, n - 1) / 60) if n > 1 else M0; q = 1 / g / mip; wp = tx.transform((W // lo, H // lo), Image.AFFINE, (c * q * lo, sn * q * lo, fx / mip - (c * cx + sn * cy) * q, -sn * q * lo, c * q * lo, fy / mip - (-sn * cx + c * cy) * q), Image.BICUBIC if lo == 1 else Image.BILINEAR); lay = wp if lay is None else Image.blend(lay, wp, 1 / (i + 1))
         if lo == 2: lay = lay.resize((W, H), Image.BICUBIC)
+        if not s.rise and (t - a < .13 or b - t < .13): lay = Image.blend(Image.new('RGBa', lay.size, (0, 0, 0, 0)), lay, min(ease((t - a + 1 / 60) / .13), ease((b - t) / .13)))
         al = lay.split()[3]; on = ease((t - a) / .28) * (1 - ease((t - (b - .22)) / .22)); bg = im
         if s.blur and on > .01: sm = im.resize((W // 4, H // 4), Image.BOX).filter(ImageFilter.GaussianBlur(s.blur * u / 4 * 1.4)).resize((W, H), Image.BICUBIC); bg = Image.blend(im, sm, on)
         bg = Image.blend(bg, Image.new('RGB', im.size), (1 - s.dim) * on) if s.dim < 1 else bg; S = al.resize((W // 8, H // 8), Image.BOX); far = S.filter(ImageFilter.GaussianBlur(5 * u)).transform(S.size, Image.AFFINE, (1, 0, 0, 0, 1, -4 * u)).resize((W, H), Image.BICUBIC); glow = S.filter(ImageFilter.GaussianBlur(22 * u)).resize((W, H), Image.BICUBIC)

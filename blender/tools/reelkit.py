@@ -187,7 +187,7 @@ class Reel:
         out = []
         for f in frames:
             t = f / FPS; i, r = s.frame(t, 1, 1); loc, tgt, fov = r['cam']
-            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], sub=r.get('sub', 0), caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])], stray=[[k + ' ' + n, d] for k, g in r['figs'].items() if hasattr(g, 'stray') for n, d in g.stray()]))
+            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], sub=r.get('sub', 0), caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])], stray=[[k + ' ' + n, d] for k, g in r['figs'].items() if hasattr(g, 'stray') for n, d in g.stray()], miss=[[k, h, round(d, 3)] for k, g in r['figs'].items() for h, d in getattr(g, 'miss', {}).items() if d > .05]))
         return out
     def main(s):
         av = sys.argv; arg = lambda k, d=None: av[av.index(k) + 1] if k in av else d; N = int(round(s.dur * FPS))

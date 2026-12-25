@@ -113,6 +113,7 @@ class Fig:
         for k, t in (('n', nh), ('f', fh)):
             if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend, -sd if k == 'n' else sd)
         J['nb'], J['fb'] = J['nh'], J['fh']   # tells first_render_gates.py that this figure has hands
+        s.miss = {k: (J[k + 'h'] - Vector(t)).length for k, t in (('n', nh), ('f', fh)) if t is not None}   # metres between the hand and the point it was asked to hold (the arm is .55 m long): the dump carries it, HAND MISSES warns
         return s.draw(J, f, sd, ss_ if q_ else sd, bulk)
     def draw(s, J, f, sd, ss_=None, bulk=1.0):
         """put the body on given joints: J as pose() makes it, f = to his front, sd = to his far side, ss_ = far side of the turned shoulders. For falls that come out of a simulation (all-good/fallsim.py)"""

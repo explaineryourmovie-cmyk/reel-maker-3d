@@ -55,7 +55,7 @@ def check(D, Pn):
     for i in range(1, len(D)):
         a, b = D[i - 1], D[i]
         for n, J in a['figs'].items():   # taken away (or put somewhere else) while an arm or the head is still in the picture (all-good: his arm filled a third of it)
-            if not same(a, b) or dark(b['t']) or any(abs(b['t'] - e) < .07 for e in edge) or n in b['figs'] and math.dist(J['hip'], b['figs'][n]['hip']) < .42 + math.dist(a['cam'], b['cam']): continue
+            if not same(a, b) or dark(b['t']) or any(isinstance(c, list) and c[0].startswith(('WA ', 'CHAT')) for c in b['caps']) or any(abs(b['t'] - e) < .07 for e in edge) or n in b['figs'] and math.dist(J['hip'], b['figs'][n]['hip']) < .42 + math.dist(a['cam'], b['cam']): continue
             q = P[i].get(n, {}).get('hip')
             if not (q and 0 < q[0] < 1 and 0 < q[1] < 1) and seen(J, a): gone.setdefault(n, []).append(b['t'])
         for n, J in b['figs'].items():

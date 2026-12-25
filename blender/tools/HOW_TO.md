@@ -286,3 +286,14 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
 - Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
 - Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.
+- CLOSE ENOUGH TO READ (gate CHAT TOO SMALL): the whole phone only for a third of a second, then `cam=[(t, 1.35, 'write')]` = last bubble, message bar and upper keys edge to edge, words about 70 pixels high. A short text ('I fell') bears 1.9 on 'bar', the last bubble 1.5 on 'last', "last seen yesterday" 2.2 on 'status', a missed-calls banner 1.6 on 'note'.
+- He sends a photo: `('pic', t, file, clock)`, 4:3 picture made with the same scene (all-good/pay/scene.py --photo). A ring closes while it goes out. A photo of the thing says more than the message under it.
+- The phone lies in a hand: it gives a little under every key, jolts on send, buzzes when a banner drops in. Comes by itself.
+
+## Real weight: weight.py (2026-12-25, person on the first ALL GOOD clip: "the real physics is still not there")
+- `spring` (a slap on the chest, a parked scooter that rocks), `settle` (knees after a landing, start it with the speed of the fall), `hop` (free flight: a jump of one beat rises 31 cm, not more), `sprint` (the first half second of a run), `Flutter` (banknotes, letters). Times in SECONDS, not beats. Worked example: all-good/scene_pay.py `paid`, `runs`, `bike`.
+- Run from standing: lean 45 degrees into the first step, one foot stays planted until the hip is .4 m past it, first step short, arms against the legs. `legs2` + `foot` in scene_pay.py keep the feet on fixed places.
+- A thing that falls needs a visible hit first (his foot passes it in that frame), then hop() with the landing on the beat, then it topples and rocks.
+- Hands that go from the belly to above the head must swing out in front, or the elbow flips in one frame (gate POP).
+- Look at the movement BEFORE rendering: `scene.py --frames a b --dump x.json`, then `python3 tools/strip.py x.json strip.jpg` draws every frame as a stick drawing in seconds. That finds bad poses, sliding feet and cut-off bodies for free.
+- Evening sun that looks like gold: sun lamp low from the FRONT left (azimuth 212, 17 degrees), world light cool violet and weak, thin mist, sky colours dark and strong (strength .6): a bright sky turns grey in the grade.

@@ -1011,6 +1011,30 @@
    "kind": "auto",
    "file": "captions.py",
    "proof": "pos.paint(im, k)"
+  },
+  {
+   "id": "chat-big-enough",
+   "fix": "Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar",
+   "src": "all-good, 2026-12-25 (fall clip: small text on a big dark screen)",
+   "kind": "gate",
+   "codes": [
+    "CHAT TOO SMALL"
+   ]
+  },
+  {
+   "id": "real-weight",
+   "fix": "Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters",
+   "src": "all-good, 2026-12-25 (\"the real physics is still not there\")",
+   "kind": "auto",
+   "file": "weight.py",
+   "proof": "def hop("
+  },
+  {
+   "id": "who-hits-moves",
+   "fix": "Every push is seen: whoever hits, lands or lets go moves back himself, the head comes after the chest, the thing that was hit rocks and settles",
+   "src": "all-good, 2026-12-25 (\"him falling from the bike doesn't feel like that\")",
+   "kind": "human",
+   "ask": "For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest?"
   }
  ]
 }

@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (45)
+## Built into the kit (46)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -49,8 +49,9 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 - A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds _(all-good, 2026-12-25 ("the chat must look very realistic, without animation it felt like a still"))_
 - The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
+- Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters _(all-good, 2026-12-25 ("the real physics is still not there"))_
 
-## Checked before every render (40)
+## Checked before every render (41)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -92,6 +93,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A reel without its plan cannot be rendered _(marry-me)_
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
+- Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar _(all-good, 2026-12-25 (fall clip: small text on a big dark screen))_
 
 ## Checked on the picture and the finished video (10)
 
@@ -106,7 +108,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (28)
+## Only a person can judge (the plan must answer it) (29)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -136,3 +138,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Before the rescue: is the rescuer nowhere in the picture, not even in the background? _(dad-calling v1, 2026-12-24 ("a 3rd person is already there"))_
 - Night or show scene: is every glow made by a lamp in the picture, and is black still black? _(dad-calling v1, 2026-12-24 ("glowing without reason"))_
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
+- For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest? _(all-good, 2026-12-25 ("him falling from the bike doesn't feel like that"))_

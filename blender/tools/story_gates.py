@@ -1,6 +1,6 @@
 """Gates 2 of 2 on the scene dump (2026-12-22): the reel notes that were only written down until now.
 usage: python3 story_gates.py dump.json plan.json     exit 1 on FAIL. Normally called by run_gates.py, which also runs reel_gates + first_render_gates.
-Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, FLASH COUNT, NOT HELD, NO ENDING LINE.
+Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, CHAT TOO SMALL, FLASH COUNT, NOT HELD, NO ENDING LINE.
 plan.json keys used here (all optional): insert [[t0,t1]] = shots where framing rules rest, closeups [[t0,t1]] = object close-ups (no body in view), montage [[t0,t1]], max_cut 3.5, max_dead 5,
 cta "text", floor_free [[t0,t1]] = no feet on the ground on purpose (jump, bike, bed),
 hidden [[t0,t1]] = figures swap pose in the dark or behind something."""
@@ -92,7 +92,12 @@ def check(D, Pn):
     ch = [next((c for c in fr['caps'] if isinstance(c, list) and c[0].startswith(('WA ', 'CHAT'))), None) for fr in D]
     for a, b in segs([bool(c) for c in ch], D, dt):
         i, j = [next(k for k, fr in enumerate(D) if abs(fr['t'] - x) < dt / 2) for x in (a, b - dt)]; k = min(j, i + int(.5 / dt)); mv = max(abs(ch[q][2] - ch[k][2]) for q in range(i, k + 1))
-        if mv < .004 and (ch[i][0], ch[i][5:]) == (ch[k][0], ch[k][5:]): F.append('STATIC CHAT the chat at %.2f s just appears, slide it in and type it live' % a)
+        if mv < .004 and (ch[i][0], ch[i][5:6]) == (ch[k][0], ch[k][5:6]): F.append('STATIC CHAT the chat at %.2f s just appears, slide it in and type it live' % a)
+    big = {}   # words of a living chat (live_chat.py) at their biggest
+    for c in ch:
+        if c and len(c) > 6 and c[0] not in ('WA chat', 'WA photo'): big[c[0]] = max(big.get(c[0], 0), c[6])
+    for w, px in big.items():
+        if px < 62: F.append('CHAT TOO SMALL "%s" is %d pixels high at its biggest, needs 62: go close with cam=[(t, 1.35, "write")]' % (w[3:], px))
     fl = segs([(fr.get('flash') or 0) > .25 for fr in D], D, dt)
     if len(fl) > 1: F.append('FLASH COUNT the scene makes %d white flashes, max 1' % len(fl))
     # props in a hand are really in that hand (a phone sits inside the fist, propkit.grip): fr['held'] = [[prop, figure, 'n' or 'f', [x,y,z]]]

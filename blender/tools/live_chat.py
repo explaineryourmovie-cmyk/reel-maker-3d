@@ -257,6 +257,13 @@ class Chat:
             z = z * (s.size * zz / z) ** e; F = tuple(a + (b - a) * e for a, b in zip(F, q)); tg = (540, 700) if w != 'card' else s.at; C = tuple(a + (b - a) * e for a, b in zip(C, tg)); v = v + ((1 if zz > 1.3 else 0) - v) * e
         a = t - s.show[0]; b = s.show[1] - t; up = back(a / .42, 1.15); dn = sat((.24 - b) / .24) ** 2; z *= 1 + .016 * max(0, a)
         nx, ny, nr = s.nudge(t); return z, F, (C[0] + 2.2 * math.sin(t * 1.7 + 1) + nx, C[1] + (1 - up) * 1500 + dn * 1700 + 3. * math.sin(t * 1.23) + ny), s.tilt * (1 - .5 * v) + 9 * (1 - up) + .22 * math.sin(t * .9) - 6 * dn + nr
+    def zoom(s, t):
+        """how big the phone is at the time t (1 = whole phone)"""
+        z = s.size
+        for i, (tk, zz, _) in enumerate(s.cam):
+            a = s.cam[i - 1][0] if i else s.show[0]
+            if t > a: z *= (s.size * zz / z) ** ease((t - a) / max(.01, tk - a))
+        return z
     def nudge(s, t):
         """the phone lies in a hand: every tap pushes it a little, down and towards the side of the key. returns x, y (frame pixels) and turn (degrees)"""
         x = y = r = 0.
@@ -297,7 +304,7 @@ class Chat:
         """like capbox() in captions.py: every text on the phone that must stay long enough to be read, plus the area"""
         if not s.show[0] <= t < s.show[1]: return []
         m = [q for q in s.items if q['born'] <= t < q['end'] and q['who'] in ('me', 'them')]; z = s.size; w, h = (SW / 2 + BEZ) * z / 1080, (s.H / 2 + BEZ) * z / 1920; x, y = s.at[0] / 1080, s.at[1] / 1920; new = [q['text'] or 'photo' for q in m if q['born'] > -1e8] or ['chat']; st = '%s|%d|%s' % (s.bar(t), len(m), any(q['who'] == 'dots' and q['born'] <= t < q['end'] for q in s.items))
-        return ['WA ' + q for q in new[:-1]] + [['WA ' + new[-1], x - w, max(.05, y - h), x + w, y + (s.H / 2 - KBH) * z / 1920, st]]   # down to the message bar: the keyboard needs no safe area
+        return ['WA ' + q for q in new[:-1]] + [['WA ' + new[-1], x - w, max(.05, y - h), x + w, y + (s.H / 2 - KBH) * z / 1920, st, round(FS * s.zoom(t))]]   # down to the message bar: the keyboard needs no safe area. last = height of the words in pixels of the film
     def sounds(s):
         """[(second, 'key' 'space' 'del' 'send' 'in' 'buzz' 'up')]"""
         return sorted([(t, {'DEL': 'del', 'SEND': 'send', ' ': 'space'}.get(c, 'key')) for t, c in s.press] + [(m['born'], 'in') for m in s.items if m['who'] == 'them' and m['born'] > -1e8] + [(m['born'], 'send') for m in s.items if m.get('pic') and m['born'] > -1e8] + [(e[1], 'buzz') for e in s.notes] + ([(s.show[0], 'up')] if s.show[0] > -1e8 else []))

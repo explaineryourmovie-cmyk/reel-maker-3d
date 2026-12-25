@@ -9,9 +9,10 @@ Everything is a pure function of the time, so any frame can be rendered on its o
     python3 live_chat.py demo.mp4     # a film of every feature;  CH.sounds() + chat_sound(CH, dur) = its clicks and pops
 
 events, all in seconds:  ('type', t0, t1, text) letter by letter, uneven like a thumb   ('del', t0, t1[, what stays]) backspace   ('send', t, clock) the bar text becomes a bubble
-  ('ticks', t, n) last own message: 1 grey, 2 grey, 3 blue (a small clock shows until the first tick)   ('dots', t0, t1) the other one is typing   ('in', t, text, clock) their bubble
+  ('ticks', t, n) last own message: 1 grey, 2 grey, 3 blue (a small clock shows until the first tick)   ('dots', t0, t1) the other one is typing   ('in', t, text, clock) their bubble   ('pic', t, file, clock) he sends a photo
   ('status', t, text)   ('keys', t, 0/1) keyboard down / up   ('day', t, text) grey chip   ('note', t, title, text) banner from the top; text may hold {n}, then add (from, to, seconds): it counts up
-cam=[(t, zoom, where)] camera on the phone, where = 'card' 'bar' 'status' 'last' 'ticks' 'note' or (x, y) in card units.   wet=0-1 raindrops on the glass   blood=t a red thumb print stays on the send key from t on.
+cam=[(t, zoom, where)] camera on the phone, where = 'card' 'write' 'bar' 'status' 'last' 'ticks' 'note' or (x, y) in card units.   look=[(t, 0..1)] 1 = only the head with name and last seen is in focus, the messages sink into the dark (for the one line that must be read).
+  READ IT AT ONCE (person's reel, 25 Dec: small text on a big dark screen was too weak): show the whole phone for a third of a second, then (t, 1.35, 'write') = last bubble, message bar and upper keys edge to edge; a short text ('I fell') bears 1.9 on 'bar'; one small bubble 2 on 'last'.   wet=0-1 raindrops on the glass   blood=t a red thumb print stays on the send key from t on.
 still=t: from here nothing on the phone moves any more except the slow push (the silence after a message that nobody reads)."""
 import math, os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -19,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); FONTS = os.path.join(HERE, 'f
 BG, DOODLE, TOP, OUT, IN, TXT, META, GREEN, BLUE = (11, 20, 26), (24, 35, 42), (31, 44, 52), (0, 96, 78), (38, 52, 61), (238, 242, 244), (142, 158, 168), (0, 176, 136), (83, 195, 245)
 KBG, KEY, KEY2, HOT = (24, 28, 32), (54, 60, 66), (38, 43, 48), (96, 104, 112)
 SW, SBAR, HEAD, PAD, BEZ, KBH = 880, 58, 122, 20, 15, 452      # screen width, status bar, header, margin, frame of the phone, keyboard height
-LH, FS = 66, 52                                                # line height and size of a message: the smallest that reads on a phone at arm's length
+PW, LH, FS, UP = 600, 66, 52, .42          # width of a photo, line height and size of a message (the smallest that reads on a phone at arm's length), seconds a photo takes to go out
 HEART = [(16 * math.sin(k / 24 * math.pi) ** 3, -(13 * math.cos(k / 24 * math.pi) - 5 * math.cos(k / 12 * math.pi) - 2 * math.cos(k / 8 * math.pi) - math.cos(k / 6 * math.pi))) for k in range(48)]
 ROWS = ('qwertyuiop', 'asdfghjkl', 'zxcvbnm')
 sat = lambda x: 0. if x < 0 else 1. if x > 1 else x
@@ -28,11 +29,11 @@ out3 = lambda x: 1 - (1 - sat(x)) ** 3
 def back(x, k=1.9): x = sat(x) - 1; return 1 + (k + 1) * x ** 3 + k * x * x      # shoots a little past 1 and settles
 
 class Chat:
-    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), still=1e9, seed=1):
-        s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed)
+    def __init__(s, name='Mom', heart=True, pic=None, status='online', clock='23:41', batt=.31, old=(), ev=(), show=(0, 1e9), keys=True, H=1500, at=(540, 880), size=1., tilt=-1.6, dim=.62, blur=9, wet=0., blood=None, cam=(), look=(), still=1e9, seed=1):
+        s.look = sorted(look); s.__dict__.update(name=name, heart=heart, pic=pic, status=status, clock=clock, batt=batt, show=show, H=H, at=at, size=size, tilt=tilt, dim=dim, blur=blur, wet=wet, blood=blood, still=still, seed=seed)
         s.cam = sorted(cam, key=lambda q: q[0]); s.ev = sorted(ev, key=lambda q: q[1]); s.C = {}; s.T = None
         s.kb = [(-1e9, 1. if keys else 0.)] + [(e[1], float(e[2])) for e in s.ev if e[0] == 'keys']; s.st = [(-1e9, status)] + [(e[1], e[2]) for e in s.ev if e[0] == 'status']; s.notes = [e for e in s.ev if e[0] == 'note']; s.press = []; s.bars = [(-1e9, '')]; s.items = []
-        for m in old: s.items.append(dict(who=m[0], text=m[1], clock=m[2] if len(m) > 2 else '', born=-1e9, end=1e9, ticks=[(-1e9, m[3] if len(m) > 3 else 3)]))
+        for m in old: s.items.append(dict(who='me' if m[0] == 'pic' else m[0], text='' if m[0] == 'pic' else m[1], pic=m[1] if m[0] == 'pic' else None, clock=m[2] if len(m) > 2 else '', born=-1e9, end=1e9, ticks=[(-1e9, m[3] if len(m) > 3 else 3)]))
         for e in s.ev:
             k, now = e[0], s.bars[-1][1]
             if k == 'type':   # uneven like a real thumb: a breath before a new word, double letters fast
@@ -45,6 +46,7 @@ class Chat:
                 assert now, 'send at %.2f with an empty message bar' % e[1]
                 s.items.append(dict(who='me', text=now, clock=e[2] if len(e) > 2 else clock, born=e[1], end=1e9, ticks=[(e[1], 0)])); s.bars.append((e[1], '')); s.press.append((e[1], 'SEND'))
             elif k == 'ticks': [m for m in s.items if m['who'] == 'me' and m['born'] <= e[1]][-1]['ticks'].append((e[1], e[2]))
+            elif k == 'pic': s.items.append(dict(who='me', text='', pic=e[2], clock=e[3] if len(e) > 3 else clock, born=e[1], end=1e9, ticks=[(e[1], 0)]))
             elif k == 'in': s.items.append(dict(who='them', text=e[2], clock=e[3] if len(e) > 3 else clock, born=e[1], end=1e9, ticks=[]))
             elif k == 'dots': s.items.append(dict(who='dots', text='', clock='', born=e[1], end=e[2], ticks=[]))
             elif k == 'day': s.items.append(dict(who='day', text=e[2], clock='', born=e[1], end=1e9, ticks=[]))
@@ -83,6 +85,7 @@ class Chat:
         """size of a bubble and its lines: the clock sits behind the last word if there is room, like in the app"""
         if 'L' in m: return m['w'], m['h'], m['L']
         if m['who'] == 'dots': m.update(w=164, h=92, L=[])
+        elif m.get('pic'): w, h = Image.open(m['pic']).size; m.update(w=PW, h=round((PW - 14) * h / w) + 14, L=[])
         elif m['who'] == 'day': m.update(w=s.wide(m['text'], REG, 30) + 56, h=58, L=[m['text']])
         else:
             L = s.wrap(m['text'], FS, SW * .80 - 56); tail = s.wide(m['clock'], REG, 29) + (58 if m['who'] == 'me' else 0) + 22; w = max(s.wide(l) for l in L); last = s.wide(L[-1]) + tail; more = 0
@@ -95,8 +98,10 @@ class Chat:
             x0, x1, r = 14 * k, (14 + w) * k, 27 * k; sh = Image.new('L', im.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x0, 5 * k, x1, (h + 4) * k), r, fill=120); im.paste((0, 0, 0, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(3 * k))); im.putalpha(sh.filter(ImageFilter.GaussianBlur(3 * k)))
             d.rounded_rectangle((x0, 0, x1, h * k), r, fill=col)
             if tailed: d.polygon([(x1 - 34 * k, 0), (x1 + 13 * k, 0), (x1 - 1 * k, 24 * k), (x1 - 3 * k, 34 * k), (x1 - 34 * k, 34 * k)] if me else [(x0 + 34 * k, 0), (x0 - 13 * k, 0), (x0 + 1 * k, 24 * k), (x0 + 3 * k, 34 * k), (x0 + 34 * k, 34 * k)], fill=col)
+            if m.get('pic'):   # the photo fills the bubble, the clock and the ticks lie on its dark lower edge
+                b = 7 * k; q = Image.open(m['pic']).convert('RGB').resize((round(w * k - 2 * b), round(h * k - 2 * b)), Image.LANCZOS); sh = Image.linear_gradient('L').resize(q.size).point(lambda v: max(0, int((v - 176) * 1.9))); q.paste((0, 0, 0), (0, 0), sh); M = Image.new('L', q.size, 0); ImageDraw.Draw(M).rounded_rectangle((0, 0, q.width - 1, q.height - 1), 21 * k, fill=255); im.paste(q, (round(x0 + b), round(b)), M)
             for i, l in enumerate(L): s.text(d, k, 14 + 26, 13 + LH * i + 50, l, REG, FS, TXT)
-            if m['clock']: d.text(((14 + w - 20 - (58 if me else 0)) * k, (h - 16) * k), m['clock'], font=s.font(REG, 29), fill=(158, 202, 190) if me else META, anchor='rs')
+            if m['clock']: d.text(((14 + w - 20 - (58 if me else 0)) * k, (h - 16) * k), m['clock'], font=s.font(REG, 29), fill=(236, 240, 240) if m.get('pic') else (158, 202, 190) if me else META, anchor='rs')
         return s.sprite(('b', id(m), tailed), w + 28, h + 14, fn)
     def tick(s, n):
         def fn(im, d, k):
@@ -180,7 +185,7 @@ class Chat:
     # ---------- one frame of the screen ----------
     def screen(s, t):
         """picture of the screen + where its parts are (card units)"""
-        im = s.wall().copy(); A = {'card': (SW / 2, s.H / 2), 'status': (365, SBAR + 70), 'note': (SW / 2, SBAR + 80)}
+        im = s.wall().copy(); A = {'card': (SW / 2, s.H / 2), 'status': (408, SBAR + 74), 'note': (352, SBAR + 84)}
         kb = s.kbd(t); hb = 88 + 60 * (sum(len(s.lines(t - .02 * i)) for i in range(6)) / 6 - 1); Y1 = s.H - KBH * kb - 34 * (1 - kb) - hb - 11 - 18; y = Y1 - 20; vis = []
         for i in range(len(s.items) - 1, -1, -1):   # from the newest up: the list stands on the message bar and is pushed up by what arrives
             m = s.items[i]
@@ -195,6 +200,9 @@ class Chat:
                 for j in range(3): b = max(0, math.sin((a * 1.35 - j * .16) * 2 * math.pi)); s.put(im, s.sprite(('dot', round(b * 8)), 24, 24, lambda i_, d, k, b=b: d.ellipse((2 * k, 2 * k, 22 * k, 22 * k), fill=tuple(int(120 + 100 * b) for _ in range(3)))), PAD + 30 + 40 * j, y + 35 - 11 * b, fd * sat((z - .8) * 8)) if a > .08 else None
                 continue
             me = m['who'] == 'me'; x = SW - PAD - w - 14 if me else PAD - 14; s.put(im, s.bubble(m, tailed), x, y, al, z, 1 if me else 0, 0)
+            if m.get('pic') and 0 <= a < UP + .16:   # it is still being sent: veiled, a ring closes in the middle
+                q = sat(a / UP); fd = al * (1 - sat((a - UP) / .16)); s.put(im, s.sprite(('veil', w, h), w, h, lambda i_, d, k: d.rounded_rectangle((7 * k, 7 * k, (w - 7) * k, (h - 7) * k), 21 * k, fill=(8, 14, 18, 130))), x + 14, y, fd, z, 1, 0)
+                s.put(im, s.sprite(('ringp', round(q * 24)), 120, 120, lambda i_, d, k: (d.ellipse((4 * k, 4 * k, 116 * k, 116 * k), fill=(8, 14, 18, 190)), d.arc((14 * k, 14 * k, 106 * k, 106 * k), -90, -90 + 360 * q, fill=(255, 255, 255), width=round(8 * k)))), x + 14 + w / 2 - 60, y + h / 2 - 60, fd, z, .5, .5)
             if me and a > .10:
                 (tk, n), age = s.last(m['ticks'], t), 0; age = t - tk; X, Y = x + 14 + w - 62, y + h - 43; s.put(im, s.tick(n), X, Y, sat((a - .10) / .08), 1 + (.55 * (1 - out3(age / .28)) if n and tk > -1e8 else 0), .5, .5); A['ticks'] = (X + 22, Y + 16)
             A['last'] = (x + 14 + w / 2, y + h / 2)
@@ -204,7 +212,7 @@ class Chat:
         s.put(im, s.barbg(round(hb / 4) * 4), 12, yb); pr = [q for q in s.press if q[0] <= t]; lp = t - pr[-1][0] if pr else 9
         s.put(im, s.sprite(('btx', tx), SW - 128 - 70, 60 * len(L) + 28, lambda i_, d, k: [s.text(d, k, 4, 58 + 60 * i, l, REG, 50, TXT) for i, l in enumerate(L)] if tx else d.text((4 * k, 58 * k), 'Message', font=s.font(REG, 48), fill=META, anchor='ls')), 12 + 84, yb + hb - 60 * len(L) - 28)
         if kb > .5 and (lp < .35 or t * 1.9 % 1 < .55): s.put(im, s.sprite('caret', 5, 54, lambda i_, d, k: d.rectangle((0, 0) + i_.size, fill=(40, 216, 150))), 12 + 84 + 6 + s.wide(L[-1] + (' ' if tx.endswith(' ') else ''), REG, 50) if tx else 98, yb + hb - 71)
-        ch = max([q[0] for q in s.bars if q[0] <= t and not q[1]] + [-1e9]); full = [q[0] for q in s.bars if ch < q[0] <= t and q[1]]; sw = back((t - (full[0] if full else ch)) / .2); sn = [q[0] for q in s.press if q[1] == 'SEND' and q[0] <= t]; sa = t - sn[-1] if sn else 9; X, Y = SW - 107, yb + hb - 91; A['bar'] = (SW * .42, yb + hb / 2)
+        ch = max([q[0] for q in s.bars if q[0] <= t and not q[1]] + [-1e9]); full = [q[0] for q in s.bars if ch < q[0] <= t and q[1]]; sw = back((t - (full[0] if full else ch)) / .2); sn = [q[0] for q in s.press if q[1] == 'SEND' and q[0] <= t]; sa = t - sn[-1] if sn else 9; X, Y = SW - 107, yb + hb - 91; A['bar'] = (SW * .42, yb + hb / 2); A['write'] = (SW * .55, yb - 175)
         if sa < .34: q = sa / .34; s.put(im, s.sprite('ring', 170, 170, lambda i_, d, k: d.ellipse((2 * k, 2 * k, 168 * k, 168 * k), fill=GREEN)), X - 38, Y - 38, .5 * (1 - q), .55 + .45 * out3(q), .5, .5)
         s.put(im, s.sendkey(bool(tx) or sa < .10), X, Y, 1, (.7 + .3 * sw) * (1 - .16 * math.sin(math.pi * sat(sa / .16))), .5, .5); A['send'] = (X + 47, Y + 47)
         if kb > .01:
@@ -234,7 +242,7 @@ class Chat:
         rn = random.Random(s.seed + 40); T = s.T; src = im.copy()
         for i in range(int(30 * s.wet)):
             x, y, r, sp, t0 = rn.uniform(10, SW - 10), rn.uniform(0, s.H), rn.choice((7, 8, 9, 11, 13, 17, 21, 25)) * rn.uniform(.85, 1.15), rn.uniform(0, 1), rn.uniform(-2, 1.6) + s.show[0]
-            if t < t0 or r > 8 and s.H - KBH - 420 < y < s.H - KBH + 10: continue   # never on the words that must be read
+            if t < t0 or r > 8 and s.H - KBH - 420 < y < s.H - KBH + 10 or y < 240 and 120 < x < 720: continue   # never on the words that must be read
             run = r > 15 and sp > .3; q = (t - t0) * 1.1; y = (y + (70 * (q + .30 * math.sin(q * 5.1 + i)) if run else 0)) % (s.H + 40); r *= .6 + .4 * back((t - t0) / .12); w, h = max(3, round(2 * r * T)), max(3, round(2.25 * r * T)); X, Y = round(x * T - w / 2), round(y * T - h / 2); b = (X - w, Y - h, X + 2 * w, Y + 2 * h); c = src.crop(b).transpose(Image.ROTATE_180).resize((w, h), Image.BILINEAR).convert('RGB').point(lambda v: min(255, int(v * 1.22 + 9)))
             if run:   # the wet way it came
                 L = min(190, 95 * q) + 4; tw, th = max(3, round(r * 1.1 * T)), max(3, round(L * T)); tm = Image.new('L', (tw, th), 0); ImageDraw.Draw(tm).polygon([(tw * .42, 0), (tw * .58, 0), (tw * .92, th), (tw * .08, th)], fill=255); tm = ImageChops.multiply(tm.filter(ImageFilter.GaussianBlur(tw / 9)), Image.linear_gradient('L').resize((tw, th))); X_, Y_ = round(x * T - tw / 2), round((y - L) * T); bh = src.crop((X_, Y_ - 5, X_ + tw, Y_ + th - 5)).convert('RGB').filter(ImageFilter.GaussianBlur(2.2 * T)).point(lambda v: min(255, int(v * 1.12 + 6))); im.paste(bh, (X_, Y_), tm)
@@ -244,11 +252,29 @@ class Chat:
         """zoom, point of the card that is looked at, where that point sits on the 1080 x 1920 frame, turn in degrees"""
         z, F, C = s.size, (SW / 2, s.H / 2), s.at; v = 0.
         for i, (tk, zz, w) in enumerate(s.cam):
-            nxt = s.cam[i - 1] if i else (s.show[0], 1., 'card'); dur = tk - nxt[0]; e = ease((t - nxt[0]) / max(.01, dur)); q = s.anchor(w, A)
+            nxt = s.cam[i - 1] if i else (s.show[0], 1., 'card'); dur = tk - nxt[0]; e = ease((t - nxt[0]) / max(.01, dur)); q = s.anchor(w, A); q = (min(q[0], SW + 14 - 540 / (zz * s.size)), q[1]) if w in ('last', 'ticks') else (min(q[0], 540 / (zz * s.size) - 14), q[1]) if w == 'bar' else q   # the edge of the phone stays the edge of the picture: typed words start at the left, never cut a bubble there
             if t <= nxt[0]: break
             z = z * (s.size * zz / z) ** e; F = tuple(a + (b - a) * e for a, b in zip(F, q)); tg = (540, 700) if w != 'card' else s.at; C = tuple(a + (b - a) * e for a, b in zip(C, tg)); v = v + ((1 if zz > 1.3 else 0) - v) * e
         a = t - s.show[0]; b = s.show[1] - t; up = back(a / .42, 1.15); dn = sat((.24 - b) / .24) ** 2; z *= 1 + .016 * max(0, a)
-        return z, F, (C[0] + 2.2 * math.sin(t * 1.7 + 1), C[1] + (1 - up) * 1500 + dn * 1700 + 3. * math.sin(t * 1.23)), s.tilt * (1 - .5 * v) + 9 * (1 - up) + .22 * math.sin(t * .9) - 6 * dn
+        nx, ny, nr = s.nudge(t); return z, F, (C[0] + 2.2 * math.sin(t * 1.7 + 1) + nx, C[1] + (1 - up) * 1500 + dn * 1700 + 3. * math.sin(t * 1.23) + ny), s.tilt * (1 - .5 * v) + 9 * (1 - up) + .22 * math.sin(t * .9) - 6 * dn + nr
+    def zoom(s, t):
+        """how big the phone is at the time t (1 = whole phone)"""
+        z = s.size
+        for i, (tk, zz, _) in enumerate(s.cam):
+            a = s.cam[i - 1][0] if i else s.show[0]
+            if t > a: z *= (s.size * zz / z) ** ease((t - a) / max(.01, tk - a))
+        return z
+    def nudge(s, t):
+        """the phone lies in a hand: every tap pushes it a little, down and towards the side of the key. returns x, y (frame pixels) and turn (degrees)"""
+        x = y = r = 0.
+        for tk, ch in s.press:
+            a = t - tk
+            if not 0 <= a < .4: continue
+            kx = s.keypos(ch)[0] if ch != 'SEND' else SW - 60; f = 2.6 if ch == 'SEND' else 1.; w = f * math.exp(-a * 13) * math.sin(a * 34); y += 4.2 * w; r += .30 * w * (kx / SW - .5) * 2; x += 1.6 * w * (kx / SW - .5) * 2
+        for e in s.notes:
+            a = t - e[1]
+            if 0 <= a < .5: w = math.exp(-a * 7); x += 7 * w * math.sin(a * 97); r += .30 * w * math.sin(a * 83 + 1); y += 9 * w * math.sin(a * 21)
+        return x, y, r
     def paint(s, im, t):
         a, b = s.show
         if not a <= t < b: return im
@@ -256,6 +282,7 @@ class Chat:
         if s.T != T: s.T = T; s.C = {}; [m.pop('L', None) for m in s.items]
         ts = min(t, s.still); scr, A = s.screen(ts)
         if s.wet: s.drops(scr, t)
+        scr = s.focus(scr, t)
         k = T; bz = round(BEZ * k); w, h = scr.width + 2 * bz, scr.height + 2 * bz; body = s.C.get('body')
         if body is None:   # metal edge, black frame, round corners
             B = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(B); r = 74 * k * 2; [d.rounded_rectangle((q, q, 2 * w - 1 - q, 2 * h - 1 - q), r - q, fill=c) for q, c in ((0, (46, 52, 60, 255)), (2 * k, (112, 122, 134, 255)), (5 * k, (58, 64, 72, 255)), (8 * k, (4, 5, 7, 255)))]; M = Image.new('L', (scr.width * 2, scr.height * 2), 0); ImageDraw.Draw(M).rounded_rectangle((0, 0, M.width - 1, M.height - 1), 60 * k * 2, fill=255)
@@ -273,15 +300,24 @@ class Chat:
         if s.blur and on > .01: sm = im.resize((W // 4, H // 4), Image.BOX).filter(ImageFilter.GaussianBlur(s.blur * u / 4 * 1.4)).resize((W, H), Image.BICUBIC); bg = Image.blend(im, sm, on)
         bg = Image.blend(bg, Image.new('RGB', im.size), (1 - s.dim) * on) if s.dim < 1 else bg; S = al.resize((W // 8, H // 8), Image.BOX); far = S.filter(ImageFilter.GaussianBlur(5 * u)).transform(S.size, Image.AFFINE, (1, 0, 0, 0, 1, -4 * u)).resize((W, H), Image.BICUBIC); glow = S.filter(ImageFilter.GaussianBlur(22 * u)).resize((W, H), Image.BICUBIC)
         bg = ImageChops.add(bg, Image.merge('RGB', [glow.point(lambda v, q=q: int(v * q)) for q in (.05, .115, .135)])); bg.paste((0, 0, 0), (0, 0), far.point(lambda v: int(v * .55))); return ImageChops.add(ImageChops.multiply(bg, Image.merge('RGB', [ImageChops.invert(al)] * 3)), Image.merge('RGB', lay.split()[:3]))
+    def focus(s, im, t):
+        """look=[(t, 0..1)]: at 1 only the head of the chat (name, last seen) is sharp and bright, the rest lies out of focus in the dark, like a lens very close to the glass"""
+        v = 0.
+        for i, (tk, q) in enumerate(s.look):
+            a = s.look[i - 1][0] if i else s.show[0]
+            if t > a: v += (q - v) * ease((t - a) / max(.01, tk - a))
+        if v < .01: return im
+        T = s.T; im = im.convert('RGB'); w, h = im.size; Y0, Y1 = (SBAR + HEAD - 6) * T, (SBAR + HEAD + 120) * T; far = im.resize((w // 4, h // 4), Image.BOX).filter(ImageFilter.GaussianBlur(2.6 * T * v)).resize((w, h), Image.BICUBIC).point(lambda q: int(q * (1 - .62 * v)))
+        m = Image.new('L', (1, h), 0); m.putdata([int(255 * ease((y - Y0) / (Y1 - Y0))) for y in range(h)]); near = im.crop((0, 0, w, int(Y1))).point(lambda q: min(255, int(q * (1 + .30 * v)))); im.paste(near, (0, 0)); return Image.composite(far, im, m.resize((w, h)))
     # ---------- for the gates and the sound ----------
     def box(s, t):
         """like capbox() in captions.py: every text on the phone that must stay long enough to be read, plus the area"""
         if not s.show[0] <= t < s.show[1]: return []
-        m = [q for q in s.items if q['born'] <= t < q['end'] and q['who'] in ('me', 'them')]; z = s.size; w, h = (SW / 2 + BEZ) * z / 1080, (s.H / 2 + BEZ) * z / 1920; x, y = s.at[0] / 1080, s.at[1] / 1920; new = [q['text'] for q in m if q['born'] > -1e8] or ['chat']; st = '%s|%d|%s' % (s.bar(t), len(m), any(q['who'] == 'dots' and q['born'] <= t < q['end'] for q in s.items))
-        return ['WA ' + q for q in new[:-1]] + [['WA ' + new[-1], x - w, max(.05, y - h), x + w, y + (s.H / 2 - KBH) * z / 1920, st]]   # down to the message bar: the keyboard needs no safe area
+        m = [q for q in s.items if q['born'] <= t < q['end'] and q['who'] in ('me', 'them')]; z = s.size; w, h = (SW / 2 + BEZ) * z / 1080, (s.H / 2 + BEZ) * z / 1920; x, y = s.at[0] / 1080, s.at[1] / 1920; new = [q['text'] or 'photo' for q in m if q['born'] > -1e8] or ['chat']; st = '%s|%d|%s' % (s.bar(t), len(m), any(q['who'] == 'dots' and q['born'] <= t < q['end'] for q in s.items))
+        return ['WA ' + q for q in new[:-1]] + [['WA ' + new[-1], x - w, max(.05, y - h), x + w, y + (s.H / 2 - KBH) * z / 1920, st, round(FS * s.zoom(t))]]   # down to the message bar: the keyboard needs no safe area. last = height of the words in pixels of the film
     def sounds(s):
         """[(second, 'key' 'space' 'del' 'send' 'in' 'buzz' 'up')]"""
-        return sorted([(t, {'DEL': 'del', 'SEND': 'send', ' ': 'space'}.get(c, 'key')) for t, c in s.press] + [(m['born'], 'in') for m in s.items if m['who'] == 'them' and m['born'] > -1e8] + [(e[1], 'buzz') for e in s.notes] + ([(s.show[0], 'up')] if s.show[0] > -1e8 else []))
+        return sorted([(t, {'DEL': 'del', 'SEND': 'send', ' ': 'space'}.get(c, 'key')) for t, c in s.press] + [(m['born'], 'in') for m in s.items if m['who'] == 'them' and m['born'] > -1e8] + [(m['born'], 'send') for m in s.items if m.get('pic') and m['born'] > -1e8] + [(e[1], 'buzz') for e in s.notes] + ([(s.show[0], 'up')] if s.show[0] > -1e8 else []))
 def chat_sound(ch, dur, sr=48000, kinds=None):
     """the phone's own sounds as a stereo float track of dur seconds, made here (no samples, no rights). kinds = {'key': loudness, ...} to change or mute one"""
     import numpy as np

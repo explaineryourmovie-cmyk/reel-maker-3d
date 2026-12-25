@@ -8,25 +8,10 @@ from reelkit import onpic
 from scene import *
 from hitfx import dust, _px, _unit, _front, _far
 from animefx import burst_lines, ring as shock_ring
+from liquid import Liquid, thrown, fan, drops
 from wear import Wear, Ribbon, disc, stain, plain, GAUZE, cloth_
 AT = at_
 TAU = 2 * PI; UP = V((0, 0, 1)); CAPY = (.5, .745)
-def drops(path, p, age, k=1.0, d=(0, 0, 1), col=(118, 6, 10), T=.6, seed=5):
-    """hitfx.drops with real drops: a round head and a tail that runs out to a point (a line with a ball on it looks like a pin)"""
-    from PIL import Image, ImageDraw
-    p, d = V(p), V(d).normalized()
-    if not 0 <= age < T or not _front(p): return
-    im = Image.open(path).convert('RGB'); W, H = im.size; Q = 3; rn = random.Random(seed); P = []; c = lambda q, v, t: p + q * v * t - V((0, 0, 4.9 * t * t))
-    for i in range(int(12 * k)):
-        q = (d + V((rn.gauss(0, 1), rn.gauss(0, 1), rn.gauss(.5, .7))) * .7).normalized(); v = rn.uniform(.8, 3.0); e = rn.uniform(.0022, .0066); a, b = c(q, v, age), c(q, v, max(0, age - .012))
-        if _far(a) and _far(b): P.append((_px(a, W, H), _px(b, W, H), max(.9, e * _unit(a, W, H) * (1 - .35 * age / T))))
-    if not P: return
-    x0, y0 = (int(max(0, min(min(a[i], b[i]) - R for a, b, R in P) - 3)) for i in (0, 1)); x1, y1 = (int(min(m, max(max(a[i], b[i]) + R for a, b, R in P) + 4)) for i, m in ((0, W), (1, H)))
-    if x1 <= x0 or y1 <= y0: return
-    o = Image.new('L', ((x1 - x0) * Q, (y1 - y0) * Q), 0); dr = ImageDraw.Draw(o)
-    for a, b, R in P:
-        a, b = ((V((q[0] - x0, q[1] - y0, 0)) * Q) for q in (a, b)); R *= Q; w = b - a; n = V((-w.y, w.x, 0)).normalized() * R * .92 if w.length > 1e-3 else V((0, 0, 0)); dr.ellipse((a.x - R, a.y - R, a.x + R, a.y + R), fill=255); w.length > R and dr.polygon([(a.x + n.x, a.y + n.y), (b.x, b.y), (a.x - n.x, a.y - n.y)], fill=255)
-    im.paste(col, (x0, y0), o.resize((x1 - x0, y1 - y0), Image.BOX)); im.save(path)
 def night(n, t, a, b): return pop('NIGHT %d' % n, (.5, .15), 1.7, t, AT(a), AT(b))   # one month: night 1 .. night 30, then the first pay
 def hitk(r, beats, d=7.): return max([math.exp(-(r - b) * d) for b in beats if b <= r] or [0.])   # 1 on the beat, gone after about half a beat
 def bump(t, beats, a=.02, f=15, d=9): return kick(t, [AT(b) for b in beats], a, f, d)
@@ -194,24 +179,6 @@ def wings(where, now, t0, dur, v=(0, 1.3, 2.3), k=1., seed=1, T=.55):
     return go
 def spray(p, age, k=1., d=(0, 0, 1), seed=1, T=.62, **kw): return lambda path: splash(path, p, age, k, d, seed, T, **kw)
 RL = V((-.66, .75, 0)); LY = PI + .62   # how the bike lies: nose to the left and towards us, top away from us
-class Liquid:
-    """a lot of water at once, as one body: balls on real throws that melt together (metaballs), so a sheet stretches, tears into tongues and then into drops by itself. put([(place, radius)])"""
-    def __init__(s, c, name, m, res=.034):
-        d = s.d = bpy.data.metaballs.new(name); d.resolution = d.render_resolution = res; d.threshold = .6; d.materials.append(m); s.o = bpy.data.objects.new(name, d); c.objects.link(s.o); s.o.pass_index = nid(); s.o.hide_render = True
-    def put(s, B):
-        B = [q for q in B if q[1] > .008]; s.d.elements.clear(); s.o.hide_render = not B
-        for p, r_ in B: e = s.d.elements.new(); e.co = V(p); e.radius = r_ / .575
-def thrown(p, v, age, drag=4.): q = V(p) + V(v) * ((1 - math.exp(-drag * age)) / drag) - V((0, 0, 4.9 * age * age)); q.z = max(q.z, .01); return q
-def fan(at_, n, k, v, age, R, seed=1, drag=4., life=(.20, .42), rag=.45, lift=(.07, .30)):
-    """a sheet of water: at_(u) = where it leaves the ground for u = 0..1, age(u) = how long ago, v(u) = speed of its rim. k balls from the foot to the rim, the rim is ragged"""
-    rn = random.Random(seed); o = []
-    for i in range(n):
-        u = (i + rn.uniform(-.35, .35)) / (n - 1); a_ = age(u); g = 1 - rag * rn.random() ** 1.5; v_ = V(v(u)) * g
-        if a_ <= 0: continue
-        f = max(0., 1 - max(0., a_ - life[0]) / (life[1] - life[0])) ** .6
-        for j in range(k):   # the foot follows the rim after lift[0] seconds: water flies, it does not stand there like a hill
-            s_ = (j + rn.uniform(-.3, .3)) / (k - 1); q_ = rn.uniform(.8, 1.2); s_ >= (a_ - lift[0]) / lift[1] and o.append((thrown(at_(u), v_ * (.12 + .88 * max(0., s_)), a_, drag), R * f * (1.25 - .75 * s_) * q_))
-    return o
 def s_glift(c, cam):
     P1, P2 = street(c); h = hero(c); wr = Wear(h, c); sc_ = ride(c); hd = headlight(c, 0); MI = Mist(.075, low=(.5, .30), far=16.); pizza_box(c, (-.80, -1.05, .0), 1.1, .31, 30); [slice_(c, q, a_, .23, 44, (0, 0), k) for k, (q, a_) in enumerate((((-.62, -1.30, .012), 2.4), ((.62, -1.25, .012), .5), ((.86, -.72, .012), -2.3)))]
     back = light('SPOT', (-1.6, 2.6, 3.0), (.0, .3, .8), 1100, COOL, .25, c, 50, .5); key = light('SPOT', (1.9, -2.6, 3.2), (.0, .4, .9), 420, (.66, .78, 1), .3, c, 40, .6); wm = light('SPOT', (.45, .9, 2.4), (-.1, .3, .9), 60, (1, .70, .40), .15, c, 70, .6); [setattr(L_, 'visible_glossy', False) for L_ in (back, key, wm)]

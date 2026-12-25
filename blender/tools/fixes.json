@@ -1011,6 +1011,164 @@
    "kind": "auto",
    "file": "captions.py",
    "proof": "pos.paint(im, k)"
+  },
+  {
+   "id": "blur-one-clear-shape",
+   "fix": "Motion blur of a crash shows one clear shape with soft ends: enough sub-pictures for the fastest thing (subs()), the middle ones count most. Equal copies looked like a row of balloons",
+   "src": "all-good, 2026-12-25 (\"his legs when he falls glitched and look like ballon that overlapped\")",
+   "kind": "auto",
+   "file": "reelkit.py",
+   "proof": "def subs(pts, t"
+  },
+  {
+   "id": "wet-mist-pale",
+   "fix": "Water that sprays up is paler than the lamp that lights it, drops and mist; warm mist looked like fire",
+   "src": "all-good, 2026-12-25",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "warm mist looked like fire"
+  },
+  {
+   "id": "fall-legs-real-joints",
+   "fix": "A calculated fall keeps real joints: legs together, thigh 16 deg back at most, knees bend one way, after the landing the legs lie in line with the body",
+   "src": "all-good, 2026-12-25 (same message)",
+   "kind": "human",
+   "ask": "Was every picture of the fall looked at full size, cropped round the legs and hands, and do they read as legs in each one?"
+  },
+  {
+   "id": "nothing-hangs-in-front",
+   "fix": "Things that fly about in a crash never cross the body or hang in front of a leg (a slice of pizza stuck to his thigh for 8 pictures)",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "For every flying thing: how close does it come to him (numbers), and what does it cover on the picture?"
+  },
+  {
+   "id": "hand-seen-from-behind",
+   "fix": "A fist straight behind a head reads as a bun or a hat: keep the hand open or beside the head",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "In every shot from behind: does a hand or prop sit on top of a head?"
+  },
+  {
+   "id": "chat-big-enough",
+   "fix": "Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar",
+   "src": "all-good, 2026-12-25 (fall clip: small text on a big dark screen)",
+   "kind": "gate",
+   "codes": [
+    "CHAT TOO SMALL"
+   ]
+  },
+  {
+   "id": "real-weight",
+   "fix": "Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters",
+   "src": "all-good, 2026-12-25 (\"the real physics is still not there\")",
+   "kind": "auto",
+   "file": "weight.py",
+   "proof": "def hop("
+  },
+  {
+   "id": "who-hits-moves",
+   "fix": "Every push is seen: whoever hits, lands or lets go moves back himself, the head comes after the chest, the thing that was hit rocks and settles",
+   "src": "all-good, 2026-12-25 (\"him falling from the bike doesn't feel like that\")",
+   "kind": "human",
+   "ask": "For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest?"
+  },
+  {
+   "id": "water-not-paper",
+   "fix": "A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper",
+   "src": "all-good, 2026-12-25 (own check of the landing)",
+   "kind": "auto",
+   "file": "wetkit.py",
+   "proof": "class Splash:"
+  },
+  {
+   "id": "one-sharp-line",
+   "fix": "The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark",
+   "src": "all-good, 2026-12-25 (last seen yesterday, when the song dies)",
+   "kind": "auto",
+   "file": "live_chat.py",
+   "proof": "def focus("
+  },
+  {
+   "id": "around-not-through",
+   "fix": "A leg goes around the thing he sits on, never through it: legs2(..., wide=1) in weight.py",
+   "src": "all-good, 2026-12-25 (his near leg cut through the scooter)",
+   "kind": "human",
+   "ask": "For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size."
+  },
+  {
+   "id": "hand-turns-and-holds",
+   "fix": "Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top",
+   "src": "all-good, 2026-12-25 (dad and son at the table, no words)",
+   "kind": "auto",
+   "file": "handkit.py",
+   "proof": "def hold("
+  },
+  {
+   "id": "screen-shows-something",
+   "fix": "Whatever has a screen or a page shows a picture (wallpaper, a white banner, a red badge). A plain bright rectangle reads as a sheet of paper, even in a hand",
+   "src": "all-good, 2026-12-25 (his phone in the doorway)",
+   "kind": "human",
+   "ask": "For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide?"
+  },
+  {
+   "id": "spare-hand-same-dirt",
+   "fix": "A hand with fingers that takes the place of the round one carries the same dirt, wounds and jewellery as its arm (all-good/scene_home.py muddy)",
+   "src": "all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist)",
+   "kind": "human",
+   "ask": "When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on?"
+  },
+  {
+   "id": "body-part-flies",
+   "fix": "Every sleeve, shoe, hand and limb lies on the body in every frame: Fig.stray() measures it, the dump carries it, the check stops the render",
+   "src": "all-good, 2026-12-25 (an orange ball beside his hand in the bike slide was his torn sleeve, posed in world points while his skins hung on the bike's matrix; two wrong guesses came first)",
+   "kind": "gate",
+   "codes": [
+    "BODY PART FLIES"
+   ]
+  },
+  {
+   "id": "ask-the-scene",
+   "fix": "Something in the picture that nobody ordered: ask the scene which object lies under that point (all-good/dev/pick.py frame x,y), never guess from its colour",
+   "src": "all-good, 2026-12-25 (the orange ball was called a mirror for an hour)",
+   "kind": "human",
+   "ask": "Is there anything in a still that you cannot name? Run dev/pick.py on it."
+  },
+  {
+   "id": "thrown-water",
+   "fix": "A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py",
+   "src": "all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand)",
+   "kind": "auto",
+   "file": "liquid.py",
+   "proof": "class Liquid:"
+  },
+  {
+   "id": "hits-cost-him",
+   "fix": "Every hit of a grind costs him something that stays: bandage, wrapped hand, mud, black eye, torn shirt; the damage lives inside the materials (all-good/wear.py, levels 0 to 4) and only ever grows",
+   "src": "all-good, 2026-12-25 (\"with him actually getting fucked up\")",
+   "kind": "human",
+   "ask": "For each hit in the grind: what does it take from him, and is it still there in the next shot?"
+  },
+  {
+   "id": "open-door-looks-open",
+   "fix": "A door that slams has its hinge on the side near the camera and swings towards us; bright inside, dark outside. With the hinge at the back an open door looks shut",
+   "src": "all-good, 2026-12-25 (\"the door part looks so bad\": three polite handovers, seen straight from the front)",
+   "kind": "human",
+   "ask": "Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams?"
+  },
+  {
+   "id": "camera-before-pose",
+   "fix": "Whatever turns towards the camera (bandage ends, plasters) is posed after the camera of the same frame is set, or it jumps on the machines that draw every 18th picture (scene_grind.py seen())",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "Does anything in the pose read the camera? Then set the camera first and pose again."
+  },
+  {
+   "id": "two-ribbons-one-ink",
+   "fix": "Two ribbons that hang side by side share one ink number and lie at a different depth, else the line between them runs in a zigzag",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other?"
   }
  ]
 }

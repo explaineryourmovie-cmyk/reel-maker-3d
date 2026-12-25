@@ -1,5 +1,5 @@
 """Sounds of beats 0 to 31 (scene_grind.py), on the same beats as the picture. sfx.py calls it with its own tools, like sfx_pay.py:
-    import sfx_grind; sfx_grind.part(globals(), at, add, fx, t, R, imp, paper, splash, rain, folder)
+    import sfx_grind; sfx_grind.part(globals(), at, add, fx, t, R, imp, paper, splash, rain)      (X['fo'] = the sound folder)
 at(sound, beat, loudness), add(sound, second, loudness), fx = the track, t / R = seconds / beats of every sample.
 song(R) -> (volume, dull share): what the picture does to the song: a blink of nothing before the four hits that hurt most, and the song goes under water with his face (17) and asleep with him (22). Multiply it with sfx.song_shape.
 Alone, for a clip: python3 sfx_grind.py <folder with sfx.py> <sound folder> <song.wav> <out.wav> <first second> <last second>"""
@@ -8,8 +8,8 @@ def song(R):
     v, d = np.ones(len(R)), np.zeros(len(R))
     for b, lo in ((7, .30), (8, .22), (9, .16), (11, .16), (16, .35)): v *= np.interp(R, [b - .13, b - .085, b - .006, b, b + .10, b + .45], [1, lo, lo, .72, .72, 1])
     d = np.maximum(d, np.interp(R, [16.99, 17.03, 17.42, 17.62], [0, .95, .92, 0])); d = np.maximum(d, np.interp(R, [22.0, 22.10, 22.95, 23.0], [0, .88, .88, 0])); v *= np.interp(R, [21.99, 22.05, 22.95, 23.0], [1, .72, .72, 1]); d = np.maximum(d, np.interp(R, [9.0, 9.02, 9.20, 9.26], [0, .80, .60, 0])); return v, d
-def part(X, at, add, fx, t, R, imp, paper, splash, rain, folder=None):
-    folder = folder or X['fo']; at0, add0 = at, add; at, add = (lambda x, r, g: at0(x, r, g * .86)), (lambda x, s, g: add0(x, s, g * .86))
+def part(X, at, add, fx, t, R, imp, paper, splash, rain):
+    folder = X['fo']; at0, add0 = at, add; at, add = (lambda x, r, g: at0(x, r, g * .86)), (lambda x, s, g: add0(x, s, g * .86))
     M, SR, T_, tone, clang, click, breath, buzz, engine, squeal, plop, hp, slow = (X[k] for k in ('M', 'SR', 'T_', 'tone', 'clang', 'click', 'breath', 'buzz', 'engine', 'squeal', 'plop', 'hp', 'slow')); at_ = X['at_']; rn = np.random.default_rng(31); tau = 2 * np.pi; rd = lambda n: M.rd(folder + '/' + n + '.wav')
     cut = lambda x, a, b: x[int(a * SR):int(b * SR)] * np.minimum(1, np.minimum(np.arange(int(b * SR) - int(a * SR)), np.arange(int(b * SR) - int(a * SR))[::-1]) / 240.)[:, None]; low = lambda x, f: M.lp(x, f); env = lambda x, xs, ys: x * np.interp(np.linspace(0, 1, len(x)), xs, ys)[:, None]
     door, glass, cough = M.onset(rd('door')), M.onset(rd('glass_clink')), rd('cough_woman_cc0_freesound87412')
@@ -87,7 +87,7 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain, folder=None):
 def alone(root, folder, wav, out, a, b):
     sys.path.insert(0, root); import sfx as S; M, SR = S.M, S.SR; s = M.rd(wav); N = len(s); t = np.arange(N) / SR; R = S.timing.beat(t); fx = np.zeros((N, 2), np.float32)
     def add(x, sec, g): i = int(sec * SR); x = x[max(0, -i):]; i = max(0, i); x = x[:max(0, N - i)]; fx[i:i + len(x)] += x * g
-    rd = lambda n: M.rd(folder + '/' + n + '.wav'); part(vars(S), lambda x, r, g: add(x, S.at_(r), g), add, fx, t, R, M.onset(rd('impact')), rd('paper_rustle'), M.onset(rd('splash')), np.resize(M.onset(rd('rain_loop')), fx.shape), folder); q = abs(fx); fx = np.where(q < .7, fx, np.sign(fx) * (.7 + .28 * np.tanh((q - .7) / .5))).astype(np.float32); v, d = (k[:, None] for k in song(R)); s = ((s * (1 - d) + M.lp(s, 900) * .9 * d) * v).astype(np.float32); i, j = int(a * SR), int(b * SR); os.environ.get('SFX') and M.save(os.environ['SFX'], fx[i:j]); x = M.master((s + fx)[i:j], .96); k = 1200; x[:k // 4] *= np.linspace(0, 1, k // 4)[:, None]; x[-k:] *= np.linspace(1, 0, k)[:, None]; M.save(out, x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
+    rd = lambda n: M.rd(folder + '/' + n + '.wav'); part(dict(vars(S), fo=folder), lambda x, r, g: add(x, S.at_(r), g), add, fx, t, R, M.onset(rd('impact')), rd('paper_rustle'), M.onset(rd('splash')), np.resize(M.onset(rd('rain_loop')), fx.shape)); q = abs(fx); fx = np.where(q < .7, fx, np.sign(fx) * (.7 + .28 * np.tanh((q - .7) / .5))).astype(np.float32); v, d = (k[:, None] for k in song(R)); s = ((s * (1 - d) + M.lp(s, 900) * .9 * d) * v).astype(np.float32); i, j = int(a * SR), int(b * SR); os.environ.get('SFX') and M.save(os.environ['SFX'], fx[i:j]); x = M.master((s + fx)[i:j], .96); k = 1200; x[:k // 4] *= np.linspace(0, 1, k // 4)[:, None]; x[-k:] *= np.linspace(1, 0, k)[:, None]; M.save(out, x); db = lambda z: 20 * np.log10(np.sqrt((z ** 2).mean()) + 1e-6)
     for r in (0, 1, 3, 3.5, 4.6, 5.02, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30):
         p, q = int(S.at_(r) * SR), int((S.at_(r) + .12) * SR); a <= S.at_(r) < b and print('beat %-5s song %.1f dB, sounds %.1f dB, peak %.2f' % (r, db(s[p:q]), db(fx[p:q]), abs(fx[p:q]).max()))
 if __name__ == '__main__': r_, f_, w_, o_ = sys.argv[1:5]; alone(r_, f_, w_, o_, float(sys.argv[5]), float(sys.argv[6]))

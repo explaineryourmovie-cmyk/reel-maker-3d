@@ -2,7 +2,8 @@
 ripples(g, v, T)      height of rain rings for a glossy material, so everything mirrored in it wobbles where a drop lands. T = the value node of clock(g)
 wetstone(name, ..)    stone or asphalt under running rain: worn grain, standing water in the hollows, rings in the water
 Spray(..)             water thrown up by a body or a wheel, and sparks of metal on the road: painted streaks, not 3D beads
-Storm(..).paint(path) draws the rain AFTER the render, hidden behind things by the depth picture, and only bright where a lamp or the neon is near. Use it in the scene's `pre` list, before air()."""
+Storm(..).paint(path) draws the rain AFTER the render, hidden behind things by the depth picture, and only bright where a lamp or the neon is near. Use it in the scene's `pre` list, before air().
+Splash()              water thrown up by a foot or a thing that lands in a puddle: hit(...) for each one, depth in `pre`, paint in `post` (3D drops turn into little white boxes in the motion blur)"""
 import math, random, os
 from stick_stage import proj, S
 from rich import *
@@ -80,6 +81,68 @@ class Storm:
         lay[0] = lay[0].filter(ImageFilter.GaussianBlur(.75 * u)); lay[1] = lay[1].filter(ImageFilter.GaussianBlur(.45 * u)); lay[2] = lay[2].filter(ImageFilter.GaussianBlur(3.2 * u)); A_ = np.asarray(im, np.float32)
         for q in lay: B_ = np.asarray(q, np.float32); A_ = 255 - (255 - A_) * (255 - B_) / 255
         Image.fromarray(np.clip(A_, 0, 255).astype(np.uint8)).save(path)
+class Splash:
+    """hit(second, point on the water, strength, radius of the thing, push) for every step or fall, then depth(path) in `pre` and paint(path, t, camera, light) in `post`.
+    Strands of water shoot out of the ring around the shoe for a moment, bend over in true gravity, tear into drops and fall back; rings run out on the water"""
+    def __init__(s): s.H, s.z = [], None
+    def hit(s, t0, p, k=1., r=.07, push=(0, 0, 0), n=70, seed=1):
+        """k 1 = a man lands with both feet, .5 = a quick step"""
+        rn = random.Random(seed * 7919 + 13); q = k ** .5; J, D = [], []; m = int(24 * min(1.4, .5 + .5 * k)); V_ = lambda an, sp, up: V((math.cos(an) * sp, math.sin(an) * sp, sp * up)) + V(push) * rn.uniform(.4, 1.1)
+        for i in range(m): sp = q * rn.uniform(.40, 1.05) * (1.5 if rn.random() < .3 else 1.); J.append(((i + rn.uniform(-.45, .45)) / m * 2 * math.pi, rn.uniform(0, .018), sp, rn.uniform(1.1, 2.0), rn.uniform(.0016, .0040) * min(1.2, q)))
+        J = [(an, late, V_(an, sp, up), rr) for an, late, sp, up, rr in J]
+        for i in range(int(n * min(1.5, k))): f = rn.random() ** 2.4; an = rn.uniform(0, 2 * math.pi); D.append((an, rn.uniform(0, .05), V_(an, q * rn.uniform(.5, 2.1) * (1.1 - .5 * f), rn.uniform(.8, 1.9)), .0011 + .0036 * f * min(1.2, q)))
+        s.H.append((t0, V(p), k, r, J, D))
+    def on(s, t): return any(0 <= t - h[0] < .95 for h in s.H)
+    def depth(s, path):
+        import numpy as np; s.z = np.load(path + '.z.npy')
+    def paint(s, path, t, light, shut=1 / 60, gush=.07, Q=2):
+        """light(point) = colour of the light there, 0 to 1. shut = how long the shutter is open, gush = how long the water keeps shooting out"""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+        if not s.on(t): return
+        im = Image.open(path).convert('RGB'); w0, h0 = im.size; W, H = w0 * Q, h0 * Q; u = W / 1080; z = s.z; zh, zw = z.shape[:2]; bpy.context.view_layer.update(); M = S.camera.matrix_world; cl, fw = M.translation.copy(), M.to_3x3() @ V((0, 0, -1)); wat, dark = Image.new('RGB', (W, H)), Image.new('L', (W, H)); d, dk = ImageDraw.Draw(wat), ImageDraw.Draw(dark)
+        far = lambda p: (p - cl).dot(fw)
+        def pr(p): x, y = proj(p); return x * W, y * H
+        def vis(p, q): i, j = int(q[1] / H * zh), int(q[0] / W * zw); return 0 <= i < zh and 0 <= j < zw and float(z[i, j]) > far(p) * .985
+        col = lambda c, k: tuple(int(min(255, max(0, 255 * v * k))) for v in c)
+        def line(A, B, c, k, w): d.line(A + B, fill=col(c, k), width=max(1, round(w))); dk.line(A + B, fill=int(min(255, 150 * k)), width=max(1, round(w)) + 2)
+        def bead(X, g, c, k): d.ellipse((X[0] - g, X[1] - g, X[0] + g, X[1] + g), fill=col(c, k)); e = g * 1.45; dk.ellipse((X[0] - e, X[1] - e, X[0] + e, X[1] + e), fill=int(min(255, 150 * k)))
+        for t0, p, k, r, J, D in s.H:
+            a = t - t0
+            if not 0 <= a < .95: continue
+            c = light(p + V((0, 0, .1)))
+            for j, late in enumerate((0, .07, .16)):   # rings
+                q = (a - late) / (.8 - late)
+                if not 0 < q < 1: continue
+                R = r + k ** .5 * (.42 - .08 * j) * (1 - (1 - q) ** 1.7); P = [p + V((math.cos(i / 24 * math.pi) * R, math.sin(i / 24 * math.pi) * R, .003)) for i in range(49)]; X = [pr(v) for v in P]; e = (1 - q) ** 1.5 * (.62 - .15 * j)
+                for i in range(48):
+                    if vis((P[i] + P[i + 1]) / 2, ((X[i][0] + X[i + 1][0]) / 2, (X[i][1] + X[i + 1][1]) / 2)): d.line(X[i] + X[i + 1], fill=col(c, e), width=max(1, round((3. - .7 * j) * u)))
+            foot = lambda an: p + V((math.cos(an) * r, math.sin(an) * r, .004))
+            old = None; N = 10
+            for an, late, v, rr in J + J[:1]:   # strands: what left first is the tip, what left last still hangs at the water. Between the feet of two strands there is a thin skin of water
+                b = a - late
+                if not 0 < b < .5: old = None; continue
+                o = foot(an); T_ = [min(b, gush) * i / (N - 1) for i in range(N)]; P = [o + v * (1 - 6.5 * q) * (b - q) - V((0, 0, 4.905 * (b - q) ** 2)) for q in T_]; torn = min(1, max(0, (b - gush - .01) / .10)); g = max(.5 * u, rr * W * 1.9 / max(.5, far(o))); X = [pr(q) for q in P]; ok = [P[i].z > p.z and vis(P[i], X[i]) for i in range(N)]
+                if old and torn < .7 and ok[N // 2] and old[1][N // 2]: f_ = (1 - torn / .7); m_ = [X[N // 2 - 1], *X[N // 2:], *old[0][N // 2:][::-1], old[0][N // 2 - 1]]; d.polygon(m_, fill=col(c, .26 * f_)); dk.polygon(m_, fill=int(60 * f_))
+                old = (X, ok); wd = lambda i: g * (.55 + 1.25 * (i / (N - 1)) ** 1.6) * (1 - .75 * torn)
+                if torn < 1:
+                    for i in range(N - 1):
+                        if not (ok[i] and ok[i + 1]): continue
+                        (x0, y0), (x1, y1) = X[i], X[i + 1]; L = max(1e-3, math.dist(X[i], X[i + 1])); nx, ny = -(y1 - y0) / L, (x1 - x0) / L; a0, a1 = wd(i), wd(i + 1); e = (.80 - .34 * i / (N - 1)) * (1 - torn); d.polygon([(x0 + nx * a0, y0 + ny * a0), (x1 + nx * a1, y1 + ny * a1), (x1 - nx * a1, y1 - ny * a1), (x0 - nx * a0, y0 - ny * a0)], fill=col(c, e)); dk.line(X[i] + X[i + 1], fill=int(120 * e), width=max(1, round(2 * a1 + 1.5 * u)))
+                for i in range(0, N, 2):   # it tears: beads along the strand
+                    if ok[i] and (torn > .15 or i == 0): bead(X[i], max(.6 * u, g * (1.05 - .07 * i) * (1. if i else .5 + .5 * torn)), c, .92 * (torn if i else 1.))
+            for an, late, v, rr in D:   # loose drops
+                b = a - late
+                if b < 0: continue
+                o = foot(an); fly = lambda b_: o + v * b_ - V((0, 0, 4.905 * b_ * b_)); land = (v.z + math.sqrt(v.z * v.z + .08)) / 9.81
+                if b < land:
+                    p1, p0 = fly(b), fly(max(0, b - shut)); X1, X0 = pr(p1), pr(p0)
+                    if not vis(p1, X1): continue
+                    g = max(.75 * u, rr * W * 1.9 / max(.5, far(p1))); L = max(1e-3, math.dist(X1, X0)); e = .34 + .62 / (1 + .16 * L / g); nx, ny = (X0[1] - X1[1]) / L * g, (X1[0] - X0[0]) / L * g; d.polygon([(X0[0] + nx * .3, X0[1] + ny * .3), (X1[0] + nx, X1[1] + ny), (X1[0] - nx, X1[1] - ny), (X0[0] - nx * .3, X0[1] - ny * .3)], fill=col(c, e)); bead(X1, g, c, e); dk.line(X0 + X1, fill=int(150 * e), width=max(1, round(1.8 * g)) + 2)   # streak and head equally bright, a brighter head looked like a pin
+                elif b < land + .22:   # and it leaves a small ring
+                    q = (b - land) / .22; l_ = fly(land); l_.z = p.z + .003; X1 = pr(l_)
+                    if vis(l_, X1): A, B = pr(l_ + V((.055 * q + .006, 0, 0))), pr(l_ + V((0, .055 * q + .006, 0))); ex, ey = abs(A[0] - X1[0]), max(.8, abs(B[1] - X1[1])); d.ellipse((X1[0] - ex, X1[1] - ey, X1[0] + ex, X1[1] + ey), outline=col(c, .42 * (1 - q)), width=max(1, round(1.2 * u)))
+        A = np.asarray(im, np.float32); m = np.asarray(dark.filter(ImageFilter.GaussianBlur(1. * u)).resize((w0, h0), Image.BOX), np.float32)[..., None] / 255; B = np.asarray(wat.filter(ImageFilter.GaussianBlur(.5 * u)).resize((w0, h0), Image.BOX), np.float32); A = A * (1 - .55 * m); Image.fromarray(np.clip(255 - (255 - A) * (255 - B) / 255, 0, 255).astype(np.uint8)).save(path)
 class Spray:
     """a crash on a wet road, painted over the finished picture (2026-12-25: 3D drops looked like little crystals, 3D sparks like white beads). Every drop flies its own curve and is a short streak, as long as it moves while the shutter is open.
     burst(t0, pos, dir, n, speed, seed, spread, big) as in Blood3D, then done(). paint(path, t, lit): lit(p) -> colour of the light there (Storm.lit), z = depth picture. hot=True: sparks, yellow to red, they jump once off the road"""

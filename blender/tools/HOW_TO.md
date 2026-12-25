@@ -280,9 +280,55 @@ Nothing is broken, but everything is too even. Check these before the person has
 - Fingers seen from behind: Grip radius .031, thinner ones look like bones.
 
 ## A chat that lives: live_chat.py (2026-12-25, ALL GOOD). Use it for every message on screen; chat_card.py is only for old reels
+- The line that carries the story ("last seen yesterday, 21:47") must be the only sharp thing: camera 'status' at 2.1 plus `look=[(t0, 0), (t1, 1), (t2, 1), (t3, 0)]`: the messages sink into the dark and out of focus, then come back.
 - `CH = Chat(name='Mom', pic=..., show=(t0, t1), old=[...], ev=[...])` once at the top of the set, `caps=[('CHAT', CH, t)]` in upd(). The docstring lists every event. `python3 live_chat.py demo.mp4 [mom.png]` films all of it in about a minute.
 - What makes it real: the pressed key lights up and pops, uneven thumb rhythm, he types the truth, deletes it, sends the lie; the bubble comes out from behind the bar and pushes the list up; clock -> 1 tick -> 2 ticks -> blue.
 - The hush after a lively chat: keyboard goes down (`('keys', t, 0)`), nothing changes any more, `cam` goes in on 'ticks', then on 'status'. Only the slow push stays, so it is quiet but not a frozen picture.
 - Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
 - Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
 - Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.
+
+## A crash that looks real (2026-12-25, ALL GOOD hook)
+- Body: `reels/all-good/fallsim.py` throws a ragdoll (thousands of tries, pick one), `legs()` hangs real legs on it, `Fig.draw(joints, front, side)` draws it. Print thigh and knee angles; they must stay inside real limits.
+- Look at EVERY picture cropped round the limbs at full size. Small sheets hid legs that looked like balloons, the person saw it at once.
+- Blur: `mb=subs(points, t)`; never a fixed number. `onpic(p, cam)` = where a point sits on the picture.
+- Props: `toss()` gives each one its own flight; test the distance to him in numbers and what it covers on the picture.
+- Sound of the hit: a blink of nothing before it, impact + the same impact slowed down + 41 Hz boom + a low brass hit in the song's own notes with overtones for phone speakers, then the world dull until the next event. Keep it about as loud as the drop, not louder.
+
+- CLOSE ENOUGH TO READ (gate CHAT TOO SMALL): the whole phone only for a third of a second, then `cam=[(t, 1.35, 'write')]` = last bubble, message bar and upper keys edge to edge, words about 70 pixels high. A short text ('I fell') bears 1.9 on 'bar', the last bubble 1.5 on 'last', "last seen yesterday" 2.2 on 'status', a missed-calls banner 1.6 on 'note'.
+- He sends a photo: `('pic', t, file, clock)`, 4:3 picture made with the same scene (all-good/pay/scene.py --photo). A ring closes while it goes out. A photo of the thing says more than the message under it.
+- The phone lies in a hand: it gives a little under every key, jolts on send, buzzes when a banner drops in. Comes by itself.
+
+## Real weight: weight.py (2026-12-25, person on the first ALL GOOD clip: "the real physics is still not there")
+- `spring` (a slap on the chest, a parked scooter that rocks), `settle` (knees after a landing, start it with the speed of the fall), `hop` (free flight: a jump of one beat rises 31 cm, not more), `sprint` (the first half second of a run), `Flutter` (banknotes, letters). Times in SECONDS, not beats. Worked example: all-good/scene_pay.py `paid`, `runs`, `bike`.
+- Run from standing: lean 45 degrees into the first step, one foot stays planted until the hip is .4 m past it, first step short, arms against the legs. `legs2` + `foot` in scene_pay.py keep the feet on fixed places.
+- A thing that falls needs a visible hit first (his foot passes it in that frame), then hop() with the landing on the beat, then it topples and rocks.
+- Water: `SPL = Splash()` (wetkit.py), one `SPL.hit(second, place, strength, radius, push)` per landing or step, `SPL.depth` in `pre`, `SPL.paint(path, t, light)` in `post`. Strength 1.7 = jump into a puddle, .9 = running step, push = the way he runs away from. Never balls in 3D: the blur turns them into paper bits.
+- Sitting on a bike or chair: `legs2(hip, yaw, near, far, wide=1)` leans the leg out to its place on the ground, else it cuts through the seat.
+- Hands that go from the belly to above the head must swing out in front, or the elbow flips in one frame (gate POP).
+- Look at the movement BEFORE rendering: `scene.py --frames a b --dump x.json`, then `python3 tools/strip.py x.json strip.jpg` draws every frame as a stick drawing in seconds. That finds bad poses, sliding feet and cut-off bodies for free.
+- Evening sun that looks like gold: sun lamp low from the FRONT left (azimuth 212, 17 degrees), world light cool violet and weak, thin mist, sky colours dark and strong (strength .6): a bright sky turns grey in the grade.
+
+## A quiet ending in one move (2026-12-25, ALL GOOD, all-good/scene_home.py)
+- One camera move without a cut, and every stretch follows something: his back in the door, her photo with the candle, down over her empty chair to her full plate, along dad's arm to his face, down the same arm to his hand, back until both sit there. Nobody says what happened, the empty chair does.
+- The feeling first (two hands, 2 s with nothing else), then the words over the living picture. Nothing new after them.
+- `Grip.hold(p, fwd, root, O, q, thumb, fwd2)`: dad's hand lies under his son's (q = 0), turns its palm up and closes round it (q = 1). The hand on top: `Grip.lay(...)`, lifted .03 while the other one turns. Thumb over the wrist, not up in the air (that reads as a thumbs up). Finger ends short enough that both hands stay visible.
+- A hand with fingers in place of the round one gets the dirt of its arm: `muddy(W, grip)`.
+- `wear.py` and everything drawn ON a figure reads the camera: in upd() work out the camera first, `look(cam, *cm); bpy.context.view_layer.update()`, then the poses and `W.put`. Otherwise the wounds sit where the camera was one frame ago.
+- A wall that is only there for the lens (house front, camera flies through the door): `visible_shadow / diffuse / glossy / transmission = False`, its lamps get `light_linking.receiver_collection` (`linked()`), hide it once the camera is inside. The light in the room stays the same.
+- Things that only appear later (tears, the second hand) lie at the origin until their first pose: hide them, a tear ball filled the doorway.
+- Whoever stops dead: the thing in his hand does not stop. The phone flies on, lands flat, hops twice, goes dark (`comes()`).
+- A phone in 3D needs a picture on its screen (`pic_missed()`), a white one reads as paper.
+- Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
+- Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
+
+## A grind that wrecks him (2026-12-25, ALL GOOD, person: "the grind is the life of the vid, make it look as crazy as possible with him actually getting fucked up")
+- Write a cost list first: beat -> what hits him -> what it takes from him for good. A shot in which nothing hits him or nothing stays is cut. The first doors (three polite handovers) were "so bad".
+- Damage: `reels/all-good/wear.py`, `Wear(h, c)` once, `w.put(level 0..4, yaw, nod, t, wind=, wet=, mud=)` after every pose. Dirt, scrapes and soaked cloth live inside his materials, fixed to the body. Level 4 = everything after the grind.
+- Water: `liquid.py` (`Liquid`, `fan`, `thrown`), read its head first: dark colour, two small lamps, balls stop at his body, the mud is on him in the same picture.
+- Doors: hinge on the side near the camera, bright inside, dark outside; it slams on the beat and takes something (the light, his fingers, his face).
+- The blow in the edit: `FX` in scene_grind.py = snap in, tip 1 to 2 degrees, colours split for 4 frames, on the strongest blows only (.6 to 1); a small punch on every beat of the work; nothing at home, so mom's table stays calm.
+- Anything that turns towards the camera is posed after the camera is set: wrap the shot with `seen()`. It also adds the motion blur by itself where he moves more than 40 points while the shutter is open.
+- Something odd in a still: `dev/pick.py <frame> x,y` names the object under that point. The check BODY PART FLIES (`Fig.stray()`) finds limbs that left the body.
+- Sound: `sfx_grind.py`: slams sit 5 dB over the song, the song ducks a moment before each one and goes dull when he is under water or asleep.
+- Test sheets: a new file name every time (an old picture with the same name fooled us twice), and look at fast shots at full size, cropped round the hands.

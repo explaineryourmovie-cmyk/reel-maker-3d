@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (51)
+## Built into the kit (52)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -55,8 +55,9 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper _(all-good, 2026-12-25 (own check of the landing))_
 - The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
 - Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
+- A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py _(all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand))_
 
-## Checked before every render (41)
+## Checked before every render (42)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -99,6 +100,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
 - Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar _(all-good, 2026-12-25 (fall clip: small text on a big dark screen))_
+- Every sleeve, shoe, hand and limb lies on the body in every frame: Fig.stray() measures it, the dump carries it, the check stops the render _(all-good, 2026-12-25 (an orange ball beside his hand in the bike slide was his torn sleeve, posed in world points while his skins hung on the bike's matrix; two wrong guesses came first))_
 
 ## Checked on the picture and the finished video (10)
 
@@ -113,7 +115,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (37)
+## Only a person can judge (the plan must answer it) (42)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -152,3 +154,8 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on? _(all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist))_
 - Which things fill more than a quarter of the picture at any moment? Render those frames at full size: do you see corners, flat patches or edges of triangles? _(all-good, 2026-12-25 (mom's plate looked like toy blocks when the camera went past it))_
 - For every crouch and every bend with something in his hands: look at each frame of it at full size, not at every third one. _(all-good, 2026-12-25 (a black square on the pay envelope, frame 859 = the outline of his shoulder))_
+- Is there anything in a still that you cannot name? Run dev/pick.py on it. _(all-good, 2026-12-25 (the orange ball was called a mirror for an hour))_
+- For each hit in the grind: what does it take from him, and is it still there in the next shot? _(all-good, 2026-12-25 ("with him actually getting fucked up"))_
+- Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams? _(all-good, 2026-12-25 ("the door part looks so bad": three polite handovers, seen straight from the front))_
+- Does anything in the pose read the camera? Then set the camera first and pose again. _(all-good, 2026-12-25)_
+- Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other? _(all-good, 2026-12-25)_

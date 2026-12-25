@@ -323,3 +323,17 @@ Nothing is broken, but everything is too even. Check these before the person has
 - What the camera passes closer than half a metre gets its own fine version: `meal()` has real grains of rice, a smooth roast and round dots, `ring` is one smooth band. The simple food stays for the wide shot.
 - Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
 - Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
+
+- Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
+- Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
+
+## A grind that wrecks him (2026-12-25, ALL GOOD, person: "the grind is the life of the vid, make it look as crazy as possible with him actually getting fucked up")
+- Write a cost list first: beat -> what hits him -> what it takes from him for good. A shot in which nothing hits him or nothing stays is cut. The first doors (three polite handovers) were "so bad".
+- Damage: `reels/all-good/wear.py`, `Wear(h, c)` once, `w.put(level 0..4, yaw, nod, t, wind=, wet=, mud=)` after every pose. Dirt, scrapes and soaked cloth live inside his materials, fixed to the body. Level 4 = everything after the grind.
+- Water: `liquid.py` (`Liquid`, `fan`, `thrown`), read its head first: dark colour, two small lamps, balls stop at his body, the mud is on him in the same picture.
+- Doors: hinge on the side near the camera, bright inside, dark outside; it slams on the beat and takes something (the light, his fingers, his face).
+- The blow in the edit: `FX` in scene_grind.py = snap in, tip 1 to 2 degrees, colours split for 4 frames, on the strongest blows only (.6 to 1); a small punch on every beat of the work; nothing at home, so mom's table stays calm.
+- Anything that turns towards the camera is posed after the camera is set: wrap the shot with `seen()`. It also adds the motion blur by itself where he moves more than 40 points while the shutter is open.
+- Something odd in a still: `dev/pick.py <frame> x,y` names the object under that point. The check BODY PART FLIES (`Fig.stray()`) finds limbs that left the body.
+- Sound: `sfx_grind.py`: slams sit 5 dB over the song, the song ducks a moment before each one and goes dull when he is under water or asleep.
+- Test sheets: a new file name every time (an old picture with the same name fooled us twice), and look at fast shots at full size, cropped round the hands.

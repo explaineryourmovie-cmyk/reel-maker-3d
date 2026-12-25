@@ -146,3 +146,14 @@ class Fig:
         if s.cap: s.cap.matrix_world = Matrix.Translation(H + hu * .03 * sc) @ Mh @ Matrix.Diagonal((r, r, r, 1)); s.brim.matrix_world = Matrix.Translation(H + hu * .045 * sc + f * .17 * sc) @ Mh @ Matrix.Diagonal((.1 * sc, .11 * sc, .02 * sc, 1))
         if s.hat: b = H + hu * .11 * sc; s.hat.matrix_world = Matrix.Translation(b) @ Mh @ Matrix.Diagonal((.095 * sc, .095 * sc, .23 * sc, 1)); at(s.pom, b + hu * .23 * sc, .032 * sc)
         return J
+    def stray(s, lim=.18):
+        """[(part, metres)] of body parts that are not on the body. On the bike one torn sleeve was posed in world points while his skins hung on the bike's matrix: an orange ball beside his hand, found by eye only after two wrong guesses (all-good, 2026-12-25)"""
+        import numpy as np
+        J, out = s.J, []; P = [('neck', s.neck.o, ('neck', 'head')), ('trunk', s.trunk.o, ('hip', 'neck')), ('head', s.head, ('head',))]
+        for k in 'nf': P += [(n + ' ' + k, q[k].o if hasattr(q[k], 'o') else q[k], [k + x for x in j]) for n, q, j in (('arm', s.arm, 'seh'), ('leg', s.leg, 'pkf'), ('foot', s.foot, 'ft'), ('hand', s.hand, 'h'), ('sleeve', s.slv, 'se'), ('shorts', s.sho, 'pk')) if k in q]
+        for n, o, js in P:
+            if o.hide_render: continue
+            co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', co); c = o.matrix_world @ Vector(co.reshape(-1, 3).mean(0).tolist()); Q = [Vector(J[j]) for j in js]
+            d = min((c - (a + (b - a) * max(0, min(1, (c - a).dot(b - a) / max(1e-9, (b - a).length_squared))))).length for a, b in zip(Q, Q[1:] or Q))
+            if d > lim * s.sc: out.append((n, round(d, 2)))
+        return out

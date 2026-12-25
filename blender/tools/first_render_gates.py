@@ -71,6 +71,10 @@ for fr in D:
 for n, ts in el.items(): F.append('ELBOW of %s pokes up on %d frames, first %.2f s' % (n, len(ts), ts[0]))
 nob = sorted({n for fr in D for n, J in fr['figs'].items() if 'nb' not in J})
 if nob: F.append('HANDS missing on %s: arms end in a stump, use stickfig.Fig' % ', '.join(nob))
+fly = {}
+for fr in D:
+    for n, d in fr.get('stray', []): fly.setdefault(n, []).append((round(fr['t'], 2), d))
+for n, q in fly.items(): F.append('BODY PART FLIES: %s is %.2f m away from the body on %d frames, first %.2f s. Posed in the wrong space?' % (n, max(d for _, d in q), len(q), q[0][0]))
 # frozen picture: camera and every character hold perfectly still
 still = 0; first = 0
 for x, y in zip(D, D[1:] + [None]):

@@ -1131,6 +1131,58 @@
    "src": "all-good, 2026-12-25 (a black square on the pay envelope, frame 859 = the outline of his shoulder)",
    "kind": "human",
    "ask": "For every crouch and every bend with something in his hands: look at each frame of it at full size, not at every third one."
+  },
+  {
+   "id": "body-part-flies",
+   "fix": "Every sleeve, shoe, hand and limb lies on the body in every frame: Fig.stray() measures it, the dump carries it, the check stops the render",
+   "src": "all-good, 2026-12-25 (an orange ball beside his hand in the bike slide was his torn sleeve, posed in world points while his skins hung on the bike's matrix; two wrong guesses came first)",
+   "kind": "gate",
+   "codes": [
+    "BODY PART FLIES"
+   ]
+  },
+  {
+   "id": "ask-the-scene",
+   "fix": "Something in the picture that nobody ordered: ask the scene which object lies under that point (all-good/dev/pick.py frame x,y), never guess from its colour",
+   "src": "all-good, 2026-12-25 (the orange ball was called a mirror for an hour)",
+   "kind": "human",
+   "ask": "Is there anything in a still that you cannot name? Run dev/pick.py on it."
+  },
+  {
+   "id": "thrown-water",
+   "fix": "A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py",
+   "src": "all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand)",
+   "kind": "auto",
+   "file": "liquid.py",
+   "proof": "class Liquid:"
+  },
+  {
+   "id": "hits-cost-him",
+   "fix": "Every hit of a grind costs him something that stays: bandage, wrapped hand, mud, black eye, torn shirt; the damage lives inside the materials (all-good/wear.py, levels 0 to 4) and only ever grows",
+   "src": "all-good, 2026-12-25 (\"with him actually getting fucked up\")",
+   "kind": "human",
+   "ask": "For each hit in the grind: what does it take from him, and is it still there in the next shot?"
+  },
+  {
+   "id": "open-door-looks-open",
+   "fix": "A door that slams has its hinge on the side near the camera and swings towards us; bright inside, dark outside. With the hinge at the back an open door looks shut",
+   "src": "all-good, 2026-12-25 (\"the door part looks so bad\": three polite handovers, seen straight from the front)",
+   "kind": "human",
+   "ask": "Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams?"
+  },
+  {
+   "id": "camera-before-pose",
+   "fix": "Whatever turns towards the camera (bandage ends, plasters) is posed after the camera of the same frame is set, or it jumps on the machines that draw every 18th picture (scene_grind.py seen())",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "Does anything in the pose read the camera? Then set the camera first and pose again."
+  },
+  {
+   "id": "two-ribbons-one-ink",
+   "fix": "Two ribbons that hang side by side share one ink number and lie at a different depth, else the line between them runs in a zigzag",
+   "src": "all-good, 2026-12-25",
+   "kind": "human",
+   "ask": "Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other?"
   }
  ]
 }

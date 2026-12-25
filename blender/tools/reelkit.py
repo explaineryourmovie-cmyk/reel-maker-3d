@@ -155,10 +155,13 @@ class Reel:
             for f in figs.values(): f.sm = None
         sh = r.get('shake', 0); d = V((sh * .5, 0, sh)); look(s.cam, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0))
         if draw:
-            whip = 0
+            whip = 0; big = None
+            if r.get('soft') and rs > 1: R_ = stickfig.bpy.context.scene; big = (R_['W'], R_['H']); R_['W'], R_['H'] = 540, 960; R_.render.resolution_x, R_.render.resolution_y = 540, 960; rs = 1   # soft=True: this picture lies blurred behind a phone, a small render looks the same and costs a fifth
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
             m_ = r.get('whip_max', 1e4); whip = max(-m_, min(m_, whip))   # a runner the camera keeps up with: the street streaks, he stays sharp
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
+            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t)
+            if big: from PIL import Image; Image.open(draw).convert('RGB').resize(big, Image.LANCZOS).save(draw); R_['W'], R_['H'] = big; R_.render.resolution_x, R_.render.resolution_y = big
+            finish(draw, r.get('caps', []))
         return i, r
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
         for q in filter(None, os.environ.get('CARRY', '').split(',')):

@@ -24,15 +24,31 @@ def pic_mom(size=400, warm=True):
     d.rounded_rectangle((104 * k, 288 * k, 296 * k, 470 * k), 70 * k, fill=(32, 104, 118), outline=K_, width=int(9 * k)); d.polygon([(84 * k, 400 * k), (112 * k, 296 * k), (170 * k, 270 * k), (206 * k, 400 * k)], fill=(168, 36, 58), outline=K_); d.polygon([(316 * k, 400 * k), (288 * k, 296 * k), (230 * k, 270 * k), (206 * k, 400 * k)], fill=(148, 28, 50), outline=K_)
     E(158, 34, 242, 112, fill=(118, 116, 126), outline=K_, width=int(8 * k)); E(106, 76, 294, 270, fill=(118, 116, 126), outline=K_, width=int(9 * k)); E(118, 104, 282, 268, fill=(247, 243, 235), outline=K_, width=int(7 * k))
     return im.resize((size, size), Image.LANCZOS)
-def pic_call():
+def repaint(name, im):
+    """new picture on a material made by rich.picture(), for screens and glass that change every frame"""
+    import numpy as np
+    im = im.convert('RGBA').transpose(1); I = bpy.data.images[name]; I.pixels.foreach_set((np.asarray(im, np.float32) / 255).ravel()); I.update()
+_CALL = {}
+def call_screen(t=0., gone=0.):
+    """mom's incoming call: rings run out from her picture, the buttons breathe. gone 0..1 = he presses the red one"""
     from PIL import Image, ImageDraw, ImageFont
-    W, H = 480, 960; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im); F = lambda z: ImageFont.truetype(os.path.join(KIT, 'fonts', 'Inter560.ttf'), z)
-    for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(20 + 24 * k), int(58 - 8 * k), int(78 - 20 * k)))
-    d.text((W / 2 - 40, 108), 'Mom', font=F(128), fill=(255, 255, 255), anchor='mm'); hx, hy, s = 402, 112, 2.6
+    W, H = 480, 960; F = lambda z: _CALL.setdefault(z, None) or _CALL.__setitem__(z, ImageFont.truetype(os.path.join(KIT, 'fonts', 'Inter560.ttf'), z)) or _CALL[z]
+    if 'bg' not in _CALL:
+        im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
+        for y in range(H): k = y / H; d.line((0, y, W, y), fill=(int(20 + 24 * k), int(58 - 8 * k), int(78 - 20 * k)))
+        _CALL['bg'] = im; _CALL['mom'] = pic_mom(); m = Image.new('L', (400, 400), 0); ImageDraw.Draw(m).ellipse((4, 4, 396, 396), fill=255); _CALL['m'] = m
+    im = _CALL['bg'].copy(); d = ImageDraw.Draw(im, 'RGBA'); d.text((W / 2 - 40, 108), 'Mom', font=F(128), fill=(255, 255, 255), anchor='mm'); hx, hy, s = 402, 112, 2.6 * (1 + .10 * max(0, math.sin(t * 6.2)) * (1 - gone))
     d.polygon([(hx + 16 * math.sin(k / 20 * PI) ** 3 * s, hy - (13 * math.cos(k / 20 * PI) - 5 * math.cos(k / 10 * PI) - 2 * math.cos(k * .15 * PI) - math.cos(k * .2 * PI)) * s) for k in range(40)], fill=(255, 62, 84))
-    d.text((W / 2, 212), 'calling...', font=F(56), fill=(196, 216, 226), anchor='mm'); m = Image.new('L', (400, 400), 0); ImageDraw.Draw(m).ellipse((4, 4, 396, 396), fill=255); im.paste(pic_mom(), (40, 286), m); d.ellipse((42, 288, 438, 684), outline=(240, 244, 250), width=9)
-    for x, col, a in ((122, (226, 52, 50), 0), (358, (46, 190, 92), 1)): d.ellipse((x - 74, 766, x + 74, 914), fill=col); d.arc((x - 38, 816, x + 38, 890), 200, 340, fill=(255, 255, 255), width=17) if not a else d.arc((x - 40, 786, x + 36, 862), 60, 200, fill=(255, 255, 255), width=17)
-    return picture('call', im, .3, 1.5, .5)
+    d.text((W / 2, 212), 'declined' if gone > .4 else 'calling...', font=F(56), fill=(255, 130, 126) if gone > .4 else (196, 216, 226), anchor='mm')
+    if gone < .4:
+        for o in (0., .5): u = (t * 1.0 + o) % 1; r = 198 + 60 * u; d.ellipse((240 - r, 486 - r, 240 + r, 486 + r), outline=(200, 226, 240, int(150 * (1 - u))), width=7)
+    im.paste(_CALL['mom'], (40, 286), _CALL['m']); d = ImageDraw.Draw(im, 'RGBA'); d.ellipse((42, 288, 438, 684), outline=(240, 244, 250), width=9); br = 3 * math.sin(t * 9)
+    for x, col, a in ((122, (226, 52, 50), 0), (358, (46, 190, 92), 1)):
+        r = 74 + br * (1 - gone) + (16 * math.sin(min(1, gone * 1.4) * PI) if not a else -24 * gone); d.ellipse((x - r, 840 - r, x + r, 840 + r), fill=col if not (a and gone > .5) else (40, 90, 70))
+        d.arc((x - 38, 816, x + 38, 890), 200, 340, fill=(255, 255, 255), width=17) if not a else d.arc((x - 40, 786, x + 36, 862), 60, 200, fill=(255, 255, 255), width=17)
+    if gone > .4: im = Image.blend(im, Image.new('RGB', (W, H), (4, 8, 12)), min(1, (gone - .4) / .6) * .55)
+    return im
+def pic_call(): return picture('call', call_screen(), .3, 1.5, .5)
 def bigphone(c, m, w=.165):
     """phone with its screen towards the viewer (-y), origin in the middle"""
     def fn(): rbox((0, 0, 0), (w, .02, w * 2), gloss('phA', (.02, .022, .03), .12), c, r=.018); card(c, (0, -.0112, 0), w * .9, w * 1.82, m)
@@ -112,7 +128,9 @@ def ride(c):
         bl, dk, wh = gloss('dbox', (.05, .20, .42), .35, .01, bumps=.15), gloss('dboxd', (.02, .03, .05), .5), gloss('dboxw', (.88, .88, .84), .5, .02); b.box((-.86, 0, 1.03), (.42, .44, .40), bl, r=.03); b.box((-.86, 0, 1.25), (.45, .47, .06), dk, r=.02); [b.box((-.86, s * .222, 1.03), (.30, .006, .012), wh, r=.001) for s in (-1, 1)]; b.done()
         for s in (-1, 1): sl = slice_mesh(.24, 44, .01); o = bpy.data.objects.new('ic', sl); sl.materials.append(gloss('icc', (1, .70, .16), .5, .05)); o.location = (-.86, s * .226, .93); o.rotation_euler = (PI / 2, 0, 0) if s < 0 else (PI / 2, 0, PI); o.rotation_euler.rotate_axis('Z', PI / 2); o.pass_index = 999; c.objects.link(o)
     p1 = grp(c, bx)
-    def put(p, r=(0, 0, 0)): p0(p, r); p1(p, r)
+    def hold(): b = Batch(c); dk = gloss('hold', (.03, .03, .035), .4); b.tube((.47, 0, .985), (.45, 0, 1.06), .016, dk, 10); b.done()
+    p2 = grp(c, hold)
+    def put(p, r=(0, 0, 0)): p0(p, r); p1(p, r); p2(p, r)
     put.lamp = lm; return put
 def slice_mesh(R, ang, t):
     """wedge with its point at the origin, along +x"""

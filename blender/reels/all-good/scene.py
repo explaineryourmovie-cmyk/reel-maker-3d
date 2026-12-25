@@ -45,7 +45,7 @@ def far_street():
     return im.filter(ImageFilter.GaussianBlur(3))
 def s_street(c, cam):
     """beats -24 to -13.32. Mom calls while he rides (-24), he looks down at the phone, the wheel slips (-22.7), he slides over the wet road, the scooter hits the kerb on beat -21, the pizza is everywhere, the phone still rings, he reaches for it, then the chat (from second 3.28)"""
-    CH = Chat(pic=pic_mom(), clock='23:41', batt=.14, show=(3.28, 5.75), wet=.8, blood=4.68, old=[('them', 'ARE YOU OK?', '23:40')], ev=[('type', 3.54, 3.80, 'I fell'), ('del', 4.0, 4.12), ('type', 4.16, 4.60, 'ALL GOOD, MOM.'), ('send', 4.68, '23:41'), ('ticks', 4.78, 1), ('ticks', 4.88, 2), ('ticks', 5.05, 3)])
+    CH = Chat(pic=pic_mom(), **timing.CHAT)
     world((.05, .07, .13), .30); wetstone('wetr', (.050, .054, .07), .47); city(c, -5.4, 12.0, 6.4, seed=4, lit=.42, skyk=dict(lo=(.055, .07, .13), mid=(.03, .04, .085), hi=(.008, .012, .035), e=.6, cloud=.6, name='skn'))
     street_things(c, 1, 2.2, (-2.3, 2.5)); wires(c, 4.4, 5.4, 3); L1, P1 = lamp(c, .86, 1.75, 2.42, 1500, (1, .70, .40), -1); L2, P2 = lamp(c, -3.6, 1.8, 3.35, 420, (1, .70, .40), 1); L3, P3 = lamp(c, 6.6, 1.8, 3.35, 620, (1, .70, .40), -1)
     h = Actor('hero', c, **{**HERO, 'emit': 0.}); bothsides(h); quiet_skin(('hero',)); sc_ = ride(c); ph = bigphone(c, pic_call(), .185); g = Grip('hh', c, MATS['heroB']); bl = gloss('blood', (.42, .008, .012), .16); MI = Mist(.075, low=(.5, .30), far=16.)

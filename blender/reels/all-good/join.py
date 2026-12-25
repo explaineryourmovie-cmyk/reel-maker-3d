@@ -1,11 +1,10 @@
 """python3 join.py <sound folder> <song.wav> <out.mp4> [first frame] [last frame] [--size 540|1080] [--mb 28] [--mute]
-Puts the finished parts into one video: pictures from PARTS (later lines win where they overlap, so a fix is one more line), song + sounds from sfx.py. The song itself never goes into the repo.
+Puts the finished parts into one video: pictures from PARTS (later lines win where they overlap, so a fix is one more line; small drafts and full parts may be mixed), song + sounds from sfx.py. The song itself never goes into the repo.
 --mb = biggest file size in megabytes (two passes); without it: quality 17."""
 import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 30
-PARTS = [('out/fall_full.mp4', 0, 161), ('out/fall_a.mp4', 0, 60),               # the street; fall_a = his new legs
-         ('out/envelopes_full.mp4', 162, 242),                                   # mom's table
-         ('out/mirror_full.mp4', 243, 363), ('out/mirror_b.mp4', 350, 363),       # the mirror; mirror_b = the hand stays open
+PARTS = [('out/open_draft.mp4', 0, 393),                                         # the opening (scene_open.py)
+         ('out/h_draft.mp4', 394, 833),                                          # the grind (scene_grind.py)
          ('pay/out/pay_full.mp4', 834, 1121), ('pay/out/pay_859.mp4', 859, 859),   # payday; pay_859 = one cleaned picture
          ('out/home_full.mp4', 1122, 1427), ('out/home_in.mp4', 1156, 1188), ('out/home_hand.mp4', 1282, 1298)]  # dinner; no rain indoors, nobody vanishes at the edge
 def pieces(a, b):
@@ -25,7 +24,7 @@ if __name__ == '__main__':
     for f, i, k in P:   # every part must really hold the pictures it promises
         c = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', os.path.join(HERE, f)], capture_output=True, text=True, check=True).stdout.strip().strip(',')); assert i + k <= c, '%s has %d pictures, needs %d' % (f, c, i + k)
     subprocess.run([sys.executable, HERE + '/sfx.py', fo, song, wav, '%.5f' % (a / FPS), '%.5f' % ((b + 1) / FPS)], check=True)
-    fl = ''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS,format=yuv420p[v%d];' % (j, i, i + k, j) for j, (f, i, k) in enumerate(P)) + ''.join('[v%d]' % j for j in range(len(P))) + 'concat=n=%d:v=1:a=0,setpts=N/(%d*TB),fps=%d%s[v]' % (len(P), FPS, FPS, '' if W == 1080 else ',scale=%d:-2:flags=lanczos' % W)
+    fl = ''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS,scale=%d:%d:flags=lanczos,setsar=1,format=yuv420p[v%d];' % (j, i, i + k, W, W * 16 // 9, j) for j, (f, i, k) in enumerate(P)) + ''.join('[v%d]' % j for j in range(len(P))) + 'concat=n=%d:v=1:a=0,setpts=N/(%d*TB),fps=%d[v]' % (len(P), FPS, FPS)
     base = ['ffmpeg', '-nostdin', '-v', 'error', '-y'] + sum((['-i', os.path.join(HERE, f)] for f, _, _ in P), []) + ['-i', wav, '-filter_complex', fl, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', str(FPS)]; snd = ['-map', '%d:a' % len(P), '-af', 'alimiter=level=false:limit=0.84:attack=2:release=60', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-t', '%.5f' % (n / FPS)]
     if opt('--mb'):
         br = '%dk' % int(float(opt('--mb')) * 8000 / (n / FPS) - 270); q = ['-b:v', br, '-maxrate', '%dk' % (int(br[:-1]) * 2), '-bufsize', '%dk' % (int(br[:-1]) * 4), '-passlogfile', tmp + '/p']

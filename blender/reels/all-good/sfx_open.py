@@ -43,7 +43,7 @@ def part(X, at, add, fx, t, R, imp, paper, splash, rain):
     hum = np.interp(R, [-14.0, -13.4, -10.7, -10.3], [0, 1, 1, 0]); fx += M.st(np.sin(tau * 100 * t) * .6 + np.sin(tau * 200 * t) * .3 + np.sin(tau * 300 * t) * .18) * (hum * .010)[:, None]
     C1, C2, C3 = cut(cough, .24, .78), cut(cough, .80, 1.20), cut(cough, 1.27, 1.75); at(room(C1), -13.25, .66); at(room(C2), -12.58, .60); at(room(C3), -10.68, .40)
     at(cut(paper, .20, .60), -12.30, .42); at(M.cloth(.34), -11.85, .16); at(cut(paper, .55, .90), -11.36, .46); at(low(M.slap(28), 2400), -11, .55); at(M.boom(.26, 84), -11, .45); at(low(imp, 1200), -11, .30)
-    at(M.whoosh(.32, 300, 6000), -10.85, .36); at(M.boom(.5, 52), timing.beat(6.90), .30); at(M.whoosh(.32, 300, 5200), -9.46, .30)
+    at(M.whoosh(.32, 300, 6000), -10.85, .36); at(M.boom(.5, 52), timing.beat(6.90), .30); at(M.whoosh(.32, 300, 5200), -9.36, .30)
     # ---- he looks at the cigarette and stubs it out on DUE
     at(breath(.34, 500, 2800), -9.05, .20); at(M.whoosh(.16, 300, 2600), -8.32, .20); at(low(M.slap(22), 2600), -8, .85); at(imp, -8, .42); at(M.boom(.5, 60), -8, .55); q = T_(.55); at(hp(M.noise(.55, 2600, 12000), 2600) * (np.minimum(1, q * 220) * np.exp(-q * 8.5) * (.7 + .3 * np.sin(tau * 17 * q)))[:, None], -7.99, .62); at(crackle(.30, 26, 6), -7.98, .42); at(cut(paper, .30, .46), -7.98, .30); at(low(M.slap(34), 2200), -7.70, .36); at(crackle(.16, 10, 7), -7.69, .26)
     # ---- the mirror: the tube flickers on, three wipes, one memory each

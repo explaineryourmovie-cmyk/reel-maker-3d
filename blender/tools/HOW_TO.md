@@ -439,3 +439,14 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - `inback(J, side, k)`: arrows in a back fan out so each one can be counted. Every other arrow in the picture goes dark, else it reads as feathers.
 - A hand that lifts a helmet: helmet almost level, open hand at the FRONT rim, elbow bent. Helmet tipped far back + long straight arm = a bucket being put on.
 - A brutal moment without gore: `bolt()` (lightning) + `slash()` (path of the blade) + everybody black (FILL .02, front lamp 3). Nothing round may stay between the shoulders, else the head seems still on; wide shoulders + stump = a cowboy hat. The head flies in its own empty piece of sky, ahead of the blade, crown on top, a bit of neck below.
+
+### Round 6: the hook moves (ADVANCE 0-5 s, two roughs + stills torn apart by a muted stranger)
+- NEVER a black picture in the first seconds, not even two frames: "looks like a glitch", they swipe. Mud on the lens stays round the edge (`mudlens(edge=True)`), a hidden join sits in a whip of the camera (`whip`) with the same object at the same place before and after (`RC`).
+- After the first hit the danger must go on: no new threat for a second = they leave at 3 s. Every spoken line gets an action that shows it ("stay behind me" = he cuts the arrow, then puts the boy behind him).
+- The last second of a hook opens the next question: their king rides up over the crest into the sun. New things ride, rise or walk in, they never pop.
+- A blow nobody saw coming reads as something else (a parry read as "a sword stabs the king's head"). Show the threat 0.4 s on its way against bright sky, coming from the side, hit it, then show the proof in slow motion (`halfarrow`, two spinning pieces). An arrow flying at the lens is only a dark dot.
+- Hand and blade well clear of every head, sky between two heads, one hand on the helmet. Two round heads that overlap are a headbutt.
+- A falling crown spins like a top, points up. End over end it is only a hoop.
+- A boy in a long tunic is a girl in a dress: short tunic, tight belt, wide trousers. Blood on a round head = a small cut with thin runs, a big patch reads as a printed logo.
+- Fear shows as trembling (`tr`): two mixed fast sines on body, knees, hands and helmet. Without it a still stretch freezes.
+- Song on the beat: `HB(k)`, start the song so that a beat falls on the first hit, not the other way round. It ducks 0.1 s BEFORE a blow. sfx.py prints how loud the sounds are against the song.

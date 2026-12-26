@@ -367,7 +367,7 @@ def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1., z=None):
     from PIL import Image, ImageDraw, ImageFilter
     from stick_stage import proj
     im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); D_ = ImageDraw.Draw(m); n = 60; P = lambda a, r: (lambda q: (q[0] * W, q[1] * H))(proj(V(C) + V((math.cos(a * math.pi / 180), 0, math.sin(a * math.pi / 180))) * r))
-    for i in range(n): u, v = i / n, (i + 1) / n; f_ = lambda q: r1 - (r1 - r0) * q ** 1.6; A = lambda q: a0 + (a1 - a0) * q; D_.polygon([P(A(u), r1), P(A(v) + .3, r1), P(A(v) + .3, f_(v)), P(A(u), f_(u))], fill=int(255 * u ** 1.1))
+    for i in range(n): u, v = i / n, (i + 1) / n; f_ = lambda q: r1 - (r1 - r0) * q ** 1.6; A = lambda q: a0 + (a1 - a0) * q; e = math.copysign(.3, a1 - a0); D_.polygon([P(A(u), r1), P(A(v) + e, r1), P(A(v) + e, f_(v)), P(A(u), f_(u))], fill=int(255 * u ** 1.1))
     if z is not None: z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); m = Image.fromarray((np.asarray(m, np.float32) * (z > (V(C) - bpy.context.scene.camera.matrix_world.translation).length - .22)).astype(np.uint8))   # whoever stands nearer covers it
     b = np.asarray(im, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.015, .5), (.06, .35)))
     c_ = np.array(col, np.float32) / 255; b = b * (1 - g[..., None] * .92 * k) + c_ * (g[..., None] * .92 * k); b = b + gl[..., None] * c_ * np.array((1., .75, .66), np.float32) * .55 * k; Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).save(path)
@@ -380,6 +380,15 @@ def mudlens(path, k, seed=3, edge=False):
     else: w, h = W // 3, H // 3; N = _noise(w, h, 0, seed, ((4, .34), (9, .30), (22, .22), (55, .14)), 1.4); N = np.roll(N, int(h * .10 * (1 - k)), 0); q = np.quantile(N, 1 - k); m = Image.fromarray((np.clip((N - q) * 16 + .5, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(W / 400))
     if edge: y, x = np.mgrid[0:H, 0:W]; e = np.clip((np.maximum(abs(x / W - .5) * 2, abs(y / H - .5) * 2) - .62) / .22, 0, 1); m = Image.fromarray((np.asarray(m, np.float32) * e).astype(np.uint8))
     im.paste(Image.new('RGB', (W, H), (9, 6, 5)), (0, 0), m); im.save(path)
+def whip(path, k):
+    """pre, AFTER battleair: the camera whips up or down, everything smears by k of the picture's height. Drawn, no extra render"""
+    from PIL import Image
+    im = np.asarray(Image.open(path).convert('RGB'), np.float32); n = int(im.shape[0] * k)
+    if n < 3: return
+    q = np.pad(im, ((n // 2 + 1, n - n // 2), (0, 0), (0, 0)), 'edge'); c = np.cumsum(q, 0, dtype=np.float64); Image.fromarray(np.clip((c[n:n + im.shape[0]] - c[:im.shape[0]]) / n, 0, 255).astype(np.uint8)).save(path)
+def halfarrow(me, name, front, L=.86):
+    """one piece of an arrow that was cut in two, zero = its own middle"""
+    import bmesh; b = bmesh.new(); b.from_mesh(me); z = L * .46; bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1), clear_outer=front, clear_inner=not front); m = z / 2 if front else (z + L) / 2; bmesh.ops.translate(b, verts=b.verts[:], vec=(0, 0, -m)); o = bpy.data.meshes.new(name); b.to_mesh(o); b.free(); [o.materials.append(q) for q in me.materials]; return o
 def sparks(path, P, age, n=46, seed=2, life=.42, d=(-.5, .5)):
     """pre, AFTER battleair: steel on steel at the world point P, age = seconds since the blow. A white star for two frames, then hot threads that fall and cool"""
     if not 0 <= age < life: return

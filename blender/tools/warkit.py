@@ -273,6 +273,7 @@ def stormsky(sun=(.16, 1., .185), e=1., fill=(.30, .40, .62), fe=.30):
     dark = g.mix(g.ramp(z, .08, .5), (.115, .060, .062), (.018, .022, .040)); dark = g.mix(g.mul(near, .75), dark, (.42, .115, .045)); col = g.mix(g.mul(body, .95), col, dark); col = g.mix(g.mul(edge, g.ramp(d, .72, .97)), col, (1., .62, .26)); col = g.mix(g.ramp(d, .9990, .9994), col, (1., .93, .74))
     ash = g.n('Value'); ash.name = 'ASH'; ash.outputs[0].default_value = 0   # smoke over the whole sky, the sun only a pale disc in it: see ashen()
     grey = g.mix(g.ramp(z, -.02, .50), (.360, .400, .430), (.095, .115, .140)); grey = g.mix(g.mul(body, .62), grey, (.105, .122, .145)); grey = g.mix(g.mul(g.ramp(d, .955, 1.0), .55), grey, (.50, .56, .60)); grey = g.mix(g.mul(g.ramp(d, .9986, .9992), g.m_('SUBTRACT', 1., g.mul(body, .75))), grey, (.60, .62, .60)); col = g.mix(ash.outputs[0], col, grey)
+    dst = g.n('Value'); dst.name = 'DUST'; dst.outputs[0].default_value = 0; col = g.mix(dst.outputs[0], col, g.mix(g.mul(body, .55), g.mix(g.ramp(z, 0., .75), (1.0, .98, .94), (.74, .74, .74)), (.74, .72, .69)))   # white dust in the air, see ashen(dust=)
     a, b, m = g.n('Background'), g.n('Background'), g.n('MixShader'); L.new(col, a.inputs[0]); a.inputs[1].default_value = e; b.inputs[0].default_value = (*fill, 1); b.inputs[1].default_value = fe; lp = g.n('LightPath'); L.new(g.m_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), m.inputs[0]); L.new(b.outputs[0], m.inputs[1]); L.new(a.outputs[0], m.inputs[2]); o = N.new('ShaderNodeOutputWorld'); L.new(m.outputs[0], o.inputs[0]); return s
 def _noise(w, h, t, seed, F=((3, .42), (6, .28), (13, .18), (28, .12)), asp=1.):
     from PIL import Image
@@ -343,9 +344,9 @@ def sunrim(m, sun, k=5., col=(1., .36, .07), wide=.42, right=.55):
     g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; q = g.n('NewGeometry'); lw = g.n('LayerWeight'); lw.inputs['Blend'].default_value = .5
     s = V(sun).normalized(); d = (V((s.x + right, 0, s.z + .35))).normalized(); dt = g.n('VectorMath', operation='DOT_PRODUCT'); g.T.links.new(q.outputs['Normal'], dt.inputs[0]); dt.inputs[1].default_value = d
     f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); m['rim'] = 1; g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
-def ashen(k, lamps=(), cold=(.60, .74, .92), hot=(1., .36, .07)):
-    """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
-    m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k
+def ashen(k, lamps=(), dust=0., cold=(.60, .74, .92), hot=(1., .36, .07)):
+    """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). dust 1 = the sky is white with dust, for black figures. Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
+    m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k; bpy.context.scene.world.node_tree.nodes['DUST'].outputs[0].default_value = dust
     for m in bpy.data.materials:
         if m.get('rim'): m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*(v * (1 - .84 * k) for v in m3(hot, cold)), 1)
     for l, c in lamps: l.data.color = m3(c, cold)

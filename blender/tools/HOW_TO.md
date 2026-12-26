@@ -412,3 +412,5 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - `wornflag(flagpic())` + emission .4: muddy, sooty, frayed. A clean flag looks pasted on. Two small flames at its torn end, so the flag stays visible.
 - `clearof(cam, head, r)` in advance/scene.py removes flying arrows that seem to touch a head from the camera.
 - Nothing pointed (sword, spear) may end behind a hero's head: move that background man for this picture.
+- Huge army against a handful (KNEEL. picture): one enemy ALONE on a knoll (`mound`, h 2.5, r 5.4) with his head inside the sun disc, he is found at once at phone size. Horde behind him on the rising hill with `sunrim` about 1.5, so every rider gets a thin gold edge; haze starts at 14 m and is slow (reach 62), or the horde drowns. Our men's cloth much darker and muddier than the king's, else he is one of six.
+- Smoke in front of a dark slope: strength about .3; at .7 it looks like camouflage paint.

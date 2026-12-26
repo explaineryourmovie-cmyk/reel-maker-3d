@@ -407,3 +407,7 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - `wreck(crownmesh())`: keep the ring round, break one point. A bent ring stops reading as a crown.
 - `battleair(fires=...)`: small flames (.7 m); a flame bigger than the flag hides the flag.
 - `Tabard`, `kneecop`: long shredded cloth and leg armour instead of the short skirt.
+- Hand on a helmet: a straight horizontal arm reads as a punch. Shoulder above, elbow hanging down, fist UNDER the rim pushing up. The other hand stays away from the other person (both arms forward read as choking), here it rests on his own knee.
+- Head wound seen from the side: turn the head up (nk down to -14), a stream along the chin reads as a mouth.
+- `wornflag(flagpic())` + emission .4: muddy, sooty, frayed. A clean flag looks pasted on. Two small flames at its torn end, so the flag stays visible.
+- Nothing pointed (sword, spear) may end behind a hero's head: move that background man for this picture.

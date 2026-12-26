@@ -408,3 +408,10 @@ def mound(c, m, x, y, h=.9, r=2.6, seed=1):
     q = np.random.default_rng(seed); n = 48; a = np.linspace(-1, 1, n + 1); X, Y = np.meshgrid(a * r, a * r); d = np.clip(np.hypot(X, Y) / r, 0, 1); Z = h * (1 - np.clip((d - .35) / .65, 0, 1) ** 2 * (3 - 2 * np.clip((d - .35) / .65, 0, 1))) - .12 * d
     for f in (2.3, 5.1, 9.7): p = q.uniform(0, 6, 3); Z += .10 / f * np.sin(X * f + p[0] + np.sin(Y * f + p[2])) * np.sin(Y * f + p[1])
     i = np.arange(n * (n + 1)).reshape(n, n + 1)[:, :-1].ravel(); me = bpy.data.meshes.new('mound'); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), [], np.stack([i, i + 1, i + n + 2, i + n + 1], 1).tolist()); me.materials.append(m); me.shade_smooth(); return obj(me, c, (x, y, rise(y, x)), idx=1)
+def wornflag(im, seed=3, mud=.75):
+    """a flag that was carried through a battle: faded, sooty and muddy towards the loose end, a frayed lower edge, blood of whoever held it"""
+    from PIL import Image
+    W, H = im.size; a = np.asarray(im.convert('RGBA'), np.float32) / 255; A = _noise(W, H, 0, seed, ((4, .4), (9, .3), (22, .2), (60, .1)), .8); B = _noise(W, H, 0, seed + 1, ((6, .3), (17, .3), (43, .25), (120, .15)), .8); yy, xx = np.mgrid[0:H, 0:W]; x, y = xx / W, yy / H; st = lambda v, p, q: np.clip((v - p) / (q - p), 0, 1)
+    c = a[..., :3] * (.55 + .75 * A[..., None]); m = (st(A + .30 * x + .22 * y, .62, .85) * mud)[..., None]; c = c * (1 - m) + np.array((.17, .11, .075), np.float32) * (.6 + .8 * B[..., None]) * m; b = st(B + .55 * np.exp(-(((x - .16) / .15) ** 2 + ((y - .82) / .22) ** 2)), .86, .90)[..., None]; c = c * (1 - b) + np.array((.33, .02, .02), np.float32) * b
+    f = _noise(W, H, 0, seed + 2, ((14, .5), (40, .3), (110, .2)), .05).mean(0); cut = 1 - .015 - .11 * st(f, .45, .9) ** 1.5; al = a[..., 3] * (y < cut[None]); e = st(y, cut[None] - .035, cut[None])[..., None]; c = c * (1 - .8 * e)
+    return Image.fromarray((np.clip(np.concatenate([c, al[..., None]], -1), 0, 1) * 255).astype(np.uint8), 'RGBA')

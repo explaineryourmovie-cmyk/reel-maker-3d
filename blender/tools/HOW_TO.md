@@ -378,3 +378,14 @@ One punch and then slow motion is light, however pretty the pieces are. What the
 6. SPEED FIRST, then slow motion: the middle of the glass passes the lens within .25 s, the ring round it follows with a second blow on beat .5, only then time slows down for the memories (.7 to 1.1).
 7. The picture on which it hits is sharp, the pictures after it are blurred with 7 to 10 copies (5 copies show as five ghost hands).
 Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a hard snap + glass + the pane booming; the last one twice as long.
+
+## A battle that reads on a phone: warkit.py (2026-12-26, reels/advance, stills only so far)
+- `warkit.py`: horse + rider as ONE mesh (`horse`, `rider`, `join`), `crownmesh`, `helmet`, `Cloak`, `Flag`, `shieldmesh`, `swordmesh`, arrows (`aim`), `field`, `redsky`, `haze` (goes into `pre`). Hundreds of riders are linked copies of 8 meshes; a 1080 still took well under a minute on 4 cores.
+- Two colours tell who is who: blue + gold = ours, black = them. His own men are duller than the king and the boy. The bodies get neutral light, only lens and mirrors see the red sky, else blue and white turn to mud.
+- The army stands on a rising hill (`rise`), so the rows behind stand above the rows in front. Hide the hill in dark smoke until the reveal.
+- No beard on a stickman: it read as fat lips, a ninja mask, then a beak. Fur collar, cloak and crown are enough for a king.
+- The wide shot got better with every man taken out: three dead, one being hit, the boy, the king, the crown in the mud.
+- Sword: flat of the blade to the lens (`hold` in advance/scene.py), thin outline. Small holes in a flag read as smudges. Puddles that mirror half a leg read as nothing.
+- `ground()` and `volley()` hide the spare arrows, so call them BEFORE `hit()`.
+- Cold reader: small pictures without file names that tell the story, "you are a stranger scrolling", one sentence per picture, then what looks odd. It found the sword, the flag hole and the smoke blobs.
+- The song is not in the repo: `new_reel.py advance <song> --from 19.4 --dur 45` cuts audio.wav again (use another folder name and copy it over).

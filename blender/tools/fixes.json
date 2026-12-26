@@ -1328,6 +1328,34 @@
    "src": "all-good, 2026-12-25 (person: \"this one felt rushed in the middle, it is actually hard to catch up\")",
    "kind": "human",
    "ask": "Go through the montage beat by beat: does every beat show one single new thing, and is there no flash with a new place and new people at once?"
+  },
+  {
+   "id": "hook-cold-reader",
+   "fix": "The first 3 s are one person, one problem, one action; a fresh reader who sees only those pictures can say what is happening, else nothing is built",
+   "src": "all-good insights, 2026-12-26 (person: \"Hook is the main shit of any vid\")",
+   "kind": "human",
+   "ask": "Did a fresh reader who knows nothing tell the story back from the first pictures alone?"
+  },
+  {
+   "id": "motive-seen",
+   "fix": "Before any grind or fight he SEES the one thing that hurts and forces the change",
+   "src": "all-good, 2026-12-26 (person: \"there was not a motivation to do hardwork\")",
+   "kind": "human",
+   "ask": "Fill in: he saw ___, so he cannot stay the same"
+  },
+  {
+   "id": "hook-max-two",
+   "fix": "First shot wide and held 2 to 3 s or one hit and then the wide; at most 2 different pictures in the first 4 s, first caption by second 3",
+   "src": "all-good against our two hits, 2026-12-26",
+   "kind": "human",
+   "ask": "How many different pictures are in the first 4 s, and when is the first caption?"
+  },
+  {
+   "id": "blade-flat",
+   "fix": "A sword shows the flat of its blade to the lens and hangs away from his own men",
+   "src": "advance stills, 2026-12-26 (cold reader: a stick hitting his own soldier)",
+   "kind": "human",
+   "ask": "Does every weapon read at 330 px and point away from friends?"
   }
  ]
 }

@@ -7,6 +7,7 @@ from reelkit import *
 from rich import *
 from warkit import *
 from bloodkit import Cut
+from handkit import Grip
 MM = MATS
 BLUE, STEEL = (.035, .13, .62), (.50, .53, .58)
 AR = V((.62, .50, .72)).normalized()   # where the arrows come from
@@ -60,6 +61,8 @@ def s_field(c, cam):
         y += 3.0 + (y - 18) * .045
     # ---- their king
     foe = obj(join(horse('step', 18) + rider(False, crown=True, arm=-.0, helm=False) + [cape((-.10, 0, 2.20), .5, 1.25, .55, 2)], 'foeking', mats), c, idx=fid()); fcr = obj(crownmesh(mats[2], 7, .165, .10, .20), c, idx=fid()); fsw = obj(swordmesh(steel, mats[2], blk, 1.25), c, idx=fid())
+    gripm = battered('gripm', HIDE, 'skin', dirt=.35, blood=.62); sunrim(gripm, SUN, 8., wide=.6); grips = {k: Grip('g' + k, c, gripm, r=.0235, wrap=None) for k in 'nf'}; [g_.palm.data.materials.__setitem__(0, handm) if 0 else g_.fine(True) for g_ in grips.values()]
+    boylight = light('AREA', (.75, -2.2, .95), (.02, 0, 1.0), 0, (1., .86, .72), .8, c)
     broke = [o for o in c.objects if o.name.startswith('broken')]
     ALL = lambda f: [o for o in c.objects if o.get('own') == f.name]
     def own(f, *more):
@@ -80,8 +83,8 @@ def s_field(c, cam):
         a_ = (J['ne'] - J['ns']).normalized(); o_ = (J['ns'] - nk).normalized(); q = (V((0, 0, 1)) * .60 + o_ * .80 - a_ * .10).normalized(); padn.matrix_world = Matrix.Translation(J['ns'] + a_ * .075 + V((0, -.02, .004))) @ V((0, 0, 1)).rotation_difference(q).to_matrix().to_4x4() @ Matrix.Scale(1.10, 4); [vam[k].put([J[k + 'h'].lerp(J[k + 'e'], .20), J[k + 'h'].lerp(J[k + 'e'], .78)], .073) for k in 'nf']; [limbrest(vam[k], 5.) for k in 'nf']; [limbrest(L, i_ * 1.7) for i_, L in enumerate((king.neck, king.trunk, *king.arm.values(), *king.leg.values(), *king.slv.values(), *king.foot.values(), *king.sole.values()))]
     def boyly(J, yaw, t, lift=0.):
         """the boy's things: one far too big helmet. lift = radians its front is pushed up; gives the point of the front rim"""
-        head_turn(boy, yaw); [limbrest(L, 3 + i_ * 1.3) for i_, L in enumerate((boy.neck, boy.trunk, *boy.arm.values(), *boy.leg.values(), *boy.slv.values(), *boy.foot.values(), *boy.sole.values()))]; H = J['head']; u = (H - J['neck']).normalized(); k = 1.72 * .66; f = V((math.cos(yaw), math.sin(yaw), 0)); f = (f - u * f.dot(u)).normalized(); s_ = u.cross(f); f2 = f * math.cos(lift) + u * math.sin(lift); u2 = f2.cross(s_)
-        C = H + u * .0 - f * .015; bh.matrix_world = Matrix.Translation(C) @ Matrix((f2, s_, u2)).transposed().to_4x4() @ Matrix.Scale(k, 4); return bh.matrix_world @ V((.172, 0, .012))
+        head_turn(boy, yaw); [limbrest(L, 3 + i_ * 1.3) for i_, L in enumerate((boy.neck, boy.trunk, *boy.arm.values(), *boy.leg.values(), *boy.slv.values(), *boy.foot.values(), *boy.sole.values()))]; H = J['head']; u = (H - J['neck']).normalized(); k = 1.95 * .66; f = V((math.cos(yaw), math.sin(yaw), 0)); f = (f - u * f.dot(u)).normalized(); s_ = u.cross(f); f2 = f * math.cos(lift) + u * math.sin(lift); u2 = f2.cross(s_)
+        C = H + V((0, 0, .030)); bh.matrix_world = Matrix.Translation(C) @ Matrix((f2, s_, u2)).transposed().to_4x4() @ Matrix.Scale(k, 4); return bh.matrix_world @ V((.172, 0, .012))
     def hold(o, hand, d, view=(0, 1, 0)):
         """sword in a fist, the flat of the blade towards the lens (edge-on it reads as a stick)"""
         z = V(d).normalized(); x = V(view).cross(z).normalized(); o.matrix_world = Matrix.Translation(hand) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
@@ -94,6 +97,12 @@ def s_field(c, cam):
         for i, o in enumerate(fly):
             o.hide_render = i >= n
             if i < n: yy = y0 + (y1 - y0) * r.random() ** .8; k = 1 + (yy - y0) / 9; aim(o, (cx + r.uniform(-w, w) * k, yy, r.uniform(z0, z1) * k), AR + V((r.uniform(-.04, .04),) * 3), s * 1.25)
+    def clearof(cam, H, r):
+        """no flying arrow may seem to touch this head from where the camera stands"""
+        C = V(cam); H = V(H)
+        for o in fly:
+            if o.hide_render: continue
+            for l in (0, .25, .5, .75, 1.): q = o.matrix_world @ V((0, 0, l)); k = (H.y - C.y) / max(.1, q.y - C.y); w = C + (q - C) * k; o.hide_render |= math.hypot(w.x - H.x, w.z - H.z) < r
     def ground(n, seed, zone, skip=()):
         r = random.Random(seed)
         for i, o in enumerate(stuck):
@@ -105,7 +114,7 @@ def s_field(c, cam):
             aim(o, (x, yy, -.10), AR + V((r.uniform(-.16, .16), r.uniform(-.16, .16), .1)), 1.05)
     def hit(o, p, d=AR, deep=.10): o.hide_render = False; d = V(d).normalized(); aim(o, V(p) - d * deep, d, 1.0)
     def upd(t, a):
-        n = 1 + sum(t >= q for q in PICS); cam_ = None; caps = []; host.hide_render = n < 4; war.hide_render = n > 2; [setattr(o_, 'location', (x_ + (.62 if n == 2 else 0), *o_.location[1:])) for o_, x_ in duel]; [setattr(o, 'hide_render', n == 2 and abs(o.location.x) < 1.2 and o.location.y < 4) for o in broke]; [setattr(o, 'hide_render', n < 5) for o in (foe, fcr, fsw)]; big.hide_render = n != 1; [setattr(o, 'hide_render', n != 1) for o in shard]; [setattr(o, 'hide_render', True) for o in sh]; [setattr(L.o, 'hide_render', True) for L in pool_ + sp]; figs = dict(hero=king); ground(0, 1, (0, 1, 0, 1)); show(king, True); show(boy, n > 1); [show(m, False) for m in men]; crown.hide_render = False; crown.pass_index = crb if n == 1 else crt; sword.pass_index = swb if n == 1 else swt
+        n = 1 + sum(t >= q for q in PICS); cam_ = None; caps = []; boylight.data.energy = 0; blur_ = dict(focus=9e3, blur=0); [setattr(o, 'hide_render', n != 2) for g_ in grips.values() for o in g_.objs]; host.hide_render = n < 4; war.hide_render = n > 2; [setattr(o_, 'location', (x_ + (.62 if n == 2 else 0), *o_.location[1:])) for o_, x_ in duel]; [setattr(o, 'hide_render', n == 2 and abs(o.location.x) < 1.2 and o.location.y < 4) for o in broke]; [setattr(o, 'hide_render', n < 5) for o in (foe, fcr, fsw)]; big.hide_render = n != 1; [setattr(o, 'hide_render', n != 1) for o in shard]; [setattr(o, 'hide_render', True) for o in sh]; [setattr(L.o, 'hide_render', True) for L in pool_ + sp]; figs = dict(hero=king); ground(0, 1, (0, 1, 0, 1)); show(king, True); show(boy, n > 1); [show(m, False) for m in men]; crown.hide_render = False; crown.pass_index = crb if n == 1 else crt; sword.pass_index = swb if n == 1 else swt
         kw = dict(key=3.4, fr=420); sm = []; hz = dict(near=6., reach=26.)
         if n == 1:   # the arrow takes the crown off his head
             yaw = -.50; J = king.pose(P(lean=-13, nk=-17, nsh=20, nel=30, fsh=-62, fel=40, nth=26, nkn=20, fth=-14, fkn=26), (.12, 0), yaw, nh=(.50, -.42, 1.02), fh=(-.62, .30, 1.26)); kingly(J, yaw, (-.62, .10, .20), t); hold(sword, J['nh'], (.22, -.10, -1)); H = J['head']
@@ -114,11 +123,17 @@ def s_field(c, cam):
             for o in shard: q = C + V((r.uniform(-.30, .22), r.uniform(-.2, .1), r.uniform(-.10, .26))); o.location = q; o.rotation_euler = [r.uniform(0, 6) for _ in range(3)]
             volley(.6, 7, 26, 46, 2, 3.4, .9, 4.6); ground(16, 21, (-2., 2.6, .8, 9.), [(0, 0, .8)]); cam_ = ((.16, -4.05, 1.28), (.02, 0, 1.44), 37); kw = dict(key=9., fr=400); sm = [(.10, .43, .55, .10, 14, (92, 78, 88), .92), (.95, .46, .45, .09, 12, (104, 78, 78), .85), (.55, .60, .8, .07, 6, (120, 92, 88), .5)]
         elif n == 2:   # he does not even look at the crown: he bends down and lifts the giant helmet out of the boy's face
-            yaw = 0.; hx, bx = -.52, .30; B = boy.pose(P(lean=-7, nk=-20, nth=5, fth=-7, nkn=3, fkn=3), (bx, .02), math.pi, breath=0, nh=(bx + .13, -.16, .64), fh=(bx + .16, .10, .84)); HB = B['head']; rx = boyly(B, math.pi, t, lift=.34)
-            J = king.pose(P(lean=47, nk=-14, nsh=60, nel=30, fsh=-30, fel=30, nth=44, nkn=52, fth=-6, fkn=34), (hx, 0), yaw, nh=rx + V((-.02, -.05, -.062)), fh=(hx + .36, .06, .74), breath=0); kingly(J, yaw, (-.55, .12, .20), t); hold(sword, (-1.02, .55, .92), (.10, .05, -1)); flag.put((bx + .20, .12, .02), (bx + .10, .16, 3.75), (-1, .2, 0), t)
-            crown.pass_index = crb; crown.matrix_world = Matrix.Translation((-.10, -.55, .13)) @ Euler((.42, .50, .3)).to_matrix().to_4x4() @ Matrix.Scale(1.15, 4)
-            ground(26, 33, (-1.9, 1.9, -.5, 7.), [(-.55, 0, .55), (bx, 0, .45), (0, -.6, .3)]); volley(.5, 3.5, 26, 40, 6, 2.6, 1.1, 4.2); [hit(stuck[59 - k_], p_, AR + V((dx_, 0, 0)), .06) for k_, (p_, dx_) in enumerate((((.86, -.35, .08), .05), ((-.98, -.42, .08), -.1), ((.24, .55, .08), .1)))]
-            cam_ = ((-.12, -4.75, 1.00), (-.13, 0, 1.12), 34); kw = dict(key=9., fr=430); sm = [(.10, .46, .50, .08, 14, (92, 78, 88), .8), (.95, .48, .45, .08, 12, (104, 78, 78), .75)]; figs.update(boy=boy)
+            yaw = -.16; by = math.pi + .62; hx, bx = -.80, .03; B = boy.pose(P(lean=-7, nk=-26, nth=5, fth=-7, nkn=3, fkn=3), (bx, .0), by, breath=0, nh=(bx + .15, -.14, .62), fh=(bx + .19, .12, .82)); boyly(B, by, t, lift=-.30); HM = bh.matrix_world; Q3 = HM.to_3x3()
+            hp = {}
+            for sg in (-1, 1):   # one open hand on each side of the helmet, heel of the hand under the rim, fingers up along the dome
+                a_ = -.10 + sg * .70; n_ = (Q3 @ V((math.cos(a_), math.sin(a_), .25))).normalized(); f_ = (Q3 @ V((-.42, 0, .90))).normalized(); f_ = (f_ - n_ * f_.dot(n_)).normalized(); hp['n' if n_.y < 0 else 'f'] = (HM @ V((.172 * math.cos(a_), .172 * math.sin(a_), .012)) + n_ * .030, f_, n_)
+            J = king.pose(P(lean=59, nk=-14, nth=46, nkn=56, fth=-4, fkn=36), (hx, 0), yaw, nh=hp['n'][0] - hp['n'][1] * .10, fh=hp['f'][0] - hp['f'][1] * .10, breath=0); kingly(J, yaw, (-.55, .12, .20), t); hold(sword, (-1.30, .55, .92), (.10, .05, -1)); flag.put((bx + .24, .12, .02), (bx + .14, .16, 3.75), (-1, .2, 0), t)
+            head_turn(king, yaw + .34); boylight.data.energy = 15
+            for k in 'nf': grips[k].lay(*hp[k], J[k + 'h'], spread=.07, thumb=-1 if k == 'n' else 1); [limbrest(L, 2.7) for L in (*grips[k].f, grips[k].th, grips[k].neck)]; king.hand[k].matrix_world = Matrix.Translation(J[k + 'h']) @ Matrix.Scale(0, 4)
+            crown.pass_index = crb; crown.matrix_world = Matrix.Translation((-.24, -.34, .14)) @ Euler((.42, .50, .3)).to_matrix().to_4x4() @ Matrix.Scale(1.15, 4)
+            ground(26, 33, (-1.9, 1.9, -.5, 7.), [(-.55, 0, .55), (bx, 0, .45), (0, -.6, .3)]); volley(.5, 3.5, 26, 40, 8, 2.6, 1.1, 4.2); [hit(stuck[59 - k_], p_, AR + V((dx_, 0, 0)), .06) for k_, (p_, dx_) in enumerate((((.86, -.35, .08), .05), ((-.98, -.42, .08), -.1), ((.24, .55, .08), .1)))]
+            blur_ = dict(focus=6.2, blur=4.5); clearof((-.22, -3.65, 1.00), J['head'], .36); clearof((-.22, -3.65, 1.00), B['head'], .36)
+            cam_ = ((-.22, -3.65, 1.00), (-.23, 0, .99), 34); kw = dict(key=9., fr=430); sm = [(.10, .46, .50, .08, 14, (92, 78, 88), .8), (.95, .48, .45, .08, 12, (104, 78, 78), .75)]; figs.update(boy=boy)
         else:   # the smoke opens: horsemen up to the horizon; then their king rides out of them
             yaw = math.pi / 2 - .10; x0 = -.10; bx = x0 - (.80 if n == 4 else .92); ground(26, 12, (-3.4, 3.4, -1.4, 9.), [(x0, 0, .7), (bx, 0, .6), (.5, -1.7, .5)]); J = king.pose(P(lean=2, nk=2, nsh=10, nel=8, fsh=-10, fel=8, nth=6, nkn=2, fth=-6, fkn=2), (x0, 0), yaw, nh=(x0 - .36, -.05, .92), fh=(x0 + .36, -.08, .92)); kingly(J, yaw, (-.42, -.25, .10), t); hold(sword, J['fh'], (.28, -.05, -.9)); crown.matrix_world = Matrix.Translation((.50, -1.5 if n == 4 else -.95, .085)) @ Euler((.42, .52, .3)).to_matrix().to_4x4() @ Matrix.Scale(1.25, 4)
             B = boy.pose(P(lean=0, nk=-4, nth=4, fth=-4), (bx, -.12), yaw, nh=(bx + .30, .06, .76), fh=(bx + .28, .10, .95)); on_head(bh, B, .66, up=.012, k=1.74); flag.put((bx + .34, .08, 0), (bx + .26, .10, 2.55), (-1, -.45, 0), t); m = men
@@ -130,7 +145,7 @@ def s_field(c, cam):
         [setattr(o, 'hide_render', n != 1) for o in spat.o]
         fire_ = FIRE if n < 3 else ()
         key.data.energy = kw['key']; front.data.energy = kw['fr']
-        return dict(cam=cam_, sub=n, caps=caps, figs=figs, pre=[lambda p: battleair(p, SUN, t, smoke=sm, fires=fire_, near=7., reach=30., top=.86)], post=[lambda p: film(p, t)], air=dict(focus=9e3, blur=0, top=.86, sat=1.04))
+        return dict(cam=cam_, sub=n, caps=caps, figs=figs, pre=[lambda p: battleair(p, SUN, t, smoke=sm, fires=fire_, near=7., reach=30., top=.86)], post=[lambda p: film(p, t)], air=dict(**blur_, top=.86, sat=1.04))
     return upd
 R = Reel(__file__, {'field': s_field})
 if __name__ == '__main__': R.main()

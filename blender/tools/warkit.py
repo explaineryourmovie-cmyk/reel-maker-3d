@@ -371,6 +371,14 @@ def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1., z=None):
     if z is not None: z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); m = Image.fromarray((np.asarray(m, np.float32) * (z > (V(C) - bpy.context.scene.camera.matrix_world.translation).length - .22)).astype(np.uint8))   # whoever stands nearer covers it
     b = np.asarray(im, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.015, .5), (.06, .35)))
     c_ = np.array(col, np.float32) / 255; b = b * (1 - g[..., None] * .92 * k) + c_ * (g[..., None] * .92 * k); b = b + gl[..., None] * c_ * np.array((1., .75, .66), np.float32) * .55 * k; Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).save(path)
+def mudlens(path, k, seed=3):
+    """pre, last: mud hits the lens. k 1 = black, going down the clods slide off and leave the picture free, 0 = clean"""
+    if k <= 0: return
+    from PIL import Image, ImageFilter
+    im = Image.open(path).convert('RGB'); W, H = im.size
+    if k >= 1: m = Image.new('L', (W, H), 255)
+    else: w, h = W // 3, H // 3; N = _noise(w, h, 0, seed, ((4, .34), (9, .30), (22, .22), (55, .14)), 1.4); N = np.roll(N, int(h * .10 * (1 - k)), 0); q = np.quantile(N, 1 - k); m = Image.fromarray((np.clip((N - q) * 16 + .5, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(W / 400))
+    im.paste(Image.new('RGB', (W, H), (9, 6, 5)), (0, 0), m); im.save(path)
 def streaks(path, A, col=(28, 26, 26)):
     """pre: arrows in flight drag their own blur behind them. A = [(tip, direction it comes from, length m, width px of 1080, alpha, blur px)]"""
     from PIL import Image, ImageDraw, ImageFilter

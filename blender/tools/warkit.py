@@ -371,14 +371,27 @@ def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1., z=None):
     if z is not None: z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); m = Image.fromarray((np.asarray(m, np.float32) * (z > (V(C) - bpy.context.scene.camera.matrix_world.translation).length - .22)).astype(np.uint8))   # whoever stands nearer covers it
     b = np.asarray(im, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.015, .5), (.06, .35)))
     c_ = np.array(col, np.float32) / 255; b = b * (1 - g[..., None] * .92 * k) + c_ * (g[..., None] * .92 * k); b = b + gl[..., None] * c_ * np.array((1., .75, .66), np.float32) * .55 * k; Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).save(path)
-def mudlens(path, k, seed=3):
-    """pre, last: mud hits the lens. k 1 = black, going down the clods slide off and leave the picture free, 0 = clean"""
+def mudlens(path, k, seed=3, edge=False):
+    """pre, last: mud hits the lens. k 1 = black, going down the clods slide off and leave the picture free, 0 = clean. edge = only round the border, the middle stays free: a black picture in the first seconds reads as a glitch"""
     if k <= 0: return
     from PIL import Image, ImageFilter
     im = Image.open(path).convert('RGB'); W, H = im.size
     if k >= 1: m = Image.new('L', (W, H), 255)
     else: w, h = W // 3, H // 3; N = _noise(w, h, 0, seed, ((4, .34), (9, .30), (22, .22), (55, .14)), 1.4); N = np.roll(N, int(h * .10 * (1 - k)), 0); q = np.quantile(N, 1 - k); m = Image.fromarray((np.clip((N - q) * 16 + .5, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(W / 400))
+    if edge: y, x = np.mgrid[0:H, 0:W]; e = np.clip((np.maximum(abs(x / W - .5) * 2, abs(y / H - .5) * 2) - .62) / .22, 0, 1); m = Image.fromarray((np.asarray(m, np.float32) * e).astype(np.uint8))
     im.paste(Image.new('RGB', (W, H), (9, 6, 5)), (0, 0), m); im.save(path)
+def sparks(path, P, age, n=46, seed=2, life=.42, d=(-.5, .5)):
+    """pre, AFTER battleair: steel on steel at the world point P, age = seconds since the blow. A white star for two frames, then hot threads that fall and cool"""
+    if not 0 <= age < life: return
+    from PIL import Image, ImageDraw, ImageFilter
+    from stick_stage import proj
+    im = Image.open(path).convert('RGB'); W, H = im.size; L = Image.new('RGB', (W, H)); D_ = ImageDraw.Draw(L); r = random.Random(seed); q = proj(V(P)); X, Y = q[0] * W, q[1] * H; f = 1 - age / life
+    for i in range(n):
+        a, v = r.gauss(math.atan2(d[1], d[0]), 1.25), W * r.uniform(.25, 1.5); at = lambda t: (X + math.cos(a) * v * (1 - math.exp(-5 * t)) / 5, Y - math.sin(a) * v * (1 - math.exp(-5 * t)) / 5 + W * .9 * t * t); g = f * r.uniform(.5, 1); D_.line([at(age), at(max(0, age - .045))], fill=(int(255 * min(1, g * 1.6)), int(215 * g), int(120 * g * g)), width=max(1, int(W / 270)))
+    if age < .10:
+        for a, l in ((.3, .26), (1.87, .20), (3.44, .24), (5.0, .17), (1.1, .10), (4.2, .11)): e = (X + math.cos(a) * l * W, Y - math.sin(a) * l * W); D_.polygon([(X - math.sin(a) * W * .012, Y - math.cos(a) * W * .012), e, (X + math.sin(a) * W * .012, Y + math.cos(a) * W * .012)], fill=(255, 236, 190))
+    b = np.asarray(im, np.float32) + np.asarray(L, np.float32) + sum(np.asarray(L.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(W / 4 * k)).resize((W, H), Image.BICUBIC), np.float32) * v for k, v in ((.02, 1.1), (.07, 1.)))
+    Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).save(path)
 def streaks(path, A, col=(28, 26, 26)):
     """pre: arrows in flight drag their own blur behind them. A = [(tip, direction it comes from, length m, width px of 1080, alpha, blur px)]"""
     from PIL import Image, ImageDraw, ImageFilter

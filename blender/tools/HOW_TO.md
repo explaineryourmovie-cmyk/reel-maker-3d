@@ -433,3 +433,9 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - A dead man: head, then the arm on the FAR side stretched out with an open hand, so no arm covers the head. Lay him towards us at about 35 degrees.
 - Black figures on white: `ashen(1, dust=1)`, world node FILL .035, front lamp 5, and `light_linking` so one lamp lights only the flag. Three figures with white between them; capes short (`kcl.put(L=.84)`), else they melt together.
 - `streaks()` gives arrows their speed. Unused arrows in `fly` must be hidden by hand if `volley` isn't called, else they stand at the origin.
+
+### Round 5: the dad moment and the cut (ADVANCE)
+- One colour belongs to the heroes only. King, boy and their flag are blue, nobody else, not even their own men (dark grey): two test viewers lost track of who is who when everybody wore blue.
+- `inback(J, side, k)`: arrows in a back fan out so each one can be counted. Every other arrow in the picture goes dark, else it reads as feathers.
+- A hand that lifts a helmet: helmet almost level, open hand at the FRONT rim, elbow bent. Helmet tipped far back + long straight arm = a bucket being put on.
+- A brutal moment without gore: `bolt()` (lightning) + `slash()` (path of the blade) + everybody black (FILL .02, front lamp 3). Nothing round may stay between the shoulders, else the head seems still on; wide shoulders + stump = a cowboy hat. The head flies in its own empty piece of sky, ahead of the blade, crown on top, a bit of neck below.

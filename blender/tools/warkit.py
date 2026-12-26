@@ -361,12 +361,13 @@ def bolt(path, A, B, seed=1, col=(255, 214, 200), k=1.):
             for q in (.22, .45, .66): o = P[int(len(P) * q)]; run(o, (o[0] + r.choice((-1, 1)) * r.uniform(.10, .22), o[1] + r.uniform(.08, .16)), w * .45, 0)
     run(A, B, 9, 1); g = np.asarray(m, np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.012, 1.1), (.06, 1.6), (.20, 2.4)))
     a = np.asarray(im, np.float32) / 255; sky = (z > 900)[..., None]; a = a + sky * ((g + gl * .55)[..., None] * k * np.array(col, np.float32) / 255); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path)
-def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1.):
+def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1., z=None):
     """pre, AFTER battleair: the light a blade leaves behind. A crescent round C (the shoulder) in the plane of the picture, from the angle a0 (thin, old) to a1 (wide, where the blade is now), degrees, 0 = to the right, 90 = up"""
     from PIL import Image, ImageDraw, ImageFilter
     from stick_stage import proj
     im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); D_ = ImageDraw.Draw(m); n = 60; P = lambda a, r: (lambda q: (q[0] * W, q[1] * H))(proj(V(C) + V((math.cos(a * math.pi / 180), 0, math.sin(a * math.pi / 180))) * r))
     for i in range(n): u, v = i / n, (i + 1) / n; f_ = lambda q: r1 - (r1 - r0) * q ** 1.6; A = lambda q: a0 + (a1 - a0) * q; D_.polygon([P(A(u), r1), P(A(v) + .3, r1), P(A(v) + .3, f_(v)), P(A(u), f_(u))], fill=int(255 * u ** 1.1))
+    if z is not None: z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); m = Image.fromarray((np.asarray(m, np.float32) * (z > (V(C) - bpy.context.scene.camera.matrix_world.translation).length - .22)).astype(np.uint8))   # whoever stands nearer covers it
     b = np.asarray(im, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.015, .5), (.06, .35)))
     c_ = np.array(col, np.float32) / 255; b = b * (1 - g[..., None] * .92 * k) + c_ * (g[..., None] * .92 * k); b = b + gl[..., None] * c_ * np.array((1., .75, .66), np.float32) * .55 * k; Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).save(path)
 def streaks(path, A, col=(28, 26, 26)):

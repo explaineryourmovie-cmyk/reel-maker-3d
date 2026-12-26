@@ -1356,6 +1356,20 @@
    "src": "advance stills, 2026-12-26 (cold reader: a stick hitting his own soldier)",
    "kind": "human",
    "ask": "Does every weapon read at 330 px and point away from friends?"
+  },
+  {
+   "id": "looks-used",
+   "fix": "Clothes, skin and weapons carry what just happened to him: tears, mud from the ground up, blood, dents (warkit.battered)",
+   "src": "advance, 2026-12-27 (Anisagi: \"king does not look like he fought, clothes like he came from a party\")",
+   "kind": "human",
+   "ask": "Does he look like the story already happened to him, in the first picture?"
+  },
+  {
+   "id": "light-has-a-place",
+   "fix": "One hot light with a visible source against cold shadows, never one colour over the whole picture",
+   "src": "advance, 2026-12-27 (Anisagi: \"colour, lighting looks cheap\")",
+   "kind": "human",
+   "ask": "Where is the light source in each picture, and where is the cold side?"
   }
  ]
 }

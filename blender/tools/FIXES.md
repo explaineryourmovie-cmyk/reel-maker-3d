@@ -119,7 +119,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (62)
+## Only a person can judge (the plan must answer it) (64)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -183,3 +183,5 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Fill in: he saw ___, so he cannot stay the same _(all-good, 2026-12-26 (person: "there was not a motivation to do hardwork"))_
 - How many different pictures are in the first 4 s, and when is the first caption? _(all-good against our two hits, 2026-12-26)_
 - Does every weapon read at 330 px and point away from friends? _(advance stills, 2026-12-26 (cold reader: a stick hitting his own soldier))_
+- Does he look like the story already happened to him, in the first picture? _(advance, 2026-12-27 (Anisagi: "king does not look like he fought, clothes like he came from a party"))_
+- Where is the light source in each picture, and where is the cold side? _(advance, 2026-12-27 (Anisagi: "colour, lighting looks cheap"))_

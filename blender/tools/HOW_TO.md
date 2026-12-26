@@ -389,3 +389,11 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - `ground()` and `volley()` hide the spare arrows, so call them BEFORE `hit()`.
 - Cold reader: small pictures without file names that tell the story, "you are a stranger scrolling", one sentence per picture, then what looks odd. It found the sword, the flag hole and the smoke blobs.
 - The song is not in the repo: `new_reel.py advance <song> --from 19.4 --dur 45` cuts audio.wav again (use another folder name and copy it over).
+
+### Round 2: he must look like he lost a battle (2026-12-27, Anisagi on the first stills: "colour, lighting looks cheap, king doesn't look like he fought, his clothes looking like he came from party")
+- `battered(name, colour, kind)` = one material for cloth, steel, mail, skin, fur with mud from the ground up, blood, dents and torn hems. `limbrest()` after every pose keeps the marks on the body, `gridrest` + `edgeattr` for cloaks. Object coordinates are metres: scale 1, a small scale makes the dents invisible.
+- Light: `stormsky()` (cold clouds, one low sun, keep the sun INSIDE the frame, the vignette turns it grey at the edge), sun lamp from behind, cold soft fill in front. `battleair()` in pre (dust hot near the sun and cold away from it, smoke, sun rays, embers), `film()` in post. redsky + haze are the old cheap version.
+- Blood on a head: `headblood()`, painted into the skin. Loose spots read as two eyes, 3D runs as worms.
+- Chainmail = rows of shifted rings; random holes read as punched leather. Shoulder plate and fur get a thin outline (id under 1000), a bold one turns them into a black knot.
+- `litter()` = clods, dead grass, broken spears, dead men far back (20 m and more, nearer they look like beans). Keep a clear radius in front of the lens.
+- Redo ONE picture, show old and new side by side, then the rest.

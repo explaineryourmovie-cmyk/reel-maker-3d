@@ -271,6 +271,8 @@ def stormsky(sun=(.16, 1., .185), e=1., fill=(.30, .40, .62), fe=.30):
     col = g.mix(g.ramp(z, .05, .42), (.52, .20, .12), (.075, .055, .085)); col = g.mix(g.ramp(z, .22, .60), col, (.014, .020, .040)); az = g.add(.20, g.m_('ABSOLUTE', z)); q = g.vec(g.m_('DIVIDE', x, az), g.m_('DIVIDE', y, az), g.mul(z, 2.2)); n = g.noise(g.scale(q, (.62, .62, 1.)), 1.0, 8, .60, .9); n2 = g.noise(g.scale(q, (1.9, 1.5, 1.4)), 1.0, 7, .64, .7)
     near = g.ramp(d, .90, 1.0); col = g.mix(near, col, (1., .40, .10)); col = g.mix(g.ramp(d, .989, 1.0), col, (1., .60, .20)); body = g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .47, .66); edge = g.mul(g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .44, .50), g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .60, .51))
     dark = g.mix(g.ramp(z, .08, .5), (.115, .060, .062), (.018, .022, .040)); dark = g.mix(g.mul(near, .75), dark, (.42, .115, .045)); col = g.mix(g.mul(body, .95), col, dark); col = g.mix(g.mul(edge, g.ramp(d, .72, .97)), col, (1., .62, .26)); col = g.mix(g.ramp(d, .9990, .9994), col, (1., .93, .74))
+    ash = g.n('Value'); ash.name = 'ASH'; ash.outputs[0].default_value = 0   # smoke over the whole sky, the sun only a pale disc in it: see ashen()
+    grey = g.mix(g.ramp(z, -.02, .50), (.360, .400, .430), (.095, .115, .140)); grey = g.mix(g.mul(body, .62), grey, (.105, .122, .145)); grey = g.mix(g.mul(g.ramp(d, .955, 1.0), .55), grey, (.50, .56, .60)); grey = g.mix(g.mul(g.ramp(d, .9986, .9992), g.m_('SUBTRACT', 1., g.mul(body, .75))), grey, (.60, .62, .60)); col = g.mix(ash.outputs[0], col, grey)
     a, b, m = g.n('Background'), g.n('Background'), g.n('MixShader'); L.new(col, a.inputs[0]); a.inputs[1].default_value = e; b.inputs[0].default_value = (*fill, 1); b.inputs[1].default_value = fe; lp = g.n('LightPath'); L.new(g.m_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), m.inputs[0]); L.new(b.outputs[0], m.inputs[1]); L.new(a.outputs[0], m.inputs[2]); o = N.new('ShaderNodeOutputWorld'); L.new(m.outputs[0], o.inputs[0]); return s
 def _noise(w, h, t, seed, F=((3, .42), (6, .28), (13, .18), (28, .12)), asp=1.):
     from PIL import Image
@@ -340,7 +342,13 @@ def sunrim(m, sun, k=5., col=(1., .36, .07), wide=.42, right=.55):
     """a burning edge on everything that turns away from us towards the low sun. Painted into the material, because our ink outline covers the few centimetres a real lamp behind him would light"""
     g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; q = g.n('NewGeometry'); lw = g.n('LayerWeight'); lw.inputs['Blend'].default_value = .5
     s = V(sun).normalized(); d = (V((s.x + right, 0, s.z + .35))).normalized(); dt = g.n('VectorMath', operation='DOT_PRODUCT'); g.T.links.new(q.outputs['Normal'], dt.inputs[0]); dt.inputs[1].default_value = d
-    f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
+    f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); m['rim'] = 1; g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
+def ashen(k, lamps=(), cold=(.60, .74, .92), hot=(1., .36, .07)):
+    """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
+    m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k
+    for m in bpy.data.materials:
+        if m.get('rim'): m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*(v * (1 - .84 * k) for v in m3(hot, cold)), 1)
+    for l, c in lamps: l.data.color = m3(c, cold)
 def headwound(m, a, z0, streams, size=.17):
     """ONE torn wound on the head (unit ball) and what runs out of it: streams = [(turn it drifts to, lowest height, half width)], all start in the wound"""
     g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; v = g.pos(); x, y, z = g.sep(v)[:3]; az = g.m_('ARCTAN2', y, x); f = g.noise(v, 12., 4, .7); n = g.noise(v, 5., 4, .65); r = math.sqrt(1 - z0 * z0); c = (r * math.cos(a), r * math.sin(a), z0)

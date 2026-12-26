@@ -418,3 +418,11 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - Shot by an arrow: the arrow lies ACROSS the picture (shaft in the picture plane), tip out of the back, white feathers on the other side, body arched, arms up, his cape hidden. Pointing at the lens it is only a dot.
 - Horses in an army only read turned to the side, two of them beside the leader on his knoll. From the front they are poles.
 - Dots in the crown on the flag = smiley. Taken out of `flagpic`.
+
+### Round 4: a colour journey, one sharp hero (ADVANCE, the boy stands up)
+- Four pictures in the same orange stop being looked at, however good each one is. Every story part gets its own light: burning orange, cold grey, white dust, dark red, blue dusk. `ashen(k)` puts the sun behind smoke (0 = sunset, 1 = cold grey, between = the smoke closing); give `battleair` grey `warm`/`cool` and `embers=0` with it.
+- A hidden sun must be DIM and yellowish in a light grey sky. White disc + dark sky = a moon, and the scene reads as night.
+- Painted sun edges (`sunrim`) must go down with the sun, else whole legs glow white.
+- One sharp hero: `blur_ = dict(focus=just behind him, blur=2.4)`, everybody else blurred or in the haze, few arrows on the ground.
+- "He stands, they kneel" needs the camera at his chest (1.1 m). From the ground, kneeling men in front are as tall as he is.
+- A dead man reads when head, arm, trunk and the arrow in him are all inside the frame, lying diagonally away from us.

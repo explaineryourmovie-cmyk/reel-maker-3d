@@ -7,19 +7,20 @@ from reelkit import *
 from rich import *
 from warkit import *
 from bloodkit import Cut
+MM = MATS
 BLUE, STEEL = (.035, .13, .62), (.50, .53, .58)
 AR = V((.62, .50, .72)).normalized()   # where the arrows come from
 PICS = (.7, 1.9, 3.0, 4.2)             # seconds at which picture 2, 3, 4, 5 begins
 def s_field(c, cam):
     gold = metal('gold', (1., .62, .10), .24, .05); steel = metal('steel', STEEL, .34, .25); iron = metal('iron', (.06, .06, .07), .4, .2); blue = cloth('blueC', BLUE); red = cloth('redC', (.42, .015, .02)); fur = cloth('fur', (.86, .82, .74)); woodm = wood('woodA', (.34, .19, .09)); feath = mat('feather', (.92, .90, .84)); blk = mat('foe', (.012, .010, .013), 0, .85); foered = mat('foered', (.40, .012, .012), .05); blood = gloss('bloodm', (.36, .006, .008), .2); jewel = gloss('jewel', (.75, .01, .03), .1); leath = mat('leather', (.12, .06, .03))
-    SUN = stormsky((.035, 1., .172), e=.92); mudm = mud('mudA', (.022, .017, .016), .55); field(c, mudm); flagm = alpha(picture('flagp', flagpic(), .85))
+    SUN = stormsky((.035, 1., .172), e=.92); mudm = wetmud('mudA', (.014, .0095, .0075)); field(c, mudm).location.z = -.10; churn(c, mudm); flagm = alpha(picture('flagp', flagpic(), .85))
     NAVY, HIDE = (.040, .100, .43), (.80, .77, .73)
     capem = battered('capem', NAVY, rag=.42, glow=.55, dirt=.62, blood=.25); plate_ = battered('platem', (.15, .16, .185), 'steel', True, (1, 1, .52), dirt=.35, blood=.55); pad = battered('padm', (.24, .25, .285), 'steel', True, dirt=.45, blood=.75); chain = battered('chainm', (.17, .18, .21), 'mail', True, (1, 1, .52), dirt=.25, blood=.75); mail = battered('mailm', (.20, .21, .235), 'mail', dirt=.30, blood=.35); skirtm = battered('skirtm', NAVY, 'cloth', True, (1, 1, .3), rag=.55, dirt=.70, blood=.45); furm = battered('furm', (.36, .30, .235), 'fur', dirt=.45, blood=.35); skin = battered('skinm', HIDE, 'skin', dirt=.22, blood=.0); headm = battered('headm', HIDE, 'skin', True, (.155,) * 3, dirt=.16, blood=.0); handm = battered('handm', HIDE, 'skin', True, (.08,) * 3, dirt=.45, blood=.75); boots = battered('bootm', (.060, .036, .022), 'skin', dirt=.95, blood=0); wet_ = gloss('wetblood', (.34, .004, .006), .2, .05)
     litter(c, mudm, steel, woodm, battered('heapm', (.05, .075, .16), 'cloth', True, dirt=.9), clear=[(0, 0, .9), (-.9, -1.6, 1.8), (.9, -1.6, 1.4)])
     key = light('SUN', V(SUN) * 30 + V((3.5, 0, 5)), (0, 0, 0), 9., (1, .56, .25), .012, c); front = light('AREA', (-4.2, -5.5, 4.4), (0, 0, 1.2), 420, (.74, .84, 1), 2.6, c); kick = light('AREA', (3.4, 2.4, 1.9), (0, 0, 1.3), 90, (1, .42, .14), 1.2, c)
     # ---- people
     tun = dict(tee=tuple(x * 1.3 for x in BLUE), skirt=tuple(x * 1.0 for x in BLUE), shoes=(.16, .08, .04), emit=.05)
-    king = Actor('hero', c, sc=1.10, **tun); kcl = Cloak(c, capem, n=60, m_=40); fur_ = Fur(c, furm); gu, gk = gridrest(kcl.o, 1.7, 1.45, 60, 40); edgeattr(kcl.o, 1 - gk); padn = obj(pauldron(pad, battered('goldworn', (.55, .34, .07), 'steel', True, dirt=.3, blood=.1)), c, idx=nid()); vam = {k: Limb(2, battered('vamb', (.085, .045, .024), 'cloth', dirt=.4, blood=.45, rough=.6), c, fid()) for k in 'nf'}; spat = Spatter(c, wet_); headblood(headm, [(-.70, -.30, .085), (-1.18, .22, .06), (-.28, .05, .055), (-1.75, .30, .07)]); face = obj(runs(wet_, [(-.62, 1.02, 1.55), (-1.00, .92, .80), (-.25, .90, .95)]), c, idx=999); strap = Limb(6, leath, c, fid()); crown = obj(crownmesh(gold, jewel=jewel), c, idx=fid()); belt = Limb(9, leath, c, fid()); sword = obj(swordmesh(battered('bladem', (.52, .54, .60), 'steel', True, (.8,) * 3, dirt=.0, blood=.85), gold, leath), c, idx=fid())
+    king = Actor('hero', c, sc=1.10, **tun); kcl = Cloak(c, capem, n=60, m_=40); fur_ = Fur(c, furm); gu, gk = gridrest(kcl.o, 1.7, 1.45, 60, 40); edgeattr(kcl.o, 1 - gk); padn = obj(pauldron(pad, battered('goldworn', (.55, .34, .07), 'steel', True, dirt=.3, blood=.1)), c, idx=nid()); vam = {k: Limb(2, battered('vamb', (.085, .045, .024), 'cloth', dirt=.4, blood=.45, rough=.6), c, fid()) for k in 'nf'}; spat = Spatter(c, wet_); headwound(headm, -.92, .40, [(-.06, -.72, .120), (.30, -.12, .070)], .23); face = obj(runs(wet_, [(-.62, 1.02, 1.55), (-1.00, .92, .80), (-.25, .90, .95)]), c, idx=999); strap = Limb(6, leath, c, fid()); crown = obj(wreck(crownmesh(battered('crownm', (.95, .56, .10), 'steel', True, (.7,) * 3, dirt=.10, blood=.35), jewel=jewel)), c, idx=fid()); belt = Limb(9, leath, c, fid()); sword = obj(swordmesh(battered('bladem', (.52, .54, .60), 'steel', True, (.8,) * 3, dirt=.0, blood=.85), gold, leath), c, idx=fid())
     boy = Actor('boy', c, sc=.66, far=(.72, .72, .74), **tun); bh = helmet(c, steel, fid()); flag = Flag(c, flagm, woodm, 1.9, 1.3)
     mt = dict(tun, tee=(.09, .17, .38), skirt=(.07, .13, .30)); men = [Actor('m%d' % i, c, sc=1., far=(.62, .62, .66), **mt) for i in range(7)]; hel = [helmet(c, steel, fid()) for _ in men]; sh = [obj(shieldmesh(blue, gold, steel), c, idx=fid()) for _ in range(3)]; sp = [Limb(2, woodm, c, fid()) for _ in range(2)]
     for f in [king, boy] + men: f.skirt.pass_index = f.tee.pass_index; f.skirt.data.materials[0] = f.tee.data.materials[0]   # one tunic, no torn seam at the hips
@@ -27,6 +28,24 @@ def s_field(c, cam):
     for L, m_ in [(q, skin) for q in (king.neck, king.trunk, *king.arm.values(), *king.leg.values())] + [(q, mail) for q in king.slv.values()] + [(q, boots) for q in (*king.foot.values(), *king.sole.values())]: L.o.data.materials[0] = m_
     for q in king.strp.values(): q.scale = (0, 0, 0)
     crb, crt = crown.pass_index, nid(); swb, swt = sword.pass_index, nid(); am = arrowmesh(woodm, feath, iron); air_ = arrowmesh(blk, blk, blk, r=.010); stuck = [obj(am, c, idx=999) for _ in range(60)]; fly = [obj(air_, c, idx=999) for _ in range(150)]; big = obj(arrowmesh(woodm, feath, iron, L=.86, r=.0105), c, idx=fid()); shard = [obj(crownmesh(gold), c, s=.05, idx=999) for _ in range(9)]
+    tab = Tabard(c, battered('tabm', NAVY, glow=.35, rag=.80, dirt=.75, blood=.45)); steelg = battered('greave', (.21, .22, .25), 'steel', dirt=.55, blood=.45); trimg = battered('goldworn', (.55, .34, .07), 'steel', True, dirt=.3, blood=.1); grv = {k + q: Limb(2, steelg, c, fid()) for k in 'nf' for q in 'us'}; cop = {k: obj(kneecop(pad, trimg), c, idx=fid()) for k in 'nf'}
+    [sunrim(m_, SUN, k_, wide=.60 if k_ > 6 else .42) for m_, k_ in [(capem, 1.6), (pad, 9.), (chain, 9.), (furm, 5.), (skin, 9.), (headm, 11.), (handm, 10.), (boots, 3.), (skirtm, 4.), (MM['tabm'], 2.5), (steelg, 9.), (MM['vamb'], 9.), (MM['bladem'], 7.)]]
+    # ---- the war behind him: ours in worn blue, theirs black, fighting in the smoke
+    war = coll('war'); ours = [mat('wskin', (.52, .50, .47)), battered('wcloth', (.045, .10, .36), 'cloth', True, dirt=.7, blood=.5), mat('wsteel', (.22, .23, .26), 0, .4), mat('wwood', (.09, .05, .03))]; them = [mat('fskin', (.020, .017, .020), 0, .8), mat('fcloth', (.055, .008, .008), 0, .9), mat('fsteel', (.035, .033, .038), 0, .45), mat('fwood', (.03, .018, .012))]; [sunrim(m_, SUN, 1.5, wide=.34) for m_ in ours + them]
+    W_ = {(k, f): join(warrior(k, f, 3 + f), 'w%s%d' % (k, f), them if f else ours) for k in ('swing', 'lunge', 'guard', 'hit', 'run', 'dead') for f in (False, True)}
+    def fighter(k, foe_, x, y, yaw, s=1., flat=0):
+        i = nid(); o = obj(W_[k, foe_], war, (x, y, rise(y, x) + (.16 if flat else .02)), yaw, s, i)
+        if flat: o.rotation_euler = (flat * math.pi / 2, 0, yaw)
+        return o
+    PI = math.pi
+    for a_ in ((('swing', 1), ('guard', 0), -2.25, 9., .0), (('lunge', 1), ('hit', 0), 2.35, 9.4, PI), (('swing', 0), ('guard', 1), -3.6, 15.5, .2), (('lunge', 1), ('guard', 0), 4.3, 15., PI)):
+        (k1, f1), (k2, f2), x, y, yw = a_; up_ = .92 if y < 10 else 0; g_ = {'lunge': 1.45, 'swing': .95}[k1]; [o_.location.__setitem__(2, o_.location.z + up_) for o_ in (fighter(k1, bool(f1), x, y, yw), fighter(k2, bool(f2), x + g_ * math.cos(yw), y + g_ * math.sin(yw) + .1, yw + PI))]
+    mound(war, mudm, -1.8, 9.); mound(war, mudm, 1.7, 9.4, seed=2)
+    rw = random.Random(4)
+    for i in range(30): y = rw.uniform(21, 44); x = rw.uniform(-1, 1) * (1.5 + y * .26); f_ = rw.random() < .72; fighter(rw.choice(('run', 'swing', 'lunge', 'run')), f_, x, y, (-PI / 2 if f_ else PI / 2) + rw.uniform(-1.3, 1.3))
+    for x, y, yw, f_, fl in ((1.75, 3.9, 2.7, 0, 1), (-2.3, 7.6, 1.2, 1, -1), (.95, 8.2, .5, 0, 1), (3.0, 8.2, 2.2, 1, 1), (-.6, 10.5, 2.9, 0, -1)): q = fighter('dead', bool(f_), x, y, yw, 1., fl); [obj(am, war, idx=999).__setattr__('matrix_world', Matrix.Translation((x + dx_, y + .1 * dx_, .22)) @ V(AR).to_track_quat('Z', 'Y').to_matrix().to_4x4()) for dx_ in (-.12, .22)]
+    rids = [obj(join(horse('step', 10) + rider(True, True, .10, False, True, 0, 9 + i), 'wr%d' % i, them), war, (x, y, rise(y, x)), yw, 1.15, nid()) for i, (x, y, yw) in enumerate(((-3.4, 24., -.9), (3.9, 23., -2.2), (.6, 30., -1.4)))]
+    wf = [Flag(war, alpha(picture('flagb%d' % i, flagpic(), .6)), woodm, 1.25, .85) for i in range(2)]; wf[0].put((3.05, 11.5, 0), (2.75, 11.4, 3.1), (-1, .2, 0), .3, droop=.5); wf[1].put((-2.6, 13.5, 0), (-2.95, 13.5, 3.0), (-1, .1, 0), .9, droop=.45); FIRE = [((1.75, 11.2, 2.15), .70, .30), ((2.40, 11.2, 2.75), .75, .30), ((-3.9, 13.3, 2.1), .70, .30), ((-3.35, 13.3, 2.6), .7, .30), ((-1.5, 24., .6), 2.2, 1.1)]
     pool_ = [Limb(2, blood, c, 999) for _ in range(6)]
     # ---- the army on the hill, hidden in the smoke until picture 4
     host = coll('host'); mats = [blk, foered, mat('foeiron', (.05, .045, .05), 0, .5)]; rn = random.Random(11); kinds = []
@@ -44,12 +63,15 @@ def s_field(c, cam):
             q = getattr(f, k); q and q.__setitem__('own', f.name)
         for L in [f.neck, f.trunk, *f.arm.values(), *f.leg.values(), *f.foot.values(), *f.sole.values(), *f.slv.values()]: L.o['own'] = f.name
         for o in list(f.hand.values()) + list(f.strp.values()) + list(more): o['own'] = f.name
-    own(king, kcl.o, fur_.o, fur_.core.o, padn, face, *[q.o for q in vam.values()], strap.o, belt.o, sword); own(boy, bh, flag.o, flag.p.o, flag.tip); [own(m, h) for m, h in zip(men, hel)]
+    own(king, tab.o, *[q.o for q in grv.values()], *cop.values(), kcl.o, fur_.o, fur_.core.o, padn, face, *[q.o for q in vam.values()], strap.o, belt.o, sword); own(boy, bh, flag.o, flag.p.o, flag.tip); [own(m, h) for m, h in zip(men, hel)]
     def show(f, on): [setattr(o, 'hide_render', not on) for o in ALL(f)]
     def kingly(J, yaw, wind, t, look_=1):
         """cloak, fur, belt"""
         f = V((math.cos(yaw), math.sin(yaw), 0)); hip, nk = J['hip'], J['neck']; ax = (nk - hip).normalized(); s2 = f.cross(ax).normalized(); f2 = ax.cross(s2); rr = V((f.y, -f.x, 0)); kcl.put(J, yaw, wind, t, L=1.36, sc=1.10, open_=98)
         fur_.put([nk - ax * .015 + (-f2 * math.cos(a) + s2 * math.sin(a)) * .150 - ax * .07 * abs(math.sin(a / 2)) ** 3 for a in np.linspace(-2.75, 2.75, 10)], wind); head_turn(king, yaw); face.location = (0, 0, -30); king.skirt.matrix_world = king.skirt.matrix_world @ Matrix.Diagonal((1.38, 1.38, 1.12, 1)); [setattr(q, 'matrix_world', q.matrix_world @ Matrix.Scale(0, 4)) for q in king.strp.values()]
+        tab.put(J, yaw, V(wind) * .42, t, 1.10); king.skirt.matrix_world = Matrix.Translation((0, 0, -30))
+        for k in 'nf':
+            kn, hp, an = J[k + 'k'], J[k + 'p'], J[k + 'f']; grv[k + 'u'].put([hp.lerp(kn, .35), hp.lerp(kn, .86)], .083); grv[k + 's'].put([kn.lerp(an, .17), kn.lerp(an, .84)], .078); limbrest(grv[k + 'u'], 7.); limbrest(grv[k + 's'], 9.); z_ = (hp - an).normalized(); x_ = (kn * 2 - hp - an); x_ = f if x_.length < .05 or x_.dot(f) < 0 else x_.normalized(); x_ = (x_ - z_ * x_.dot(z_)).normalized(); cop[k].matrix_world = Matrix.Translation(kn) @ Matrix((x_, z_.cross(x_), z_)).transposed().to_4x4() @ Matrix.Scale(1.05, 4)
         belt.put([hip + ax * .075 + (f2 * math.cos(a) * .158 + s2 * math.sin(a) * .162) for a in np.linspace(0, 2 * math.pi, 9)], .036); strap.put([(0, 0, -20 - .1 * i) for i in range(6)], .01)
         a_ = (J['ne'] - J['ns']).normalized(); o_ = (J['ns'] - nk).normalized(); q = (V((0, 0, 1)) * .60 + o_ * .80 - a_ * .10).normalized(); padn.matrix_world = Matrix.Translation(J['ns'] + a_ * .075 + V((0, -.02, .004))) @ V((0, 0, 1)).rotation_difference(q).to_matrix().to_4x4() @ Matrix.Scale(1.10, 4); [vam[k].put([J[k + 'h'].lerp(J[k + 'e'], .20), J[k + 'h'].lerp(J[k + 'e'], .78)], .073) for k in 'nf']; [limbrest(vam[k], 5.) for k in 'nf']; [limbrest(L, i_ * 1.7) for i_, L in enumerate((king.neck, king.trunk, *king.arm.values(), *king.leg.values(), *king.slv.values(), *king.foot.values(), *king.sole.values()))]
     def hold(o, hand, d, view=(0, 1, 0)):
@@ -75,14 +97,14 @@ def s_field(c, cam):
             aim(o, (x, yy, -.10), AR + V((r.uniform(-.16, .16), r.uniform(-.16, .16), .1)), 1.05)
     def hit(o, p, d=AR, deep=.10): o.hide_render = False; d = V(d).normalized(); aim(o, V(p) - d * deep, d, 1.0)
     def upd(t, a):
-        n = 1 + sum(t >= q for q in PICS); cam_ = None; caps = []; host.hide_render = n < 4; [setattr(o, 'hide_render', n < 5) for o in (foe, fcr, fsw)]; big.hide_render = n != 1; [setattr(o, 'hide_render', n != 1) for o in shard]; [setattr(o, 'hide_render', True) for o in sh]; [setattr(L.o, 'hide_render', True) for L in pool_ + sp]; figs = dict(hero=king); ground(0, 1, (0, 1, 0, 1)); show(king, True); show(boy, n > 1); [show(m, False) for m in men]; crown.hide_render = False; crown.pass_index = crb if n == 1 else crt; sword.pass_index = swb if n == 1 else swt
+        n = 1 + sum(t >= q for q in PICS); cam_ = None; caps = []; host.hide_render = n < 4; war.hide_render = n != 1; [setattr(o, 'hide_render', n < 5) for o in (foe, fcr, fsw)]; big.hide_render = n != 1; [setattr(o, 'hide_render', n != 1) for o in shard]; [setattr(o, 'hide_render', True) for o in sh]; [setattr(L.o, 'hide_render', True) for L in pool_ + sp]; figs = dict(hero=king); ground(0, 1, (0, 1, 0, 1)); show(king, True); show(boy, n > 1); [show(m, False) for m in men]; crown.hide_render = False; crown.pass_index = crb if n == 1 else crt; sword.pass_index = swb if n == 1 else swt
         kw = dict(key=3.4, fr=420); sm = []; hz = dict(near=6., reach=26.)
         if n == 1:   # the arrow takes the crown off his head
             yaw = -.50; J = king.pose(P(lean=-13, nk=-17, nsh=20, nel=30, fsh=-62, fel=40, nth=26, nkn=20, fth=-14, fkn=26), (.12, 0), yaw, nh=(.50, -.42, 1.02), fh=(-.62, .30, 1.26)); kingly(J, yaw, (-.62, .10, .20), t); hold(sword, J['nh'], (.22, -.10, -1)); H = J['head']
             spat.put(H + V((-.02, -.08, .13)), H + V((-.46, -.10, .30)), 4, .07); C = H + V((-.20, -.04, .33)); crown.matrix_world = Matrix.Translation(C) @ Euler((-.20, -.62, .35)).to_matrix().to_4x4() @ Matrix.Scale(1.22, 4); aim(big, C + V((-.30, -.10, .035)), (.95, .16, .34), 1.0)
             r = random.Random(5)
             for o in shard: q = C + V((r.uniform(-.30, .22), r.uniform(-.2, .1), r.uniform(-.10, .26))); o.location = q; o.rotation_euler = [r.uniform(0, 6) for _ in range(3)]
-            volley(.6, 7, 26, 46, 2, 3.4, .9, 4.6); ground(16, 21, (-2., 2.6, .8, 9.), [(0, 0, .8)]); cam_ = ((.16, -3.9, 1.30), (.0, 0, 1.56), 34); kw = dict(key=9., fr=420); sm = [(.10, .43, .55, .10, 14, (92, 78, 88), .92), (.95, .46, .45, .09, 12, (104, 78, 78), .85), (.55, .60, .8, .07, 6, (120, 92, 88), .5)]
+            volley(.6, 7, 26, 46, 2, 3.4, .9, 4.6); ground(16, 21, (-2., 2.6, .8, 9.), [(0, 0, .8)]); cam_ = ((.16, -4.05, 1.28), (.02, 0, 1.44), 37); kw = dict(key=9., fr=400); sm = [(.10, .43, .55, .10, 14, (92, 78, 88), .92), (.95, .46, .45, .09, 12, (104, 78, 78), .85), (.55, .60, .8, .07, 6, (120, 92, 88), .5)]
         elif n == 2:   # everything is being lost, one wide look
             ground(34, 6, (-3.4, 3.4, -2.6, 10.), [(.3, 0, .7), (-.9, -.6, .6), (.75, -1.9, .6), (-1.2, -1.6, .8), (1.5, .3, .6)]); yaw = -.45; J = king.pose(P(lean=5, nk=10, nsh=24, nel=20, fsh=-22, fel=14, nth=13, nkn=6, fth=-13, fkn=4), (.30, 0), yaw, nh=(.60, -.42, .96), fh=(-.09, .30, .98)); kingly(J, yaw, (-.60, .1, .16), t); hold(sword, J['nh'], (.16, -.05, -1)); crown.matrix_world = Matrix.Translation((.72, -1.95, .085)) @ Euler((.42, .52, .3)).to_matrix().to_4x4() @ Matrix.Scale(1.25, 4)
             B = boy.pose(P(lean=-4, nk=-6, nth=6, fth=-6), (-.92, -.55), -.35, nh=(-.73, -.80, .74), fh=(-.70, -.66, .92)); on_head(bh, B, .66, up=.012, k=1.74, tilt=(0, .12)); flag.put((-.76, -.78, .0), (-.64, -.60, 3.15), (-1, .12, 0), t)
@@ -106,8 +128,9 @@ def s_field(c, cam):
                 F = (1.35, 4.5, 0); yw = -math.pi / 2 - .55; s = 1.36; foe.location = F; foe.rotation_euler = (0, 0, yw); foe.scale = (s,) * 3; M = Matrix.Translation(F) @ Matrix.Rotation(yw, 4, 'Z') @ Matrix.Scale(s, 4); fcr.matrix_world = M @ Matrix.Translation((-.02, 0, 2.60)); fsw.matrix_world = M @ Matrix.Translation((.36, .22, 1.86)) @ Euler((.30, .55, 0)).to_matrix().to_4x4()
                 cam_ = ((-.05, -6.7, 1.0), (.02, 6, 2.35), 41); sm = [(.5, .60, .9, .10, 15, (226, 92, 44), .6)]; hz = dict(near=8., reach=48., top=.90); kw = dict(key=3.4, fr=300); caps = [('KNEEL.', (.5, .11), 2.5)]
         [setattr(o, 'hide_render', n != 1) for o in spat.o]
+        fire_ = FIRE if n == 1 else ()
         key.data.energy = kw['key']; front.data.energy = kw['fr']
-        return dict(cam=cam_, sub=n, caps=caps, figs=figs, pre=[lambda p: battleair(p, SUN, t, smoke=sm)], post=[lambda p: film(p, t)], air=dict(focus=9e3, blur=0, top=.86, sat=1.04))
+        return dict(cam=cam_, sub=n, caps=caps, figs=figs, pre=[lambda p: battleair(p, SUN, t, smoke=sm, fires=fire_, near=7., reach=30., top=.86)], post=[lambda p: film(p, t)], air=dict(focus=9e3, blur=0, top=.86, sat=1.04))
     return upd
 R = Reel(__file__, {'field': s_field})
 if __name__ == '__main__': R.main()

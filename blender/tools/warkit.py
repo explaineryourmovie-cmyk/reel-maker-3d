@@ -275,7 +275,16 @@ def _noise(w, h, t, seed, F=((3, .42), (6, .28), (13, .18), (28, .12)), asp=1.):
     r = np.random.default_rng(seed); N = np.zeros((h, w), np.float32)
     for k, q in F: s = Image.fromarray((r.random((int(k * 2 * asp), k + 2)) * 255).astype(np.uint8)).resize((w + w // 2, h), Image.BICUBIC); o = int((t * 9 * k / 6) % (w // 2)); N += q * np.asarray(s, np.float32)[:, o:o + w] / 255
     return (N - N.min()) / (N.max() - N.min())
-def battleair(path, sun, t=0., near=5., reach=24., top=.9, warm=(255, 150, 72), cool=(74, 70, 92), smoke=(), rays=.45, bloom=.26, embers=60, seed=5, lens=()):
+def _flame(a, z, p, hgt, wid, t, seed):
+    """tongues of fire at a place in the world (metres), hidden by whatever stands in front, with its light on the smoke round it"""
+    from PIL import Image
+    from stick_stage import S, proj
+    H, W = z.shape; x, y = proj(p); x2, y2 = proj(V(p) + V((0, 0, hgt))); h = abs(y - y2) * H; w = h * wid / hgt; cx, by = x * W, y * H; d = (V(p) - S.camera.matrix_world.translation).length; x0, x1, y0, y1 = [int(v) for v in (max(0, cx - w * 3), min(W, cx + w * 3), max(0, by - h * 1.7), min(H, by + h * .5))]
+    if x1 - x0 < 4 or y1 - y0 < 4: return a
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); v = (by - yy) / h; u = (xx - cx) / w; N = _noise(x1 - x0, y1 - y0, t, seed, ((5, .45), (11, .30), (23, .25)), 1.2); M = _noise(x1 - x0, y1 - y0, t, seed + 1, ((9, .5), (19, .3), (37, .2)), .5); vc = np.clip(v, 0, 1.6)
+    body = 1 - np.abs(u + (N - .5) * 1.5 * vc) / np.maximum(.08, .95 * (1 - vc * .62)); f = np.clip(body * 1.25 + (M - .5) * 1.7 - vc * .85 - 2.0 * np.clip(vc - .9, 0, 1) + .22, 0, 1) * np.clip((v + .10) / .12, 0, 1); f = f * f * (3 - 2 * f); on = (z[y0:y1, x0:x1] > d - .45)
+    col = np.stack([np.clip(f * 2.2, 0, 1.15), np.clip(f * f * .95, 0, 1), np.clip(f ** 5 * .35, 0, 1)], -1); k = (np.clip(f * 1.5, 0, 1) * on)[..., None]; a = a.copy(); q = a[y0:y1, x0:x1]; g = np.exp(-(u * .62) ** 2 - ((v - .4) * 1.35) ** 2) * (.25 + .75 * on); edge = np.clip(np.minimum.reduce([xx - x0, x1 - xx, yy - y0, y1 - yy]) / (w * .6), 0, 1); a[y0:y1, x0:x1] = q + np.maximum(0, col - q * .55) * k + (g * edge)[..., None] * np.array((.30, .085, .015), np.float32); return a
+def battleair(path, sun, t=0., near=5., reach=24., top=.9, warm=(255, 150, 72), cool=(74, 70, 92), smoke=(), rays=.45, bloom=.26, embers=60, seed=5, lens=(), fires=()):
     """pre: dust between us and the hill (hot towards the sun, cold away from it), banks of smoke that stand at a depth, sun rays that people cut into, sparks. sun = direction of the sun (stormsky gives it)"""
     from PIL import Image, ImageFilter, ImageDraw
     from stick_stage import S, proj
@@ -285,6 +294,7 @@ def battleair(path, sun, t=0., near=5., reach=24., top=.9, warm=(255, 150, 72), 
     for i, (cx, cy, rx, ry, dz, c, s) in enumerate(smoke):   # billows: lit on the side of the sun, dark below
         d = ((xx / w - cx) / rx) ** 2 + ((yy / h - cy) / ry) ** 2; N2 = _noise(w, h, t * .7, seed + 11 + i, ((4, .40), (9, .28), (19, .18), (41, .10), (83, .06)), 1.3); m = np.clip(1.15 - d + (N2 - .5) * 2.3, 0, 1); m = m * m * (3 - 2 * m); sh = np.clip(.55 + 2.2 * (N2 - np.roll(N2, 5, 0)) * 4 + .5 * (N2 - .5), .25, 1.6); cs = (L_(c)[None, None] * (.55 + .9 * np.clip(hot, 0, 1))[..., None] + .16 * np.clip(hot, 0, 1)[..., None] * L_(warm)[None, None]) * sh[..., None]
         m_ = (big(m) * s * np.clip((z - dz) / 1.5, 0, 1))[..., None]; a = a * (1 - m_) + np.stack([big(cs[..., j]) for j in range(3)], -1) * m_
+    for i, (p, hgt, wid) in enumerate(fires): a = _flame(a, z, p, hgt, wid, t, seed + 31 + i)
     if rays or bloom:
         q = np.clip(np.asarray(Image.fromarray((np.clip(a, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).resize((w, h), Image.BOX), np.float32) / 255, 0, 1) ** 2.2; sky_ = np.asarray(Image.fromarray(z).resize((w, h), Image.NEAREST)) > 60; br = np.clip(q - .20, 0, 1) * sky_[..., None]; R_ = np.zeros_like(br); wt = 0
         for i in range(36):   # light that streams out from behind the figures
@@ -321,3 +331,80 @@ def headblood(m, streaks, top=.80):
     for i, (a, lo, w) in enumerate(streaks):
         d = g.m_('ABSOLUTE', g.m_('SUBTRACT', az, g.add(a, g.mul(g.m_('SUBTRACT', g.noise(g.vec(0., float(i), z), 2.6, 3), .5), .55)))); k = g.mul(w, g.add(.55, g.mul(f, .9))); M = g.m_('MAXIMUM', M, g.mul(g.ramp(g.m_('SUBTRACT', d, k), .012, -.012), g.ramp(z, lo, lo + .10)))
     i = g.b.inputs['Base Color']; g.T.links.new(g.mix(M, i.links[0].from_socket, g.mix(f, (.10, .003, .004), (.42, .010, .010))), i); q = g.b.inputs['Roughness']; g.T.links.new(g.mix(M, q.links[0].from_socket, (.22,) * 3), q); return m
+
+# ================= round 3 (2026-12-27): the war around him, churned mud, the sun on his edges, one wound =================
+WET = {}   # where a head is bloody: no sun edge on top of it
+def sunrim(m, sun, k=5., col=(1., .36, .07), wide=.42, right=.55):
+    """a burning edge on everything that turns away from us towards the low sun. Painted into the material, because our ink outline covers the few centimetres a real lamp behind him would light"""
+    g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; q = g.n('NewGeometry'); lw = g.n('LayerWeight'); lw.inputs['Blend'].default_value = .5
+    s = V(sun).normalized(); d = (V((s.x + right, 0, s.z + .35))).normalized(); dt = g.n('VectorMath', operation='DOT_PRODUCT'); g.T.links.new(q.outputs['Normal'], dt.inputs[0]); dt.inputs[1].default_value = d
+    f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
+def headwound(m, a, z0, streams, size=.17):
+    """ONE torn wound on the head (unit ball) and what runs out of it: streams = [(turn it drifts to, lowest height, half width)], all start in the wound"""
+    g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; v = g.pos(); x, y, z = g.sep(v)[:3]; az = g.m_('ARCTAN2', y, x); f = g.noise(v, 12., 4, .7); n = g.noise(v, 5., 4, .65); r = math.sqrt(1 - z0 * z0); c = (r * math.cos(a), r * math.sin(a), z0)
+    dv = g.n('VectorMath', operation='DISTANCE'); g.T.links.new(v, dv.inputs[0]); dv.inputs[1].default_value = c; D_ = g.add(dv.outputs['Value'], g.mul(g.m_('SUBTRACT', n, .5), .42)); M = g.ramp(D_, size + .01, size - .01); core = g.ramp(D_, size * .62, size * .30)
+    for i, (da, lo, w) in enumerate(streams):
+        u = g.ramp(z, z0, lo); mid = g.add(g.add(a, g.mul(u, da)), g.mul(g.mul(g.m_('SUBTRACT', g.noise(g.vec(0., float(i) * 3, z), 3.4, 3), .5), .50), u)); d = g.mul(g.m_('ABSOLUTE', g.m_('SUBTRACT', az, mid)), g.m_('SQRT', g.m_('MAXIMUM', .02, g.m_('SUBTRACT', 1., g.mul(z, z))))); wd = g.mul(w, g.add(g.mul(g.m_('SUBTRACT', 1., u), .75), g.mul(f, .75))); M = g.m_('MAXIMUM', M, g.mul(g.ramp(g.m_('SUBTRACT', d, wd), .010, -.010), g.mul(g.m_('LESS_THAN', z, z0 + .04), g.ramp(z, lo, lo + .035))))
+    i = g.b.inputs['Base Color']; red = g.mix(f, (.12, .003, .004), (.40, .008, .008)); red = g.mix(g.mul(core, .7), red, (.10, .003, .004)); g.T.links.new(g.mix(M, i.links[0].from_socket, red), i); q = g.b.inputs['Roughness']; g.T.links.new(g.mix(M, q.links[0].from_socket, (.16,) * 3), q); WET[m.name] = M; return m
+def wreck(me, spikes=7, R=.150, h=.105, tall=.085, broken=(2,), bent=(4,), dent=.007, seed=4):
+    """a crown that was hit and fell in the mud: ring out of round, one point snapped off, one bent"""
+    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); ring = 4 * spikes * 8; cut = []
+    for v in bm.verts:
+        a = math.atan2(v.co.y, v.co.x) % (2 * math.pi); s = a / (2 * math.pi) * spikes; i = int(round(s)) % spikes; o = s - round(s); z = v.co.z; k = max(0, (z - h * .55) / tall)
+        if i in broken:
+            if v.index < ring: v.co.z = min(z, h * .55 + tall * (.40 + .9 * o + .07 * (v.index // 2 % 2)))
+            elif z > h * .55 + tall * .8: cut.append(v); continue
+        if i in bent and k > 0: q = 1 - .22 * k * k; v.co.x *= q; v.co.y *= q; v.co.z -= .022 * k * k
+        d = math.exp(-(((a - (broken[0] - .6) * 2 * math.pi / spikes) / .34) ** 2)); q = 1 - .10 * d + dent * math.sin(2 * a + seed) * 2 + dent * .5 * math.sin(9 * a); v.co.x *= q; v.co.y *= q
+    bmesh.ops.delete(bm, geom=cut, context='VERTS'); bm.to_mesh(me); bm.free(); return me
+class Tabard:
+    """long battle skirt: loose cloth from the belt to the shins, in shreds at the bottom, pushed out by the legs"""
+    def __init__(s, c, m, L=.62, n=96, k=26):
+        s.n, s.k, s.L = n, k, L; me = bpy.data.meshes.new('tabard'); me.from_pydata([(0, 0, 0)] * ((n + 1) * (k + 1)), [], [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)]); me.materials.append(m); me.shade_smooth(); s.o = obj(me, c, idx=fid()); md = s.o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .007; u, q = gridrest(s.o, 1.5, L, n, k); edgeattr(s.o, 1 - q)
+    def put(s, J, yaw, wind=(0, 0, 0), t=0., sc=1., r0=.150, r1=.235):
+        hip = J['hip']; ax = (J['neck'] - hip).normalized(); f = V((math.cos(yaw), math.sin(yaw), 0)); f = (f - ax * f.dot(ax)).normalized(); r = f.cross(ax); W = V(wind); co = []
+        for j in range(s.k + 1):
+            k = j / s.k; dn = ax.lerp(V((0, 0, 1)), min(1, k * 1.5)).normalized(); mid = hip + ax * .07 - dn * s.L * sc * k + W * k ** 1.6
+            for i in range(s.n + 1): a = 2 * math.pi * i / s.n; fold = 1 + .16 * k * math.sin(a * 9 + 1.3 * math.sin(k * 3 + t)) + .07 * k * math.sin(a * 17 + 2); co += (mid + (f * math.cos(a) * (1 + .22 * k) + r * math.sin(a)) * (r0 + (r1 - r0) * k ** .8) * sc * fold + W.normalized() * .035 * k * math.sin(7 * k + a * 3 + 6 * t) if W.length > .01 else mid + (f * math.cos(a) + r * math.sin(a)) * (r0 + (r1 - r0) * k) * sc * fold)[:]
+        s.o.data.vertices.foreach_set('co', co); s.o.data.update()
+def kneecop(m, trim):
+    """steel cup over a knee with a fan at the side. Zero = the knee, +x forward"""
+    P = [(*sweep([(-.030 + .115 * math.sin(b) , 0, 0, max(.004, .098 * math.cos(b))) for b in np.linspace(0, math.pi / 2, 9)], n=2, seg=22), 0), (*sweep([(-.028, .099 * math.cos(a), .099 * math.sin(a), .008) for a in np.arange(31) * 2 * math.pi / 30], side=(1, 0, 0), n=1, seg=6), 1)]; return join(P, 'kneecop', [m, trim])
+def churn(c, m, Y=(-4., 17.), n=430, k=560, seed=6, amp=1.):
+    """the ground after two armies crossed it: lumps, hoof pits with a pushed-up rim, ruts. A fan that gets wider with distance, lies on top of field()"""
+    r = np.random.default_rng(seed); y = Y[0] + (Y[1] - Y[0]) * np.linspace(0, 1, k + 1) ** 1.35; u = np.linspace(-1, 1, n + 1); yy = np.repeat(y[:, None], n + 1, 1); xx = u[None] * (2.0 + .42 * (yy - Y[0])); h = np.zeros_like(xx); 
+    for f, a in ((1.3, .030), (2.9, .024), (6.1, .017), (12.5, .010), (26., .005)):
+        for _ in range(4): q, p = r.uniform(0, math.pi), r.uniform(0, 6.3, 2); s = f * r.uniform(.75, 1.3); h += a * .5 * np.sin(s * (xx * math.cos(q) + yy * math.sin(q)) * 2 + p[0] + 1.7 * np.sin(s * (yy * math.cos(q) - xx * math.sin(q)) + p[1]))
+    for _ in range(430):
+        b = Y[0] + (Y[1] - Y[0]) * r.random() ** 1.3; a = r.uniform(-1, 1) * (1.8 + .40 * (b - Y[0])); w = r.uniform(.07, .13); j0, j1 = np.searchsorted(y, [b - .35, b + .35]); X, Z = xx[j0:j1] - a, yy[j0:j1] - b; q = r.uniform(0, 3.1); e = np.sqrt((X * math.cos(q) + Z * math.sin(q)) ** 2 + ((Z * math.cos(q) - X * math.sin(q)) * .72) ** 2) / w; h[j0:j1] += -.062 * np.exp(-(e ** 4)) + .034 * np.exp(-((e - 1.35) / .28) ** 2)
+    v = np.stack([xx, yy, np.maximum(h * amp, -.055) + .05 - .25 * np.maximum(0, np.abs(u)[None] - .96) * 4 + np.vectorize(rise)(yy, xx) * (yy > 13)], -1).reshape(-1, 3); i = np.arange(k * (n + 1)).reshape(k, n + 1)[:, :-1].ravel(); F = np.stack([i, i + 1, i + n + 2, i + n + 1], 1)
+    me = bpy.data.meshes.new('churn'); me.from_pydata(v.tolist(), [], F.tolist()); me.materials.append(m); me.shade_smooth(); return obj(me, c, idx=1)
+@cached
+def wetmud(name, col=(.030, .019, .013)):
+    """black, wet, torn earth: dull on the lumps, water only at the bottom of the pits. Never a wide glossy sheet, that is a beach"""
+    g = G(name, col, .85, .2); v = g.pos(True); z = g.sep(v)[2]; a, b = g.noise(v, 5., 6, .66, .4), g.noise(v, 34., 4, .7); w = g.ramp(g.add(z, g.mul(g.m_('SUBTRACT', a, .5), .03)), .010, .002); k = g.mix(g.ramp(a, .32, .70), mul(col, .40), mul(col, 1.9)); k = g.mix(g.ramp(g.noise(v, .9, 3), .55, .72), k, (.045, .008, .006)); g.set('Base Color', g.mix(w, k, mul(col, .3))); g.set('Roughness', g.mix(w, g.mix(b, (.55,) * 3, (.95,) * 3), (.06,) * 3)); g.set('Specular IOR Level', g.mix(w, (.10,) * 3, (.5,) * 3)); g.bump(g.mul(g.add(g.mul(a, 1.), g.mul(b, .45)), g.m_('SUBTRACT', 1., w)), .8, .025); return g.m
+def warrior(kind='swing', foe=False, seed=1):
+    """a fighting man as ONE mesh, looking along +x, 1.75 m: 0 skin, 1 cloth, 2 steel, 3 wood. Linked copies fill a battle for nothing. kind: swing, lunge, guard, hit, run, dead"""
+    r = random.Random(seed); K_ = dict(   # hip, neck, head, knee/foot near and far, elbow/hand near and far, weapon direction, shield?
+        swing=((0, .86), (.12, 1.36), (.20, 1.62), ((.26, .50), (.34, .05)), ((-.20, .46), (-.52, .05)), ((-.02, 1.66), (-.24, 1.92)), ((.36, 1.20), (.50, 1.42)), (-.75, .66), 1),
+        lunge=((.05, .74), (.34, 1.18), (.46, 1.42), ((.44, .52), (.48, .05)), ((-.28, .42), (-.72, .05)), ((.30, .92), (.62, 1.02)), ((.60, 1.08), (.92, 1.08)), (1., .10), 0),
+        guard=((-.06, .78), (-.12, 1.28), (-.10, 1.55), ((.22, .52), (.20, .05)), ((-.30, .44), (-.52, .05)), ((-.36, 1.10), (-.50, .86)), ((.20, 1.22), (.34, 1.50)), (-.5, -.8), 1),
+        hit=((0, .82), (-.30, 1.24), (-.46, 1.46), ((.30, .56), (.52, .10)), ((-.02, .42), (-.36, .05)), ((-.52, 1.50), (-.70, 1.80)), ((-.02, 1.40), (.26, 1.62)), (-.3, .9), 0),
+        run=((0, .86), (.22, 1.34), (.34, 1.58), ((.34, .64), (.18, .28)), ((-.20, .50), (-.58, .30)), ((.10, 1.62), (.34, 1.84)), ((.30, 1.02), (.56, 1.14)), (.45, .9), 1))
+    hip, nk, hd, L1, L2, A1, A2, wd, sh = K_['hit' if kind == 'dead' else kind]; P3 = lambda p, y: (p[0], y, p[1]); T = lambda pts, rad, sg=8: (*sweep([(*p, q) for p, q in zip(pts, rad)], n=3, seg=sg), 0); O = []
+    for (k_, f_), y in ((L1, .10), (L2, -.10)): O.append(T([P3(hip, y * .6), P3(k_, y), P3(f_, y)], (.075, .062, .052))); O.append((*sweep([(f_[0] - .06, y, f_[1], .055), (f_[0] + .05, y, f_[1], .062), (f_[0] + .15, y, f_[1] - .01, .045)], n=2, seg=8), 3))
+    d = V(P3(nk, 0)) - V(P3(hip, 0)); q = V(P3(hip, 0)) - d.normalized() * .30; O.append((*sweep([(*q, .235), (*(V(P3(hip, 0)) + d * .05), .150), (*(V(P3(hip, 0)) + d * .62), .165), (*(V(P3(nk, 0)) - d * .04), .11), (*P3(nk, 0), .06)], n=3, seg=12), 1)); H = V(P3(hd, 0)); O.append((*sweep([(H.x, 0, H.z - .15 * math.cos(b), max(.004, .15 * math.sin(b))) for b in np.arange(9) * math.pi / 8], n=1, seg=14), 0)); u = (H - V(P3(nk, 0))).normalized()
+    O.append((*sweep([(*(H + u * (.02 + .15 * math.sin(b) * (1.9 if foe and b > 1.4 else 1.1))), max(.004, .166 * math.cos(b))) for b in np.linspace(0, math.pi / 2, 7)], n=1, seg=14), 2))
+    S_ = lambda y: tuple(V(P3(nk, y)) - u * .09)
+    for (e, h), y in ((A1, .20), (A2, -.20)): O.append(T([S_(y), P3(e, y * 1.25), P3(h, y)], (.058, .052, .048))); O.append((*sweep([(h[0], y, h[1] - .062 * math.cos(b), max(.003, .066 * math.sin(b))) for b in np.arange(7) * math.pi / 6], n=1, seg=10), 0))
+    h = V(P3(A1[1], .20)); w = V((wd[0], 0, wd[1])).normalized()
+    if kind == 'lunge': O.append((*sweep([(*(h - w * .8), .018), (*(h + w * 1.35), .018)], n=1, seg=6), 3)); O.append((*sweep([(*(h + w * 1.33), .045), (*(h + w * 1.62), .003)], n=1, seg=6), 2))
+    elif kind != 'dead': O.append((*sweep([(*(h - w * .1), .02), (*(h + w * .08), .036), (*(h + w * .72), .028), (*(h + w * .86), .003)], n=1, seg=6, flat=.35), 2)); O.append((*sweep([(*(h + w * .09 + V((w.z, 0, -w.x)) * .11), .020), (*(h + w * .09 - V((w.z, 0, -w.x)) * .11), .020)], n=1, seg=6), 3))
+    if sh: x, z = A2[1]; O.append((*sweep([(x + .02, -.22, z, .02), (x + .05, -.22, z, .30), (x + .08, -.22, z, .28), (x + .13, -.22, z, .03)], side=(0, 1, 0), n=1, seg=18), 1 if not foe else 2))
+    if foe and r.random() < .6: O.append(cape((nk[0] + .04, 0, nk[1] + .02), .36, .85, .55, seed, mi=1))
+    return O
+def mound(c, m, x, y, h=.9, r=2.6, seed=1):
+    """trampled rise that lifts a fight above the shoulders of the man in front, so it reads as a silhouette"""
+    q = np.random.default_rng(seed); n = 48; a = np.linspace(-1, 1, n + 1); X, Y = np.meshgrid(a * r, a * r); d = np.clip(np.hypot(X, Y) / r, 0, 1); Z = h * (1 - np.clip((d - .35) / .65, 0, 1) ** 2 * (3 - 2 * np.clip((d - .35) / .65, 0, 1))) - .12 * d
+    for f in (2.3, 5.1, 9.7): p = q.uniform(0, 6, 3); Z += .10 / f * np.sin(X * f + p[0] + np.sin(Y * f + p[2])) * np.sin(Y * f + p[1])
+    i = np.arange(n * (n + 1)).reshape(n, n + 1)[:, :-1].ravel(); me = bpy.data.meshes.new('mound'); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), [], np.stack([i, i + 1, i + n + 2, i + n + 1], 1).tolist()); me.materials.append(m); me.shade_smooth(); return obj(me, c, (x, y, rise(y, x)), idx=1)

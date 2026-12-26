@@ -397,3 +397,13 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - Chainmail = rows of shifted rings; random holes read as punched leather. Shoulder plate and fur get a thin outline (id under 1000), a bold one turns them into a black knot.
 - `litter()` = clods, dead grass, broken spears, dead men far back (20 m and more, nearer they look like beans). Keep a clear radius in front of the lens.
 - Redo ONE picture, show old and new side by side, then the rest.
+
+### Round 3: the war around him (2026-12-27, the six fixes on the crown picture)
+- `warrior(kind, foe)` = a fighting man as one mesh (swing, lunge, guard, hit, run, dead), linked copies fill a battle. Only TWO clear duels near him, the rest far back in the haze; more near men turn into a tangle of legs.
+- Lift the duels with `mound()` (about .9 m), so they stand above the hero's arms as silhouettes against the bright sky. On flat ground only their legs show behind him. No raised sword directly behind his head, it looks stuck in it.
+- `sunrim(material, sun)` paints the burning edge INSIDE the ink outline; a real lamp behind him lights only the centimetres that the outline covers. Weak on cloaks (folds become stray orange stripes), strong on limbs, head, steel. Call `headwound()` before it.
+- `headwound()` = one torn wound and one stream. A round wound with a dark middle reads as an eye; thin side streams read as insect legs.
+- `churn()` + `wetmud()` = hoof pits and lumps with water only in the pits, colour nearly black: the sun makes it much lighter. A wide glossy sheet is a beach.
+- `wreck(crownmesh())`: keep the ring round, break one point. A bent ring stops reading as a crown.
+- `battleair(fires=...)`: small flames (.7 m); a flame bigger than the flag hides the flag.
+- `Tabard`, `kneecop`: long shredded cloth and leg armour instead of the short skirt.

@@ -278,6 +278,7 @@ def stormsky(sun=(.16, 1., .185), e=1., fill=(.30, .40, .62), fe=.30):
     ash = g.n('Value'); ash.name = 'ASH'; ash.outputs[0].default_value = 0   # smoke over the whole sky, the sun only a pale disc in it: see ashen()
     grey = g.mix(g.ramp(z, -.02, .50), (.360, .400, .430), (.095, .115, .140)); grey = g.mix(g.mul(body, .62), grey, (.105, .122, .145)); grey = g.mix(g.mul(g.ramp(d, .94, 1.0), .75), grey, (.54, .59, .62)); grey = g.mix(g.mul(g.ramp(d, .9986, .9992), g.m_('SUBTRACT', 1., g.mul(body, .40))), grey, (.74, .75, .70)); col = g.mix(ash.outputs[0], col, grey)
     dst = g.n('Value'); dst.name = 'DUST'; dst.outputs[0].default_value = 0; col = g.mix(dst.outputs[0], col, g.mix(g.mul(body, .55), g.mix(g.ramp(z, 0., .75), (1.0, .98, .94), (.74, .74, .74)), (.74, .72, .69)))   # white dust in the air, see ashen(dust=)
+    rd_ = g.n('Value'); rd_.name = 'RED'; rd_.outputs[0].default_value = 0; rc_ = g.mix(g.ramp(z, -.02, .55), (.42, .040, .022), (.040, .006, .010)); rc_ = g.mix(g.mul(body, .80), rc_, (.060, .008, .010)); rc_ = g.mix(g.mul(g.ramp(d, .90, 1.0), .70), rc_, (.85, .13, .05)); col = g.mix(rd_.outputs[0], col, rc_)   # blood red, see ashen(red=)
     a, b, m = g.n('Background'), g.n('Background'), g.n('MixShader'); L.new(col, a.inputs[0]); a.inputs[1].default_value = e; b.inputs[0].default_value = (*fill, 1); b.name = 'FILL'; b.inputs[1].default_value = fe; lp = g.n('LightPath'); L.new(g.m_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), m.inputs[0]); L.new(b.outputs[0], m.inputs[1]); L.new(a.outputs[0], m.inputs[2]); o = N.new('ShaderNodeOutputWorld'); L.new(m.outputs[0], o.inputs[0]); return s
 def _noise(w, h, t, seed, F=((3, .42), (6, .28), (13, .18), (28, .12)), asp=1.):
     from PIL import Image
@@ -348,6 +349,26 @@ def sunrim(m, sun, k=5., col=(1., .36, .07), wide=.42, right=.55):
     g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; q = g.n('NewGeometry'); lw = g.n('LayerWeight'); lw.inputs['Blend'].default_value = .5
     s = V(sun).normalized(); d = (V((s.x + right, 0, s.z + .35))).normalized(); dt = g.n('VectorMath', operation='DOT_PRODUCT'); g.T.links.new(q.outputs['Normal'], dt.inputs[0]); dt.inputs[1].default_value = d
     f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); m['rim'] = 1; g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
+def bolt(path, A, B, seed=1, col=(255, 214, 200), k=1.):
+    """pre, BEFORE battleair: lightning in the sky behind everybody, from A to B (parts of the picture, 0-1), with side branches and the clouds lit round it"""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.open(path).convert('RGB'); W, H = im.size; z = np.load(path + '.zf.npy'); z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); r = random.Random(seed); m = Image.new('L', (W, H), 0); D_ = ImageDraw.Draw(m)
+    def run(a, b, w, deep):
+        P = [a, b]; amp = math.hypot((b[0] - a[0]) * W, (b[1] - a[1]) * H) * .13
+        for _ in range(6): P = [q for i in range(len(P) - 1) for q in (P[i], ((P[i][0] + P[i + 1][0]) / 2 + r.uniform(-amp, amp) / W, (P[i][1] + P[i + 1][1]) / 2 + r.uniform(-amp, amp) * .4 / H))] + [P[-1]]; amp *= .52
+        for i in range(len(P) - 1): D_.line([(P[i][0] * W, P[i][1] * H), (P[i + 1][0] * W, P[i + 1][1] * H)], fill=int(255 * (1 - .55 * i / len(P)) * (1 if deep else .6)), width=max(1, round(w * W / 1080 * (1 - .6 * i / len(P)))))
+        if deep:
+            for q in (.22, .45, .66): o = P[int(len(P) * q)]; run(o, (o[0] + r.choice((-1, 1)) * r.uniform(.10, .22), o[1] + r.uniform(.08, .16)), w * .45, 0)
+    run(A, B, 9, 1); g = np.asarray(m, np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.012, 1.1), (.06, 1.6), (.20, 2.4)))
+    a = np.asarray(im, np.float32) / 255; sky = (z > 900)[..., None]; a = a + sky * ((g + gl * .55)[..., None] * k * np.array(col, np.float32) / 255); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path)
+def slash(path, C, r0, r1, a0, a1, col=(255, 250, 244), k=1.):
+    """pre, AFTER battleair: the light a blade leaves behind. A crescent round C (the shoulder) in the plane of the picture, from the angle a0 (thin, old) to a1 (wide, where the blade is now), degrees, 0 = to the right, 90 = up"""
+    from PIL import Image, ImageDraw, ImageFilter
+    from stick_stage import proj
+    im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); D_ = ImageDraw.Draw(m); n = 60; P = lambda a, r: (lambda q: (q[0] * W, q[1] * H))(proj(V(C) + V((math.cos(a * math.pi / 180), 0, math.sin(a * math.pi / 180))) * r))
+    for i in range(n): u, v = i / n, (i + 1) / n; f_ = lambda q: r1 - (r1 - r0) * q ** 1.6; A = lambda q: a0 + (a1 - a0) * q; D_.polygon([P(A(u), r1), P(A(v) + .3, r1), P(A(v) + .3, f_(v)), P(A(u), f_(u))], fill=int(255 * u ** 1.1))
+    b = np.asarray(im, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(W / 900)), np.float32) / 255; s_ = m.resize((W // 4, H // 4)); gl = sum(np.asarray(s_.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255 * v for q, v in ((.015, .5), (.06, .35)))
+    c_ = np.array(col, np.float32) / 255; b = b * (1 - g[..., None] * .92 * k) + c_ * (g[..., None] * .92 * k); b = b + gl[..., None] * c_ * np.array((1., .75, .66), np.float32) * .55 * k; Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8)).save(path)
 def streaks(path, A, col=(28, 26, 26)):
     """pre: arrows in flight drag their own blur behind them. A = [(tip, direction it comes from, length m, width px of 1080, alpha, blur px)]"""
     from PIL import Image, ImageDraw, ImageFilter
@@ -359,11 +380,11 @@ def streaks(path, A, col=(28, 26, 26)):
             a, b = [proj(V(p) + d * l * q) for q in (i / n, (i + 1) / n)]; D_.line([(a[0] * W, a[1] * H), (b[0] * W, b[1] * H)], fill=int(255 * al * (1 - i / n) ** 1.3), width=max(1, round(w * W / 1080)))
         im.paste(Image.new('RGB', (W, H), col), (0, 0), m.filter(ImageFilter.GaussianBlur(bl * W / 1080)))
     im.save(path)
-def ashen(k, lamps=(), dust=0., cold=(.60, .74, .92), hot=(1., .36, .07)):
-    """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). dust 1 = the sky is white with dust, for black figures. Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
-    m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k; bpy.context.scene.world.node_tree.nodes['DUST'].outputs[0].default_value = dust
+def ashen(k, lamps=(), dust=0., red=0., edge=.16, cold=(.60, .74, .92), hot=(1., .36, .07)):
+    """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). dust 1 = the sky is white with dust, for black figures. red 1 = a blood red sky. edge = what is left of the painted sun edge. Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
+    m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k; bpy.context.scene.world.node_tree.nodes['DUST'].outputs[0].default_value = dust; bpy.context.scene.world.node_tree.nodes['RED'].outputs[0].default_value = red
     for m in bpy.data.materials:
-        if m.get('rim'): m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*(v * (1 - .84 * k) for v in m3(hot, cold)), 1)
+        if m.get('rim'): m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*(v * (1 - (1 - edge) * k) for v in m3(hot, cold)), 1)
     for l, c in lamps: l.data.color = m3(c, cold)
 def headwound(m, a, z0, streams, size=.17):
     """ONE torn wound on the head (unit ball) and what runs out of it: streams = [(turn it drifts to, lowest height, half width)], all start in the wound"""

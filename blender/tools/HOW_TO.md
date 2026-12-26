@@ -426,3 +426,10 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - One sharp hero: `blur_ = dict(focus=just behind him, blur=2.4)`, everybody else blurred or in the haze, few arrows on the ground.
 - "He stands, they kneel" needs the camera at his chest (1.1 m). From the ground, kneeling men in front are as tall as he is.
 - A dead man reads when head, arm, trunk and the arrow in him are all inside the frame, lying diagonally away from us.
+- ORDER OF WORK (Anisagi, 27 Dec: "re rendering twice eats credits"): rough picture (rs 1, 2 samples, about 15 s) -> go through the fault list -> somebody else criticises the rough -> fix everything in one go -> ONE full picture. Never the full one first.
+- A round dome with a rim is a kitchen bowl. `helmet(nose=True)` has a comb, a crossing band and a nose guard. A crown carried on the belt is small, upright, points up; hung flat it is a horseshoe.
+- Defiant = feet planted apart, leaning slightly back, chin up, both hands on the pole. Leaning forward with one foot ahead = just walking.
+- Running = back leg straight with the toe on the ground, front thigh level, body leaning 30 degrees, mud thrown up behind (`clod`). Both knees bent = kneeling; lifted off the ground = floating.
+- A dead man: head, then the arm on the FAR side stretched out with an open hand, so no arm covers the head. Lay him towards us at about 35 degrees.
+- Black figures on white: `ashen(1, dust=1)`, world node FILL .035, front lamp 5, and `light_linking` so one lamp lights only the flag. Three figures with white between them; capes short (`kcl.put(L=.84)`), else they melt together.
+- `streaks()` gives arrows their speed. Unused arrows in `fly` must be hidden by hand if `volley` isn't called, else they stand at the origin.

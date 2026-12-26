@@ -88,10 +88,14 @@ def crownmesh(m, spikes=7, R=.150, h=.105, tall=.085, jewel=None, name='crown'):
 def on_head(o, J, sc=1., up=.055, k=1., tilt=(0, 0)):
     """crown or helmet sits on the head: up = metres above the middle of the head at size 1"""
     u = (J['head'] - J['neck']).normalized(); q = V((0, 0, 1)).rotation_difference(u).to_matrix().to_4x4(); o.matrix_world = Matrix.Translation(J['head'] + u * up * sc) @ q @ Euler((tilt[0], tilt[1], 0)).to_matrix().to_4x4() @ Matrix.Scale(k * sc, 4)
-def helmet(c, m, idx, k=1., nose=True, mail=None):
+def helmet(c, m, idx, k=1., nose=False, mail=None):
     """open steel cap with a rim; k > 1 = far too big. Zero = middle of the head"""
     R = .168; P = [sweep([(0, 0, .01, R), (0, 0, .06, R * .97), (0, 0, .11, R * .82), (0, 0, .155, R * .52), (0, 0, .178, .02)], seg=28, n=5), sweep([(R * 1.0 * math.cos(a), R * 1.0 * math.sin(a), .012, .014) for a in np.arange(37) * 2 * math.pi / 36], side=(0, 0, 1), n=1, seg=8)]
     P.append(sweep([(R * math.cos(b) * 1.01, 0, .01 + .172 * math.sin(b), .012) for b in np.arange(13) * math.pi / 12], n=1, seg=8))
+    if nose:   # a pointed soldier's helmet: high comb, crossing band, brow band and a nose guard. A round dome with a rim alone is a kitchen bowl
+        dome = [(0, 0, .0, R), (0, 0, .06, R * .985), (0, 0, .115, R * .86), (0, 0, .165, R * .60), (0, 0, .205, R * .27), (0, 0, .226, .012)]; at_ = lambda b: (R * math.cos(b) ** .85, .004 + .222 * math.sin(b)); B_ = np.linspace(0, math.pi / 2, 9)
+        arch = lambda ax, r_: sweep([((s_ * q[0], 0, q[1]) if ax else (0, s_ * q[0], q[1])) + (r_,) for s_, bs in ((-1, B_), (1, B_[-2::-1])) for q in [at_(b) for b in bs]], n=1, seg=8)
+        P = [sweep(dome, seg=28, n=5), arch(1, .021), arch(0, .013), sweep([(R * 1.015 * math.cos(a), R * 1.015 * math.sin(a), z_, .013) for z_ in (.018,) for a in np.arange(37) * 2 * math.pi / 36], side=(0, 0, 1), n=1, seg=8), sweep([(R * 1.02 * math.cos(a), R * 1.02 * math.sin(a), .042, .009) for a in np.arange(37) * 2 * math.pi / 36], side=(0, 0, 1), n=1, seg=8), sweep([(R * 1.03, 0, .05, .020), (R * 1.05, 0, -.03, .021), (R * 1.06, 0, -.105, .027), (R * 1.05, 0, -.125, .012)], n=3, seg=8)]
     P = [(v, f, 0) for v, f in P]
     if mail:   # ring curtain over the back of the head and the neck: our people have no faces, this is what says "his back is towards us"
         n, q = 22, 6; v = [(-r * math.cos(a), r * math.sin(a), z) for j in range(q + 1) for r, z in [(R * (1.0 + .10 * j / q), .02 - .235 * j / q)] for a in np.linspace(-1.75, 1.75, n + 1)]; P.append((v, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(q) for i in range(n)], 1))
@@ -272,9 +276,9 @@ def stormsky(sun=(.16, 1., .185), e=1., fill=(.30, .40, .62), fe=.30):
     near = g.ramp(d, .90, 1.0); col = g.mix(near, col, (1., .40, .10)); col = g.mix(g.ramp(d, .989, 1.0), col, (1., .60, .20)); body = g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .47, .66); edge = g.mul(g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .44, .50), g.ramp(g.add(g.mul(n, .72), g.mul(n2, .34)), .60, .51))
     dark = g.mix(g.ramp(z, .08, .5), (.115, .060, .062), (.018, .022, .040)); dark = g.mix(g.mul(near, .75), dark, (.42, .115, .045)); col = g.mix(g.mul(body, .95), col, dark); col = g.mix(g.mul(edge, g.ramp(d, .72, .97)), col, (1., .62, .26)); col = g.mix(g.ramp(d, .9990, .9994), col, (1., .93, .74))
     ash = g.n('Value'); ash.name = 'ASH'; ash.outputs[0].default_value = 0   # smoke over the whole sky, the sun only a pale disc in it: see ashen()
-    grey = g.mix(g.ramp(z, -.02, .50), (.360, .400, .430), (.095, .115, .140)); grey = g.mix(g.mul(body, .62), grey, (.105, .122, .145)); grey = g.mix(g.mul(g.ramp(d, .955, 1.0), .55), grey, (.50, .56, .60)); grey = g.mix(g.mul(g.ramp(d, .9986, .9992), g.m_('SUBTRACT', 1., g.mul(body, .75))), grey, (.60, .62, .60)); col = g.mix(ash.outputs[0], col, grey)
+    grey = g.mix(g.ramp(z, -.02, .50), (.360, .400, .430), (.095, .115, .140)); grey = g.mix(g.mul(body, .62), grey, (.105, .122, .145)); grey = g.mix(g.mul(g.ramp(d, .94, 1.0), .75), grey, (.54, .59, .62)); grey = g.mix(g.mul(g.ramp(d, .9986, .9992), g.m_('SUBTRACT', 1., g.mul(body, .40))), grey, (.74, .75, .70)); col = g.mix(ash.outputs[0], col, grey)
     dst = g.n('Value'); dst.name = 'DUST'; dst.outputs[0].default_value = 0; col = g.mix(dst.outputs[0], col, g.mix(g.mul(body, .55), g.mix(g.ramp(z, 0., .75), (1.0, .98, .94), (.74, .74, .74)), (.74, .72, .69)))   # white dust in the air, see ashen(dust=)
-    a, b, m = g.n('Background'), g.n('Background'), g.n('MixShader'); L.new(col, a.inputs[0]); a.inputs[1].default_value = e; b.inputs[0].default_value = (*fill, 1); b.inputs[1].default_value = fe; lp = g.n('LightPath'); L.new(g.m_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), m.inputs[0]); L.new(b.outputs[0], m.inputs[1]); L.new(a.outputs[0], m.inputs[2]); o = N.new('ShaderNodeOutputWorld'); L.new(m.outputs[0], o.inputs[0]); return s
+    a, b, m = g.n('Background'), g.n('Background'), g.n('MixShader'); L.new(col, a.inputs[0]); a.inputs[1].default_value = e; b.inputs[0].default_value = (*fill, 1); b.name = 'FILL'; b.inputs[1].default_value = fe; lp = g.n('LightPath'); L.new(g.m_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), m.inputs[0]); L.new(b.outputs[0], m.inputs[1]); L.new(a.outputs[0], m.inputs[2]); o = N.new('ShaderNodeOutputWorld'); L.new(m.outputs[0], o.inputs[0]); return s
 def _noise(w, h, t, seed, F=((3, .42), (6, .28), (13, .18), (28, .12)), asp=1.):
     from PIL import Image
     r = np.random.default_rng(seed); N = np.zeros((h, w), np.float32)
@@ -344,6 +348,17 @@ def sunrim(m, sun, k=5., col=(1., .36, .07), wide=.42, right=.55):
     g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; q = g.n('NewGeometry'); lw = g.n('LayerWeight'); lw.inputs['Blend'].default_value = .5
     s = V(sun).normalized(); d = (V((s.x + right, 0, s.z + .35))).normalized(); dt = g.n('VectorMath', operation='DOT_PRODUCT'); g.T.links.new(q.outputs['Normal'], dt.inputs[0]); dt.inputs[1].default_value = d
     f = g.ramp(lw.outputs['Facing'], 1 - wide, .97); g.set('Emission Color', (*col, 1)); m['rim'] = 1; g.set('Emission Strength', g.mul(g.mul(f, g.ramp(dt.outputs['Value'], -.35, .75)), g.mul(k, g.m_('SUBTRACT', 1., WET[m.name])) if m.name in WET else k)); return m
+def streaks(path, A, col=(28, 26, 26)):
+    """pre: arrows in flight drag their own blur behind them. A = [(tip, direction it comes from, length m, width px of 1080, alpha, blur px)]"""
+    from PIL import Image, ImageDraw, ImageFilter
+    from stick_stage import proj
+    im = Image.open(path).convert('RGB'); W, H = im.size
+    for p, d, l, w, al, bl in A:
+        m = Image.new('L', (W, H), 0); D_ = ImageDraw.Draw(m); d = V(d).normalized(); n = 26
+        for i in range(n):
+            a, b = [proj(V(p) + d * l * q) for q in (i / n, (i + 1) / n)]; D_.line([(a[0] * W, a[1] * H), (b[0] * W, b[1] * H)], fill=int(255 * al * (1 - i / n) ** 1.3), width=max(1, round(w * W / 1080)))
+        im.paste(Image.new('RGB', (W, H), col), (0, 0), m.filter(ImageFilter.GaussianBlur(bl * W / 1080)))
+    im.save(path)
 def ashen(k, lamps=(), dust=0., cold=(.60, .74, .92), hot=(1., .36, .07)):
     """the sun goes behind the smoke. k 0 = burning sunset, 1 = cold and grey (anything between = the smoke closing). dust 1 = the sky is white with dust, for black figures. Changes the sky, every sunrim edge and the lamps given as (lamp, warm colour)"""
     m3 = lambda a, b: tuple(x + (y - x) * k for x, y in zip(a, b)); bpy.context.scene.world.node_tree.nodes['ASH'].outputs[0].default_value = k; bpy.context.scene.world.node_tree.nodes['DUST'].outputs[0].default_value = dust

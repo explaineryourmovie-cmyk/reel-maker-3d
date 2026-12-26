@@ -88,11 +88,14 @@ def crownmesh(m, spikes=7, R=.150, h=.105, tall=.085, jewel=None, name='crown'):
 def on_head(o, J, sc=1., up=.055, k=1., tilt=(0, 0)):
     """crown or helmet sits on the head: up = metres above the middle of the head at size 1"""
     u = (J['head'] - J['neck']).normalized(); q = V((0, 0, 1)).rotation_difference(u).to_matrix().to_4x4(); o.matrix_world = Matrix.Translation(J['head'] + u * up * sc) @ q @ Euler((tilt[0], tilt[1], 0)).to_matrix().to_4x4() @ Matrix.Scale(k * sc, 4)
-def helmet(c, m, idx, k=1., nose=True):
+def helmet(c, m, idx, k=1., nose=True, mail=None):
     """open steel cap with a rim; k > 1 = far too big. Zero = middle of the head"""
     R = .168; P = [sweep([(0, 0, .01, R), (0, 0, .06, R * .97), (0, 0, .11, R * .82), (0, 0, .155, R * .52), (0, 0, .178, .02)], seg=28, n=5), sweep([(R * 1.0 * math.cos(a), R * 1.0 * math.sin(a), .012, .014) for a in np.arange(37) * 2 * math.pi / 36], side=(0, 0, 1), n=1, seg=8)]
     P.append(sweep([(R * math.cos(b) * 1.01, 0, .01 + .172 * math.sin(b), .012) for b in np.arange(13) * math.pi / 12], n=1, seg=8))
-    o = obj(join([(v, f, 0) for v, f in P], 'helmet', [m]), c, idx=idx); return o
+    P = [(v, f, 0) for v, f in P]
+    if mail:   # ring curtain over the back of the head and the neck: our people have no faces, this is what says "his back is towards us"
+        n, q = 22, 6; v = [(-r * math.cos(a), r * math.sin(a), z) for j in range(q + 1) for r, z in [(R * (1.0 + .10 * j / q), .02 - .235 * j / q)] for a in np.linspace(-1.75, 1.75, n + 1)]; P.append((v, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(q) for i in range(n)], 1))
+    o = obj(join(P, 'helmet', [m, mail] if mail else [m]), c, idx=idx); return o
 class Cloak:
     """cloth from the shoulders to the ground, blown by the wind. put(J, yaw, wind, t, L): wind = vector in metres at the hem"""
     def __init__(s, c, m, idx=None, n=30, m_=22, fur=None):
@@ -125,7 +128,6 @@ def flagpic(torn=True, W=1020, H=690, blue=(24, 62, 178), gold=(255, 196, 40), s
     im = Image.new('RGBA', (W, H), blue + (255,)); d = ImageDraw.Draw(im); d.rectangle((26, 26, W - 27, H - 27), outline=gold, width=20); cx, cy, w = W * .47, H * .56, W * .19
     p = [(cx - w, cy + .55 * w), (cx - w * 1.16, cy - .62 * w), (cx - w * .55, cy - .02 * w), (cx, cy - .98 * w), (cx + w * .55, cy - .02 * w), (cx + w * 1.16, cy - .62 * w), (cx + w, cy + .55 * w)]; d.polygon(p, fill=gold); d.rectangle((cx - w, cy + .68 * w, cx + w, cy + .90 * w), fill=gold)
     for x, y in (p[1], p[3], p[5]): d.ellipse((x - .13 * w, y - .13 * w, x + .13 * w, y + .13 * w), fill=gold)
-    for x in (-.5, 0, .5): d.ellipse((cx + x * w - .1 * w, cy + .2 * w, cx + x * w + .1 * w, cy + .4 * w), fill=blue)
     if torn:
         r = random.Random(seed); A = Image.new('L', (W, H), 255); a = ImageDraw.Draw(A); e = [(W + 9, -9)]
         for i in range(17): e.append((W - (r.uniform(4, 30) if i % 2 else r.uniform(50, 150)), H * i / 16))
@@ -390,6 +392,7 @@ def warrior(kind='swing', foe=False, seed=1):
         lunge=((.05, .74), (.34, 1.18), (.46, 1.42), ((.44, .52), (.48, .05)), ((-.28, .42), (-.72, .05)), ((.30, .92), (.62, 1.02)), ((.60, 1.08), (.92, 1.08)), (1., .10), 0),
         guard=((-.06, .78), (-.12, 1.28), (-.10, 1.55), ((.22, .52), (.20, .05)), ((-.30, .44), (-.52, .05)), ((-.36, 1.10), (-.50, .86)), ((.20, 1.22), (.34, 1.50)), (-.5, -.8), 1),
         hit=((0, .82), (-.30, 1.24), (-.46, 1.46), ((.30, .56), (.52, .10)), ((-.02, .42), (-.36, .05)), ((-.52, 1.50), (-.70, 1.80)), ((-.02, 1.40), (.26, 1.62)), (-.3, .9), 0),
+        bow=((-.02, .84), (-.04, 1.36), (.02, 1.62), ((.22, .50), (.26, .05)), ((-.22, .46), (-.38, .05)), ((.30, 1.32), (.58, 1.36)), ((-.36, 1.38), (-.06, 1.42)), (0., 1.), 0),
         run=((0, .86), (.22, 1.34), (.34, 1.58), ((.34, .64), (.18, .28)), ((-.20, .50), (-.58, .30)), ((.10, 1.62), (.34, 1.84)), ((.30, 1.02), (.56, 1.14)), (.45, .9), 1))
     hip, nk, hd, L1, L2, A1, A2, wd, sh = K_['hit' if kind == 'dead' else kind]; P3 = lambda p, y: (p[0], y, p[1]); T = lambda pts, rad, sg=8: (*sweep([(*p, q) for p, q in zip(pts, rad)], n=3, seg=sg), 0); O = []
     for (k_, f_), y in ((L1, .10), (L2, -.10)): O.append(T([P3(hip, y * .6), P3(k_, y), P3(f_, y)], (.075, .062, .052))); O.append((*sweep([(f_[0] - .06, y, f_[1], .055), (f_[0] + .05, y, f_[1], .062), (f_[0] + .15, y, f_[1] - .01, .045)], n=2, seg=8), 3))
@@ -399,6 +402,7 @@ def warrior(kind='swing', foe=False, seed=1):
     for (e, h), y in ((A1, .20), (A2, -.20)): O.append(T([S_(y), P3(e, y * 1.25), P3(h, y)], (.058, .052, .048))); O.append((*sweep([(h[0], y, h[1] - .062 * math.cos(b), max(.003, .066 * math.sin(b))) for b in np.arange(7) * math.pi / 6], n=1, seg=10), 0))
     h = V(P3(A1[1], .20)); w = V((wd[0], 0, wd[1])).normalized()
     if kind == 'lunge': O.append((*sweep([(*(h - w * .8), .018), (*(h + w * 1.35), .018)], n=1, seg=6), 3)); O.append((*sweep([(*(h + w * 1.33), .045), (*(h + w * 1.62), .003)], n=1, seg=6), 2))
+    elif kind == 'bow': b = [(h.x - .30 * (1 - math.cos(a * 1.15)) , h.y, h.z + .78 * math.sin(a)) for a in np.linspace(-1.3, 1.3, 13)]; O.append((*sweep([(*q_, .020) for q_ in b], n=1, seg=6), 3)); O.append((*sweep([(*b[0], .006), (-.06, h.y, 1.42, .006), (*b[-1], .006)], n=1, seg=5), 3))
     elif kind != 'dead': O.append((*sweep([(*(h - w * .1), .02), (*(h + w * .08), .036), (*(h + w * .72), .028), (*(h + w * .86), .003)], n=1, seg=6, flat=.35), 2)); O.append((*sweep([(*(h + w * .09 + V((w.z, 0, -w.x)) * .11), .020), (*(h + w * .09 - V((w.z, 0, -w.x)) * .11), .020)], n=1, seg=6), 3))
     if sh: x, z = A2[1]; O.append((*sweep([(x + .02, -.22, z, .02), (x + .05, -.22, z, .30), (x + .08, -.22, z, .28), (x + .13, -.22, z, .03)], side=(0, 1, 0), n=1, seg=18), 1 if not foe else 2))
     if foe and r.random() < .6: O.append(cape((nk[0] + .04, 0, nk[1] + .02), .36, .85, .55, seed, mi=1))

@@ -414,3 +414,7 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - Nothing pointed (sword, spear) may end behind a hero's head: move that background man for this picture.
 - Huge army against a handful (KNEEL. picture): one enemy ALONE on a knoll (`mound`, h 2.5, r 5.4) with his head inside the sun disc, he is found at once at phone size. Horde behind him on the rising hill with `sunrim` about 1.5, so every rider gets a thin gold edge; haze starts at 14 m and is slow (reach 62), or the horde drowns. Our men's cloth much darker and muddier than the king's, else he is one of six.
 - Smoke in front of a dark slope: strength about .3; at .7 it looks like camouflage paint.
+- Which way does a man without a face look? From behind he needs a BACK: `helmet(..., mail=...)` (ring curtain over the back of the head) and a short torn cape. White head + helmet alone reads as facing the camera.
+- Shot by an arrow: the arrow lies ACROSS the picture (shaft in the picture plane), tip out of the back, white feathers on the other side, body arched, arms up, his cape hidden. Pointing at the lens it is only a dot.
+- Horses in an army only read turned to the side, two of them beside the leader on his knoll. From the front they are poles.
+- Dots in the crown on the flag = smiley. Taken out of `flagpic`.

@@ -12,6 +12,7 @@ Hero, moms and ropes keep ONE world place through count, nose, echo, real, fist:
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../dad-calling-end')]
 from look import *      # shared people and colours (thread "Write the boxing mom reel")
+from grit import *      # wet dirty skin, scuffed gloves, mist, grain
 import ring as RG
 from bloodkit import _ico
 from handkit import Grip
@@ -33,24 +34,28 @@ class Locks:
         at(s.bun, H - f * .10 * q + u * .185 * q, .078 * q); k = 0; dn = V((0, 0, -1))
         for sd, L in zip((-1, 1), s.l):
             for j, l in enumerate(L):
-                w = j / (len(L) - 1); a = H + r * sd * R * (.98 - .1 * w) + f * R * (.42 - .55 * w) + u * R * .30; ln = (.30, .20, .27, .16)[j] * q * rn.uniform(.85, 1.1); o = r * sd * (.012 if s.wet else .055) * q; e = rn.uniform(-.02, .02)
-                P_ = [a, a + dn * ln * .3 + o * .9, a + dn * ln * .58 + o * .8 + r * e, a + dn * ln * .82 + o * .5 + f * .02 + r * e, a + dn * ln + o * (.1 if s.wet else -.1) + f * .03]; l.put(P_, (.013 if s.wet else .030) * q)
+                w = j / (len(L) - 1); a = H + r * sd * R * (.98 - .1 * w) + f * R * (.25 - .55 * w) + u * R * .30; ln = (.17, .11, .14, .08)[j] * q * rn.uniform(.85, 1.1); o = r * sd * (.012 if s.wet else .055) * q; e = rn.uniform(-.02, .02)
+                P_ = [a, a + dn * ln * .3 + o * .9, a + dn * ln * .58 + o * .8 + r * e, a + dn * ln * .82 + o * .5 + f * .02 + r * e, a + dn * ln + o * (.1 if s.wet else -.1) + f * .03]; l.put(P_, (.0085 if s.wet else .030) * q)
                 if s.wet and k < 12 and j % 2 == 0: d = s.d[k]; d.matrix_world = Matrix.Translation(P_[-1] + dn * rn.uniform(.02, .16)) @ Matrix.Diagonal((.006, .006, .012, 1)); k += 1
         for d in s.d[k:]: d.matrix_world = Matrix.Translation((0, 0, -30))
 def blood_mats(): return gloss('bloodw', (.42, .006, .012), .08, .02), gloss('bloodf', (.24, .006, .010), .14, .0)
 def pool(c, spots):
-    m = blood_mats()[1]; rn = random.Random(3)
-    for x, y, r in spots:
-        n = 40; ph = [rn.uniform(0, 6.3) for _ in range(4)]; P_ = [(x + math.cos(a) * r * (1 + .10 * math.sin(2 * a + ph[0]) + .08 * math.sin(3 * a + ph[1]) + .05 * math.sin(5 * a + ph[2])), y + .8 * math.sin(a) * r * (1 + .1 * math.sin(3 * a + ph[3])), RH + .005) for a in [2 * PI * i / n for i in range(n)]]
-        me = bpy.data.meshes.new('pool'); me.from_pydata(P_, [], [tuple(range(n))]); me.materials.append(m); o = bpy.data.objects.new('pool', me); o.pass_index = 999; c.objects.link(o)
+    """a thin wet film: dark, the edge fades into the canvas, no rim, no outline"""
+    m = bpy.data.materials.new('film'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.13, .003, .005, 1); b.inputs['Roughness'].default_value = .10; at_ = nt.nodes.new('ShaderNodeAttribute'); at_.attribute_name = 'al'; nt.links.new(at_.outputs['Fac'], b.inputs['Alpha']); rn = random.Random(3)
+    for x, y, rx, ry in spots:
+        n = 56; ph = [rn.uniform(0, 6.3) for _ in range(5)]; vs, al = [(x, y, RH + .002)], [.95]
+        for k, a_ in ((.55, .95), (.86, .92), (.95, .55), (1.04, 0.)):
+            for i in range(n): a = 2 * PI * i / n; w = k * (1 + .10 * math.sin(2 * a + ph[0]) + .07 * math.sin(3 * a + ph[1]) + .05 * math.sin(5 * a + ph[2]) + .025 * math.sin(11 * a + ph[3])); vs.append((x + math.cos(a) * rx * w, y + math.sin(a) * ry * w, RH + .002)); al.append(a_)
+        fs = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + j * n + i, 1 + (j + 1) * n + i, 1 + (j + 1) * n + (i + 1) % n, 1 + j * n + (i + 1) % n) for j in range(3) for i in range(n)]
+        me = bpy.data.meshes.new('pool'); me.from_pydata(vs, [], fs); q = me.attributes.new('al', 'FLOAT', 'POINT'); q.data.foreach_set('value', al); me.materials.append(m); o = bpy.data.objects.new('pool', me); o.pass_index = 40; o.visible_shadow = False; c.objects.link(o)
 def nose(c, H, face, down, side, long=1.0):
     """blood on a blank head: starts where a nose is, runs over the skin the way gravity pulls"""
     m = blood_mats()[0]; R = .1545; n = V(face).normalized(); g = V(down); g = (g - n * g.dot(n)).normalized(); t = n.cross(g)
-    for q, w, l in ((-.05, .0075, .95 * long), (.07, .0055, .50 * long)):
+    for q, w, l in ((-.05, .0075, .95 * long), (.05, .0050, .30 * long)):
         L = Limb(7, m, c, 999); L.put([V(H) + (n * math.cos(l * i / 6 * 1.5) + g * math.sin(l * i / 6 * 1.5) + t * (q + .012 * math.sin(i * 1.3))).normalized() * R * .992 for i in range(7)], w)
-    o = new(ball(), m, c, 999); o.matrix_world = Matrix.Translation(V(H) + n * R) @ Matrix((n, t, g)).transposed().to_4x4() @ Matrix.Diagonal((.004, .015, .010, 1))
+    o = new(ball(), m, c, 999); o.matrix_world = Matrix.Translation(V(H) + n * R) @ Matrix((n, t, g)).transposed().to_4x4() @ Matrix.Diagonal((.003, .011, .009, 1))
 def cut_brow(c, H, face, up, run=True):
-    m = blood_mats()[0]; n = V(face).normalized(); u = V(up); u = (u - n * u.dot(n)).normalized(); t = n.cross(u); p = (n + u * .55 + t * .45).normalized(); L = Limb(3, m, c, 999); L.put([V(H) + (p + t * q + u * q * .5).normalized() * .1530 for q in (-.13, 0, .13)], .006); L = Limb(6, m, c, 999); run and L.put([V(H) + (p - u * .22 * i + t * .05 * math.sin(i)).normalized() * .1528 for i in range(6)], .0045)
+    m = blood_mats()[0]; n = V(face).normalized(); u = V(up); u = (u - n * u.dot(n)).normalized(); t = n.cross(u); p = (n + u * .55 + t * .45).normalized(); L = Limb(3, m, c, 999); L.put([V(H) + (p + t * q + u * q * .5).normalized() * .1530 for q in (-.13, 0, .13)], .006); L = Limb(6, m, c, 999); run and L.put([V(H) + (p - t * .11 - u * (.05 + .17 * i) + t * .04 * math.sin(i)).normalized() * .1528 for i in range(6)], .0045)
 G_K = {}
 def down(c, lift=0., fist=False):
     """face turned to the lens, near arm folded under him, far arm out under the bottom rope"""
@@ -66,7 +71,7 @@ def down(c, lift=0., fist=False):
 def ropes_ring(c):
     rs = RG.ring_set(c); me, base, right, fr, corners = rs
     for k in range(3): RG.put_rope(right[k], k, .5, 0, 0, 0)
-    return rs
+    canvas_(dict(canvas=rs[0])); return rs
 def people(c, n=3, dark=.45, up_=4, yaw=-PI / 2, y0=3.75, xs=11):
     rn = random.Random(9); i = 0
     for y in [y0 + .6 * k for k in range(n)]:
@@ -77,7 +82,7 @@ def back(c, col, col2, seed=2, bok=None, e=1.):
     q.done()
 def mother(c, old, x=MX, y=MY, z=STEP, pose='scream', yaw=-PI / 2):
     dr = tuple(v * .5 for v in MOM['dress']) if old else MOM['dress']
-    m = Actor('mom', c, sc=.98, dress=dr, shoes=(.2, .1, .08), emit=.03, far=(.80, .79, .78)); lk = Locks(c, (.33, .34, .37) if old else (.008, .006, .008), .98, old)
+    m = Actor('mom', c, sc=.98, dress=dr, shoes=(.2, .1, .08), emit=.03, far=(.80, .79, .78)); lk = Locks(c, GREY if old else (.008, .006, .008), .98, old)
     if pose == 'scream':
         rz = z + .835; H = V((x, y, 0))
         J = m.pose(P(lean=17, nk=6, nth=4, nkn=8, fth=2, fkn=6), (x, y), yaw, rz=rz, nh=(x - .16, y - .30, z + 1.33), fh=(x + .16, y - .30, z + 1.33), breath=0)
@@ -91,7 +96,7 @@ def words(path, T):
         f = ImageFont.truetype(FONT, int(z * W_)); L = Image.new('L', im.size, 0); ImageDraw.Draw(L).text((x * W_, y * H_), s, font=f, fill=int(255 * a), anchor='mm'); sh = L.filter(ImageFilter.GaussianBlur(W_ / 90)); im.paste((0, 0, 0), (0, 0), sh); im.paste((0, 0, 0), (0, int(W_ / 260)), L); im.paste(col, (0, 0), L)
     im.save(path)
 W1 = (255, 250, 240)
-cam = setup(540, 960, RS, SPP); S.cycles.transparent_max_bounces = 16; S.cycles.sample_clamp_indirect = 3; c = coll(SHOT); post = []; T = []; A = dict(focus=9, blur=.6, top=.55)
+cam = setup(540, 960, RS, SPP); S.cycles.transparent_max_bounces = 16; S.cycles.sample_clamp_indirect = 3; c = coll(SHOT); post = []; T = []; GAIN = 1.32; A = dict(focus=9, blur=.6, top=.55)
 if SHOT in ('count', 'nose', 'echo', 'real', 'fist'):
     rs = ropes_ring(c); h, J, F, Rr = down(c, lift=.95 if SHOT == 'fist' else 0., fist=SHOT == 'fist')
     for o, a in rs[3]: o.hide_render = True
@@ -122,9 +127,21 @@ if SHOT in ('count', 'nose', 'echo', 'real', 'fist'):
         g = J['nh']; q = G_K['n']; q.put(g, J['ne'], up=(-1, 0, 0)); CAM = (V((g.x - .75, g.y - 1.35, RH + .30)), V((g.x + .16, g.y, RH + .36)), 42); T = [('9', .5, .12, .28, 1, (255, 255, 255))]; A = dict(focus=1.6, blur=2.6, top=.8)
     e = V(CAM[0]); face = (e - H).normalized() * .8 + V((0, 0, .1)); fl = V((0, 0, -1)) - F * .25
     if SHOT in ('count', 'nose', 'fist', 'echo', 'real'):
-        fw = V(globals().get('nw', (-.95, -.55, .32))).normalized(); nose(c, H, fw, fl, 1); cut_brow(c, H, fw, F, False); q = H + fw * .2; pool(c, [(q.x, q.y, .085), (q.x - .13, q.y - .06, .028), (q.x - .20, q.y + .04, .014), (q.x - .05, q.y - .16, .018)])
+        fw = V(globals().get('nw', (-.95, -.55, .32))).normalized(); nose(c, H, fw, fl, 1); cut_brow(c, H, fw, F, False); q = H + fw * .2; pool(c, [(q.x + .03, q.y + .01, .115, .075), (q.x - .13, q.y - .06, .024, .018), (q.x - .20, q.y + .04, .011, .009), (q.x - .06, q.y - .15, .015, .012)])
 else:
     exec(open(os.path.join(HERE, 'after.py')).read())
+heroes = [n for n in ('hero',) if n + 'B' in MATS]
+if heroes: dirty(c, 'hero', SON, 1., .30)
+leather(c, 'glR', GLV)
+for o in c.objects:
+    if o.type == 'LIGHT' and o.data.type == 'AREA': o.visible_glossy = False      # no square lamp on a wet shirt
+    for q_ in getattr(o, 'material_slots', []):
+        if q_.material and q_.material.name.startswith(('hero', 'giant', 'mom')) and q_.material.use_nodes:
+            for n_ in q_.material.node_tree.nodes:
+                if n_.type == 'BUMP': n_.inputs['Strength'].default_value = min(n_.inputs['Strength'].default_value, .14)      # cloth and skin, not stone
+if SHOT == 'knees': dirty(c, 'giant', GIANT, 1., .15); leather(c, 'glgiant', BLACK_GLOVE)
+if 'momB' in MATS: [swap(c, 'mom' + k, skin_('mom%sg' % k, WHITE_, 0. if SHOT == 'echo' else 1., 0.)) for k in 'BF']
+AIR = finish_air(k={'echo': .55, 'nose': .5, 'hand': .4, 'fist': .7}.get(SHOT, .8), flashes=0, col=(1, .62, .30) if SHOT == 'echo' else (1, .84, .62) if SHOT in ('knees', 'hug', 'hand') else (.62, .78, 1))
 look(cam, CAM[0], CAM[1], CAM[2], CAM[3] if len(CAM) > 3 else 0)
-shoot(OUT, ink=5 if RS == 1 else 9, inkz=5 if RS == 1 else 9, thin=3); air(OUT, **A); [p(OUT) for p in post]
+shoot(OUT, ink=5 if RS == 1 else 9, inkz=5 if RS == 1 else 9, thin=3); [p(OUT) for p in AIR['pre']]; air(OUT, **{**A, 'gain': GAIN}); [p(OUT) for p in post + AIR['post']]; grade(OUT, con=1.10, sat=1.06, vig=.40)
 im = __import__('PIL.Image', fromlist=['x']).open(OUT); im.save(OUT.replace('.png', '_clean.png')); words(OUT, T)

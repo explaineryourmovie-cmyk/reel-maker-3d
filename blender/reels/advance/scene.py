@@ -277,6 +277,6 @@ def s_field(c, cam):
         fire_ = FIRE if n < 3 else FIRE5 if n < 8 else ()
         ashen(ask if n == 7 else 1. if n > 6 else 0., ((key, (1, .56, .25)), (kick, (1, .42, .14))), dust=charge.light(t)[0] if n == 8 else 0., red=float(n in (9, 10, 11)), blue=float(n > 11), **(dict(edge=.12 if n == 11 else .62, cold=(1., .20, .09)) if 8 < n < 12 else dict(edge=.30, cold=(1., .62, .36)) if n > 11 else {})); key.matrix_world = low_ if n == 12 else key0; key.data.color = {12: (1., .78, .62), 13: (1., .60, .32)}.get(n, tuple(key.data.color)); kick.data.energy = kw.get('kick', 90); key.data.energy = kw['key']; front.data.energy = kw['fr']
         return dict(cam=cam_, sub=n, roll=c8['roll'] if c8 else 0, travel=False, mb=c8.get('mb', 0) if c8 else 0, shake=shk, caps=caps, figs=figs, pre=[lambda p: (c8 and c8.update(z=np.load(p + '.zf.npy')), sls and sls.append(np.load(p + '.zf.npy')), ltn and bolt(p, *ltn), battleair(p, SUN, t, smoke=sm, fires=fire_, **hz), strk and streaks(p, strk), n == 8 and [slash(p, *q) for q in c8['slash']], n == 8 and paint8(p, t, c8), wh and whip(p, wh), sls and slash(p, *sls[:-1], z=sls[-1]), n > 8 and paint9(p, t, c8), spk and sparks(p, *spk), mudlens(p, mudk, edge=True))], post=[lambda p: film(p, t)], air=dict(**blur_, top=.86, sat=1.04))
-    return upd
+    return lambda t, a: upd(ending.scene_t(t), a)
 R = Reel(__file__, {'field': s_field})
 if __name__ == '__main__': R.main()

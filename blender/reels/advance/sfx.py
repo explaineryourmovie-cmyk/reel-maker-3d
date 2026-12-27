@@ -42,7 +42,7 @@ def fight(at, fx, R):
     for i in range(5): at(M.lp(M.noise(.12, 150, 1600), 1300) * np.exp(-T_(.12) * 30)[:, None], B(43.3) + i * .17, .5)   # the flag snaps in the wind
 VOX = eval(re.search(r"^VOX = (.*?); SCREAM", c_, re.M).group(1)); SCREAM = VOX['I'] - .07
 ECHO = True   # the king's scream as a memory after HE SAID ADVANCE!; False = without it
-HERO = [(0, 1.0, 'm'), (2, .5, 'w'), (6, 1.1, 'm'), (17, .9, 'w'), (28, 1.2, 'w'), (29, .6, 'w'), (31, 1.0, 'c'), (32, 1.1, 'm'), (33, 1.3, 'm'), (34, 1.1, 'c'), (36, 1.1, 'w'), (37, 1.3, 'm'), (40, 1.5, 'm'), (42, 1.0, 'c'), (43, 1.0, 'c'), (49, 1., 'w'), (50, 1., 'w'), (51, 1.05, 'w'), (52, 1.1, 'w'), (53, 1.2, 'w'), (63, 1.4, 'w'), (64, 1.1, 'w'), (66, 1.6, 'm'), (71, 1., 'w'), (85.75, .5, 'm')]   # (beat, how loud, m metal / w wet / c wood): the hits that must stick out, also on a phone speaker
+HERO = [(0, 1.0, 'm'), (2, .5, 'w'), (6, 1.1, 'm'), (17, .9, 'w'), (28, 1.2, 'w'), (29, .6, 'w'), (31, 1.0, 'c'), (32, 1.1, 'm'), (33, 1.3, 'm'), (34, 1.1, 'c'), (36, 1.1, 'w'), (37, 1.3, 'm'), (39, 1.0, 'w'), (40, 1.5, 'm'), (42, 1.0, 'c'), (43, 1.0, 'c'), (49, 1., 'w'), (50, 1., 'w'), (51, 1.05, 'w'), (52, 1.1, 'w'), (53, 1.2, 'w'), (63, 1.4, 'w'), (64, 1.1, 'w'), (66, 1.6, 'm'), (71, 1., 'w'), (85.75, .5, 'm')]   # (beat, how loud, m metal / w wet / c wood): the hits that must stick out, also on a phone speaker
 def bite(kind):
     """the part of a hit that a phone can play, 1 to 5 kHz: a hard crack, then metal, wet flesh or splinters"""
     d = .42; t = T_(d); n = M.lp(hp(M.noise(d, 900, 6000), 900), 5200)[:len(t)]; x = n * (np.exp(-t * 60) * 2.2)[:, None]

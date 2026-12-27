@@ -44,7 +44,7 @@ def setup(q):
     def blade(i, hand, ang): esw[i].hide_render = False; N.hold(esw[i], hand, (math.cos(ang), 0, math.sin(ang)))
     def man(m, h, x, y, yaw, p, rz=None, nh=None, fh=None):
         """a black soldier: pose, helmet, no cloak"""
-        N.show(m, True); Q = m.pose(p, (x, y), yaw, rz=rz, nh=nh, fh=fh, breath=0); on_head(h, Q, 1., up=.02, k=1.05); h.matrix_world = h.matrix_world @ Matrix.Rotation(yaw, 4, 'Z'); return Q
+        N.show(m, True); N.mcl[men.index(m)].o.hide_render = True; Q = m.pose(p, (x, y), yaw, rz=rz, nh=nh, fh=fh, breath=0); on_head(h, Q, 1., up=.02, k=1.05); h.matrix_world = h.matrix_world @ Matrix.Rotation(yaw, 4, 'Z'); return Q
     def fallen(m, h, x, y, yaw, s, vx=3.2, vz=2.6, spin=1., z0=.95, vy=0., limp=12):
         """thrown by a blow: s = seconds since the contact. A real throw (gravity), bends round the blow first, arms and legs come after, lands on his back, bounces once and lies"""
         T = (vz + math.sqrt(vz * vz + 2 * 9.8 * (z0 - .17))) / 9.8; u = min(1, s / T); z = z0 + vz * s - 4.9 * s * s if s < T else .17 + max(0, .75 * (s - T) - 4.9 * (s - T) ** 2); f = V((math.cos(yaw), math.sin(yaw), 0)); w = vx * (min(s, T) + .22 * (1 - math.exp(-max(0, s - T) * 6)))
@@ -185,7 +185,7 @@ def setup(q):
         o.update(cam=((mix(-.25, x + .55, g), mix(-2.9, -4.6, K(t, (B(70.7), 0), (B(71.5), 1))), mix(.55, .45, g)), (mix(-.25, x + .35, g), 0, mix(1.05, 1.35, K(t, (B(70.7), 0), (B(71.5), 1)))), 46), roll=-3 * up * (1 - g) + 2.5 * math.sin(ph / 2) * g); o['shake'] += .012 * up * (1 - g) * math.sin(t * 70); o['caps'] = pop('"HE SAID', (.5, .100), 1.7, t, B(68.5), B(71.2)) + pop('ADVANCE!"', (.5, .165), 2.2, t, B(69.5), B(71.2)); k2 = t - B(71); o['flash'] = .8 - k2 / .14 if k2 >= 0 else 0; o['hits'] = [(B(71), V((-.35, -.1, .10)), (0, 0, 1), 3)]
     def act(t):
         o = dict(shake=0, caps=[], roll=0, slash=[], hits=[], flash=0); off(); [N.show(m, False) for m in men]; [setattr(q.o, 'hide_render', True) for q in N.mcl]; N.show(fk, False); [setattr(q, 'hide_render', True) for q in N.fly]
-        N.crown.hide_render = t >= B(31) and t < B(41.35) and not B(32.3) < t < B(33.55)
+        N.crown.hide_render = t >= B(30.4) and t < B(41.35) and not B(32.3) < t < B(33.55)
         hel[5].hide_render = True
         r = t; t = warp(t)
         if r < B(28): shot1(r, o)
@@ -209,7 +209,7 @@ def setup(q):
     def BLOOD(t):
         """(beat, where, which way, how much) of every blow that draws blood. Black, like ink"""
         L = [(29, V((-2.7 + 3.7 * BT2 * .93 - 2.05, 1.4, 1.25)), (-1, 0, .5), .6), (32, V((X2_ - .12, -.12, 1.30)), (.55, -.10, .85), 1.2), (33, V((X3_ - .08, -.12, 1.42)), (.95, -.15, .35), 1.5), (37, V((-.16, .12, 1.34)), (-.75, .05, .55), 1.3)] if t < B(38) else []
-        cut_ = {29: 30.4, 32: 33.55, 33: 33.55, 37: 38}; L = [q for q in L if B(q[0]) <= t < B(cut_[q[0]])]
+        cut_ = {29: 30.4, 32: 32.97, 33: 33.55, 37: 38}; L = [q for q in L if B(q[0]) <= t < B(cut_[q[0]])]
         if B(39.6) < t < B(41.35):
             for an in ANG: u = V((math.cos(an) * .78, math.sin(an) * 1.05, 0)); L.append((100 + B(39.68) + .27 * ((1.25 - an) % (2 * PI)) / 8.03, u * 1.55 + V((0, -.1, 1.30)), (u.x, u.y - .1, .55), 1.15))
         return L

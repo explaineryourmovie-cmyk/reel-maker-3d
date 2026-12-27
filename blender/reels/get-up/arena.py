@@ -93,14 +93,15 @@ def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
     # hall: rows of people that rise into the dark, on all four sides
     if crowd > 0:
         for k, (y, z, h, sf, dm) in enumerate(((5.3, 1.75, 2.7, 5, 1.), (6.8, 2.75, 3.0, 8, .72), (8.4, 3.9, 3.2, 11, .5))): m = _glow('crowd%d%s' % (k, w), _crowd(seed + k, warm, sf, dm * crowd)); A['crowd'].append(X((rn.uniform(-.3, .3), y, z), 10.6, h, m))
-        m = MATS['crowd0' + w]; A['crowd'] += [X((s * 5.15, 1.2, 1.75), 9, 2.5, m, (0, 0, -s * PI / 2)) for s in (-1, 1)] + [X((0, -7.2, 1.9), 11, 2.9, m, (0, 0, PI))]
+        m = MATS['crowd0' + w]; A['crowd'] += [X((s * 5.15, 1.2, 2.1), 9, 3.2, m, (0, 0, -s * PI / 2)) for s in (-1, 1)] + [X((0, -7.2, 1.9), 11, 2.9, m, (0, 0, PI))]
     # a dark veil between the ropes and the front row: they stay shapes, the fighters stay first. Then one bright core of light deep in the hall
     y, x = np.mgrid[0:128, 0:8]; v = np.dstack([np.full((128, 8), q, np.uint8) for q in ((16, 8, 5) if warm else (5, 7, 16))] + [(np.clip(y / 40, 0, 1) * 150).astype(np.uint8)]); X((0, 2.75, 1.15), 9, 2.3, _glow('veil' + w, Image.fromarray(v, 'RGBA')))
-    y, x = np.mgrid[-1:1:200j, -1:1:200j]; v = np.dstack([np.full((200, 200), q, np.uint8) for q in ((255, 176, 92) if warm else (196, 216, 255))] + [(np.clip(1 - np.hypot(x, y), 0, 1) ** 2.2 * 215).astype(np.uint8)]); X((.1, 4.6, 3.05), 5.2, 3.6, _glow('core' + w, Image.fromarray(v, 'RGBA')))
+    y, x = np.mgrid[-1:1:200j, -1:1:200j]; v = np.dstack([np.full((200, 200), q, np.uint8) for q in ((255, 176, 92) if warm else (196, 216, 255))] + [(np.clip(1 - np.hypot(x, y), 0, 1) ** 1.8 * 190).astype(np.uint8)]); X((.9, 4.6, 3.5), 7.0, 4.6, _glow('core' + w, Image.fromarray(v, 'RGBA')))
     # smoke: behind the fighters bright, over the crowd wide, a thin one at the canvas edge
     col = (255, 186, 112) if warm else (150, 178, 235)
     if smoke > 0:
         for k, (p, a, h, q) in enumerate((((-.5, 2.95, 3.0), 7.5, 3.4, .34), ((.8, 4.9, 4.0), 10, 4.5, .40), ((0, 7.6, 5.6), 11, 5, .34), ((.3, 2.7, RH + .25), 6.5, 1.3, .22))): A['smoke'].append(X(p, a, h, _glow('smoke%d%s' % (k, w), _smoke(seed + 20 + k, col, q * smoke))))
+        A['smoke'] += [X((s * 4.0, 1.0, 3.0), 8, 4.2, MATS['smoke1' + w], (0, 0, -s * PI / 2)) for s in (-1, 1)] + [X((0, -5.6, 3.0), 10, 4.2, MATS['smoke1' + w], (0, 0, PI))]   # the other three sides, for side and reverse cameras
         cs = ((1, .72, .40), (1, .50, .20)) if warm else ((.62, .76, 1), (1, .22, .18)); B = Batch(c, 42); ir = MATS['iron']; B.box((0, 3.2, 6.05), (9.6, .10, .10), ir); B.box((0, 3.2, 6.45), (9.6, .10, .10), ir); [B.box((-4.6 + .5 * i, 3.2, 6.25), (.04, .05, .5), ir, rot=(0, .7 * (-1) ** i, 0)) for i in range(19)]
         for i, (x, tx) in enumerate(((-3.9, -1.5), (-2.4, -2.6), (-.9, .6), (.9, -.7), (2.4, 2.7), (3.9, 1.4))): q = cs[i in (0, 5)]; op.cone(c, (x, 3.2, 5.95), (tx, 3.7, .9), .09, .62, q, .16 * smoke, 'beam%d%s' % (i in (0, 5), w)); B.tube((x, 3.2, 6.02), (x, 3.12, 5.86), .13, ir, 14); B.blob((x, 3.08, 5.88), (.10, .05, .10), gloss('beamf%d%s' % (i in (0, 5), w), q, .3, 9), 12)
         B.done()

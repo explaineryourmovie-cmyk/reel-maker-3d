@@ -270,7 +270,7 @@ def s_field(c, cam):
             if t < charge.B(28): hz.update(near=6., top=.86, warm=(176, 186, 192), cool=(122, 134, 146)); sm = [(a_, b_, c_ * .8, d_, e_, (128, 138, 148), f_) for a_, b_, c_, d_, e_, g_, f_ in sm]
             elif t >= charge.B(37): du_, su_ = charge.light(t); rv_ = K(t, (charge.B(44.1), 0), (charge.B(45.2), 1)) if su_ else 1; hz.update(near=9.5 if not su_ else mix(5.5, 13., rv_), reach=34. if not su_ else mix(11., 36., rv_), warm=tuple(mix(a_, b_, su_) for a_, b_ in zip((206, 200, 190), (255, 226, 168))), cool=tuple(mix(a_, b_, su_) for a_, b_ in zip((150, 148, 148), (244, 210, 160))), rays=.30 * su_, bloom=.05 + .09 * su_); sm = [(a_, b_, c_, d_, e_, (150, 146, 140), f_ + .15) for a_, b_, c_, d_, e_, g_, f_ in sm] if not su_ else sm; boylight.data.energy = 90 + 50 * su_
         else:   # from the volley to the last picture (ending.py)
-            c8 = act9(t, n); cam_, caps, shk, sm, hz, kw, blur_, sls, ltn = (c8[q] for q in ('cam', 'caps', 'shake', 'sm', 'hz', 'kw', 'blur', 'sls', 'ltn')); figs = {}
+            fight8.leave(); c8 = act9(t, n); cam_, caps, shk, sm, hz, kw, blur_, sls, ltn = (c8[q] for q in ('cam', 'caps', 'shake', 'sm', 'hz', 'kw', 'blur', 'sls', 'ltn')); figs = {}
             if c8['light']: boylight.location, boylight.data.energy = c8['light']
         [setattr(q, 'matrix_world', q.matrix_world @ Matrix.Scale(0, 4)) for f_ in [boy, fk] + men for q in f_.strp.values()]
         [setattr(o, 'hide_render', n not in (1, 6, 10, 11)) for o in spat.o]

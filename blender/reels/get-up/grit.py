@@ -10,7 +10,7 @@ def swap(c, a, m):
             if s.material and s.material.name.split('.')[0] == a: s.material = m
 def skin_(name, col, wet=1., bruise=.5, seed=0.):
     g = G(name, col, .34, .5, .02); v = g.pos(True); n = g.noise(v, 7., 5); f = g.noise(v, 34., 4); d = g.noise(v, 2.6, 4)
-    k = g.mix(g.ramp(n, .40, .66), col, mul(col, .62)); k = g.mix(g.mul(g.ramp(d, .56, .72), bruise), k, (.50, .24, .20)); k = g.mix(g.mul(g.ramp(f, .60, .72), .5), k, (.30, .26, .24)); g.set('Base Color', k); g.set('Coat Weight', .55 * wet); g.set('Coat Roughness', .16); g.set('Roughness', g.add(.10, g.mul(n, .42))); g.bump(g.add(g.mul(f, .5), g.mul(g.ramp(g.cell(v, 70.), .12, .30), -.8)), .30, .006); return g.m
+    k = g.mix(g.ramp(n, .40, .66), col, mul(col, .50)); k = g.mix(g.mul(g.ramp(d, .54, .70), bruise), k, (.40, .17, .14)); sp = g.mul(g.ramp(g.noise(v, 19., 6, .7), .615, .635), g.ramp(d, .42, .56)); k = g.mix(g.mul(sp, .9), k, (.13, .006, .008)); k = g.mix(g.mul(g.ramp(f, .60, .72), .5), k, (.22, .18, .165)); g.set('Base Color', k); g.set('Coat Weight', .55 * wet); g.set('Coat Roughness', .16); g.set('Roughness', g.add(.10, g.mul(n, .42))); g.bump(g.add(g.mul(f, .5), g.mul(g.ramp(g.cell(v, 70.), .12, .30), -.8)), .30, .006); return g.m
 def shirt_(name, col, wet=1.):
     g = G(name, col, .6, .3); v = g.pos(True); n = g.noise(v, 4.2, 5); fo = g.noise(v, 11., 3); st = g.ramp(g.noise(v, 6., 5), .60, .68)
     k = g.mix(g.ramp(n, .38, .66), mul(col, 1.25), mul(col, .34)); k = g.mix(g.mul(st, .75), k, (.17, .008, .010)); g.set('Base Color', k); g.set('Roughness', g.add(.28, g.mul(n, .5))); g.set('Coat Weight', .25 * wet); g.bump(g.add(fo, g.mul(g.noise(v, 60., 2), .25)), .75, .03); return g.m
@@ -22,7 +22,7 @@ def leather(c, name, col):
     k = g.mix(g.ramp(n, .35, .7), mul(col, 1.15), mul(col, .42)); k = g.mix(g.mul(sc, .6), k, tuple(min(1, x * .6 + .16) for x in col)); g.set('Base Color', k); g.set('Coat Weight', .65); g.set('Coat Roughness', .12); g.set('Roughness', g.add(.18, g.mul(sc, .5))); g.bump(g.add(g.mul(cr, .5), n), .35, .008); swap(c, name, g.m)
 def canvas_(rg):
     g = G('canvasg', (.30, .31, .34), .5, .4); v = g.pos(True); n = g.noise(v, 1.6, 6); f = g.noise(v, 16., 5); s = g.noise(v, 3.4, 6); w = g.noise(v, 2.1, 4)
-    k = g.mix(g.ramp(n, .35, .68), (.34, .345, .37), (.10, .10, .115)); k = g.mix(g.mul(g.ramp(f, .54, .66), .55), k, (.05, .05, .055)); k = g.mix(g.mul(g.ramp(s, .60, .645), .88), k, (.105, .006, .008)); g.set('Base Color', k); pud = g.ramp(w, .56, .62); g.set('Roughness', g.add(.52, g.mul(pud, -.46))); g.bump(g.add(g.mul(f, .6), g.noise(v, 110., 2)), .5, .012); rg['canvas'].materials.clear(); rg['canvas'].materials.append(g.m)
+    k = g.mix(g.ramp(n, .35, .68), (.080, .082, .092), (.024, .025, .030)); k = g.mix(g.mul(g.ramp(f, .54, .66), .55), k, (.022, .022, .026)); k = g.mix(g.mul(g.ramp(s, .60, .645), .88), k, (.060, .004, .006)); g.set('Base Color', k); pud = g.ramp(w, .56, .62); g.set('Roughness', g.add(.52, g.mul(pud, -.46))); g.bump(g.add(g.mul(f, .6), g.noise(v, 110., 2)), .5, .012); rg['canvas'].materials.clear(); rg['canvas'].materials.append(g.m)
 BACK = [(x, 5.3, z) for x in (-2.5, -1.5, -.5, .5, 1.5, 2.5) for z in (5.0, 5.75)]
 def back_light(c, col=(1, .86, .66), e=1.):
     """a rig with twelve big lamps behind the crowd that shines into the lens"""
@@ -54,7 +54,7 @@ def finish_air(bodies=(), k=1., flashes=10, seed=4, col=(1, .84, .62), lamps=Tru
     return dict(pre=[keep, mist.grab], post=[lambda p: mist.paint(p, 0., L, bodies), fl])
 def grade(p, con=1.15, sat=.92, vig=.42):
     """hard contrast, dirty blacks, dark edges, film grain"""
-    im = Image.open(p).convert('RGB'); W, H = im.size; a = np.asarray(im, np.float32) / 255; g = a.mean(2, keepdims=True); a = g + (a - g) * sat; a = np.clip((a - .42) * con + .40, 0, 1.2); yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot((xx / W - .5) * 1.1, (yy / H - .46)); a *= (1.12 - vig * np.clip((d - .28) / .45, 0, 1) ** 1.4)[..., None]; a += np.random.default_rng(2).normal(0, .016, (H, W, 1)); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
+    im = Image.open(p).convert('RGB'); W, H = im.size; a = np.asarray(im, np.float32) / 255; g = a.mean(2, keepdims=True); a = g + (a - g) * sat; a = np.clip((a - .42) * con + .40, 0, 1.2); yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot((xx / W - .5) * 1.1, (yy / H - .46)); a *= (1.12 - vig * np.clip((d - .28) / .45, 0, 1) ** 1.4)[..., None]; a += np.random.default_rng(2).normal(0, .009, (H, W, 1)); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
 def s_kill(c):
     """0:01.8 the punch that kills dad"""
     rg = ring(c); [setattr(o, 'hide_render', True) for o, _ in rg['front']]; [setattr(o, 'hide_render', True) for k in (0, 1) for o in rg['corners'][k]]; rg['light']['fill'].data.energy = 26; rg['light']['key'].data.energy = 1500; canvas_(rg); back_light(c)

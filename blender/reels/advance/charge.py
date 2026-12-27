@@ -8,7 +8,7 @@ import hitfx as H
 BT = .5385; BT2 = 8.585 / 16; DROP = 15.18; PI = math.pi       # BT = a beat of the hook, BT2 = a beat of the song (one_song_v7, song_one.py), DROP = the first drop
 T_ = lambda k: DROP + (k - 28) * BT2      # beat k of the SONG in seconds
 # the moments of the staging (left) and the beat of the song they fall on (right). Everything is written in moments, so a new song or another pace only changes this table
-MAP = ((28, 28), (41.35, 41.35), (42.3, 42.5), (43.6, 43.9), (43.72, 44), (44.4, 44.5), (48, 48), (49.5, 49.3), (50.3, 50.7), (51.5, 51.6), (52, 52), (53.7, 53.2), (54, 53.7), (54.5, 54.2), (55.5, 55.1), (57.1, 57.5), (57.95, 58.1), (58.4, 58.4), (59, 58.8), (59.45, 59.1), (61.2, 59.25), (61.4, 59.35), (61.9, 59.65), (63, 60), (64.1, 60.6), (65, 62), (66, 64.2), (66.5, 64.5), (69, 66), (69.4, 66.3), (70.1, 67.2), (71.2, 69.7), (71.5, 70), (72.2, 70.3), (72.6, 70.5), (73.2, 71), (73.5, 71.2), (75, 72.6), (76, 74), (77.1, 74.9), (78, 76), (79.3, 78.6), (80, 79.5), (80.5, 79.8), (81.7, 80.8), (83.2, 81.7), (83.6, 82), (84.7, 82.9), (86.2, 84.4), (87, 85.1), (88, 85.8), (89, 86.5), (90.3, 87.4), (94, 95.4), (94.4, 96.4))
+MAP = ((28, 28), (32.7, 32.7), (36.5, 32.72), (37, 33), (37.7, 33.7), (38, 34.9), (44.4, 41.4), (48, 44), (49.5, 45.5), (50.2, 47.4), (50.9, 48.5), (51.5, 49.6), (51.6, 49.7), (52, 51.7), (53.7, 52.5), (54, 52.7), (54.5, 53.2), (55.3, 54.0), (55.5, 55.1), (57.1, 57.5), (57.95, 58.1), (58.4, 58.4), (59, 58.8), (59.45, 59.1), (61.2, 59.25), (61.4, 59.35), (61.9, 59.65), (63, 60), (64.1, 60.6), (65, 62), (66, 64.2), (66.5, 64.5), (69, 66), (69.4, 66.3), (70.1, 67.2), (71.2, 69.7), (71.5, 70), (72.2, 70.3), (72.6, 70.5), (73.2, 71), (73.5, 71.2), (75, 72.6), (76, 74), (77.1, 74.9), (78, 76), (79.3, 78.6), (80, 79.5), (80.5, 79.8), (81.7, 80.8), (83.2, 81.7), (83.6, 82), (84.7, 82.9), (86.2, 84.4), (87, 85.1), (88, 85.8), (89, 86.5), (90.3, 87.4), (94, 95.4), (94.4, 96.4))
 def B(k):
     if k < 28: return .07 + BT * k
     for (a, u), (b, v) in zip(MAP, MAP[1:]):
@@ -19,11 +19,11 @@ END = B(46)
 VOX = {'P1': dict(say=10.62, I=12.60, SAID=13.06, ADV=13.35, GOD=13.94, DAM=14.22)}['P1']; SCREAM = VOX['I'] - .07
 def tau(t, slow=.34):
     q = (t - .07) / BT if t < B(28) else 28 + (t - B(28)) / BT2; k = math.floor(q); u = q - k; k += slow * u + (1 - slow) * u ** 2.7; return B(k) if t < B(28) else T_(k)
-KICK = {28: 1., 29: .4, 31: .7, 32: 1.1, 34: .9, 36: 1.2, 37: 1.3, 38: .4, 39: .5, 40: 1.5}      # how hard the camera is thrown back by a blow
+KICK = {28: 1., 29: .4, 31: .7, 32: 1.1, 37: 1.3}      # how hard the camera is thrown back by a blow
 SOFT = .75      # the rain of the last scene (Anisagi, 27 Dec). 0 switches it off, only the last scene has to be rendered again then
 def wet(t):
     """how hard it rains: the first drops when he goes down, it pours while the armies fight, and turns into soft() when the wind dies with him"""
-    return K(t, (B(51.3), 0), (B(53.2), .70), (B(62.5), .70), (B(66), 1), (B(78), 1), (T_(80.5), .75), (T_(85.6), 0))
+    return K(t, (T_(49.7), 0), (T_(52.6), .70), (B(62.5), .70), (B(66), 1), (B(78), 1), (T_(80.5), .75), (T_(85.6), 0))
 def soft(p, t):
     """the last rain: thin, straight down, lit by the low sun. A second rain, because a lean that changes in the middle would make every drop jump"""
     rain(p, t, SOFT * K(t, (T_(83.5), 0), (T_(86.5), 1)), lean=.02, col=(236, 204, 178), v=2.1, seed=33)
@@ -44,20 +44,20 @@ def rain(path, t, k, lean=.22, col=(206, 206, 216), v=2.6, seed=21, splash=True)
     im.save(path)
 def warp(t):
     """time in the picture: it slows down before a contact, leaps into it, stands still for two pictures on it, then catches up. The contact itself stays on the beat"""
-    for k in (29, 31, 32, 34, 36, 37):
+    for k in (29, 31, 32, 37):
         s = t - B(k)
         if -.20 < s < 0: return B(k) - .20 * (-s / .20) ** .72
         if 0 <= s < .24: return B(k) + (.006 * s / .075 if s < .075 else .006 + (.234) * (s - .075) / .165)
     return t
 import skyfx
 STILL = T_(85.1)      # his hand falls: the wind dies with him
-GUSTS = [5.99, 9.22, DROP] + [T_(k) for k in (32, 36, 40, 48, 60, 66, 70, 74)]; DR_ = [0.]
+GUSTS = [5.99, 9.22, DROP] + [T_(k) for k in (32, 36, 40, 44, 60, 66, 70, 74)]; DR_ = [0.]
 while len(DR_) < 60 * 54: DR_.append(DR_[-1] + skyfx.gust(5 + len(DR_) / 60., GUSTS, STILL) / 60.)
 def weather(t):
     """sky and air of every second: the clouds shut when his father falls, lightning in them at the kill, they open a little at the end"""
-    g = skyfx.gust(t, GUSTS, STILL); fl = sum(a * math.exp(-max(0, t - q) * 9) * (t >= q) for q, a in ((T_(48), .5), (T_(53.7), .5), (T_(60), .8), (T_(70), .6), (T_(73.45), 1.), (T_(74), 1.3), (T_(74) + .16, .7)))
-    cl = K(t, (T_(46), 0), (T_(48.5), .55), (T_(59.5), .55), (T_(60.2), .1), (T_(65), .15), (T_(67), .55), (T_(72.4), .6), (T_(73.4), .25), (T_(74), .0), (T_(76), .0), (T_(78), .2), (T_(88), 0)); k = K(t, (5., 0), (7.2, .9))
-    return dict(g=g, sky=dict(k=k, flash=fl, close=cl, wind=1.6, wound=(-.10, .34) if t < T_(72.6) else (.16, .44) if t < T_(76) else (.10, .26), size=.24 if T_(72.6) <= t < T_(76) else .15, dark=.55 if t < T_(44) or T_(59.5) <= t < T_(64) else .30, far=900 if t > T_(76) or t < 10 else 42), air=dict(g=g, k=K(t, (5., .15), (8., .7), (DROP, 1.)), drift=DR_[min(len(DR_) - 1, max(0, int((t - 5) * 60)))], embers=1. if t > T_(44) else .5, smoke=(116, 104, 96) if T_(28) <= t < T_(44) or T_(59.5) <= t < T_(65) else (92, 82, 92) if t > T_(77) else (84, 40, 34) if t > T_(44) else (120, 104, 92)))
+    g = skyfx.gust(t, GUSTS, STILL); fl = sum(a * math.exp(-max(0, t - q) * 9) * (t >= q) for q, a in ((T_(44), .5), (T_(52.7), .5), (T_(60), .8), (T_(70), .6), (T_(73.45), 1.), (T_(74), 1.3), (T_(74) + .16, .7)))
+    cl = K(t, (T_(41), 0), (T_(44.5), .55), (T_(59.5), .55), (T_(60.2), .1), (T_(65), .15), (T_(67), .55), (T_(72.4), .6), (T_(73.4), .25), (T_(74), .0), (T_(76), .0), (T_(78), .2), (T_(88), 0)); k = K(t, (5., 0), (7.2, .9))
+    return dict(g=g, sky=dict(k=k, flash=fl, close=cl, wind=1.6, wound=(-.10, .34) if t < T_(72.6) else (.16, .44) if t < T_(76) else (.10, .26), size=.24 if T_(72.6) <= t < T_(76) else .15, dark=.55 if t < T_(41.4) or T_(59.5) <= t < T_(64) else .30, far=900 if t > T_(76) or t < 10 else 42), air=dict(g=g, k=K(t, (5., .15), (8., .7), (DROP, 1.)), drift=DR_[min(len(DR_) - 1, max(0, int((t - 5) * 60)))], embers=1. if t > T_(41.4) else .5, smoke=(116, 104, 96) if T_(28) <= t < T_(41.4) or T_(59.5) <= t < T_(65) else (92, 82, 92) if t > T_(77) else (84, 40, 34) if t > T_(41.4) else (120, 104, 92)))
 def light(t):
     """(dust in the sky, is the sun through) : white in the charge, dark while the spears close, the sun breaks through with the flag"""
     return (mix(.35, 1., ss((t - B(62.95)) / .25)), 1 if t > B(63) else 0) if t > B(50) else (0, 0) if t < B(28) else (1., 0) if t < B(37) else (mix(1., .42, ss((t - B(37)) / .35)), 0) if t < B(38) else (mix(.42, .60, ss((t - B(40)) / .4)), 0) if t < B(41.35) else (.62, 0) if t < B(43) - .03 else (1., 1)
@@ -172,13 +172,13 @@ def setup(q):
         mob(T - B(31), x + 1., 3., y=(5., 16.), n=24, foe=13, seed=8); bk_ = K(t, (B(34.15), 0), (B(35.1), 1)); boyrun(t, -.42 - 1.7 * bk_, .62 + .5 * bk_, ph * .8, p=P(lean=-24 + 1.6 * math.sin(t * 41) + 12 * bk_, nk=-22, nth=46, nkn=40, fth=-26, fkn=34), flagd=(-.30, .06, 1.)); head_turn(king, PI * .85 * near(t - B(34.62), .11)) if t < B(34.95) else None
         cx = K(T, (B(33.9), -.45), (B(34.4), .15), (B(34.75), .75), (B(35.2), .75), (B(36), .55), (B(37), .70)); o.update(cam=((cx + .45, K(T, (B(33.9), -3.7), (B(34), -2.9, 'i'), (B(34.5), -5.4), (B(34.8), -5.7), (B(35.25), -5.7), (B(36), -3.6, 'i'), (B(37), -3.2)), .30), (cx, 0, K(T, (B(34), 1.10), (B(35), 1.55), (B(36), .95, 'i'), (B(37), .95))), 45 + K(T, (B(34.1), 0), (B(34.75), 11), (B(35.3), 11), (B(36), 0, 'i'))), roll=-2.5 * near(T - B(34), .2) + 3 * near(T - B(36), .2))
         o['hits'] = [(B(34), V((-.1, -.15, 1.05)), (1, 0, .3), 0), (B(36), V((x + 1.0, -.1, .10)), (0, 0, 1), 4)]
-    KNEE = P(lean=30, nk=34, nth=84, nkn=86, fth=-4, fkn=94)
+    KNEE = P(lean=30, nk=34, nth=84, nkn=86, fth=-4, fkn=94); STAG = P(lean=33, nk=24, nth=46, nkn=44, fth=-30, fkn=10)
     def shot3b(t, o):
-        """the one that gets through: a man comes from behind while he is still bent over the other one. The blade goes across his back on the beat, he drops to one knee, the music is gone"""
-        s = t - B(37); h = ss(s / .07); dn_ = K(t, (B(37) + .05, 0), (B(37.55), 1, 'i')); up = K(t, (B(36.5), 0), (B(36.95), 1)); p = mix(P(lean=40, nk=6, nth=60, nkn=60, fth=-38, fkn=22), P(lean=8, nk=-8, nth=26, nkn=16, fth=-24, fkn=10), up); p = mix(p, P(lean=-26, nk=-34, nth=40, nkn=34, fth=-20, fkn=26), h); p = mix(p, KNEE, dn_); p['lean'] += 1.6 * math.sin(t * 9) * dn_
+        """the one that gets through: a man comes from behind while he is still bent over the other one. The blade goes across his back on the beat, he sways, drives the sword into the mud and stays on his feet: a king never kneels"""
+        s = t - B(37); h = ss(s / .07); dn_ = K(t, (B(37) + .05, 0), (B(37.55), 1, 'i')); up = K(t, (B(36.5), 0), (B(36.95), 1)); p = mix(P(lean=40, nk=6, nth=60, nkn=60, fth=-38, fkn=22), P(lean=8, nk=-8, nth=26, nkn=16, fth=-24, fkn=10), up); p = mix(p, P(lean=-26, nk=-34, nth=40, nkn=34, fth=-20, fkn=26), h); p = mix(p, STAG, dn_); p['lean'] += 1.6 * math.sin(t * 9) * dn_
         J, d = kg(t, p, .25 + .16 * h, 0, 0, mix(mix((.10, -.40), (.36, .06), h), (.36, -.34), dn_), mix(mix(-40, 40, h), -82, dn_), wind=(-.5, .10, .10 + .25 * h * (1 - dn_)))
         xm = K(t, (B(36.3), -3.0), (B(37), -.62, 'l'), (B(37.7), 1.5, 'o')); sw_ = K(t, (B(36.5), 0), (B(36.88), 1), (B(37.06), 2, 'i')); an = kd((0, 1.9), (1, 2.5), (2, -.7))(sw_); hh = V((xm + .30 + .16 * (sw_ > 1) * (sw_ - 1), .02, 1.42 + .24 * min(1, sw_) - .60 * max(0, sw_ - 1))); man(men[4], hel[4], xm, .24 + .5 * ss(s / .3), 0, mix(P(**run(2 * PI * (t - B(36.75)) / BT2, 20)), P(lean=26, nk=-6, nth=60, nkn=46, fth=-44, fkn=14), near(s, .14)), nh=hh, fh=hh + V((-.06, .10, -.06))); blade(0, hh, an)
-        mob(t - B(31), .8, 1.2, y=(5., 16.), n=22, foe=16, seed=8); N.flag.put((0, 0, -30), (0, 0, -28), (1, 0, 0), t); c_ = K(t, (B(37.1), 0), (B(38), 1)); o.update(cam=((mix(.05, .55, c_), mix(-4.4, -2.7, c_), mix(.55, .75, c_)), (mix(-.05, .42, c_), 0, mix(1.15, .92, c_)), 45), roll=K(t, (B(37) - .02, 0), (B(37) + .06, 5, 'o'), (B(38), 1)), mirror=True)
+        mob(t - B(31), .8, 1.2, y=(5., 16.), n=22, foe=16, seed=8); N.flag.put((0, 0, -30), (0, 0, -28), (1, 0, 0), t); c_ = K(t, (B(37.1), 0), (B(38), 1)); o.update(cam=((mix(.05, .75, c_), mix(-4.4, -3.5, c_), mix(.55, .75, c_)), (mix(-.05, .66, c_), 0, mix(1.15, 1.02, c_)), 45), roll=K(t, (B(37) - .02, 0), (B(37) + .06, 5, 'o'), (B(38), 1)), mirror=True)
         if -.03 < s < .16: e = min(1, (s + .05) / .08); o['slash'].append((V((-.55, 0, 1.35)), .55, 1.18, 130, 130 - 170 * e, (30, 30, 36), .9 * (1 - max(0, s) / .16)))
         o['hits'] = [(B(37), J['neck'].lerp(J['hip'], .3) + V((-.06, -.14, 0)), (.6, 0, .8), 1), (B(37.55), V((.45, -.1, .06)), (0, 0, 1), 0)]
     def cape(p, k):
@@ -275,13 +275,12 @@ def setup(q):
         if r < B(28): shot1(r, o)
         elif r < B(30.4): shot1b(t, o)
         elif r < B(33): N.show(boy, True); shot2(t, o)
-        elif r < B(36.5): N.show(boy, True); shot3(t, o)
         elif r < B(38): N.show(boy, False); shot3b(t, o)
         elif r < B(41.35): N.show(boy, False); shot4(t, o)
         elif r < B(50): shot5(r, o)
         else: shot6(r, o)
         t = r
-        if any(-.07 < t - B(k) < .0 for k in (31, 32, 34, 36, 37)) or B(32.7) < t < B(33): o['mb'] = 9
+        if any(-.07 < t - B(k) < .0 for k in (31, 32, 37)) or B(32.7) < t < B(33): o['mb'] = 9
         if t >= B(28):
             (c0, c1, fv) = o['cam']
             for i, (k, w) in enumerate(KICK.items()):
@@ -319,5 +318,5 @@ def setup(q):
             from PIL import Image
             im = Image.open(p).convert('RGB'); Image.blend(im, Image.new('RGB', im.size, (255, 252, 246)), min(1, o['flash'])).save(p)
     def leave(): off(); [N.show(m, False) for m in men]; [setattr(h, 'hide_render', True) for h in hel]
-    act.leave = leave; act.tools = types.SimpleNamespace(run=run, kidcrown=kidcrown, hidekid=hidekid, mob=mob, man=man, fallen=fallen, blade=blade, lance=lance, hrs=hrs, gal=gal, wind=lambda: None, flee=flee, clash=clash, melee=melee, boyrun=boyrun, tears=off_)
+    act.leave = leave; act.tools = types.SimpleNamespace(run=run, kidcrown=kidcrown, hidekid=hidekid, mob=mob, man=man, fallen=fallen, blade=blade, lance=lance, hrs=hrs, gal=gal, wind=lambda: None, flee=flee, clash=clash, melee=melee, boyrun=boyrun, tears=off_, bows=bows, kg=kg)
     return act, paint, N.kx

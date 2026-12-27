@@ -27,4 +27,12 @@ def burn(p, k=.3, seed=4, t=0., out=None, keep=()):
     lamp = np.array((1., .60, .20)) * (1 - deep) + np.array((1., .93, .74)) * deep; lamp = lamp * (.80 + .35 * n[..., None]); a = a * (1 - hole) + lamp * hole; a += rim * np.array((1., .34, .05))
     s = Image.fromarray((np.clip(hole[..., 0] * (.35 + deep[..., 0]), 0, 1) * 255).astype(np.uint8)).resize((W // 4, H // 4)); b = sum(np.asarray(s.filter(ImageFilter.GaussianBlur(q * W / 4)).resize((W, H), Image.BICUBIC), np.float32) / 255 * w for q, w in ((.03, .45), (.10, .30))); a = 1 - (1 - np.clip(a, 0, 1)) * (1 - np.clip(b[..., None] * np.array((1., .48, .14)), 0, 1))
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(out or p)
+def scrap(src, out, k=.3, seed=4, W=720, box=None):
+    """a drifting piece of the burnt memory: RGBA, gone where it burnt. Thin black lip, a hair of ember, no blisters"""
+    im = Image.open(src).convert('RGB'); im = im.crop(box) if box else im; H = int(W * im.height / im.width); im = im.resize((W, H), Image.LANCZOS); a = np.asarray(im, np.float32) / 255; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); x, y = xx / W, yy / H
+    g = a.mean(2, keepdims=True); a = a * .55 + .45 * g * np.array((1.5, .86, .42))   # an old warm memory
+    n = _fbm(W, H, seed, 3, 7); n2 = _fbm(W, H, seed + 1, 14, 4); e = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y) * H / W); f = e / .5 + (n - .5) * .75 + (n2 - .5) * .10 - k
+    st = np.clip(1 - f / .30, 0, 1)[..., None] ** 1.5; g = a.mean(2, keepdims=True); a = a * (1 - .7 * st) + .7 * st * g * np.array((1., .55, .25)) * 1.2; ch = np.clip(1.25 - f / .13, 0, 1)[..., None]; a = a * (1 - ch) + ch * .012; a = a * np.clip(f / .34 + .45, 0, 1)[..., None]
+    hot = np.clip(n2 * 1.9 - .55, 0, 1)[..., None]; q = np.exp(-(f - .014) ** 2 / .012 ** 2)[..., None] * hot; a = np.clip(a + np.exp(-np.abs(f - .014) / .07)[..., None] * hot * np.array((.55, .13, .015)), 0, 1) * (1 - q) + q * np.array((1., .46, .08)); al = np.clip(f / .008, 0, 1)
+    Image.fromarray((np.clip(np.dstack([a, al]), 0, 1) * 255).astype(np.uint8), 'RGBA').save(out)
 if __name__ == '__main__': import sys; burn(sys.argv[1], float(sys.argv[3]), out=sys.argv[2], keep=[(.15, .405, .17), (.13, .56, .12), (.93, .72, .10)])

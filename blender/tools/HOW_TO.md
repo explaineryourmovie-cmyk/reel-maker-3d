@@ -294,3 +294,4 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 7. Sweat and blood: `garb.spray()` in post. Solid white drops read as paper, straight lines with a ball read as pins; a thin tail that swells into a round front reads as wet.
 8. Give every depth effect the FULL depth file (`.zf.npy`, env ZFULL): the quarter file makes stairs round the men. The crowd needs a real ink number (not 999), else a leg in front of it loses its outline.
 9. `reels/get-up/filmburn.py`: melting film. Pass `keep=` for the heads, .13 is enough for the edges.
+10. Under water: `reels/get-up/drown.py` `water()` in post (depth fog that eats red, shafts, lamp through the surface, caustics, bubbles, blood as smoke). He sinks hips first, limbs, hems and laces trail UP; a flat back reads as lying on a bed. One small warm thing (burning scraps, `filmburn.scrap`) in a cold picture. Fog that eats too much red turns fire green.

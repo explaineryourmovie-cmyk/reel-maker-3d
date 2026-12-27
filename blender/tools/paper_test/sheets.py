@@ -203,3 +203,80 @@ S['v10']="""0:00 A small warm kitchen. Dad in red boxing gloves punches two oven
 0:35.5 They hang the golden belt on him. He takes it off, kneels and buckles it around mom, over the apron. "DAD PROMISED YOU THIS."
 0:40 She cries and laughs, he lifts her off the floor, the belt shining on the apron.
 0:43 He puts her down. She flicks the towel at his face. He ducks. They laugh. 0:45 End."""
+S['v11']="""0:00 Close: mom's hands pull the lace of dad's red boxing glove tight and tie the knot. The glove closes around her hand and holds it. "I'LL COME BACK."
+0:02 The ring. One huge right punch from a giant with a scar. Dad falls. His red glove drops out under the ropes, right in front of mom and their little son. The boy screams: "GET UP, DAD!" Mom takes the glove in her hand and waits. It doesn't close.
+0:05.5 Home, mom in black. The little boy holds the red gloves. She tears them out of his arms: "NEVER."
+0:07.5 Night, rain, the same room, years later. He is a grown man, the red gloves over his shoulder. Mom stands with her back against the door: "I CAN'T BURY YOU TOO." He holds her for one second. "I'LL FINISH IT, MOM." The door closes. She is alone.
+0:11 MUSIC DROPS. The red glove hits a scarred face. The same giant, older, the same ring. Eight seconds of raw fight, a hit on every beat: his eyebrow opens, blood runs into his eye. He is thrown into the ropes and comes back harder. Ribs, ribs, jaw. The giant's knee touches the floor. The whole hall is on its feet.
+0:19.5 The huge right punch. The same one. Everything goes silent.
+0:21 He falls on dad's spot. His red glove drops out under the ropes. The same picture as at the start, but nobody stands there. The referee counts: 3... 4...
+0:23.5 Two wet, shaking hands come into the picture and take the glove. Mom. She came through the rain.
+0:25 5... 6... She starts to untie the lace, to take the glove off him and end it. She is crying. "COME HOME."
+0:27 The glove closes around her hand and holds it. Dad's never did. 7...
+0:28.5 She looks into his bloody face. 8... She pulls the lace TIGHT, like in the first second. "GET UP!"
+0:31 SECOND DROP. He is up. The punch that killed dad hits him full in the face. He stays standing. The giant steps back. Three punches, each one heavier than the last. The giant falls, on the same spot, and doesn't get up.
+0:37 Silence. He doesn't cheer. He can hardly stand. He walks to the ropes where mom is and drops on his knees.
+0:39.5 Their foreheads touch through the ropes. She unties the lace and takes the glove off. His bare hand holds hers. "I CAME BACK." 0:44 End."""
+S['v12']="""0:00 Close: mom's hands pull the lace of dad's red boxing glove tight and tie the knot. He squeezes her hand. "I'LL COME BACK."
+0:02 The ring. One huge right punch from a giant with a scar. Dad falls flat.
+0:03.3 His arm hangs out under the ropes, the red glove right in front of mom and their little son. "GET UP, DAD!" Mom grabs the glove and holds on. No squeeze. The hand stays open.
+0:05.5 Mom in black, in the doorway of their home, the red gloves pressed to her chest. The little boy reaches for them. "NEVER." The camera moves once around her: her hair turns grey, it is night, rain outside, and the boy is a grown man. He takes the gloves out of her arms.
+0:08.5 She holds his wrist. "I CAN'T BURY YOU TOO." "THIS IS FOR DAD." He walks out into the rain. She stands there with empty arms.
+0:11 MUSIC DROPS. The red glove smashes into the scarred face. The same giant, older, the same ring. Raw fight, a hit on every beat. His eyebrow breaks open, blood in his eye. The giant beats him into the ropes. He comes off the ropes and hits back, body, body, jaw. The giant's knee touches the floor. The hall screams.
+0:19 The huge right punch. The same one. Everything goes silent.
+0:20.5 He lies on dad's spot. His arm hangs out under the ropes, the red glove open. The same picture as at the start, but nobody is standing there. The referee counts: 3... 4...
+0:23 Two wet, shaking hands come into the picture and grab the glove. Mom. She ran through the rain.
+0:24.5 5... 6... She pulls the lace open to take the glove off him and end it. "STOP. PLEASE."
+0:26.5 He squeezes her hand. Dad never did. She stops. 7...
+0:28 No sound. Her face, his face. One eye is shut, the other one looks at her. 8... She pulls the lace TIGHT, like in the first second. "GET UP!"
+0:30.5 9... He stands. SECOND DROP.
+0:31.5 The punch that killed dad comes again. He doesn't step back. He steps into it, forehead first. The giant's hand breaks. Three punches, each one heavier than the last. The giant falls and stays down.
+0:37 Silence. He doesn't cheer. He falls on his knees at the ropes, in front of mom.
+0:39 Their foreheads touch. She unties the lace and takes the glove off. His bare hand squeezes hers. "I CAME BACK." 0:43 End."""
+S['v13']="""0:00 Close: mom's hands pull the lace of dad's red boxing glove tight and tie the knot. He squeezes her hand. "I'LL COME BACK."
+0:02 The ring. Dad is tired, his red gloves sink down. One huge right punch from a giant with a scar. Dad falls flat.
+0:03.3 His arm hangs out under the ropes, the red glove right in front of mom and their little son. "GET UP, DAD!" Mom grabs the glove and holds on. No squeeze. The hand stays open.
+0:05.5 Mom in black, in the doorway of their home, the red gloves pressed to her chest. The little boy's hand reaches for them. "NEVER." Close on the reaching hand: it grows into a man's hand and takes the gloves. We see him: a grown man in the same doorway, mom with grey hair.
+0:08.5 She holds his wrist. "I CAN'T LOSE YOU TOO." "THIS IS FOR DAD." He walks out into the rain.
+0:11 MUSIC DROPS. The red glove smashes into the scarred face. The same giant, older, the same ring. Every hit is on a beat. The giant's punch opens his eyebrow, blood runs into his eye. He is beaten into the ropes. One second of mom, alone in the doorway in the rain, she shakes at the sound of the hit. He comes off the ropes: body, jaw. The giant's knee touches the floor. The hall screams.
+0:19 He is tired, his red gloves sink down, like dad's. The huge right punch. The same one. Everything goes silent.
+0:20.5 He lies on dad's spot. His arm hangs out under the ropes, the red glove open. The same picture as at the start, but nobody is standing there. The referee counts: 3... 4...
+0:23 Two wet, shaking hands come into the picture and grab the glove. Mom. She ran through the rain.
+0:24.5 5... 6... She pulls the lace open to take the glove off him and end it. "STOP. PLEASE."
+0:26 Big close-up: his glove squeezes her hand. Dad never did. She stops. 7...
+0:27 No sound. Only her face, two full seconds. She looks at him. One eye is shut, the other one looks at her. She cries and nods. 8... She pulls the lace TIGHT, like in the first second. "GET UP!"
+0:30.5 9... He stands. SECOND DROP.
+0:31.5 The punch that killed dad comes again. This time the red glove is up. The punch crashes into the glove, throws him back into the ropes, blood flies, but his feet stay on the floor. He comes back off the ropes with everything he has: one punch. The giant falls and stays down.
+0:37 Silence. He doesn't cheer. He can hardly stand. He falls on his knees at the ropes, in front of mom.
+0:39 Their foreheads touch. She unties the lace and takes the glove off. His bare hand squeezes hers. "I CAME BACK." 0:43 End."""
+def _v14():
+    t=S['v13']
+    def r(a,b):
+        nonlocal t
+        assert t.count(a)==1,a
+        t=t.replace(a,b)
+    r('He squeezes her hand. "I\'LL COME BACK."','His other hand, still bare, squeezes her hand. "I\'LL COME BACK."')
+    r('Mom grabs the glove and holds on. No squeeze. The hand stays open.','Mom, outside the ropes, grabs his hand. The glove slides off. His bare hand lies open and does not move.')
+    r('Close on the reaching hand: it grows into a man\'s hand and takes the gloves. We see him: a grown man in the same doorway, mom with grey hair.','His hand is on the glove, and in the same picture it is a man\'s hand. He is grown up, she has grey hair, same doorway.')
+    r('The giant\'s punch opens his eyebrow, blood runs into his eye. He is beaten into the ropes.','The giant\'s punch opens his eyebrow, blood runs into his eye, he crashes into the ropes.')
+    r('He comes off the ropes: body, jaw. The giant\'s knee touches the floor. The hall screams.','He comes off the ropes with one punch and the giant\'s knee touches the floor.')
+    r('Two wet, shaking hands come into the picture and grab the glove. Mom. She ran through the rain.','Two wet, shaking hands come in from outside the ropes and grab the glove. Mom. She ran through the rain.')
+    r('She pulls the lace open to take the glove off him and end it. "STOP. PLEASE."','She pulls the lace open and slides the glove off him to end it. "STOP. PLEASE."')
+    r('Big close-up: his glove squeezes her hand. Dad never did. She stops. 7...','Big close-up: his bare hand, just like dad\'s. It moves. The bloody fingers close hard around her hand. 7...')
+    r('She pulls the lace TIGHT, like in the first second. "GET UP!"','She pushes the glove back on, pulls the lace TIGHT, like in the first second, and pushes his glove up to his face. "GET UP!"')
+    r('This time the red glove is up.','This time the red glove is up at his face, where she put it.')
+    return t
+S['v14']=_v14()
+def _v15():  # final wording after round 11, not blind-read again
+    t=S['v14']
+    def r(a,b):
+        nonlocal t
+        assert t.count(a)==1,a
+        t=t.replace(a,b)
+    r('Dad is tired, his','Dad, in white shorts, is tired, his')
+    r('His hand is on the glove, and in the same picture it is a man\'s hand. He is grown up, she has grey hair, same doorway.','She turns away with the gloves, her back fills the picture. She turns back: her hair is grey and the boy is a grown man, taller than her. He takes the gloves.')
+    r('The red glove smashes into the scarred face. The same giant, older, the same ring.','The son, in black shorts, smashes the red glove into the scarred face. The same giant, now with a grey beard, the same ring.')
+    r('One eye is shut, the other one looks at her.','One eye is swollen and closed with blood, the other one looks at her.')
+    r('He comes back off the ropes with everything he has: one punch.','The giant put everything into that right hand, so his face is open. One punch, with everything he has.')
+    return t
+S['v15']=_v15()

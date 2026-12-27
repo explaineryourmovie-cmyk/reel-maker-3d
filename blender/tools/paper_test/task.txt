@@ -1,6 +1,7 @@
 You get five Instagram reels described on paper, second by second. All are animated stickmen with music and captions, no voice. Some may exist, some may not. Judge only the idea and the direction as written. You owe the makers nothing. Use the whole 1-10 range: 5 is an average reel on your feed, 9 or 10 is rare. Do not be nice.
 
-For EACH reel give eight scores 1-10, in this order:
+FIRST, for each reel, one line: TONE LETTER: does any second make you laugh or feel silly, goofy or fake when it should not? Name the second and why, or write "none".
+Then, for EACH reel give eight scores 1-10, in this order:
 hook (first 3-5 s), promise (is the question of the hook clear, and really paid), pain (do you feel the low point), action (energy after the music drops, and does it hold), surprise (not guessable, not seen before), ending, share (would you send it, to whom), clear (understood with sound off, first watch).
 Output one line per reel, exactly: LETTER: h,p,pa,a,s,e,sh,c | leave at 0:XX because ... | best moment ... | feels like (film or reel it copies, or "own")
 Then one line: RANK: best to worst letters, by how many people you think would watch to the end and share.

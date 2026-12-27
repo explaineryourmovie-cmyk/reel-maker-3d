@@ -152,8 +152,8 @@ def setup(q):
         o_ = Image.fromarray((np.clip(im * (1 - m[..., None]) + c_ * m[..., None], 0, 1) * 255).astype(np.uint8)); s_ = o_.resize((max(8, W_ // 24), H_)).resize((W_, H_), Image.BICUBIC); Image.composite(s_, o_, Image.fromarray((m * 150).astype(np.uint8))).save(p)
     def stuckarrow(J, yaw, t):
         """beat 39: an arrow goes into his back and stays there until the end. He gets worse, everybody sees it"""
-        s = B(39) - t; f = V((math.cos(yaw), math.sin(yaw), 0)); u = (J['neck'] - J['hip']).normalized(); b = (-f + u * f.dot(u)).normalized(); d = (b + u * .16).normalized(); o_ = N.back5[0]; o_.hide_render = s > .25; aim(o_, J['hip'].lerp(J['neck'], .68) + b * .0 + d * 17 * max(0, s), d, .92)
-        if s <= 0: q = J['hip'].lerp(J['neck'], .68) + b * .10; N.drip[0].o.hide_render = False; N.drip[0].put([q, q + b * .015 - u * .10, q + b * .02 - u * .22], .012)
+        s = B(39) - t; f = V((math.cos(yaw), math.sin(yaw), 0)); u = (J['neck'] - J['hip']).normalized(); b = (-f + u * f.dot(u)).normalized(); sd_ = V((-f.y, f.x, 0)); d = (b + u * .02 + sd_ * .55).normalized(); o_ = N.back5[0]; o_.hide_render = s > .25; aim(o_, J['hip'].lerp(J['neck'], .62) + sd_ * .07 + b * .0 + d * 17 * max(0, s), d, .92)
+        if s <= 0: q = J['hip'].lerp(J['neck'], .62) + sd_ * .07 + b * .10; N.drip[0].o.hide_render = False; N.drip[0].put([q, q + b * .015 - u * .10, q + b * .02 - u * .22], .012)
     ANG = [a * PI / 180 for a in (168, 120, 58, 14, -42)]; THR = ((2.3, 2.4), (1.5, 5.0), (1.0, 3.6), (2.5, 3.4), (2.2, 1.5))
     def shot4(t, o):
         """one breath without music: five spears round him, two jabs, his head snaps from one to the other; then one full turn. The blade goes through the lens, a helmet flies at it, everybody falls another way"""

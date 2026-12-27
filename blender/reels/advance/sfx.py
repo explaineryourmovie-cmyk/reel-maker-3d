@@ -41,6 +41,30 @@ def fight(at, fx, R):
     at(pan(flyby(.30), .6), B(42) - .22, .7); at(thunk(), B(42), 1.); at(crack(), B(42), .5); at(squelch(), B(42.45), .8); at(M.lp(crack(), 1600), B(42.55), .5); at(M.whoosh(.32, 150, 5000), B(43) - .26, .9); at(M.boom(1.6, 33), B(43), 1.3); at(horn(1.0, 110), B(43), .55); at(thunk(), B(43), .7); at(M.lp(horn(1.0, 55), 420), B(44.5), .8); at(M.boom(1.4, 30), B(45), .7)   # and far away the other king
     for i in range(5): at(M.lp(M.noise(.12, 150, 1600), 1300) * np.exp(-T_(.12) * 30)[:, None], B(43.3) + i * .17, .5)   # the flag snaps in the wind
 VOX = eval(re.search(r"^VOX = (.*?); SCREAM", c_, re.M).group(1)); SCREAM = VOX['I'] - .07
+def ending(S, g, at, R, N, song):
+    """from the volley (beat 46) to the end, on the beats of ending.py. The song jumps once, under the arrows, to its own second quiet part, so its second drop falls on beat 63"""
+    cut = lambda a, d, f: (lambda L: np.stack([np.interp(np.arange(int(d * SR)) * f, np.arange(len(L)), L[:, c]) for c in (0, 1)], -1))(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-t', str(d * f + 1), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2))
+    S = S.copy(); g = g.copy(); i, j, e = int(B(46) * SR), int(B(79) * SR), int(B(74) * SR); S[i:] = 0; x = cut(103.23 - (B(63) - B(46)) * FAST, B(74) - B(46), FAST)[:e - i]; S[i:i + len(x)] = x; y = M.lp(cut(72., N / SR - B(79), 1.), 700); S[j:j + len(y)] = y[:N - j]
+    env = np.interp(R, [B(46), B(46.4), B(48.8), B(49), B(53.5), B(54), B(57), B(58), B(62.4), B(62.42), B(63) - .004, B(63), B(65), B(65.02), B(66) - .004, B(66), B(68.4), B(68.6), B(70) - .004, B(70), B(72.6), B(73.3), B(79), B(83), B(87), B(90), B(92), N / SR], [1, .30, .30, .16, .16, .06, .06, .22, .34, 0, 0, 1.15, 1.1, 0, 0, 1.2, 1.1, .45, .45, 1.15, 1.1, 0, 0, .30, .30, .60, .60, 0]); g[i:] = env[i:]
+    for k in range(26): at(pan(flyby(rn.uniform(.22, .5)), rn.uniform(-.9, .9)), B(47.6) + rn.uniform(0, 2.4), rn.uniform(.12, .3)); at(pan(M.lp(thunk(), 1500), rn.uniform(-.9, .9)), B(48.4) + rn.uniform(0, 2.2), rn.uniform(.08, .22))       # the volley comes down all round them
+    at(horn(1.1, 62), B(46), .5); [at(M.lp(M.boom(.16, 66), 420), B(46.6) + q * .245, .5) for q in range(4)]; at(M.whoosh(.35, 150, 2200), B(47.7) - .1, .6)
+    for q in range(5): at(flyby(.24), B(49 + q) - .19, .5); at(thunk(), B(49 + q), 1.15); at(squelch(), B(49 + q), .95); at(M.boom(.6, 48 - 2 * q), B(49 + q), .8)                                                        # five
+    for k in (54.4, 55.6, 56.9): at(M.boom(.30, 46), B(k), .5); at(M.boom(.26, 40), B(k) + .15, .3)                                                                      # his heart
+    at(squelch(), B(57.3), .8); at(M.boom(.6, 44), B(57.3), .7)
+    for q in range(4): at(M.boom(.6, 36), B(58 + q), .75); at(M.lp(squelch(), 900), B(58 + q) + .02, .6); at(pan(M.lp(ring(.3, 900, 12, ((1, 1.), (1.6, .6), (2.7, .4))), 2600), .4), B(58 + q) + .04, .10)      # their king, on foot
+    at(ring(.7, 1900, 5, ((1, 1.), (1.5, .5), (2.4, .4))), B(61.4), .14); at(squelch(), B(62.42), 1.); at(creak(.2, 150), B(62.42), .3); at(M.whoosh(.26, 300, 7000), B(63) - .22, .9)
+    at(M.boom(1.7, 31), B(63), 1.3); at(cutfx(), B(63), 1.1); at(thunk(), B(63), .8); at(squelch(), B(63) + .18, .6)
+    n = M.lp(M.noise(1.6, 40, 2600), 2200) * (np.exp(-T_(1.6) * 2.6))[:, None]; at(n, B(65.5), .75); at(M.boom(1.4, 34), B(65.5), .7); at(ring(.4, 2400, 1.2, ((1, 1.), (1.5, .4))) * (T_(.4) ** 2)[:, None] * 6, B(66) - .4, .5)      # thunder, the blade
+    at(M.whoosh(.24, 400, 9000), B(66) - .20, 1.); at(cutfx(), B(66), 1.3); at(M.boom(1.9, 28), B(66), 1.4); at(ring(1.5, 1250, 2.4, ((1, 1.), (1.41, .8), (2.2, .7), (3.6, .5))), B(66), .35); at(M.lp(squelch(), 1500), B(68.2), .7)
+    at(horn(1.5, 98), B(69.2), .6); at(M.boom(1.5, 34), B(70), 1.2); r_ = M.lp(M.noise(2.2, 180, 1700), 1500) * (np.minimum(1, T_(2.2) / .1) * np.minimum(1, (2.2 - T_(2.2)) / .9))[:, None]; at(r_, B(70), .55)
+    for k in np.arange(70, 73, .25): at(pan(M.lp(M.boom(.16, rn.uniform(52, 90)), 420), rn.uniform(-.9, .9)), B(k) + rn.uniform(-.04, .04), .45)
+    wd = N / SR - B(73); q = T_(wd); at(M.lp(M.noise(wd, 90, 700), 600)[:len(q)] * (np.minimum(1, q / 1.5) * (.7 + .3 * np.sin(q * 1.1)))[:, None], B(73), .20)                               # only wind
+    for k in np.arange(73, 75.6, .5): at(M.lp(squelch(), 1100), B(k), .28)
+    for k in (79.1, 79.5, 79.9): at(M.lp(squelch(), 800), B(k), .20)
+    at(M.lp(thunk(), 500), B(81.95), .45); at(ring(.35, 1300, 9, ((1, 1.), (1.51, .7), (2.32, .5))), B(82.8), .07); at(crownhit(), B(84.75), .22); at(M.lp(squelch(), 900), B(84.75), .5); at(M.lp(ring(.4, 520, 9, ((1, 1.), (1.7, .6), (2.9, .3))), 2200), B(85.8), .30); at(creak(.45, 190), B(88.05), .22)
+    for q in range(16): at(pan(M.lp(squelch(), 1300), rn.uniform(-.8, .8)), B(89) + rn.uniform(0, .5), .16)
+    for q in range(7): at(M.lp(M.noise(.14, 150, 1400), 1100) * np.exp(-T_(.14) * 26)[:, None], B(74.5 + 2.8 * q), .16)                                    # the flag still moves
+    return S, g
 def main(song, out, dur, voice=None):
     N = int(dur * SR); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(START), '-t', str(dur), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; S = np.frombuffer(raw, np.float32).reshape(-1, 2).copy(); S = np.concatenate([S, np.zeros((max(0, N - len(S)), 2), np.float32)])[:N]; R = np.arange(N) / SR; fx = np.zeros((N, 2), np.float32)
     if FAST != 1:   # from the drop on the song itself runs quicker
@@ -73,6 +97,7 @@ def main(song, out, dur, voice=None):
         for b, p, g_ in ((13.6, -.2, .30), (14, 0, .40), (14.5, .5, .45), (15, .2, .6), (16, -.3, .5)): at(pan(squelch(), p), B(b), g_); at(pan(M.lp(ring(.25, 1700, 14, ((1, 1.), (1.5, .6), (2.6, .4))), 2600), p), B(b) + .02, .07)   # knee after knee
         at(creak(.45, 120), B(16), .16); at(pan(M.lp(thunk(), 900), .5), B(16.62), .5); at(pan(flyby(.34), .5), B(17) - .27, .75); at(thunk(), B(17), 1.1); at(M.boom(.7, 44), B(17), .8); at(squelch(), B(17), .5); at(squelch(), B(17) + .70, .6); at(M.boom(.4, 58), B(17) + .70, .5)   # one finger, one bow, one arrow
         g = g * np.interp(R, [0, B(16.4), B(16.7), B(17) - .01, B(17) + .01, B(17.6), dur], [1, 1, .30, .22, .55, 1, 1])
+    if dur > 30: S, g = ending(S, g, at, R, N, song)
     mix = S * g[:, None] * .72 + fx * .80   # the song ducks under the blow and almost dies as the crown hits the mud, and again just before the blade
     f_ = np.minimum(1, (N - np.arange(N)) / (.04 * SR)); mix *= f_[:, None]; mix = np.tanh(mix * 1.05) * .97
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())

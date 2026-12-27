@@ -173,6 +173,7 @@ def setup(q):
         o['hits'] = [(B(40), V((0, -.3, .10)), (0, 0, 1), 4)]; o['mb'] = 19 if 0 < sp < 1 else 5 if .2 < a < 1.02 else 0
     bows = [obj(join(warrior('bow', True, 4 + i), 'bowm%d' % i, [blk] * 4), c, idx=999) for i in range(7)]; mine += bows; armym = [obj(runm[False][i % 10], c, idx=999) for i in range(150)]; mine += armym; tearm = mat('tearm', (.50, .74, 1.), 1.1); trs = [Limb(4, tearm, c, 999) for _ in range(2)]; trd = [new(ball(), tearm, c, 999) for _ in range(4)]; off_ = [q.o for q in trs] + trd; mine += off_; r_ = random.Random(8); PLACE = []
     while len(PLACE) < 150: k_ = len(PLACE); y = 1.5 + 34 * (k_ / 150.) ** 1.25; x = r_.uniform(-1, 1) * (1.2 + .62 * y); PLACE.append((x + (.75 if x > 0 else -.75) * (y < 9), y, r_.random()))
+    off()   # everything made for the charge stays out of the pictures before it
     def hidekid(): [setattr(o_, 'hide_render', True) for o_ in off_]
     def kidcrown(J, yaw, t, up, cry=1.):
         """his father's crown on the kid: far too big. up 0 = it hangs over his eyes, 1 = held up. Tears run out from under the rim, cry = how many. Gives the point of the rim in front"""

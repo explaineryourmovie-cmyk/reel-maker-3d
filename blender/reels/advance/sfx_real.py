@@ -52,34 +52,36 @@ def main(song, vo, packs, out):
     at(s('fo:handle-small-leather', .6), B(16), .4); arrow(B(17), 1., .3); flesh(B(17), .7, .3); hero(B(17), .5); body(B(18.3), .8, .2)
     for q in (.25, .72): at(s('fo:cloth-%d' % (1 + int(q * 3)), .85), 12.2 + q, .22)
     # 28 the drop: the charge. ONE event every second beat, each with room
-    bed('og:crowd-1', B(28), B(40.6), .20, .05, 1.2, rate=.82, low=3200); at(s('ho:33', 1., b=1.5, fo=.6), B(28), .40); at(s('ho:39', 1., b=1.5, fo=.6), B(28), .25); weight(B(28), 1.3); at(s('cu:146-thunder', .9), B(28), .35)
-    for k in np.arange(28, 37, .5): step(B(k), .34, rn.uniform(-.3, .3))
-    for k in np.arange(28, 40, .25): step(B(k) + rn.uniform(-.04, .04), .10, rn.uniform(-.9, .9), 1.)
-    body(B(29), .6, .4); wood(B(31), 1.2); weight(B(31), .5); hero(B(31)); sw(B(32) - .1, .8); flesh(B(32), 1.2); steel(B(32), .5); weight(B(32), .8); hero(B(32)); body(B(33), .8, .5)
-    sw(B(34) - .1, .6); wood(B(34), 1.2); peak(s('im:plate-heavy-1', .8), B(34), .9); weight(B(34), .9); hero(B(34)); body(B(34.9), .8, -.4)
-    at(s('og:horse-1', .95), B(35), .45, .3); sw(B(36) - .1, .7, 0, 'og:whoosh-1', 1.4); flesh(B(36), 1.); steel(B(36), .6); weight(B(36), 1.); hero(B(36)); body(B(37), 1.2); hero(B(37), .4)
-    for q in range(5): at(s('fo:sword-slide-%d' % (1 + q % 3)), B(38) + q * .06, .22, (-1) ** q * .6)
-    at(s('og:breath-3', .85, .1, .75, high=250), B(38.4), .6); at(s('og:breath-3', .85, 1.28, 1.8, high=250), B(39), .55)
-    sw(B(40) - .1, 1., 0, 'og:whoosh-1', 1.2); flesh(B(40), 1.2); steel(B(40), 1., 0, .9); weight(B(40), 1.3); hero(B(40))
-    for q in range(4): body(B(41) + q * .09, .5, rn.uniform(-.7, .7))
-    # 41 the boy alone, the row of bows; 44 the song goes quiet: his father sees it
-    for q in range(4): at(s(pick('fo:cloth', 4)), B(41.6) + q * .22, .25)
-    for q in range(6): at(s('fo:handle-small-leather', .55 + .03 * q), B(42.6) + .05 * q, .30, .6 - .2 * q)
-    at(s('fo:cloth-3'), B(44) - .05, .5); at(s('og:breath-3', .8, 1.28, 1.8, high=250), B(44.1), .6)
-    for q, k in enumerate((44.6, 45.2, 45.75, 46.3, 46.8)): step(B(k), .75 + .05 * q, .1 * (-1) ** q, .75); at(s(pick('im:plate-light', 5), .8), B(k) + .02, .16)      # five heavy strides, not a sprint
-    for q in range(9): peak(s('cu:%s' % ('001-whoosh-fast', '003-whoosh-fast', '008-swish')[q % 3], rn.uniform(.9, 1.2)), B(46.9) + q * .05, .14 + .03 * q, rn.uniform(-.8, .8))
-    # 48 ONE blow, then almost nothing: rain far off, his breath, cloth, one dull fall. No ringing ears, no drops, no heartbeat
-    t = B(48); hero(t, .9); arrow(t, 1.5); flesh(t, 1.4); weight(t, 1.5)
+    bed('og:crowd-1', B(28), B(35.2), .20, .05, .5, rate=.82, low=3200); at(s('ho:33', 1., b=1.5, fo=.6), B(28), .40); at(s('ho:39', 1., b=1.5, fo=.6), B(28), .25); weight(B(28), 1.3); at(s('cu:146-thunder', .9), B(28), .35)
+    for k in np.arange(28, 33, .5): step(B(k), .34, rn.uniform(-.3, .3))
+    for k in np.arange(28, 35, .25): step(B(k) + rn.uniform(-.04, .04), .10, rn.uniform(-.9, .9), 1.)
+    body(B(29), .6, .4); wood(B(31), 1.2); weight(B(31), .5); hero(B(31)); sw(B(32) - .1, .8); flesh(B(32), 1.2); steel(B(32), .5); weight(B(32), .8); hero(B(32))
+    sw(B(33) - .1, .7, 0, 'og:whoosh-1', 1.4); flesh(B(33), 1.3); steel(B(33), .6); weight(B(33), 1.1); hero(B(33)); step(B(33.5), .8, 0, .75); at(s('og:breath-3', .85, .1, .75, high=250), B(33.9), .6); peak(s('fo:hit-helmet-1', .6, low=1800), B(34.05), .35); body(B(34.05), .45)      # hit in the back; the sword goes into the mud, he stays on his feet
+    # 35 the kid alone, their king points at him; the archers; 40 his father sees it and the war goes dull; 41.4 the race
+    bed('og:crowd-1', B(34.8), B(40.4), .07, .4, .2, rate=.8, low=1500); bed('og:wind-4', B(34.9), B(43.9), .14, .4, .1); at(s('og:horse-1', .95), B(34.95), .32, .4); at(s('fo:sword-slide-1', .8), B(35.5), .55, .3); weight(B(36), .8); at(s('fo:cloth-2', .8), B(36.6), .22, -.4)
+    for q in range(5): at(s(pick('fo:cloth', 4)), B(37.75) + .035 * q, .26, .2 + .1 * q); step(B(37.95) + .03 * q, .20, .2 + .1 * q, .9)
+    for q in range(7): at(s('fo:handle-small-leather', .52 + .03 * q), B(38.25) + .10 * q, .22 + .03 * q, .7 - .15 * q)      # the bows creak, one after the other
+    steel(B(39.95), .9); body(B(40.1), .4); at(s('og:breath-3', .8, 1.28, 1.8, high=250), B(40.45), .75); at(s('fo:cloth-3'), B(40.36), .45)
+    weight(B(41.4), .6); [at(s('fo:cloth-%d' % (1 + q % 4), 1.4, high=600), B(41.36) + .012 * q, .16, rn.uniform(-.2, .8)) for q in range(6)]      # they let go
+    for q in range(5): t = B(41.4) + .2 * (q + .5); step(t, .75 + .05 * q, .1 * (-1) ** q, .85); at(s(pick('im:plate-light', 5), .9), t + .02, .16)      # he runs, armour and all
+    for q in range(22): peak(s('cu:%s' % ('001-whoosh-fast', '003-whoosh-fast', '008-swish')[q % 3], rn.uniform(.9, 1.35)), B(41.7) + q * .052, .07 + .010 * q, rn.uniform(-.8, .8))      # the arrows over his head, more and more
+    at(s('og:breath-1', 1.15, high=350), B(43.2), .5); step(B(43.35), .5, 0, .8); step(B(43.7), .8, 0, .75)
+    # 44 ONE blow, then almost nothing: his breath, his hand slides off, the helmet drops over the kid's eyes, one dull fall. No ringing ears, no heartbeat
+    t = B(44); hero(t, .9); arrow(t, 1.5); flesh(t, 1.4); weight(t, 1.5)
     for q in range(12): peak(s('og:wood_chop-%d' % rn.integers(2, 6), rn.uniform(.8, 1.1), low=2600), t + rn.uniform(0, .07), .22, rn.uniform(-.9, .9))
-    bed('og:rain-1', B(48.6), B(59.6), .10, 1.5, .4, low=5000); at(s('og:breath-3', .72, .1, .75, high=200), B(49.1), .55); at(s('og:breath-3', .68, 1.28, 1.8, high=200), B(50.3), .45); at(s('fo:cloth-2', .7), B(51.), .40); body(B(51.6), .95)
+    at(s('og:breath-3', .72, .1, .75, high=200), B(45.2), .60); at(s('og:breath-3', .68, 1.28, 1.8, high=200), B(46.5), .50); at(s('fo:handle-small-leather', .6), B(47.4), .38); peak(s('fo:helmet-set-down-1', .85), B(48.6), .55); body(B(49.45), 1.05); weight(B(49.45), .4)
+    bed('og:rain-1', B(49.7), B(59.6), .10, 1.5, .4, low=5000)
+    for k in (50.35, 50.8): at(s('fo:cloth-2', 1.), B(k) - .12, .50); at(s('im:plate-light-2', .8), B(k), .20)      # he shakes him: nothing
+    at(s('og:breath-1', 1.15, high=350), B(51.05), .34)
     # their king on foot, he speaks; the kid and the crown
-    for q, k in enumerate((52., 52.6, 53.2)): step(B(k), .5 + .08 * q, .5 - .1 * q, .75); at(s('fo:belt-handle-1', .9), B(k), .22, .4)
-    weight(B(53.7), .7); at(s('fo:handle-small-leather-2', .8), B(54.9), .35); at(s('fo:helmet-set-down-1', .9), B(55.6), .40)
+    for q, k in enumerate((51.8, 52.1, 52.4)): step(B(k), .55 + .08 * q, .5 - .1 * q, .75); at(s('fo:belt-handle-1', .9), B(k), .22, .4)
+    weight(B(52.7), .7); at(s('fo:sword-slide-1', .75), B(52.75), .40, .3); weight(B(53.2), .9); at(s('fo:handle-small-leather-2', .8), B(54.9), .35); at(s('fo:helmet-set-down-1', .9), B(55.6), .40)
     for k, v in ((55.3, .28), (56.2, .32), (57.3, .30), (58.2, .24)): at(s('og:breath-1' if k < 57 else 'og:breath-2', 1.15, high=350), B(k), v)      # the kid's breath
     at(s('fo:helmet-pickup-3', .95), B(56.6), .42); at(s('fo:cloth-1', .9), B(58.4), .30); at(s('fo:helmet-pickup-2', 1.05), B(58.9), .35)
     # 60 HE SAID ADVANCE!: a few metres, 62 the armies meet, a blow on every beat
     t = B(60); weight(t, 1.4); at(s('ho:33', 1., b=1.5, fo=.7), t, .45); at(s('ho:43', 1., b=1.5, fo=.7), t, .30); at(s('cu:146-thunder', .85), t, .45); bed('og:rain-2', t, B(74), .13, .1, .02, low=7000); bed('og:crowd-1', t, B(67.6), .30, .05, .8, rate=.85, low=3500)
     for k in np.arange(60.5, 68, .25): step(B(k) + rn.uniform(-.03, .03), .20, rn.uniform(-.9, .9), 1.)
+    at(s('fo:handle-small-leather', .55), B(61.42), .95); at(s('fo:sword-slide-3', .5), B(61.55), .45); weight(B(61.6), .9); hero(B(61.35), .5)      # his fingers close
     for k, f, p in ((62, steel, -.2), (63, wood, .3), (64, flesh, .4)): sw(B(k) - .1, .5, p); f(B(k), 1.2, p); weight(B(k), .7); hero(B(k), .5)
     for q in range(22): (steel, wood, steel, body)[q % 4](B(62) + rn.uniform(0, 3.4) * BT, rn.uniform(.12, .30), rn.uniform(-.9, .9))
     sw(B(66) - .12, .9, 0, 'og:whoosh-1', 1.3); wood(B(66), 1.3); peak(s('im:plate-heavy-3', .75), B(66), 1.); weight(B(66), 1.3); hero(B(66), .7); body(B(66.8), 1.1, -.3)
@@ -94,10 +96,10 @@ def main(song, vo, packs, out):
     weight(B(92) + .03, 1.6); peak(s('cu:020-hit-low', .6, low=500), B(92) + .03, 1.2); [body(B(92) + .03 + rn.uniform(-.03, .05), .22, rn.uniform(-.9, .9)) for q in range(14)]; [steel(B(92) + rn.uniform(0, .06), .06, rn.uniform(-.9, .9), .6) for q in range(6)]      # the whole army goes down on its knees, one thud
     at(s('og:thunder-1', .85), B(77.5), .35); peak(s('cu:001-whoosh-fast', .8), N / SR - .05, .5)      # the arrow of second 0
     fx *= (1 - .75 * ((R > 11.9) & (R < O.DROP - .03)))[:, None]      # nothing on his scream
-    dk *= np.interp(R, [0, B(48) - .01, B(48), B(51), B(52.5), B(54), N / SR], [1, 1, .30, .30, .55, 1, 1])      # after the volley the song only gets quieter, it goes on underneath
+    dk *= np.interp(R, [0, B(40.3), B(40.5), B(41.3), B(41.5), B(44) - .01, B(44), B(49.6), B(52.), B(54.6), B(57), N / SR], [1, 1, .40, .40, 1, 1, .28, .28, .45, .55, 1, 1])      # after the volley the song only gets quieter, it goes on underneath
     mix = song_ * dk[:, None] * .72 + voice * .80 + fx * .86; mix = np.tanh(mix * 1.05) * .97
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
     db = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); mid = lambda x: hp(lp(x, 4000), 1000); m1 = mid(song_ * dk[:, None] * .72); m2 = mid(fx * .86)
-    for n, k in (('crown', 0), ('parry', 6), ('shot', 17), ('drop', 28), ('arrow', 30), ('cut', 32), ('shield', 34), ('rider', 36), ('spin', 40), ('VOLLEY', 48), ('dad falls', 51.6), ('ADVANCE', 60), ('meet', 62), ('blow', 64), ('smash', 66), ('CLANG', 70), ('THE CUT', 74), ('knees', 79.5), ('dies', 85.8), ('KNEEL', 92.06)): t = B(k); print('%-9s beat %5.1f  %6.2f s  sounds %+5.1f dB over the song (1-4 kHz)' % (n, k, t, db(m2, t, t + .1) - db(m1, t, t + .1)))
+    for n, k in (('crown', 0), ('parry', 6), ('shot', 17), ('drop', 28), ('arrow', 30), ('cut', 32), ('back', 33), ('clash', 39.95), ('VOLLEY', 44), ('dad falls', 49.45), ('fist', 61.6), ('ADVANCE', 60), ('meet', 62), ('blow', 64), ('smash', 66), ('CLANG', 70), ('THE CUT', 74), ('knees', 79.5), ('dies', 85.8), ('KNEEL', 92.06)): t = B(k); print('%-9s beat %5.1f  %6.2f s  sounds %+5.1f dB over the song (1-4 kHz)' % (n, k, t, db(m2, t, t + .1) - db(m1, t, t + .1)))
     print('after the volley 26.5-27.6 s: song %.0f, sounds %.0f dB' % (db(song_ * dk[:, None] * .72, 26.5, 27.6), db(fx * .86, 26.5, 27.6)))
 if __name__ == '__main__': main(*sys.argv[1:5])

@@ -280,3 +280,67 @@ def _v15():  # final wording after round 11, not blind-read again
     r('He comes back off the ropes with everything he has: one punch.','The giant put everything into that right hand, so his face is open. One punch, with everything he has.')
     return t
 S['v15']=_v15()
+S['a1']="""0:00 Close: mom's hands pull the lace of dad's red boxing glove tight. His other hand, still bare, squeezes her hand. "I'LL COME BACK."
+0:01.5 The ring. Mom and their little boy cheer at the ropes. "GO DAD!" A giant, twice dad's size, with a long scar across his head, beats him: three punches, each one heavier. The last one lifts dad off his feet.
+0:03.8 Dad falls flat in front of them. His arm hangs out under the ropes and does not move. The hall goes silent. Mom's hand covers the boy's eyes.
+0:05 One long move without a cut. Mom and boy float away from the ring, her hand still over his eyes, dad's gloves in his arms. The ring lights behind them turn into street lamps, the ring floor turns into the road, the road turns into the floor of their home.
+0:08 Mom lays the gloves in a box. The lid closes and the picture is black. "10 YEARS LATER." The lid opens from inside the box: a grown man looks down, he takes the gloves out.
+0:10 Mom slams the lid. "NEVER OPEN IT AGAIN!" She stands in front of the box. Silence. He pulls the lace tight with his teeth.
+0:12 MUSIC DROPS. Training, one hit on every beat, a new day with every hit: a sack in the yard with the giant's poster on it, rain, snow, night, the tape on his hands gets red. The poster tears.
+0:16 Mom comes into the yard and tears the glove off his hand. The music chokes. "YOU WANT TO DIE LIKE HIM?!" He says nothing. He puts the glove back on and hits the sack with everything he has.
+0:18 The sack bursts, and through the flying sand his glove lands on the giant's head. Same ring, same giant, older. The real fight. The giant's head snaps back. Then it slowly turns to him again. The giant hits him in the body so hard that both his feet leave the floor.
+0:20.5 The giant's next punch misses his head and breaks the corner of the ring. He steps in close, three hard punches to the ribs. The giant throws him into the ropes, the ropes stretch and shoot him back into the next punch. Both hit at the same time, blood flies onto the camera.
+0:24 Seen from above: he drives the giant across the ring, a hit on every beat, a red trail on the white floor. The giant's knee touches the floor. The hall jumps up.
+0:27 The giant comes up from his knee with the punch that killed dad. Same angle as at the start. The sound is gone before it lands.
+0:28 He lies on dad's spot. His arm hangs out under the ropes. Blood runs from his nose. The referee counts: 1... 2... 3...
+0:31 Memories of dad fall down on him, one after another, full screen, and burn away: little him in dad's huge gloves on dad's shoulders, dad's hand squeezing mom's hand, dad's arm under the ropes. 4... 5... 6...
+0:34 Mom kneels at the ropes. Her shaking hand comes down over his eyes, just like when he was a boy. 7...
+0:35.5 No sound. His red glove comes up and pushes her hand away from his eyes. Dad's arm never moved. She looks at the glove. The lace is open.
+0:37 8... She grabs the lace and pulls it TIGHT, like in the first second. "GET UP!" 9...
+0:39.5 SECOND DROP. He stands. The punch that killed dad comes again. This time his glove is up. It pushes him back across the whole ring, but he stays on his feet.
+0:41 He goes in: ribs, ribs, the giant bends down, and he hits him in the mouth from below. The giant's teeth guard flies out, the giant flies through the ropes, out of the ring, and lands on the floor where mom and the boy once stood.
+0:44 Silence. He falls on his knees in front of mom. He pulls the glove off with his teeth. His bare hand squeezes hers, like dad's in the first second. "I CAME BACK." 0:49 End."""
+S['a2']="""0:00 Close: mom's hands tie the lace of dad's red boxing glove. His other hand, still bare, squeezes her hand. "I'LL COME BACK."
+0:01.5 The ring. Mom and their little boy cheer at the ropes. A giant with a long scar across his head beats dad: two punches, then he pulls his right arm far back and hits so hard that dad's feet leave the floor.
+0:03.5 Dad falls flat in front of them, his arm under the ropes. Mom and the boy scream: "GET UP! GET UP! GET UP!" The arm does not move. Mom's hand covers the boy's eyes.
+0:05.5 One long move without a cut. Mom and boy float away from the ring, her hand still over his eyes, dad's gloves in his arms. The ring lights behind them turn into street lamps, the white ring floor into a wet road, the road into the floor of their home.
+0:08 Mom puts the gloves in a box and closes the lid. Same box, same picture, dust on it: bigger hands open it. "10 YEARS LATER." Mom, now with grey hair, slams it shut. "NEVER OPEN IT AGAIN!"
+0:10.5 She goes out. Silence. He looks at the box.
+0:11.5 MUSIC DROPS. Training, a hit on every beat, a new day with every hit: a sack in the yard with the giant's poster on it, sun, rain, snow, night, the tape on his hands gets red.
+0:15.5 Mom comes into the yard and grabs his arm. The music chokes. "YOU WANT TO DIE LIKE HIM?!" He pulls his arm free and hits the sack with everything he has.
+0:17.5 In the same punch the sack becomes the giant's head. Same ring, same giant, older. The real fight. The giant's head snaps back, sweat hangs in the light. Slowly the head turns to him again. The giant hits him in the body, both his feet leave the floor.
+0:20 He goes in close, under the long arms: ribs, ribs, ribs, the giant bends. The giant's elbow opens his eyebrow. He is pressed into the ropes, hit after hit on his arms, until his arms sink.
+0:22.5 One second of silence: mom at home, the box is open and empty. She runs out into the rain.
+0:23.5 Seen from above: he comes off the ropes and drives the giant across the whole ring, a hit on every beat, a red trail on the white floor. The giant's knee touches the floor. The hall jumps up.
+0:26 The giant stands up and pulls his right arm far back. The punch that killed dad, same angle as at the start. The sound is gone before it lands.
+0:27 He lies on dad's spot, his arm under the ropes. Blood runs from his nose. The referee counts: 1... 2... 3...
+0:30 He is almost gone. The picture swims. The crowd shouts far away, like under water. The old ring comes up through the new one: at the ropes in front of him stand young mom and the little boy he was, pale, like light, and they shout at him. The words come small and double and fade away: "get up... get up... get up..." 4... 5... 6...
+0:33 In the memory mom's hand comes down over his eyes again. Black. Only the echo: "get up..." 7...
+0:34.5 His red glove pushes the hand away. Light. Everything is sharp again. The little boy is gone. On the same spot stands his real mom, grey hair, wet from the rain, and she screams it now: "GET UP!" 8...
+0:36.5 9... He gets up. SECOND DROP.
+0:38 Three seconds of raw fight. The giant pulls his right arm far back. The same punch. This time he knows it and steps inside it, it goes over his shoulder. Ribs. Ribs. Then one punch from below, into the mouth. The giant's feet leave the floor. He crashes down flat on dad's spot, his arm under the ropes, and does not move.
+0:42.5 Silence. Then the hall explodes. He does not cheer. He falls on his knees in front of mom.
+0:44 She takes the red glove off him. His bare hand squeezes hers, like dad's in the first second. "I CAME BACK." 0:48 End."""
+S['a3']="""0:00 Close: mom's hands pull the lace of dad's red boxing glove tight. "I'LL COME BACK."
+0:01 Straight into the ring on the same glove: dad's punch lands on a giant with a long scar across his head. Mom and their little boy cheer at the ropes.
+0:01.8 The giant pulls his right arm far back. One punch. Dad's feet leave the floor.
+0:03 Dad lies in front of them, his arm under the ropes. Mom and the boy scream: "GET UP! GET UP! GET UP!" The arm does not move. Mom's hand covers the boy's eyes.
+0:05 One long move without a cut: they walk slowly, her hand still over his eyes, dad's gloves in his arms, and the world slides past them. Ring lights turn into street lamps, the ring floor into a wet road, the road into their home.
+0:07 Dad's photo with a black ribbon. Under it mom shuts the gloves in a box. Same picture, dust on the box: bigger hands open it. "10 YEARS LATER." Mom, now with grey hair, slams it shut. "NEVER OPEN IT AGAIN!"
+0:09.5 The music builds up. Training, a new day with every hit: a sack in the yard with the giant's poster on it, sun, rain, snow, night, the tape on his hands gets red. The sack swings back at him like a big right arm. It throws him down. Next day again. Then he steps inside it.
+0:12.2 Mom comes into the yard and grabs his arm. The music stops. "YOU WANT TO DIE LIKE HIM?!" He pulls his arm free and hits the sack.
+0:13.7 MUSIC DROPS. In the same punch the sack becomes the giant's head. Same ring, same giant, older. The head snaps back, then slowly turns to him again. The giant hits him in the body, both his feet leave the floor.
+0:15.6 In close, under the long arms: ribs, ribs, ribs, the giant bends. An elbow opens his eyebrow. He is pressed into the ropes, hit after hit on his arms, until his arms sink.
+0:18.8 One second without sound: mom at home, the box is open and empty. She runs out into the rain.
+0:20 Seen from above: he comes off the ropes and drives the giant across the whole ring, a hit on every beat, a red trail on the white floor. The giant's knee touches the floor. The hall jumps up.
+0:22 The giant stands up and pulls his right arm far back. The punch that killed dad, same angle as at the start. The sound is gone before it lands.
+0:23 He lies on dad's spot, his arm under the ropes. Blood runs from his nose. The referee counts: 1... 2... 3...
+0:26 He is almost gone. The picture swims, the crowd shouts far away. In front of him the old ring comes up in warm old light: at the ropes stand young mom with black hair and the little boy, and they shout at the man on the floor. The words come small and double and fade: "get up... get up... get up..." 5... 6... 7...
+0:30 The boy fades away. Mom stays on the same spot in the same pose, and now her hair is grey, she is wet from the rain, the light is cold and sharp. The real mom: "GET UP!" 8...
+0:31.5 9... His hand closes to a fist. He gets up. SECOND DROP.
+0:32.5 The giant pulls his right arm far back. The same punch. He steps inside it, like with the sack, and it goes over his shoulder. Ribs. Ribs. Then one punch from below into the jaw with his whole body. The giant's feet leave the floor. He crashes down flat on dad's spot, his arm under the ropes, and does not move.
+0:37.5 Silence. Then the hall explodes. He does not cheer. He falls on his knees in front of mom.
+0:39 She pulls the lace open, takes the glove off and holds his bare hand with both hands. "I CAME BACK." They hold each other. 0:43 End."""
+# final wording after round 14 (two small changes, not blind-read again)
+S['a4']=S['a3'].replace("""lace of dad's red boxing glove tight. \"""","""lace of dad's red boxing glove tight. His other hand squeezes hers. \"""").replace("One punch. Dad's feet leave the floor.","One punch. Dad drops straight down, like a light that goes out.")
+assert S['a4'].count('squeezes hers')==1 and 'goes out' in S['a4']

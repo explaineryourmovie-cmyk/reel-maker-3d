@@ -484,3 +484,13 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Light and weather follow the story: `dusk(o, k)` turns white dust into red inside a shot, `ashfall` from the death on. Never jump from one sky to another without it.
 - Map the repeats of a song BEFORE planning a reel longer than one drop: a loud loop plays once. After that use the quiet middle, the build, only kick + bass, and the real outro with its last note.
 - A helper object made for one picture sits as a unit ball at the origin in all the others: hide it at birth and give it to `charge.EXTRA`.
+
+### ADVANCE, round 9: what strangers stumbled over (v5 rough)
+- A death needs BOTH people whole in the frame until the last picture: the dead one gets heavy (hand slips, head falls on the other's shoulder), the living one shakes him, nothing answers, only cloth and flag still move. Then ease back.
+- The one who matters never touches the frame edge or hides behind dust. Dust goes beside or behind a fallen body, never on it.
+- Dark is at most .4 s, and what ends it is SEEN: `glow()` in ending.py lights the clash (warm core, wide halo, gone in a moment).
+- Before a cut (blade), show the victim whole with air round his crown for half a second; hide the swinging blade until the swing (a fast blade with motion blur turns into a striped fan).
+- A horse behind its rider's body makes one black lump: set it well to the side, or leave it out.
+- Tears: thin wet lines (.0064), hardly any glow. Glowing ones read as bars.
+- Arrow meshes: `aim(o, tip, d)`, d points to where it CAME FROM.
+- A caption never lies over a crown or an arrow: check the last frame of the caption as well.

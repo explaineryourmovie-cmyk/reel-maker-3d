@@ -76,8 +76,8 @@ def ending(S, g, at, R, N, song):
     at(M.lp(ring(1.3, 3100, 2.2, ((1, 1.), (1.01, .8))), 5000), B(48.4), .10)      # the ears ring
     for q in range(5): x = M.lp(ring(.16, 880 - 40 * q, 26, ((1, 1.), (2.1, .5), (3.7, .25))), 3600); at(x, B(49.5 + .42 * (q + 1)), .30); at(M.boom(.12, 120), B(49.5 + .42 * (q + 1)), .20)      # drops on the helmet
     at(creak(.35, 120), B(50.8), .25); at(M.lp(M.whoosh(.40, 90, 1200), 1100), B(51.1), .5); fall_(B(51.85), 1.0); at(M.lp(ring(.4, 420, 9, ((1, 1.), (1.6, .7), (2.7, .4))), 2200), B(51.85) + .03, .28)
-    # 52 their king rides up, gets off, speaks
-    for q in range(6): x = M.lp(M.boom(.18, 60), 520); at(pan(x, .7 - .08 * q), B(51.6) + q * .105, .5 + .06 * q)
+    # 52 their king walks up on foot, heavy, a little iron on every step, and speaks
+    for q, k in enumerate((51.95, 52.45, 52.95)): fall_(B(k), .7 + .1 * q, .6 - .15 * q); at(pan(M.lp(ring(.22, 900, 16, ((1, 1.), (1.6, .6), (2.7, .4))), 2600), .6 - .15 * q), B(k) + .02, .12)
     at(M.lp(horn(.5, 180), 1500), B(52.7), .22); fall_(B(53.55), 1.0, .3); at(pan(M.lp(ring(.35, 700, 10, ((1, 1.), (1.6, .6), (2.7, .4))), 2600), .3), B(53.56), .22); at(M.boom(1.2, 34), B(54), .8); at(M.boom(1.4, 30), B(54.5), .9)
     # 56 the kid: helmet off, it falls, breath after breath, the crown
     at(M.lp(ring(.4, 600, 9, ((1, 1.), (1.7, .5), (2.9, .3))), 2400), B(56.15), .22); fall_(B(57.55), .6); at(M.lp(ring(.5, 760, 8, ((1, 1.), (1.6, .6), (2.5, .4))), 2600), B(57.55), .22)
@@ -91,7 +91,7 @@ def ending(S, g, at, R, N, song):
     for q in range(16): at(pan([crack, thunk, crownhit, squelch][q % 4]()[:int(.35 * SR)], rn.uniform(-.9, .9)), B(66.45) + rn.uniform(0, 1.0), rn.uniform(.18, .42))
     at(M.whoosh(.28, 200, 5000), B(69) - .24, 1.); at(thunk(), B(69), 1.3); at(M.boom(1.4, 32), B(69), 1.5); at(M.lp(M.whoosh(.40, 100, 1800), 1600), B(69) + .05, .6); fall_(B(69) + .43, 1.1, -.4)
     # 70 under the crown: only him. 71.5 the clang
-    for k in (70.05, 70.6, 71.1): beat(B(k), .8)
+    for k in (70.2, 70.75, 71.1): beat(B(k), .9)
     d = .5; at(hp(M.lp(M.noise(d, 400, 2400), 2000), 400) * (np.sin(np.pi * T_(d) / d) ** 2)[:, None], B(70.2), .20); fall_(B(70.45), .45, .4); fall_(B(70.95), .55, .3); at(M.whoosh(.16, 500, 7000), B(71.5) - .17, .7)
     at(ring(2.2, 1240, 1.7, ((1, 1.), (1.41, .8), (2.2, .7), (3.6, .5), (5.2, .35))), B(71.5), .62); at(crownhit()[:int(.3 * SR)], B(71.5), .5); at(M.boom(1.2, 40), B(71.5), 1.3)
     for q in range(3): fall_(B(72.4 + .5 * q), .3 - .05 * q, .5)      # their king steps back
@@ -103,11 +103,13 @@ def ending(S, g, at, R, N, song):
     wd = END - B(78); q = T_(wd); at(M.lp(M.noise(wd, 90, 700), 600)[:len(q)] * (np.minimum(1, q / 1.) * (.7 + .3 * np.sin(q * 1.1)))[:, None], B(78), .13)
     for k in np.arange(78, 80.4, .16): at(pan(M.lp(M.boom(.12, rn.uniform(55, 80)), 300), .5 + rn.uniform(0, .4)), B(k), .20 * (80.6 - k) / 2.6)
     for k in (78.3, 78.8): fall_(B(k), .35)
+    for t_, v in ((78.35, .34), (81.4, .22), (88.9, .20)): n = M.lp(M.noise(2.6, 30, 420), 340) * (np.minimum(1, T_(2.6) / .25) * np.exp(-T_(2.6) * 1.3) * (.7 + .3 * np.sin(T_(2.6) * 11)))[:, None]; at(n, B(t_), v)      # the storm rolls away
     fall_(B(80), 1.3); at(M.boom(.9, 40), B(80), .9); at(M.lp(ring(.45, 480, 9, ((1, 1.), (1.6, .7), (2.7, .4))), 2300), B(80) + .02, .34); at(creak(.3, 150), B(81.9), .14); at(M.lp(crownhit(), 2600)[:int(.25 * SR)], B(82.3), .14)
-    fall_(B(86.95), .8); beat(B(87.6), .45); at(M.lp(crownhit(), 2000)[:int(.35 * SR)], B(89.65), .22)
-    for k in (81.2, 84.9, 88.4, 90.6): d = .26; at(hp(M.lp(M.noise(d, 500, 3000), 2400), 500) * (np.sin(np.pi * T_(d) / d) ** 2)[:, None], B(k), .10)      # the kid
+    fall_(B(86.95), .8); beat(B(87.45), .45); fall_(B(88.2), 1.2); at(M.lp(M.whoosh(.40, 90, 1100), 1000), B(87.5), .4); at(M.lp(crownhit(), 2000)[:int(.35 * SR)], B(90.8), .24)      # his hand, one last heartbeat, his whole weight
+    for q in range(4): at(M.lp(M.noise(.16, 160, 1900), 1500) * np.exp(-T_(.16) * 22)[:, None], B(88.65) + q * .24, .34); at(creak(.12, 170), B(88.65) + q * .24, .06)      # he shakes him
+    for k in (81.2, 84.9, 88.5, 89.6, 91.4, 92.6): d = .26; at(hp(M.lp(M.noise(d, 500, 3000), 2400), 500) * (np.sin(np.pi * T_(d) / d) ** 2)[:, None], B(k), .10)      # the kid
     for q in range(6): at(M.lp(M.noise(.14, 150, 1400), 1100) * np.exp(-T_(.14) * 26)[:, None], B(79 + 2.6 * q), .12)      # the flag still moves
-    q = T_(B(93.2) - B(92.3)); n_ = hp(M.lp(M.noise(B(93.2) - B(92.3), 1500, 8000), 6500), 1600)[:len(q)]; at(n_ * ((q / q[-1]) ** 2.2)[:, None], B(92.3), 1.8)      # the arrow of second 0
+    q = T_(B(94.4) - B(93.5)); n_ = hp(M.lp(M.noise(B(94.4) - B(93.5), 1500, 8000), 6500), 1600)[:len(q)]; at(n_ * ((q / q[-1]) ** 2.2)[:, None], B(93.5), 1.8)      # the arrow of second 0
     A_ = os.environ.get('VOICES', '/mnt/project-files/reels/advance/audio'); rd = lambda f: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A_ + '/' + f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
     on = lambda x: int(np.argmax(abs(x).max(1) > .08 * abs(x).max())) / SR
     x = rd('king_fine.mp3'); at(x, B(83.6) - on(x), 1.5); at(rd('boy_advance.mp3'), B(63) - .72, 1.7)

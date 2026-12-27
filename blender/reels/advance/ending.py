@@ -77,7 +77,7 @@ def setup(q):
     def thirteen(t, o):
         """he waits. Nobody pushes the helmet up. He does it himself, and sees them all on their knees"""
         hide(*N.fly); J = dead(-.12, .0, t); bx, by_ = .92, -.05; B_ = boy.pose(P(lean=10, nk=30, **KN), (bx, by_), PI, breath=0, nh=(bx - .20, by_ - .12, .40), fh=(bx - .20, by_ + .10, .42)); N.boyly(B_, PI, t, lift=-.05); N.beltcrown(B_, (.03, -.150, -.02), (.10, .05, .3)); N.flag.put((-.95, .5, 0), (-1.0, .52, 3.6), (-1, .1, 0), t, droop=.34)
-        for q, l in vow0: r = math.hypot(l.x, l.y); u = K(t, (L(88.7) + .07 * r, 0), (L(89.5) + .07 * r, 1, 'i')); q.scale = (1, 1, 1.55 - .55 * u + .05 * math.sin(PI * min(1, max(0, t - L(89.5) - .07 * r) / .25)))
+        for q, l in vow0: r = math.hypot(l.x, l.y); u = K(t, (L(88.7) + .07 * r, 0), (L(89.5) + .07 * r, 1, 'i')); q.scale = (1, 1, 1.24 - .24 * u + .05 * math.sin(PI * min(1, max(0, t - L(89.5) - .07 * r) / .25)))
         pb = K(t, (K13, 0), (STOP, 1, 'o')); o.update(cam=((.05, -6.9 - 2.2 * pb, 1.05), (.05, 0, 1.75 + .35 * pb), 42), hz=dict(near=9., reach=22., top=.92, warm=(240, 156, 100), cool=(50, 70, 102), embers=0, rays=.25, bloom=.18), kw=dict(key=2.6, fr=130, kick=0), blur=dict(focus=9e3, blur=0), light=None, sm=[], visor=K(t, (K13, .80), (L(88), .80), (L(88.5), .55), (L(88.7), .57), (L(89.6), 0)))
     vow0 = [(q, q.location.copy()) for q in N.vow.objects]
     def act(t, n):

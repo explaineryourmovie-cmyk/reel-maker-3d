@@ -472,3 +472,5 @@ Hits that only sit on the beat were not noticed ("beat sync you haven't added, r
 - slow motion belongs under the shout, the picture stands still with a foot in the air in the last breath before the drop.
 - the song may run faster from the drop on: `FAST` in charge.py, every time after the drop follows it.
 - a small rough of a fight must have all 30 pictures a second, every second one hides the freezes and flips. Draw it on the free machines (clip_request.txt, rs 1, 3 samples).
+
+Sound that carries on a phone: bass hits vanish on a phone speaker. Every hero hit also needs a crack at 1 to 5 kHz (`HERO` + `bite()` in advance/sfx.py: metal, wet, wood), the song ducks for about .13 s under it, and the script prints how far the sounds stick out of the song in 1 to 4 kHz (aim for +6 dB or more).

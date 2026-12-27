@@ -48,10 +48,11 @@ def main():
     if A[0] == '--still': lay(Image.open(A[1]).convert('RGB').resize((1080, 1920), Image.LANCZOS), float(A[2])).save(A[3]); return
     size = int(A[A.index('--size') + 1]) if '--size' in A else 1080; crf = A[A.index('--crf') + 1] if '--crf' in A else '17'; h = size * 16 // 9; aud = A[2] if len(A) > 2 and not A[2].startswith('--') else None
     I = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', A[0], '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-vf', 'scale=%d:%d' % (size, h), '-'], stdout=subprocess.PIPE)
+    t0 = float(A[A.index('--t0') + 1]) if '--t0' in A else 0.
     O = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (size, h), '-r', '30', '-i', '-'] + (['-i', aud, '-c:a', 'aac', '-b:a', '192k', '-shortest'] if aud else []) + ['-c:v', 'libx264', '-crf', crf, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', A[1]], stdin=subprocess.PIPE); n = 0
     while True:
         q = I.stdout.read(size * h * 3)
         if len(q) < size * h * 3: break
-        O.stdin.write(lay(Image.frombytes('RGB', (size, h), q), n / 30).tobytes() if busy(n / 30) else q); n += 1
+        O.stdin.write(lay(Image.frombytes('RGB', (size, h), q), t0 + n / 30).tobytes() if busy(t0 + n / 30) else q); n += 1
     O.stdin.close(); O.wait(); I.wait(); print(n, 'pictures')
 if __name__ == '__main__': main()

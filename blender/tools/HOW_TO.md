@@ -294,3 +294,12 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 7. Sweat and blood: `garb.spray()` in post. Solid white drops read as paper, straight lines with a ball read as pins; a thin tail that swells into a round front reads as wet.
 8. Give every depth effect the FULL depth file (`.zf.npy`, env ZFULL): the quarter file makes stairs round the men. The crowd needs a real ink number (not 999), else a leg in front of it loses its outline.
 9. `reels/get-up/filmburn.py`: melting film. Pass `keep=` for the heads, .13 is enough for the edges.
+
+## One punch that hits (GET UP!, 28 Dec, blender/reels/get-up/punch.py)
+- Make ONE punch until it hits, then build the fight from it. 15 frames loaded and creeping, 4 frames strike, 3 frames held contact, 1-2 frames snap, slow motion after.
+- The contact must be readable as a silhouette: air between the two heads, straight arm, nothing of the other man in front of the glove.
+- Order: hips, shoulders, arm, contact, head, shoulders, hips, feet. Each starts later than the one before. The hit man never stops after the snap: his knees give and he keeps sinking, a held pose reads as frozen.
+- Fast glove = one sharp picture plus one painted stroke (animefx.smear). Averaging 4 sub-frames shows 4 ghost gloves.
+- Cloth in motion: keep the Garb objects and rebuild their grids from the new joints every frame, pushed back by where the body was .035 s ago.
+- Camera pushes to the glove on the contact, then follows the head that was hit.
+- `punch.py check` poses all frames without rendering and lists arms inside heads and jumping joints.

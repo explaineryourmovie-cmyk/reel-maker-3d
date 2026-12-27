@@ -1,0 +1,101 @@
+"""GET UP! arena layer (28 Dec): smoke in hard beams, a wild blurred crowd with camera flashes, a used canvas, worn ropes and pads, a deeper hall.
+    from arena import *
+    rg = ring(c, warm); A = dress(c, rg, warm)      # one call, after ring(). warm=True = the old ring in the memory, False = fight night
+    tick(A, t)                                       # moving shots: smoke drifts, crowd jumps, other flashes fire. t in seconds
+Rules: the crowd stays darker than the fighters and has no ink line, the brightest smoke sits behind the fighters, blood on the canvas is old and dark (fresh blood belongs to the bodies)."""
+from look import *
+from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+def _noise(w, h, seed, base=3, octs=5):
+    r = np.random.default_rng(seed); a = np.zeros((h, w), np.float32); k = 1.
+    for o in range(octs): n = base * 2 ** o; a += k * np.asarray(Image.fromarray((r.random((max(2, n * h // w) + 1, n + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255; k *= .55
+    a -= a.min(); return a / a.max()
+def _glow(name, im, k=1.):
+    """RGBA picture that shines by itself and is see-through where alpha is 0. No light bounces off it, so it is cheap"""
+    if name in MATS: return MATS[name]
+    im = im.transpose(1); I = bpy.data.images.new(name, *im.size, alpha=True); I.pixels.foreach_set((np.asarray(im, np.float32) / 255).ravel()); I.pack()
+    m = bpy.data.materials.new(name); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); N = lambda q: T.nodes.new('ShaderNode' + q); o, mx, tr, em, tx = N('OutputMaterial'), N('MixShader'), N('BsdfTransparent'), N('Emission'), N('TexImage'); L = T.links.new
+    tx.image = I; em.inputs[1].default_value = k; L(tx.outputs[0], em.inputs[0]); L(tx.outputs[1], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); MATS[name] = m; return m
+def _plain(o):
+    for k in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission'): setattr(o, k, False)
+    return o
+def _crowd(seed, warm, soft, dim, W=2048, H=640):
+    """one row of people: round heads, fists and open arms up, some with phones, lit on the top edge by the ring lamp"""
+    r = random.Random(seed); rim = (255, 176, 96) if warm else (170, 196, 255); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for row in range(2):
+        L = Image.new('L', (W, H), 0); d = ImageDraw.Draw(L); x = -40
+        while x < W + 40:
+            R = r.uniform(38, 47); y = H * (.50 + .16 * row) + r.uniform(-26, 26); d.ellipse((x - R, y - R, x + R, y + R), fill=255); d.rounded_rectangle((x - R * 1.25, y + R * 1.05, x + R * 1.25, H + 60), 34, fill=255); d.line((x, y, x, y + R * 1.5), fill=255, width=20)
+            for s in (-1, 1):
+                if r.random() < .62: ex, ey = x + s * R * r.uniform(1.5, 2.1), y + R * r.uniform(-.3, .6); hx, hy = ex + s * r.uniform(-34, 22), ey - R * r.uniform(1.5, 2.9); d.line((x + s * R, y + R * 1.5, ex, ey, hx, hy), fill=255, width=22, joint='curve'); d.ellipse((hx - 19, hy - 19, hx + 19, hy + 19), fill=255)
+            x += r.uniform(92, 128)
+        m = np.asarray(L, np.float32) / 255; up = np.zeros_like(m); up[9:] = m[:-9]; e = np.clip(m - up, 0, 1); e = np.asarray(Image.fromarray((e * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.5)), np.float32) / 255; fall = np.clip(1.25 - np.linspace(0, 1, H), 0, 1)[:, None] ** 2
+        body = np.array((44, 22, 14) if warm else (16, 22, 42), np.float32) * (.75 + .5 * row * 0 + .35 * (1 - row)); a = body[None, None] * (.35 + .65 * fall[..., None]) + np.array(rim, np.float32) * (e * fall * 1.1)[..., None]; im.alpha_composite(Image.fromarray(np.dstack([np.clip(a * dim, 0, 255), m * 255]).astype(np.uint8), 'RGBA'))
+    # blur with the colour weighted by alpha, else the edges go black
+    p = np.asarray(im, np.float32); al = p[..., 3:] / 255; q = [np.asarray(Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(soft)), np.float32) for x in (*np.moveaxis(p[..., :3] * al, 2, 0), p[..., 3])]; A_ = np.maximum(q[3] / 255, .004); return Image.fromarray(np.dstack([np.clip(x / A_, 0, 255) for x in q[:3]] + [q[3]]).astype(np.uint8), 'RGBA')
+def _smoke(seed, col, k, W=768, H=512):
+    n = _noise(W, H, seed); y, x = np.mgrid[0:H, 0:W]; e = np.clip(1 - ((x / W - .5) * 2) ** 2, 0, 1) * np.clip(1 - ((y / H - .5) * 2) ** 2, 0, 1); a = np.clip((n - .38) / .5, 0, 1) ** 1.3 * e * k; return Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in col] + [(a * 255).astype(np.uint8)]), 'RGBA')
+def _flash():
+    y, x = np.mgrid[-1:1:256j, -1:1:256j]; r = np.hypot(x, y); a = np.exp(-(r / .10) ** 2) * 1.2 + .40 * np.exp(-(r / .32) ** 2) + .5 * np.exp(-np.abs(y) / .014) * np.clip(1 - np.abs(x), 0, 1) ** 2 + .3 * np.exp(-np.abs(x) / .012) * np.clip(1 - np.abs(y) * 1.4, 0, 1) ** 2; a *= np.clip(1.05 - r, 0, 1); return Image.fromarray(np.dstack([np.full((256, 256), q, np.uint8) for q in (255, 250, 240)] + [(np.clip(a, 0, 1) * 255).astype(np.uint8)]), 'RGBA')
+def _mats(seed, warm, W=1536, H=1280):
+    """what many fights leave on the canvas: grey boot scuffs, sweat rings, tape seams, old brown blood with drops and one wiped smear"""
+    r = random.Random(seed); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    def layer(col, blur, f):
+        L = Image.new('L', (W, H), 0); f(ImageDraw.Draw(L)); a = np.asarray(L.filter(ImageFilter.GaussianBlur(blur)), np.float32) * (.45 + .75 * _noise(W, H, r.randint(1, 9999), 14, 4)); im.alpha_composite(Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in col] + [np.clip(a, 0, 255).astype(np.uint8)]), 'RGBA'))
+    def sweat(d): [d.ellipse((x - q, y - q * .7, x + q, y + q * .7), fill=r.randint(50, 110)) for x, y, q in ((r.gauss(W / 2, W * .22), r.gauss(H / 2, H * .2), r.uniform(30, 120)) for _ in range(26))]
+    def scuff(d):
+        for _ in range(170): x, y, a, q = r.gauss(W / 2, W * .24), r.gauss(H / 2, H * .24), r.uniform(0, PI), r.uniform(16, 80); d.arc((x - q, y - q * .6, x + q, y + q * .6), a * 57, a * 57 + r.uniform(25, 90), fill=r.randint(70, 210), width=r.randint(3, 11))
+    def seam(d): [d.line((W * k, 0, W * k, H), fill=150, width=5) for k in (.25, .5, .75)]; [d.line((0, H * k, W, H * k), fill=150, width=5) for k in (.34, .67)]
+    def blood(d):
+        for _ in range(11):
+            x, y, q = r.gauss(W / 2, W * .20), r.gauss(H * .52, H * .18), r.uniform(12, 40); d.polygon([(x + math.cos(i / 22 * 2 * PI) * q * r.uniform(.7, 1.25), y + math.sin(i / 22 * 2 * PI) * q * r.uniform(.5, .95)) for i in range(22)], fill=230); a = r.uniform(0, 2 * PI)
+            for _ in range(20): t = q * r.uniform(1.2, 5.5); u = a + r.gauss(0, .4); s = r.uniform(2, 8); X, Y = x + math.cos(u) * t, y + math.sin(u) * t; d.ellipse((X - s, Y - s, X + s, Y + s), fill=230)
+        for k in range(16): d.line((W * .55 + k * 3, H * .60 + k * 4, W * .55 + 190 + r.uniform(-50, 50), H * .60 + k * 5 - 34), fill=r.randint(60, 170), width=5)
+    layer((20, 19, 24), 26, sweat); layer((14, 13, 17), 1.6, scuff); layer((12, 12, 16), 1, seam); layer((78, 16, 10) if warm else (74, 6, 9), 1.2, blood); return im
+def _decal(name, im):
+    g = G(name, (.1, .1, .1), .55, .3); I = bpy.data.images.new(name, *im.size, alpha=True); I.pixels.foreach_set((np.asarray(im.transpose(1), np.float32) / 255).ravel()); I.pack(); t = g.n('TexImage', image=I); g.set('Base Color', t.outputs[0]); g.set('Alpha', t.outputs[1]); return g.m
+def _worn(name, col):
+    """leather and rope that took ten years of backs: pale rubbed patches, black grime, cracks"""
+    if name in MATS: return MATS[name]
+    g = G(name, col, .5, .4); v = g.pos(True); c = g.mix(g.noise(v, 7., 5), mul(col, .45), mul(col, 1.15)); c = g.mix(g.mul(g.ramp(g.noise(v, 15., 5), .57, .66), .75), c, (.42, .38, .33)); c = g.mix(g.mul(g.ramp(g.noise(v, 5., 4), .58, .70), .8), c, (.025, .02, .02)); g.set('Base Color', c); g.bump(g.noise(v, 45., 4), .5, .006); return g.m
+def _wear(c):
+    N_ = {'rope0': (.10, .16, .50), 'rope1': (.62, .60, .56), 'rope2': (.55, .03, .04), 'pad0': (.50, .025, .035), 'pad1': (.08, .13, .42)}
+    for o in c.objects:
+        for s in o.material_slots if o.type == 'MESH' else ():
+            n = s.material.name.split('.')[0] if s.material else ''
+            if n in N_: s.material = _worn('worn_' + n, N_[n])
+def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
+    """dress the ring of look.ring(). crowd, smoke, flashes = strength, 0 = none (an echo scene can fade the crowd out)"""
+    rn = random.Random(seed); w = 'w' if warm else 'c'; A = dict(crowd=[], smoke=[], flash=[], seed=seed); X = lambda p, a, b, m, rot=(0, 0, 0): _plain(card(c, p, a, b, m, rot=rot, idx=999)); _wear(c)
+    # canvas
+    x0, x1, y0, y1 = -XR - .6, XR + .8, YF - .43, YB + .43; o = card(c, ((x0 + x1) / 2, (y0 + y1) / 2, RH + .004), x1 - x0, y1 - y0, _decal('usedcv' + w, _mats(seed, warm)), rot=(-PI / 2, 0, 0), idx=40); o.visible_shadow = False
+    # tape round the ropes, some of it stained, and lacing down the pads
+    b = Batch(c, 46); tp, ts = cloth('tapew', (.52, .48, .42)), cloth('tapes', (.24, .05, .045))
+    for k, z in enumerate(RZ):
+        for q in (-1.5, -.2, 1.15): x = q + rn.uniform(-.25, .25); b.tube((x, YB, RH + z), (x + rn.uniform(.07, .16), YB, RH + z), .030, ts if rn.random() < .3 else tp, 12)
+    for sx in (-1, 1): px = sx * (XR + .16) * .965; py = (YB + .14) * .965; [b.box((px, py - .088, RH + z + dz), (.052, .012, .010), tp, rot=(0, .5 * (-1) ** i, 0), r=.002) for z in RZ for i, dz in enumerate((-.09, -.045, 0, .045, .09))]
+    b.done()
+    # hall: rows of people that rise into the dark, on all four sides
+    if crowd > 0:
+        for k, (y, z, h, sf, dm) in enumerate(((5.3, 1.75, 2.7, 5, 1.), (6.8, 2.75, 3.0, 8, .72), (8.4, 3.9, 3.2, 11, .5))): m = _glow('crowd%d%s' % (k, w), _crowd(seed + k, warm, sf, dm * crowd)); A['crowd'].append(X((rn.uniform(-.3, .3), y, z), 10.6, h, m))
+        m = MATS['crowd0' + w]; A['crowd'] += [X((s * 5.15, 1.2, 1.75), 9, 2.5, m, (0, 0, -s * PI / 2)) for s in (-1, 1)] + [X((0, -7.2, 1.9), 11, 2.9, m, (0, 0, PI))]
+    # smoke: behind the fighters bright, over the crowd wide, a thin one at the canvas edge
+    col = (255, 186, 112) if warm else (150, 178, 235)
+    if smoke > 0:
+        for k, (p, a, h, q) in enumerate((((-.5, 2.95, 3.0), 7.5, 3.4, .34), ((.8, 4.9, 4.0), 10, 4.5, .40), ((0, 7.6, 5.6), 11, 5, .34), ((.3, 2.7, RH + .25), 6.5, 1.3, .22))): A['smoke'].append(X(p, a, h, _glow('smoke%d%s' % (k, w), _smoke(seed + 20 + k, col, q * smoke))))
+        cs = ((1, .72, .40), (1, .50, .20)) if warm else ((.62, .76, 1), (1, .22, .18)); B = Batch(c, 42); ir = MATS['iron']; B.box((0, 3.2, 6.05), (9.6, .10, .10), ir); B.box((0, 3.2, 6.45), (9.6, .10, .10), ir); [B.box((-4.6 + .5 * i, 3.2, 6.25), (.04, .05, .5), ir, rot=(0, .7 * (-1) ** i, 0)) for i in range(19)]
+        for i, (x, tx) in enumerate(((-3.9, -1.5), (-2.4, -2.6), (-.9, .6), (.9, -.7), (2.4, 2.7), (3.9, 1.4))): q = cs[i in (0, 5)]; op.cone(c, (x, 3.2, 5.95), (tx, 3.7, .9), .09, .62, q, .16 * smoke, 'beam%d%s' % (i in (0, 5), w)); B.tube((x, 3.2, 6.02), (x, 3.12, 5.86), .13, ir, 14); B.blob((x, 3.08, 5.88), (.10, .05, .10), gloss('beamf%d%s' % (i in (0, 5), w), q, .3, 9), 12)
+        B.done()
+        q = Batch(c, 999); dm = mat('mote' + w, (1, .8, .5) if warm else (.8, .88, 1), .9); [q.blob((rn.uniform(-2.2, 2.2), rn.uniform(-1.2, 2.2), RH + rn.uniform(.3, 2.6)), rn.uniform(.002, .006), dm, 6) for _ in range(90)]; _plain(q.done())
+    if flashes > 0 and not warm:
+        m = _glow('flashm', _flash(), 1.6)
+        for i in range(22): k = rn.randrange(3); s = rn.uniform(.35, .85); o = X((rn.uniform(-4.4, 4.4), (5.2, 6.7, 8.3)[k], (1.9, 3.0, 4.2)[k] + rn.uniform(-.3, .5)), s, s, m); A['flash'].append(o)
+    A['n'] = max(1, round(5 * flashes)); A['home'] = [(o, o.location.copy()) for o in A['crowd'] + A['smoke']]; tick(A, 0.); return A
+def tick(A, t):
+    """place everything for the time t (seconds)"""
+    for i, (o, p) in enumerate(A['home']): o.location = p + (V((.16 * math.sin(t * .35 + i), 0, .05 * math.sin(t * .5 + 2 * i))) if o in A['smoke'] else V((0, 0, .07 * abs(math.sin(t * 5.2 + 1.7 * i)))))
+    r = random.Random(A['seed'] * 1000 + int(t * 10)); on = set(r.sample(range(len(A['flash'])), min(A['n'], len(A['flash'])))); [setattr(o, 'hide_render', i not in on) for i, o in enumerate(A['flash'])]
+if __name__ == '__main__':   # python3 arena.py punch|getup|... out.png [rs] [spp] [warm]
+    import stills; keep = stills.ring; wm = 'warm' in sys.argv
+    def ring_(c, *a, **k): rg = keep(c, wm, **k); dress(c, rg, wm); return rg
+    stills.ring = ring_; n = [q for q in sys.argv[3:] if q.isdigit()] + ['1', '6']; picture_of(stills.S_[sys.argv[1]], sys.argv[2], int(n[0]), int(n[1]) if len(n) > 3 else 6)

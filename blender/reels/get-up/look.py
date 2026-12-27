@@ -14,7 +14,7 @@ DAD = dict(sc=1.06, tee=(.05, .22, .25), shorts=(.72, .70, .66), shoes=(.10, .10
 SON = dict(sc=1.0, tee=OR, shorts=(.025, .025, .035), shoes=(.8, .05, .04), emit=.05)                       # orange shirt, BLACK shorts
 BOY = {**SON, 'sc': .62}                                                                                     # the same colours, small
 MOM = dict(sc=.98, dress=(.34, .05, .16), shoes=(.12, .05, .06), emit=.05)                                   # wine red dress, young and old
-YOUNG, GREY = (.018, .014, .018), (.62, .62, .66)                                                            # black hair, grey hair
+YOUNG, GREY = (.018, .014, .018), (.26, .26, .29)                                                            # black hair, grey hair
 GIANT = dict(sc=1.48, tee=(.030, .031, .040), shorts=(.10, .01, .015), shoes=(.05, .05, .06), emit=.03, far=(.55, .55, .6)); GSC = 1.48; GB = 1.35   # bulk for pose()
 BLACK_GLOVE = (.030, .030, .038)
 class Scar:
@@ -33,11 +33,11 @@ class Lace:
     def __init__(s, c): m = mat('lacem', (.95, .94, .90), .10); i = fid(); s.x = [Limb(2, m, c, i) for _ in range(6)]; s.e = [Limb(9, m, c, i) for _ in range(2)]; s.b = [Limb(7, m, c, i) for _ in range(2)]
     def put(s, hand, elbow, pull=None, sc=1.0, cam=(0, -1, 0)):
         h, e = V(hand), V(elbow); d = (h - e).normalized(); n = V(cam) - d * d.dot(V(cam)); n.normalize(); w = d.cross(n); r = .080 * sc; q = lambda a, k: h - d * a * sc + (n * math.cos(k) + w * math.sin(k)) * r; far = V((0, 0, -30))
-        for j in range(3): s.x[2 * j].put([q(.02 + .034 * j, -.55), q(.054 + .034 * j, .55)], .0052 * sc); s.x[2 * j + 1].put([q(.02 + .034 * j, .55), q(.054 + .034 * j, -.55)], .0052 * sc)
+        for j in range(3): s.x[2 * j].put([q(.02 + .034 * j, -.55), q(.054 + .034 * j, .55)], .0080 * sc); s.x[2 * j + 1].put([q(.02 + .034 * j, .55), q(.054 + .034 * j, -.55)], .0080 * sc)
         k0 = q(.128, 0) + n * .006
         for j, L in enumerate(s.e):
-            sg = 1 if j else -1; end = V(pull[j]) if pull else k0 + V((.03 * sg, 0, -.13)) * sc; L.put([k0.lerp(end, i / 8) + V((0, 0, -.010 * math.sin(PI * i / 8))) + (w * sg * .02 * math.sin(PI * i / 8)) for i in range(9)], .0052 * sc)
-            s.b[j].put([k0 + (w * sg * .05 * math.sin(PI * i / 6) + d * -.028 * math.sin(2 * PI * i / 6)) * sc if not pull else far + V((0, 0, .01 * i)) for i in range(7)], .0050 * sc)
+            sg = 1 if j else -1; end = V(pull[j]) if pull else k0 + V((.03 * sg, 0, -.13)) * sc; L.put([k0.lerp(end, i / 8) + V((0, 0, -.010 * math.sin(PI * i / 8))) + (w * sg * .02 * math.sin(PI * i / 8)) for i in range(9)], .0080 * sc)
+            s.b[j].put([k0 + (w * sg * .05 * math.sin(PI * i / 6) + d * -.028 * math.sin(2 * PI * i / 6)) * sc if not pull else far + V((0, 0, .01 * i)) for i in range(7)], .0075 * sc)
 class Man:
     """Actor + his gloves. pose(...) as usual, gloves follow. gl='nf' which hands wear one"""
     def __init__(s, c, name, spec, col=RED_GLOVE, gl='nf', bulk=1.0): s.a = Actor(name, c, **spec); s.sc = spec['sc']; s.bulk = bulk; s.g = {k: Glove(c, col, 'gl' + name, s.sc) for k in gl}; [setattr(s.a.hand[k], 'hide_render', True) for k in gl]

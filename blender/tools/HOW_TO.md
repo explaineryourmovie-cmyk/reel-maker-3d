@@ -476,3 +476,11 @@ Hits that only sit on the beat were not noticed ("beat sync you haven't added, r
 Sound that carries on a phone: bass hits vanish on a phone speaker. Every hero hit also needs a crack at 1 to 5 kHz (`HERO` + `bite()` in advance/sfx.py: metal, wet, wood), the song ducks for about .13 s under it, and the script prints how far the sounds stick out of the song in 1 to 4 kHz (aim for +6 dB or more).
 
 Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, tip in the ground), head bowed 80 degrees. A bowed head turns a run of blood into a smile: turn the wound away with `head_turn`. A crowd only reads as kneeling from the side (`warrior('vow')`, all turned left or right, not to the middle), with free space round the hero.
+
+### Round 9: a story that has a cause for everything (27 Dec 2026, ADVANCE from the middle to the end)
+- For every person in every shot: how did they get there? Show what he SEES, then the way he goes, then the arrival. A planted flag is a landmark that keeps a chase readable.
+- A win needs its cause on screen: the lines meet, the hero loses alone, their king falls, THEN they run (`clash`, `flee` in advance/charge.py).
+- A volley is one blow in one frame (`nine`), not one arrow per beat.
+- Light and weather follow the story: `dusk(o, k)` turns white dust into red inside a shot, `ashfall` from the death on. Never jump from one sky to another without it.
+- Map the repeats of a song BEFORE planning a reel longer than one drop: a loud loop plays once. After that use the quiet middle, the build, only kick + bass, and the real outro with its last note.
+- A helper object made for one picture sits as a unit ball at the origin in all the others: hide it at birth and give it to `charge.EXTRA`.

@@ -34,7 +34,7 @@ def _crowd(seed, warm, soft, dim, W=2048, H=640):
     # blur with the colour weighted by alpha, else the edges go black
     p = np.asarray(im, np.float32); al = p[..., 3:] / 255; q = [np.asarray(Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(soft)), np.float32) for x in (*np.moveaxis(p[..., :3] * al, 2, 0), p[..., 3])]; A_ = np.maximum(q[3] / 255, .004); return Image.fromarray(np.dstack([np.clip(x / A_, 0, 255) for x in q[:3]] + [q[3]]).astype(np.uint8), 'RGBA')
 def _smoke(seed, col, k, W=768, H=512):
-    n = _noise(W, H, seed); y, x = np.mgrid[0:H, 0:W]; e = np.clip(1 - ((x / W - .5) * 2) ** 2, 0, 1) * np.clip(1 - ((y / H - .5) * 2) ** 2, 0, 1); a = np.clip((n - .38) / .5, 0, 1) ** 1.3 * e * k; return Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in col] + [(a * 255).astype(np.uint8)]), 'RGBA')
+    n = _noise(W, H, seed); y, x = np.mgrid[0:H, 0:W]; e = np.clip(1 - ((x / W - .5) * 2) ** 2, 0, 1) * np.clip(1 - ((y / H - .5) * 2) ** 2, 0, 1); a = np.clip((n - .38) / .5, 0, 1) ** 1.9 * e * k * 1.15; return Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in col] + [(a * 255).astype(np.uint8)]), 'RGBA')
 def _flash():
     y, x = np.mgrid[-1:1:256j, -1:1:256j]; r = np.hypot(x, y); a = np.exp(-(r / .10) ** 2) * 1.2 + .40 * np.exp(-(r / .32) ** 2) + .5 * np.exp(-np.abs(y) / .014) * np.clip(1 - np.abs(x), 0, 1) ** 2 + .3 * np.exp(-np.abs(x) / .012) * np.clip(1 - np.abs(y) * 1.4, 0, 1) ** 2; a *= np.clip(1.05 - r, 0, 1); return Image.fromarray(np.dstack([np.full((256, 256), q, np.uint8) for q in (255, 250, 240)] + [(np.clip(a, 0, 1) * 255).astype(np.uint8)]), 'RGBA')
 def _mats(seed, warm, W=1536, H=1280):
@@ -52,7 +52,7 @@ def _mats(seed, warm, W=1536, H=1280):
             for _ in range(20): t = q * r.uniform(1.2, 5.5); u = a + r.gauss(0, .4); s = r.uniform(2, 8); X, Y = x + math.cos(u) * t, y + math.sin(u) * t; d.ellipse((X - s, Y - s, X + s, Y + s), fill=230)
         for k in range(16): d.line((W * .55 + k * 3, H * .60 + k * 4, W * .55 + 190 + r.uniform(-50, 50), H * .60 + k * 5 - 34), fill=r.randint(60, 170), width=5)
     y, x = np.mgrid[0:H, 0:W]; e = np.clip(np.hypot((x / W - .5) * 1.9, (y / H - .5) * 1.9), 0, 1); g_ = np.clip(.34 + .42 * _noise(W, H, seed + 3, 4) * (.6 + e) + .30 * e ** 2, 0, .9); im.alpha_composite(Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in ((64, 50, 38) if warm else (46, 47, 56))] + [(g_ * 255).astype(np.uint8)]), 'RGBA'))
-    layer((20, 19, 24), 26, sweat); layer((14, 13, 17), 1.6, scuff); layer((12, 12, 16), 1, seam); layer((78, 16, 10) if warm else (74, 6, 9), 1.2, blood); return im
+    layer((20, 19, 24), 26, sweat); layer((14, 13, 17), 1.6, scuff); layer((12, 12, 16), 1, seam); layer((44, 9, 5) if warm else (40, 3, 5), 1.2, blood); return im
 def _banner(warm, W=1400, H=520):
     from PIL import ImageFont
     im = Image.new('RGB', (W, H), (96, 40, 16) if warm else (104, 10, 18)); d = ImageDraw.Draw(im); [d.polygon([(i * 130, 0), (i * 130 + 55, 0), (i * 130 - 120, H), (i * 130 - 175, H)], fill=(80, 30, 12) if warm else (84, 6, 14)) for i in range(14)]; [d.rectangle((0, y, W, y + 8), fill=(214, 160, 70)) for y in (38, H - 46)]
@@ -94,6 +94,9 @@ def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
     if crowd > 0:
         for k, (y, z, h, sf, dm) in enumerate(((5.3, 1.75, 2.7, 5, 1.), (6.8, 2.75, 3.0, 8, .72), (8.4, 3.9, 3.2, 11, .5))): m = _glow('crowd%d%s' % (k, w), _crowd(seed + k, warm, sf, dm * crowd)); A['crowd'].append(X((rn.uniform(-.3, .3), y, z), 10.6, h, m))
         m = MATS['crowd0' + w]; A['crowd'] += [X((s * 5.15, 1.2, 1.75), 9, 2.5, m, (0, 0, -s * PI / 2)) for s in (-1, 1)] + [X((0, -7.2, 1.9), 11, 2.9, m, (0, 0, PI))]
+    # a dark veil between the ropes and the front row: they stay shapes, the fighters stay first. Then one bright core of light deep in the hall
+    y, x = np.mgrid[0:128, 0:8]; v = np.dstack([np.full((128, 8), q, np.uint8) for q in ((16, 8, 5) if warm else (5, 7, 16))] + [(np.clip(y / 40, 0, 1) * 150).astype(np.uint8)]); X((0, 2.75, 1.15), 9, 2.3, _glow('veil' + w, Image.fromarray(v, 'RGBA')))
+    y, x = np.mgrid[-1:1:200j, -1:1:200j]; v = np.dstack([np.full((200, 200), q, np.uint8) for q in ((255, 176, 92) if warm else (196, 216, 255))] + [(np.clip(1 - np.hypot(x, y), 0, 1) ** 2.2 * 215).astype(np.uint8)]); X((.1, 4.6, 3.05), 5.2, 3.6, _glow('core' + w, Image.fromarray(v, 'RGBA')))
     # smoke: behind the fighters bright, over the crowd wide, a thin one at the canvas edge
     col = (255, 186, 112) if warm else (150, 178, 235)
     if smoke > 0:

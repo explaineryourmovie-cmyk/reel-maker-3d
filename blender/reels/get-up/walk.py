@@ -1,10 +1,11 @@
 """GET UP! 0:05-0:09.5, rough moving draft: mom's hand over his eyes, the floating walk home, the box, NEVER OPEN IT AGAIN.
 One take, no cut. Their feet are planted on the ground; ring hall, street and room are one long strip that glides past faster than they walk: that is the float.
 Not in the story text (ours): the boy grows up and mom turns grey during the walk, mom takes the gloves out of his hands.
-python3 walk.py OUTDIR k n [step] [spp] | python3 walk.py OUTDIR at 12 48 60   (frame numbers, 24 fps, clip time 0 = reel 0:05)"""
+python3 walk.py OUTDIR k n [step] [spp] | python3 walk.py OUTDIR at 12 48 60   (frame numbers, 30 fps, clip time 0 = reel 0:05)"""
 from stills import *
 from reelkit import gait
-FPS_, DUR = 24, 4.5
+import shutil
+FPS_, DUR = 30, 4.5
 XH, DS = 3.62, 6.4          # where the room stands at the end, how far the strip glides more than they walk
 W0, W1 = .30, 2.35          # walk starts, he stops at the table
 def lerp(a, b, k): return a + (b - a) * k
@@ -103,5 +104,5 @@ def main():
     for f in fr:
         d = '%s/f%03d.png' % (out, f)
         if os.path.exists(d): continue
-        t = f / FPS_; a = up(t, cam); shoot(d, ink=5, inkz=9); air(d, **{**dict(blur=1.4, top=.75, sat=1.05, gain=1.12), **a}); finish(d, cap('10 YEARS LATER', .09, 1.5) if 1.95 <= t < 3.35 else cap('NEVER OPEN IT AGAIN!', .09, 1.35) if t >= 3.5 else []); print('done', f, flush=True)
+        t = f / FPS_; a = up(t, cam); shoot(d, ink=5, inkz=9); air(d, **{**dict(blur=1.4, top=.75, sat=1.05, gain=1.12), **a}); w = '%s/words/f%03d.png' % (out, f); os.makedirs(out + '/words', exist_ok=True); shutil.copy(d, w); finish(d, []); finish(w, cap('10 YEARS LATER', .09, 1.5) if 1.95 <= t < 3.35 else cap('NEVER OPEN IT AGAIN!', .09, 1.35) if t >= 3.5 else []); print('done', f, flush=True)
 if __name__ == '__main__': main()

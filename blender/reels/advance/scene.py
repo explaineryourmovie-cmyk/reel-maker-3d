@@ -147,11 +147,11 @@ def s_field(c, cam):
         for i in range(k): q = J['hip'].lerp(J['neck'], (.98, .80, .62, .42, .20)[i]) + V((0, (-.05, .06, -.09, .03, -.06)[i], 0)) + b * .10; back5[i].hide_render = False; aim(back5[i], q - b * .10, (b + u * (.42, .20, .05, -.10, -.22)[i] + V((0, (-.10, .16, -.18, .10, -.10)[i], 0))), .92); drip[i].o.hide_render = False; drip[i].put([q, q + b * .015 - u * .10, q + b * .02 - u * (.20 + .05 * (i % 3))], .012)
     dam = arrowmesh(mat('dwood', (.028, .016, .012), 0, .9), mat('dfeath', (.060, .030, .028), 0, .9), blk); stump = [obj(join([(*sweep([(0, 0, -.10, .072), (0, 0, .055, .066), (0, 0, .060, .002)], n=1, seg=18), 0)], 'stump%d' % i, [blk]), c, idx=999) for i in range(2)]; shp = [new(ball(), blk, c, 999) for _ in range(2)]
     flat = churn(c, wetmud('mudF', (.052, .056, .070)), amp=.34)   # trampled but almost level: a shadow can only be read on it. A smooth sheet would be a beach
-    kn_ = join(warrior('kneel', False, 5), 'kneelman', [mat('vow%d' % i, q, 0, .8) for i, q in enumerate(((.10, .095, .095), (.030, .030, .034), (.055, .056, .064), (.03, .02, .015)))]); vow = coll('vow'); rv = random.Random(6)   # everybody kneels to him, in rings, a clear lane between him and us
+    kn_ = join(warrior('vow', False, 5), 'kneelman', [mat('vow%d' % i, q, 0, .8) for i, q in enumerate(((.10, .095, .095), (.030, .030, .034), (.055, .056, .064), (.03, .02, .015)))]); vow = coll('vow'); rv = random.Random(6)   # everybody kneels to him, in rings, a clear lane between him and us
     for q in range(5):
-        for i in range(9 + q * 5):
-            a_ = 2 * math.pi * (i + rv.uniform(-.25, .25)) / (9 + q * 5) + q; R_ = 3.0 + q * 2.3 + rv.uniform(-.3, .3); x, y = R_ * math.cos(a_) * 1.05, R_ * math.sin(a_) * 1.5
-            if y > -2.6 and not (abs(x) < .55 + .10 * abs(y) and y < 0): obj(kn_, vow, (x, y, rise(y, x)), math.atan2(-y, -x), rv.uniform(.96, 1.05), nid())
+        for i in range(7 + q * 4):
+            a_ = 2 * math.pi * (i + rv.uniform(-.25, .25)) / (7 + q * 4) + q; R_ = 2.45 + q * 2.1 + rv.uniform(-.3, .3); x, y = R_ * math.cos(a_) * 1.05, R_ * math.sin(a_) * 1.5
+            if y > -2.6 and not (abs(x) < .55 + .10 * abs(y) and y < 0) and not (.3 < x < 1.75 and -1. < y < 3.4): obj(kn_, vow, (x, y, rise(y, x)), (0 if x < 0 else math.pi) + rv.uniform(-.3, .3), rv.uniform(.96, 1.05), nid())
     def deadking(kx, ky, t):
         """he died on his feet: both hands on the planted sword, head down, four arrows in his back (the fifth went into their king)"""
         hs = V((kx + .47, ky - .03, 1.10)); J = king.pose(P(lean=21, nk=44, nth=10, nkn=14, fth=-12, fkn=12), (kx, ky), 0, nh=hs + V((0, -.03, 0)), fh=hs + V((-.01, .05, .07)), breath=0); kingly(J, 0, (-.55, .05, .05), t); kcl.put(J, 0, (-.22, .05, .04), t, L=1.05, sc=1.05, open_=98); hold(sword, hs, (.02, 0, -1)); inback(J, -1, 4); return J

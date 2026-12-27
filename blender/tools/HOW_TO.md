@@ -474,3 +474,5 @@ Hits that only sit on the beat were not noticed ("beat sync you haven't added, r
 - a small rough of a fight must have all 30 pictures a second, every second one hides the freezes and flips. Draw it on the free machines (clip_request.txt, rs 1, 3 samples).
 
 Sound that carries on a phone: bass hits vanish on a phone speaker. Every hero hit also needs a crack at 1 to 5 kHz (`HERO` + `bite()` in advance/sfx.py: metal, wet, wood), the song ducks for about .13 s under it, and the script prints how far the sounds stick out of the song in 1 to 4 kHz (aim for +6 dB or more).
+
+Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, tip in the ground), head bowed 80 degrees. A bowed head turns a run of blood into a smile: turn the wound away with `head_turn`. A crowd only reads as kneeling from the side (`warrior('vow')`, all turned left or right, not to the middle), with free space round the hero.

@@ -512,3 +512,12 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - A small figure can only reach .35 m: check hand to prop with the numbers of the pose (`B['ns']`, `ch_`). To crown his father the kid needs the father to bow deep, not to kneel (he kneels only at the end).
 - Nobody stands exactly between two people who touch each other: leave an aisle in the crowd behind them.
 - Before the kill: open the clouds behind the place where the head will fly, a black head needs the brightest patch of the sky.
+
+### ADVANCE v8 lessons (27 Dec): room, reasons, words
+- A volley needs its reason in pictures first: (1) the enemy points AT the child, (2) all bows swing round to him with him small in the same frame, (3) the father sees it and freezes, (4) arrows fly OVER the father while he runs (a race), (5) the child looks up and the father comes in between, (6) one blow. Arrows without this read as "why is he walking there?".
+- Few events held long give goosebumps, not more events: about one emotional beat per 5-7 s.
+- One gesture told three times (helmet pushed up, helmet drops because the hand is gone, crown set right at the end) carries a relationship better than any line.
+- Render WITHOUT words (scene.py draws none unless WORDS=1) and lay them on at the join (words.py, Cinzel, one style): a new style costs a minute instead of a render.
+- A blade in the wind-up must not pass through its victim; nobody may stand between two people who belong together; a dark sword must not cross a dark horse, hold it against the sky.
+- Arrows seen head-on look like insects: let them come in diagonally (y part in their direction) and make them 1.4-1.9x.
+- The mud field ends at about 3.5 m to the side (a floating child, a mirror edge): keep people within +-3 m of the middle.

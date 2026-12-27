@@ -21,6 +21,16 @@ def dc_hall(c):
         for y in (.5, 1.3, 2.1): i += 1; fan(c, -x, y, i, rn, 0, i % 3 == 0, .7)
     fl = light('AREA', (-1.0, -5.5, 3.6), (0, 0, 1.9), 60, (.80, .86, 1), 2.6, c); fl.visible_glossy = False; w = light('AREA', (0, 5.0, 4.6), (0, 0, 2.0), 230, (1, .50, .38), 3.0, c); w.visible_glossy = False
     [setattr(o, 'hide_render', True) for o, _ in fr]; [setattr(o, 'hide_render', True) for k in (0, 1) for o in corners[k]]; return me
+def clouds(p, zp=None, lampx=.80, k=1.):
+    """rolling smoke behind the fighters, lit from the lamp above, plus a dark front of the canvas. Uses the depth, needs no new render"""
+    from PIL import ImageFilter
+    im = Image.open(p).convert('RGB'); W, H = im.size; a = np.asarray(im, np.float32) / 255; z = np.load(zp or p + '.z.npy').astype(np.float32); z = np.asarray(Image.fromarray(z).resize((W, H), 0)); r = np.random.default_rng(8); n = np.zeros((H, W), np.float32)
+    for o in range(6): f = 2 ** o; q = Image.fromarray(r.random((4 * f + 1, 3 * f + 1)).astype(np.float32)).resize((W, H), 3); n += np.asarray(q) * .5 ** o
+    n = (n - n.min()) / (n.max() - n.min()); n = np.clip((n - .30) / .50, 0, 1) ** 1.3; yy, xx = np.mgrid[0:H, 0:W]; x, y = xx / W, yy / H
+    m = np.asarray(Image.fromarray((np.clip((z - 4.6) / 1.6, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(W / 500)), np.float32) / 255
+    lit = np.exp(-(((x - lampx + .30 * y) / (.16 + .55 * y)) ** 2)) * np.exp(-((y - .22) / .42) ** 2); blue = np.exp(-(((x - .1) / .5) ** 2 + ((y - .16) / .25) ** 2)); low = np.exp(-((y - .66) / .10) ** 2)
+    s = (n * m * k)[..., None] * (lit[..., None] * np.array((.62, .57, .50)) + blue[..., None] * np.array((.10, .17, .34)) + low[..., None] * np.array((.34, .20, .16))); a = 1 - (1 - np.clip(a, 0, 1)) * (1 - np.clip(s, 0, .9)); f = np.clip((y - .85) / .15, 0, 1); a *= (1 - .60 * f * (z < 9))[..., None]
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
 def build(c):
     me = dc_hall(c); canvas_(dict(canvas=me)); g = giant(c); d = Man(c, 'dad', DAD)
     J = d.pose(P(lean=-36, nk=-46, nth=62, nkn=26, fth=22, fkn=64, ntoe=40, ftoe=25), (-.80, 0), 0, rz=RH + .97, nh=(-1.26, -.36, RH + .86), fh=(-.62, .42, RH + .80)); H = J['head']; C = H + V((.17, -.05, -.01))
@@ -28,5 +38,5 @@ def build(c):
     dirty(c, 'dad', DAD, 1.2, .35); dirty(c, 'giant', GIANT, 1.2, .1); leather(c, 'gldad', RED_GLOVE); leather(c, 'glgiant', (.022, .022, .028))
     drops_(c, .06, [(C, (-1, -.25, .7), 260, 8., .5, .012), (H, (-.4, -.3, 1), 120, 5.5, .7, .009)], seed=3); drops_(c, .065, [(C + V((-.05, -.1, -.03)), (-1, -.3, .3), 70, 6.5, .40, .020)], blood=True, seed=9)
     light('SPOT', (-3.0, 1.8, RH + 2.6), (-.5, 0, RH + 1.2), 2200, (.45, .62, 1), .12, c, 40); light('SPOT', (2.6, 2.0, RH + 2.8), (.2, 0, RH + 1.4), 2200, (1, .42, .26), .12, c, 40)
-    A = finish_air(lamps=False); return dict(cam=((-1.50, -2.95, RH + .20), (-.64, 0, RH + 1.27), 56), roll=7, air=dict(focus=4.9, blur=1.5, top=.86, sat=1.25, gain=1.5), pre=A['pre'], post=[lambda p: splat_(p, C)] + A['post'] + [lambda p: grade(p, 1.12, 1.12, .38)])
+    A = finish_air(lamps=False); return dict(cam=((-1.50, -2.95, RH + .20), (-.64, 0, RH + 1.27), 56), roll=7, air=dict(focus=4.9, blur=1.5, top=.86, sat=1.25, gain=1.5), pre=A['pre'] + [lambda p: np.save('/tmp/kill_z.npy', np.load(p + '.z.npy'))], post=[lambda p: splat_(p, C)] + A['post'] + [lambda p: grade(p, 1.12, 1.12, .38), lambda p: clouds(p, '/tmp/kill_z.npy')])
 if __name__ == '__main__': picture_of(build, sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1, int(sys.argv[3]) if len(sys.argv) > 3 else 8)

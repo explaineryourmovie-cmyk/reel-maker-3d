@@ -13,7 +13,7 @@ def _noise(w, h, seed, base=3, octs=5):
 def _glow(name, im, k=1.):
     """RGBA picture that shines by itself and is see-through where alpha is 0. No light bounces off it, so it is cheap"""
     if name in MATS: return MATS[name]
-    im = im.transpose(1); I = bpy.data.images.new(name, *im.size, alpha=True); I.pixels.foreach_set((np.asarray(im, np.float32) / 255).ravel()); I.pack()
+    im = im.transpose(1); I = bpy.data.images.new(name, *im.size, alpha=True); q = np.asarray(im, np.float32) / 255; q[..., 3] *= .96; I.pixels.foreach_set(q.ravel()); I.pack()   # never quite solid: see pass_alpha_threshold in dress()
     m = bpy.data.materials.new(name); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); N = lambda q: T.nodes.new('ShaderNode' + q); o, mx, tr, em, tx = N('OutputMaterial'), N('MixShader'), N('BsdfTransparent'), N('Emission'), N('TexImage'); L = T.links.new
     tx.image = I; em.inputs[1].default_value = k; L(tx.outputs[0], em.inputs[0]); L(tx.outputs[1], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); MATS[name] = m; return m
 def _plain(o):
@@ -51,7 +51,13 @@ def _mats(seed, warm, W=1536, H=1280):
             x, y, q = r.gauss(W / 2, W * .20), r.gauss(H * .52, H * .18), r.uniform(12, 40); d.polygon([(x + math.cos(i / 22 * 2 * PI) * q * r.uniform(.7, 1.25), y + math.sin(i / 22 * 2 * PI) * q * r.uniform(.5, .95)) for i in range(22)], fill=230); a = r.uniform(0, 2 * PI)
             for _ in range(20): t = q * r.uniform(1.2, 5.5); u = a + r.gauss(0, .4); s = r.uniform(2, 8); X, Y = x + math.cos(u) * t, y + math.sin(u) * t; d.ellipse((X - s, Y - s, X + s, Y + s), fill=230)
         for k in range(16): d.line((W * .55 + k * 3, H * .60 + k * 4, W * .55 + 190 + r.uniform(-50, 50), H * .60 + k * 5 - 34), fill=r.randint(60, 170), width=5)
+    y, x = np.mgrid[0:H, 0:W]; e = np.clip(np.hypot((x / W - .5) * 1.9, (y / H - .5) * 1.9), 0, 1); g_ = np.clip(.34 + .42 * _noise(W, H, seed + 3, 4) * (.6 + e) + .30 * e ** 2, 0, .9); im.alpha_composite(Image.fromarray(np.dstack([np.full((H, W), q, np.uint8) for q in ((64, 50, 38) if warm else (46, 47, 56))] + [(g_ * 255).astype(np.uint8)]), 'RGBA'))
     layer((20, 19, 24), 26, sweat); layer((14, 13, 17), 1.6, scuff); layer((12, 12, 16), 1, seam); layer((78, 16, 10) if warm else (74, 6, 9), 1.2, blood); return im
+def _banner(warm, W=1400, H=520):
+    from PIL import ImageFont
+    im = Image.new('RGB', (W, H), (96, 40, 16) if warm else (104, 10, 18)); d = ImageDraw.Draw(im); [d.polygon([(i * 130, 0), (i * 130 + 55, 0), (i * 130 - 120, H), (i * 130 - 175, H)], fill=(80, 30, 12) if warm else (84, 6, 14)) for i in range(14)]; [d.rectangle((0, y, W, y + 8), fill=(214, 160, 70)) for y in (38, H - 46)]
+    f = os.path.join(MY, '../../tools/fonts'); f = os.path.join(f, sorted(q for q in os.listdir(f) if q.lower().endswith('.ttf') and 'montserrat' in q.lower())[-1]); d.text((W / 2, H / 2), 'FIGHT NIGHT', font=ImageFont.truetype(f, 178), fill=(238, 226, 204), anchor='mm')
+    n = _noise(W, H, 9, 4)[..., None]; a = np.asarray(im.filter(ImageFilter.GaussianBlur(2)), np.float32) * (.45 + .75 * n); return Image.fromarray(np.dstack([np.clip(a, 0, 255), np.full((H, W), 255)]).astype(np.uint8), 'RGBA')
 def _decal(name, im):
     g = G(name, (.1, .1, .1), .55, .3); I = bpy.data.images.new(name, *im.size, alpha=True); I.pixels.foreach_set((np.asarray(im.transpose(1), np.float32) / 255).ravel()); I.pack(); t = g.n('TexImage', image=I); g.set('Base Color', t.outputs[0]); g.set('Alpha', t.outputs[1]); return g.m
 def _worn(name, col):
@@ -67,6 +73,10 @@ def _wear(c):
 def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
     """dress the ring of look.ring(). crowd, smoke, flashes = strength, 0 = none (an echo scene can fade the crowd out)"""
     rn = random.Random(seed); w = 'w' if warm else 'c'; A = dict(crowd=[], smoke=[], flash=[], seed=seed); X = lambda p, a, b, m, rot=(0, 0, 0): _plain(card(c, p, a, b, m, rot=rot, idx=999)); _wear(c)
+    # see-through layers must not write depth or index, else the ink line of a fighter in front of the crowd breaks into dashes
+    bpy.context.view_layer.pass_alpha_threshold = .98; S.cycles.min_transparent_bounces = 24; S.cycles.transparent_max_bounces = 48   # min bounces: no ray dies at random inside the smoke
+    # one hard lamp over the middle, dark edges
+    q = rg['light']; q['key'].data.spot_size = 50 * D; q['key'].data.spot_blend = .55; q['key'].data.shadow_soft_size = .10; q['key'].data.energy = 2300; q['fill'].data.energy = 34; q['l'].data.energy = 2300; q['r'].data.energy = 2100
     # canvas
     x0, x1, y0, y1 = -XR - .6, XR + .8, YF - .43, YB + .43; o = card(c, ((x0 + x1) / 2, (y0 + y1) / 2, RH + .004), x1 - x0, y1 - y0, _decal('usedcv' + w, _mats(seed, warm)), rot=(-PI / 2, 0, 0), idx=40); o.visible_shadow = False
     # tape round the ropes, some of it stained, and lacing down the pads
@@ -75,6 +85,11 @@ def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
         for q in (-1.5, -.2, 1.15): x = q + rn.uniform(-.25, .25); b.tube((x, YB, RH + z), (x + rn.uniform(.07, .16), YB, RH + z), .030, ts if rn.random() < .3 else tp, 12)
     for sx in (-1, 1): px = sx * (XR + .16) * .965; py = (YB + .14) * .965; [b.box((px, py - .088, RH + z + dz), (.052, .012, .010), tp, rot=(0, .5 * (-1) ** i, 0), r=.002) for z in RZ for i, dz in enumerate((-.09, -.045, 0, .045, .09))]
     b.done()
+    # steel towers and the banner of the night
+    B = Batch(c, 42); ir = MATS['iron']
+    for x in (-3.35, 3.35):
+        [B.tube((x + a, 4.7 + b_, 0), (x + a, 4.7 + b_, 7.5), .035, ir, 8) for a in (-.2, .2) for b_ in (-.2, .2)]; [B.tube((x - .2 * (-1) ** i, 4.5, .36 * i), (x + .2 * (-1) ** i, 4.5, .36 * i + .36), .018, ir, 6) for i in range(20)]
+    B.done(); X((.25, 7.9, 5.75), 5.8, 2.15, _glow('banner' + w, _banner(warm), .42), (.10, 0, 0))
     # hall: rows of people that rise into the dark, on all four sides
     if crowd > 0:
         for k, (y, z, h, sf, dm) in enumerate(((5.3, 1.75, 2.7, 5, 1.), (6.8, 2.75, 3.0, 8, .72), (8.4, 3.9, 3.2, 11, .5))): m = _glow('crowd%d%s' % (k, w), _crowd(seed + k, warm, sf, dm * crowd)); A['crowd'].append(X((rn.uniform(-.3, .3), y, z), 10.6, h, m))
@@ -86,7 +101,7 @@ def dress(c, rg, warm=False, seed=5, crowd=1., smoke=1., flashes=1.):
         cs = ((1, .72, .40), (1, .50, .20)) if warm else ((.62, .76, 1), (1, .22, .18)); B = Batch(c, 42); ir = MATS['iron']; B.box((0, 3.2, 6.05), (9.6, .10, .10), ir); B.box((0, 3.2, 6.45), (9.6, .10, .10), ir); [B.box((-4.6 + .5 * i, 3.2, 6.25), (.04, .05, .5), ir, rot=(0, .7 * (-1) ** i, 0)) for i in range(19)]
         for i, (x, tx) in enumerate(((-3.9, -1.5), (-2.4, -2.6), (-.9, .6), (.9, -.7), (2.4, 2.7), (3.9, 1.4))): q = cs[i in (0, 5)]; op.cone(c, (x, 3.2, 5.95), (tx, 3.7, .9), .09, .62, q, .16 * smoke, 'beam%d%s' % (i in (0, 5), w)); B.tube((x, 3.2, 6.02), (x, 3.12, 5.86), .13, ir, 14); B.blob((x, 3.08, 5.88), (.10, .05, .10), gloss('beamf%d%s' % (i in (0, 5), w), q, .3, 9), 12)
         B.done()
-        q = Batch(c, 999); dm = mat('mote' + w, (1, .8, .5) if warm else (.8, .88, 1), .9); [q.blob((rn.uniform(-2.2, 2.2), rn.uniform(-1.2, 2.2), RH + rn.uniform(.3, 2.6)), rn.uniform(.002, .006), dm, 6) for _ in range(90)]; _plain(q.done())
+        q = Batch(c, 999); dm = _glow('mote' + w, Image.new('RGBA', (2, 2), (255, 205, 130, 255) if warm else (205, 225, 255, 255)), .9); [q.blob((rn.uniform(-2.2, 2.2), rn.uniform(-1.2, 2.2), RH + rn.uniform(.3, 2.6)), rn.uniform(.002, .006), dm, 6) for _ in range(90)]; _plain(q.done())
     if flashes > 0 and not warm:
         m = _glow('flashm', _flash(), 1.6)
         for i in range(22): k = rn.randrange(3); s = rn.uniform(.35, .85); o = X((rn.uniform(-4.4, 4.4), (5.2, 6.7, 8.3)[k], (1.9, 3.0, 4.2)[k] + rn.uniform(-.3, .5)), s, s, m); A['flash'].append(o)

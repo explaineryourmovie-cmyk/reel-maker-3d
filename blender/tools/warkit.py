@@ -477,8 +477,8 @@ def churn(c, m, Y=(-4., 17.), n=430, k=560, seed=6, amp=1.):
 def wetmud(name, col=(.030, .019, .013)):
     """black, wet, torn earth: dull on the lumps, water only at the bottom of the pits. Never a wide glossy sheet, that is a beach"""
     g = G(name, col, .85, .2); v = g.pos(True); z = g.sep(v)[2]; a, b = g.noise(v, 5., 6, .66, .4), g.noise(v, 34., 4, .7); w = g.ramp(g.add(z, g.mul(g.m_('SUBTRACT', a, .5), .03)), .010, .002); k = g.mix(g.ramp(a, .32, .70), mul(col, .40), mul(col, 1.9)); k = g.mix(g.ramp(g.noise(v, .9, 3), .55, .72), k, (.045, .008, .006)); g.set('Base Color', g.mix(w, k, mul(col, .3))); g.set('Roughness', g.mix(w, g.mix(b, (.55,) * 3, (.95,) * 3), (.06,) * 3)); g.set('Specular IOR Level', g.mix(w, (.10,) * 3, (.5,) * 3)); g.bump(g.mul(g.add(g.mul(a, 1.), g.mul(b, .45)), g.m_('SUBTRACT', 1., w)), .8, .025); return g.m
-def warrior(kind='swing', foe=False, seed=1):
-    """a fighting man as ONE mesh, looking along +x, 1.75 m: 0 skin, 1 cloth, 2 steel, 3 wood. Linked copies fill a battle for nothing. kind: swing, lunge, guard, hit, run, dead"""
+def warrior(kind='swing', foe=False, seed=1, run=None):
+    """a fighting man as ONE mesh, looking along +x, 1.75 m: 0 skin, 1 cloth, 2 steel, 3 wood. Linked copies fill a battle for nothing. kind: swing, lunge, guard, hit, run, dead. run = a moment (radians) of a sprint, for the legs of kind run: build ten, swap them, and a whole crowd really runs"""
     r = random.Random(seed); K_ = dict(   # hip, neck, head, knee/foot near and far, elbow/hand near and far, weapon direction, shield?
         swing=((0, .86), (.12, 1.36), (.20, 1.62), ((.26, .50), (.34, .05)), ((-.20, .46), (-.52, .05)), ((-.02, 1.66), (-.24, 1.92)), ((.36, 1.20), (.50, 1.42)), (-.75, .66), 1),
         lunge=((.05, .74), (.34, 1.18), (.46, 1.42), ((.44, .52), (.48, .05)), ((-.28, .42), (-.72, .05)), ((.30, .92), (.62, 1.02)), ((.60, 1.08), (.92, 1.08)), (1., .10), 0),
@@ -488,6 +488,9 @@ def warrior(kind='swing', foe=False, seed=1):
         kneel=((-.02, .50), (.10, .98), (.26, 1.17), ((.42, .52), (.40, .05)), ((.02, .07), (-.42, .07)), ((.30, .78), (.50, .74)), ((.30, .74), (.50, .66)), (.03, -1.), 0),
         run=((0, .86), (.22, 1.34), (.34, 1.58), ((.34, .64), (.18, .28)), ((-.20, .50), (-.58, .30)), ((.10, 1.62), (.34, 1.84)), ((.30, 1.02), (.56, 1.14)), (.45, .9), 1))
     hip, nk, hd, L1, L2, A1, A2, wd, sh = K_['hit' if kind == 'dead' else kind]; P3 = lambda p, y: (p[0], y, p[1]); T = lambda pts, rad, sg=8: (*sweep([(*p, q) for p, q in zip(pts, rad)], n=3, seg=sg), 0); O = []
+    if run is not None:
+        def leg(a): th = math.radians(14 + 50 * math.sin(a)); sa = th - math.radians(16 + 74 * max(0, math.cos(a)) ** 1.2 + 14 * max(0, -math.sin(a))); k_ = (hip[0] + .41 * math.sin(th), hip[1] - .41 * math.cos(th)); return k_, (k_[0] + .42 * math.sin(sa), max(.05, k_[1] - .42 * math.cos(sa)))
+        L1, L2 = leg(run), leg(run + math.pi)
     for (k_, f_), y in ((L1, .10), (L2, -.10)): O.append(T([P3(hip, y * .6), P3(k_, y), P3(f_, y)], (.075, .062, .052))); O.append((*sweep([(f_[0] - .06, y, f_[1], .055), (f_[0] + .05, y, f_[1], .062), (f_[0] + .15, y, f_[1] - .01, .045)], n=2, seg=8), 3))
     d = V(P3(nk, 0)) - V(P3(hip, 0)); q = V(P3(hip, 0)) - d.normalized() * .30; O.append((*sweep([(*q, .235), (*(V(P3(hip, 0)) + d * .05), .150), (*(V(P3(hip, 0)) + d * .62), .165), (*(V(P3(nk, 0)) - d * .04), .11), (*P3(nk, 0), .06)], n=3, seg=12), 1)); H = V(P3(hd, 0)); O.append((*sweep([(H.x, 0, H.z - .15 * math.cos(b), max(.004, .15 * math.sin(b))) for b in np.arange(9) * math.pi / 8], n=1, seg=14), 0)); u = (H - V(P3(nk, 0))).normalized()
     O.append((*sweep([(*(H + u * (.02 + .15 * math.sin(b) * (1.9 if foe and b > 1.4 else 1.1))), max(.004, .166 * math.cos(b))) for b in np.linspace(0, math.pi / 2, 7)], n=1, seg=14), 2))

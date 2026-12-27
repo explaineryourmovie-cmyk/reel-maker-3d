@@ -6,21 +6,29 @@ from filmburn import scrap, ghost, _fbm, _cells
 from arena import _glow
 import shutil
 from PIL import ImageEnhance
-ST = '/mnt/project-files/reels/boxing-mom/stills/'; Z = '/tmp/drown_z.npy'; HZ = RH + 2.08; LAMP = V((.18, 2.2, RH + 4.15))
+ST = '/mnt/project-files/reels/boxing-mom/stills/'; Z = '/tmp/drown_z.npy'; HZ = RH + 1.92; LAMP = V((.18, 2.2, RH + 4.15))
 def lace_(c, h, e, seed, sc=1., n=2):
     """the glove's laces came loose and float up"""
     m = mat('lacem', (.95, .94, 0.90), .45); h, e = V(h), V(e); d = (h - e).normalized(); r = random.Random(seed)
     for i in range(n):
         L = Limb(14, m, c, 999); p0 = h - d * .15 * sc + V((.02 * i, -.075, 0)); ph = r.uniform(0, 6); le = r.uniform(.20, .32); sx = r.uniform(-.25, .25); L.put([p0 + V((sx * u + .045 * math.sin(u * 8 + ph) * u ** .5, -.03 * math.sin(u * 5 + ph), le * u)) for u in [j / 13 for j in range(14)]], .0075)
-MEMS = [((1.12, 1.3, RH + 3.12), 1.72, 'mem_shout.jpg', (0, 420, 1080, 1700), .08, 8, -5), ((-.86, 1.1, RH + 1.46), 1.66, 'mem_cover.jpg', (0, 330, 1080, 1860), .07, -8, 5)]   # place, width in m, picture, crop, (old), (old), tilt
+MEMS = []   # memories in the water (place, width in m, picture, crop, -, -, tilt): tried twice, they pull the eye off him. The GET UP comes as a voice
+POSES = dict(
+    a=(dict(lean=-78, nk=-52, tw=10, nth=112, nkn=30, fth=92, fkn=40, ntoe=70, ftoe=60), (-.62, -.34, .80), (-.22, .30, .92)),
+    b=(dict(lean=-92, nk=-40, tw=12, nth=104, nkn=20, fth=122, fkn=48, ntoe=75, ftoe=60), (-.78, -.36, .66), (-.40, .32, .86)),
+    c=(dict(lean=-64, nk=-60, tw=14, nth=100, nkn=36, fth=124, fkn=34, ntoe=75, ftoe=70), (-.80, -.34, .70), (-.30, .32, .98)))
+POSES['d'] = (dict(lean=-62, nk=-62, tw=14, nth=112, nkn=16, fth=130, fkn=58, ntoe=80, ftoe=75), (-.24, -.30, .98), (-.98, .30, .46))
+POSES['e'] = (dict(lean=-70, nk=-56, tw=16, nth=128, nkn=52, fth=108, fkn=14, ntoe=80, ftoe=75), (-.98, -.32, .50), (-.20, .30, .98))
+POSES['f'] = (dict(lean=-58, nk=-66, tw=14, nth=118, nkn=24, fth=104, fkn=50, ntoe=80, ftoe=70), (-.36, -.32, 1.04), (-.80, .30, .74))
+POSE = POSES[os.environ.get('PO', 'd')]
 def build(c):
     S.cycles.transparent_max_bounces = 24; S.cycles.sample_clamp_indirect = 3; world((.02, .07, .10), .10); bpy.context.view_layer.pass_alpha_threshold = .98; S.cycles.min_transparent_bounces = 24
     me, base, right, fr, corners = ring_set(c); [put_rope(L, k, 0, .05, 0, 0) for k, L in enumerate(right)]; canvas_(dict(canvas=me)); [setattr(o, 'hide_render', True) for o, _ in fr]; [setattr(o, 'hide_render', True) for k in (0, 1) for o in corners[k]]
     # him: on his back, the hips go down first, everything loose trails up
-    h = Man(c, 'son', {**SON, 'emit': .0}); J = h.pose(P(lean=-44, nk=-58, tw=14, nth=122, nkn=58, fth=98, fkn=26, ntoe=95, ftoe=70), (.04, 0), 0, rz=HZ - .10, nh=(-.74, -.36, HZ + .82), fh=(-.06, .34, HZ + .92))
+    h = Man(c, 'son', {**SON, 'emit': .0}); J = h.pose(P(**POSE[0]), (.17, 0), 0, rz=HZ - .10, nh=tuple(V((.07, 0, HZ)) + V(POSE[1])), fh=tuple(V((.07, 0, HZ)) + V(POSE[2])))
     dirty(c, 'son', SON, 1.2, .5); leather(c, 'glson', RED_GLOVE); dress_man(c, 'son', h, J, (.80, .115, .008), (.030, .032, .045), (.75, .72, .66), (.02, 0, .03), True, 0., 1., 5., .10, None, True)
     # dad, at the bottom
-    d = Man(c, 'dad', {**DAD, 'emit': .0}); q = lying(.20, .12, PI, RH, DAD['sc']); Jd = d.pose(q['p'], q['root'], q['yaw'], rz=q['rz'], nh=(-1.05, -.42, RH + .10), fh=(-.40, .52, RH + .10)); dirty(c, 'dad', DAD, 1., .8); leather(c, 'gldad', RED_GLOVE)
+    d = Man(c, 'dad', {**DAD, 'emit': .0}); q = lying(.20, .12, PI, RH, DAD['sc']); Jd = d.pose(q['p'], q['root'], q['yaw'], rz=q['rz'], nh=(-1.05, -.42, RH + .10), fh=(.42, .42, RH + .07)); dirty(c, 'dad', DAD, 1., .8); leather(c, 'gldad', RED_GLOVE)
     dress_man(c, 'dad', d, Jd, (.035, .20, .23), (.26, .12, .012), (.55, .52, .45), (0, 0, .0), True, 0., 1., 1., .3, None, True)
     # two memories, still burning: mom and the boy shout GET UP, mom covers his eyes
     for i, (p, w, src, box, k, ry, rz) in enumerate(MEMS):
@@ -28,7 +36,7 @@ def build(c):
     # one lamp far above the water, cold light from the deep, a last bit of warm on dad
     light('SPOT', (.15, .5, RH + 7.0), (.0, 0, HZ), 4600, (.72, .93, 1), .10, c, 26, .6); light('AREA', (-2.6, -1.2, HZ + .9), (0, 0, HZ), 26, (.18, .52, .75), 1.6, c); light('AREA', (2.2, 1.6, HZ - .4), (0, 0, HZ), 60, (.10, .42, .62), 1.2, c); light('AREA', (-.2, -1.3, RH + 1.35), (-.1, 0, RH + .1), 7, (.35, .62, .75), .8, c)
     head, headd = J['head'], Jd['head']; full = lambda p: (shutil.copy(p + '.zf.npy', p + '.z.npy'), shutil.copy(p + '.zf.npy', Z))
-    return dict(cam=((.0, -4.25, RH + 1.72), (.0, 0, RH + 1.62), 56), roll=-3, air=dict(focus=60, blur=0, top=1., sat=1.1, gain=1.25), pre=[full], post=[lambda p: water(p, head, J, headd)])
+    return dict(cam=((.02, -3.72, RH + 1.57), (.02, 0, RH + 1.49), 56), roll=-3, air=dict(focus=60, blur=0, top=1., sat=1.1, gain=1.25), pre=[full], post=[lambda p: water(p, head, J, headd)])
 def blur(a, s): from scipy.ndimage import gaussian_filter; return gaussian_filter(a, s)
 def water(p, head, J, headd, seed=6):
     """makes it water: light dies with the distance, shafts from the lamp through a moving surface, caustics, bubbles, blood like smoke, embers"""
@@ -65,8 +73,8 @@ def water(p, head, J, headd, seed=6):
     for w_ in [q[0] for q in MEMS]: X, Y = proj(V(w_)); add += (np.exp(-((x - X) ** 2 + (y - Y * H / W) ** 2) / .017) * (.07 + .17 * n))[..., None] * np.array((1., .42, .10))   # the only warm light down here
     # embers: torn off the pieces, some still glowing
     sp = Image.new('RGB', (W, H)); D_ = ImageDraw.Draw(sp)
-    for i in range(95):
-        c_ = r.choice(((.12, .60), (.84, .24), (.12, .52), (.84, .36), (.5, .4))); X, Y = (c_[0] + r.gauss(0, .11)) * W, (c_[1] + r.gauss(0, .07)) * H; q = (1.2 + 5 * r.random() ** 3) * u; t = r.uniform(0, 6.3); D_.polygon([(X + math.cos(t + v) * q * w_, Y + math.sin(t + v) * q * w_) for v, w_ in ((0, 1.3), (1.3, .6), (2.7, 1.), (4.2, .7))], fill=r.choice(((255, 150, 40), (255, 96, 16), (200, 52, 8))))
+    for i in range(46):
+        c_ = r.choice(((.12, .62), (.86, .30), (.30, .50), (.72, .46), (.5, .56))); X, Y = (c_[0] + r.gauss(0, .11)) * W, (c_[1] + r.gauss(0, .07)) * H; q = (1.2 + 5 * r.random() ** 3) * u; t = r.uniform(0, 6.3); D_.polygon([(X + math.cos(t + v) * q * w_, Y + math.sin(t + v) * q * w_) for v, w_ in ((0, 1.3), (1.3, .6), (2.7, 1.), (4.2, .7))], fill=r.choice(((255, 150, 40), (255, 96, 16), (200, 52, 8))))
     s = np.asarray(sp, np.float32) / 255; add += s * .95 + np.stack([blur(s[..., i], 7 * u) for i in range(3)], -1) * 1.1
     a = np.asarray(im, np.float32) / 255; a = 1 - (1 - a) * (1 - np.clip(add, 0, 1)); g = blur(np.clip(a.max(2) - .72, 0, 1), 16 * u); a = a + g[..., None] * np.array((.5, .55, .5)); v = np.hypot((x - .5) * 1.05, hh - .44); a *= (1.05 - .75 * np.clip((v - .30) / .38, 0, 1) ** 1.3)[..., None]; a += np.random.default_rng(2).normal(0, .007, (H, W, 1)); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
 if __name__ == '__main__': picture_of(build, sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1, int(sys.argv[3]) if len(sys.argv) > 3 else 8)

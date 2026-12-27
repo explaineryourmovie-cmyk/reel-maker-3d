@@ -68,6 +68,43 @@ def drops(path, p, age, k=1.0, d=(0, 0, 1), col=(118, 6, 10), T=.6, seed=5):
         if not _far(c(age)) or not _far(c(max(0, age - .010))): continue
         a, b = _px(c(age), W, H), _px(c(max(0, age - .010)), W, H); R = max(1, rn.uniform(.002, .0062) * _unit(c(age), W, H) * (1 - .4 * age / T)); dr.line((*a, *b), fill=255, width=max(1, int(R * 1.5))); dr.ellipse((a[0] - R, a[1] - R, a[0] + R, a[1] + R), fill=255)
     im.paste(col, (0, 0), o); im.save(path)
+def ink(path, p, age, d=(1, 0, .5), k=1.0, seed=2, z=None, col=(9, 5, 7), T=.75, m_=.55):
+    """black blood, thick as ink: a sheet that tears into threads and drops along the blow d, falls, and stays on the ground as wet patches. One soft mask is cut hard, so near drops melt together like a liquid. z = depth picture (.zf.npy), so people in front cover it"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    p, d = V(p), V(d).normalized()
+    if age < 0 or not _front(p): return
+    im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); g = Image.new('L', (W, H), 0); D, G_ = ImageDraw.Draw(m), ImageDraw.Draw(g); rn = random.Random(seed); s0 = d.cross(V((0, 1, 0))); s0 = s0.normalized() if s0.length > .1 else V((1, 0, 0)); cam = S.camera.matrix_world.translation; far = (p - cam).length; a_ = age + .035
+    for i in range(int(46 * k)):
+        big = i < 13 * k; f = rn.gauss(0, .34 if big else .62); q = (d + s0 * f + V((0, rn.gauss(0, .22), 0))).normalized(); v = rn.uniform(2.2, 5.4) * (.75 + .3 * k) * (1.1 - .4 * abs(f)); r = (rn.uniform(.020, .046) if big else rn.uniform(.006, .020)) * (.8 + .25 * k); c = lambda t: p + q * v * (1 - math.exp(-2.2 * max(0, t))) / 2.2 - V((0, 0, 4.4 * max(0, t) ** 2)); tl = next((j * .02 for j in range(60) if c(j * .02).z < .03), 1.2)
+        if a_ < tl:
+            if a_ > T: continue
+            ln = (.075 if big else .03) * max(.25, 1 - a_ / T); fd = min(1, (T - a_) / (.35 * T)); Q = [c(a_ - ln * j / 6) for j in range(7)]
+            if not all(map(_far, Q)): continue
+            for j, o in enumerate(Q): x, y = _px(o, W, H); R = max(.8, r * (1 - .72 * j / 6) * _unit(o, W, H) * (.45 + .55 * fd)); D.ellipse((x - R, y - R, x + R, y + R), fill=255)
+        else:
+            o = c(tl); o.z = .02
+            if _far(o): x, y = _px(o, W, H); R = r * 2.3 * _unit(o, W, H) * min(1, .4 + (a_ - tl) * 8); G_.ellipse((x - R * 1.5, y - R * .34, x + R * 1.5, y + R * .34), fill=255)
+    b = max(1., W / 420); cut = lambda q: np.clip((np.asarray(q.filter(ImageFilter.GaussianBlur(b)), np.float32) / 255 - .34) * 5, 0, 1); A, GA = cut(m), cut(g)
+    if z is not None:
+        z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z).resize((W, H), Image.NEAREST)); A = A * (z > far - m_); GA = GA * (z > far - 1.4)
+    A = np.maximum(A, GA * .95); sh = int(max(1, W / 360)); hi = np.clip(A - np.roll(np.roll(A, sh, 0), sh, 1), 0, 1)[..., None]; a = np.asarray(im, np.float32); a = a + (np.array(col, np.float32) - a) * A[..., None]; a = a + (np.array((168, 160, 160), np.float32) - a) * hi * .42; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
+def inklens(path, u, seed=4, col=(8, 4, 6)):
+    """the biggest blow: black drops on the glass, u 0..1 = they hit, run down and are gone. Only round the border, the middle stays free for the hero"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    if not 0 <= u < 1: return
+    im = Image.open(path).convert('RGB'); W, H = im.size; m = Image.new('L', (W, H), 0); D = ImageDraw.Draw(m); rn = random.Random(seed); f = 1 - max(0, u - .35) / .65
+    for i in range(34):
+        an = rn.uniform(0, 2 * math.pi); e = rn.uniform(.80, 1.25); x, y = W * (.5 + .52 * e * math.cos(an)), H * (.46 + .50 * e * math.sin(an)); R = W * rn.choice((.016, .024, .035, .06, .085)) * min(1, .5 + u * 9) * f ** .6; run = H * .10 * u * rn.random()
+        for j in range(5): q = j / 4; r = R * (1 - .7 * q); D.ellipse((x - r, y + run * q - r, x + r, y + run * q + r), fill=255)
+        for j in range(5): b = an + rn.uniform(-1.2, 1.2); l = R * rn.uniform(.55, .95); r = R * rn.uniform(.35, .7); D.ellipse((x + math.cos(b) * l - r, y + math.sin(b) * l - r, x + math.cos(b) * l + r, y + math.sin(b) * l + r), fill=255)
+        for j in range(7): b = an + rn.uniform(-.7, .7); l = R * rn.uniform(1.2, 2.9); r = R * rn.uniform(.10, .24); D.ellipse((x + math.cos(b) * l - r, y + math.sin(b) * l - r, x + math.cos(b) * l + r, y + math.sin(b) * l + r), fill=255)
+    A = np.clip((np.asarray(m.filter(ImageFilter.GaussianBlur(W / 130)), np.float32) / 255 - .38) * 4, 0, 1); sh = int(max(1, W / 200)); hi = np.clip(A - np.roll(np.roll(A, sh, 0), sh, 1), 0, 1)[..., None]; a = np.asarray(im, np.float32); a = a + (np.array(col, np.float32) - a) * A[..., None] * .96 * min(1, f * 2); a += hi * 22 * f; Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
+def flip(path):
+    """one single picture, black and white turned round: the shock of the hardest blow. Never two in a row"""
+    from PIL import Image, ImageOps
+    im = Image.open(path).convert('L'); im = ImageOps.autocontrast(im, cutoff=4).point(lambda v: 255 - max(0, min(255, int((v - 96) * 2.6)))); Image.merge('RGB', (im, im, im)).save(path)
 def ghost_rope(path, a, b, rad, col, al):
     """a straight rope between the lens and the scene, al = 0..1 see-through, painted over the finished drawing. A half see-through rope in 3D gives noisy outlines (each ray either hits it or not). Things closer than the rope cover it. For the scene's pre list"""
     import numpy as np

@@ -494,3 +494,10 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Tears: thin wet lines (.0064), hardly any glow. Glowing ones read as bars.
 - Arrow meshes: `aim(o, tip, d)`, d points to where it CAME FROM.
 - A caption never lies over a crown or an arrow: check the last frame of the caption as well.
+
+## Sounds and song (ADVANCE v7, Anisagi's notes on v6)
+- Sounds made by code (sine rings for metal, "ringing ears", drops, heartbeats) are heard as AI at once. Use recordings: `reels/advance/sfx_real.py` takes them from npm packages (reachable from the cloud, CC0): `game-sound-effects`, `@nice2dev/assets-audio`, `media-cut-workbench-sounds-sfx` (its sounds.json says recorded or synthesized). Look at the spectrum: one or two straight lines = made by a machine, leave it out.
+- After the biggest blow: almost nothing. Breath, cloth, one dull fall.
+- A song cut out of order, at another speed or with stops sounds like three songs. One speed, one key, its own order, two joins at most, each on a phrase line (16 beats): `reels/advance/song_one.py`. Under a line only turn it down.
+- A wounded man never sprints: start him near, upright, a few heavy strides. In a charge every hand holds a weapon, and after a few metres the armies are already in blows.
+- Fight: one event every second beat, not on every beat; more is felt as rushed.

@@ -282,3 +282,11 @@ Nothing is broken, but everything is too even. Check these before the person has
 - FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
 - The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
 - `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.
+
+## Detail level for fights (GET UP!, 28 Dec 2026)
+The first 10 stills were rejected ("no detail, no realism, our last match was better"). Do this before a second still exists:
+1. Start from the light and hall of our best matching reel (`reels/get-up/killshot.py: dc_hall`), never from a new empty hall. One hard lamp above, weak fill, coloured rims from behind.
+2. Surfaces from `reels/get-up/grit.py`: `dirty` (skin, shirt), `leather`, `canvas_`, `drops_` (sweat, blood). Keep skin dirt weak, strong noise reads as marble.
+3. Air: `finish_air` + `clouds` (smoke by depth, a post pass, no new render). Big round lamps behind fighters look like cheap discs.
+4. In a hit: the glove touches the head, no arm of the victim covers the head, his feet are off the floor.
+5. Lay it beside a DAD CALLING and an ADVANCE frame before showing it. Still open against ADVANCE: torn, hanging cloth and deep background layers.

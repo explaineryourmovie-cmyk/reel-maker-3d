@@ -64,6 +64,11 @@ def act(sh, t):
     for (a, u), (b, v) in zip(W_, W_[1:]):
         if t <= b: return u + (v - u) * (t - a) / (b - a)
     return W_[-1][1]
+RETIME = []   # when the song is there: [(new reel time, time in this file)], e.g. [(31.5, 31.5), (34.62, 34.5), (37.5, 37.5)] puts the uppercut on 34.62. No pose key has to move
+def film(t):
+    for (a, u), (b, v) in zip(RETIME, RETIME[1:]):
+        if t <= b: return u + (v - u) * (t - a) / (b - a)
+    return t
 def shot_at(t): return next((n for n, (a, b) in SH.items() if a - 1e-4 <= t < b - 1e-4), None)
 def st_glove(t):
     c = 13.7; hh = [H_(c, 'n', head_(dz=-.05, deep=.06), load=.35, hold=.12, rec=.35, big=1.25, cock=(-.55, .16, .02))]
@@ -124,41 +129,41 @@ def st_kill(t):
 XY = -.35
 def st_up(t):
     """he pushes himself off dad's spot, facing the ropes. The giant behind him already has his arms up"""
-    feet_ = ((K(t, (31.74, -.42), (31.98, -1.42)), K(t, (31.74, .03), (31.86, .17), (31.98, 0.))), (K(t, (31.5, -.40), (31.72, -.50), (32.10, -.50), (32.32, -.96)), K(t, (31.5, .03), (32.10, .03), (32.21, .12), (32.32, 0.))))
-    h = man('h', t, 'up', [(31.5, -1.18), (31.74, -1.06, 'o'), (32.0, -1.10), (32.22, -1.20), (32.5, -1.17)], [(31.5, .14), (31.58, .13), (31.76, .44, 'o'), (31.90, .47), (32.10, .55), (32.36, .79), (32.5, .80)], [(31.5, 88.), (31.58, 88.), (31.76, 66., 'o'), (32.0, 58.), (32.16, 44.), (32.42, 4.), (32.5, 2.)], [(31.5, 4.), (31.60, -20.), (31.8, 14.), (32.06, 6.), (32.24, -24.), (32.5, -6.)], y=XY, s=-1, feet_=feet_)
+    feet_ = ((K(t, (31.72, -.385), (32.06, -1.42)), K(t, (31.72, .03), (31.88, .14), (32.06, 0.))), (K(t, (31.5, -.385), (31.86, -.385), (32.06, -.56), (32.14, -.56), (32.34, -.96)), K(t, (31.5, .03), (32.14, .03), (32.24, .12), (32.34, 0.))))
+    h = man('h', t, 'up', [(31.5, -1.18), (31.74, -1.06, 'o'), (32.0, -1.10), (32.22, -1.20), (32.5, -1.17)], [(31.5, .14), (31.58, .13), (31.76, .44, 'o'), (31.90, .47), (32.10, .55), (32.36, .79), (32.5, .80)], [(31.5, 88.), (31.58, 88.), (31.76, 73., 'o'), (32.0, 67.), (32.16, 46.), (32.42, 4.), (32.5, 2.)], [(31.5, 4.), (31.60, -20.), (31.8, 14.), (32.06, 6.), (32.24, -24.), (32.5, -6.)], y=XY, s=-1, feet_=feet_)
     n = tors(h, 'h')[1]; gu = arms(dict(h, nk=0.), None); a = K(t, (32.02, 0.), (32.36, 1.))
-    for k, sy in (('n', -1), ('f', 1)): fl = V((K(t, (31.5, -1.74), (31.6, -1.66)), XY + sy * K(t, (31.5, .34), (31.6, .24)), RH + .105)); m = V((n.x - .16, XY + sy * .22, n.z - .42)); u = K(t, (32.0, 0.), (32.16, 1.)); h[k + 'h'] = fl.lerp(m, u).lerp(gu[k + 'h'], a)
-    g = man('g', t, 'up', [(31.5, .15)], [(31.5, 1.17)], [(31.5, -6.), (32.2, -6.), (32.5, 4.)], [(31.5, -14.), (32.2, -14.), (32.42, 12.)], y=1.35, s=1, feet_=((.42, 0.), (-.16, 0.)))
+    for k, sy in (('n', -1), ('f', 1)): fl = V((K(t, (31.5, -1.74), (31.6, -1.62)), XY + sy * K(t, (31.5, .34), (31.6, .24)), RH + .105)); m = V((n.x - .16, XY + sy * .22, n.z - .42)); u = K(t, (32.0, 0.), (32.16, 1.)); h[k + 'h'] = fl.lerp(m, u).lerp(gu[k + 'h'], a)
+    g = man('g', t, 'up', [(31.5, .15)], [(31.5, 1.17)], [(31.5, -6.), (32.2, -6.), (32.5, 4.)], [(31.5, -14.), (32.2, -14.), (32.42, 12.)], y=1.75, s=1, feet_=((.42, 0.), (-.16, 0.)))
     n = tors(g, 'g')[1]; d = K(t, (32.16, 0.), (32.5, 1.)); b = .02 * math.sin(t * 9); g['nh'] = (n + V((.10, -.44, .62 + b))).lerp(n + V((.34, -.36, -.10)), d); g['fh'] = (n + V((.10, .44, .60 - b))).lerp(n + V((.34, .36, -.10)), d); h['bend'] = -1 if t < 31.92 else 1; return h, g
 CI = 33.0
 def st_inside(t):
     """the punch that killed dad. He goes in under it, it flies over his shoulder"""
-    hit = H_(CI, 'n', at_((.36, -.40, RH + 1.50)), load=.46, hold=.16, rec=.30, big=1.3, cock=(-.42, -.24, .06), arc=(0, -.05, .05))
+    hit = H_(CI, 'n', at_((.36, -.50, RH + 1.56)), load=.46, hold=.16, rec=.30, big=1.3, cock=(-.40, .36, .08), arc=(0, -.05, .05))
     g = man('g', t, 'inside', [(32.5, -1.06), (32.86, -1.10), (CI, -.86, 'i'), (33.5, -.80)], [(32.5, 1.14), (CI, 1.08), (33.5, 1.06)], [(32.5, 8.), (32.86, 0.), (CI, 14., 'i'), (33.14, 19.), (33.5, 18.)], [(32.5, 0.), (33.5, 6.)], y=XY, s=1, hits=[hit], feet_=((K(t, (32.80, -.74), (32.96, -.44)), .10 * math.sin(PI * K(t, (32.80, 0.), (32.96, 1.)))), (-1.42, 0.)), guard=(.26, -.12))
-    h = man('h', t, 'inside', [(32.5, .74), (32.84, .74), (33.10, .34, 's'), (33.5, .30)], [(32.5, .78), (32.80, .74), (32.98, .57), (33.16, .57), (33.5, .66)], [(32.5, 6.), (32.80, 8.), (32.98, 36.), (33.16, 34.), (33.5, 22.)], [(32.5, 0.), (32.98, -12.), (33.5, -6.)], y=XY + .06, s=-1, guard=(.27, -.05), feet_=((K(t, (32.86, .50), (33.04, .06)), .08 * math.sin(PI * K(t, (32.86, 0.), (33.04, 1.)))), (K(t, (33.02, .98), (33.20, .58)), .07 * math.sin(PI * K(t, (33.02, 0.), (33.20, 1.))))))
+    h = man('h', t, 'inside', [(32.5, .74), (32.84, .74), (33.10, .34, 's'), (33.5, .30)], [(32.5, .78), (32.80, .74), (32.98, .55), (33.16, .55), (33.5, .66)], [(32.5, 6.), (32.80, 8.), (32.98, 43.), (33.16, 40.), (33.5, 22.)], [(32.5, 0.), (32.98, -12.), (33.5, -6.)], y=XY + .06, s=-1, guard=(.27, -.05), feet_=((K(t, (32.86, .50), (33.04, .06)), .08 * math.sin(PI * K(t, (32.86, 0.), (33.04, 1.)))), (K(t, (33.02, .98), (33.20, .58)), .07 * math.sin(PI * K(t, (33.02, 0.), (33.20, 1.))))))
     g['arm_up'] = K(t, (33.16, 0.), (33.46, 1.)); return h, open_(g, t)
 def open_(g, t, k=None):
     """his long arms hang over the small man: too close for him, his ribs are free"""
     k = g.get('arm_up', 1.) if k is None else k; n = tors(g, 'g')[1]; w = .03 * math.sin(t * 13)
     if k > 0:
         q = arms(dict(g), None) if not g['hits'] else arms(dict(g), dict(w='h', s=-1, sc=1., x=.3, y=XY, z=.6, lean=0, nk=0))
-        g['nh'] = q['nh'].lerp(n + V((.52, -.46, .16 + w)), k); g['fh'] = q['fh'].lerp(n + V((.56, .44, .10 - w)), k)
+        g['nh'] = q['nh'].lerp(n + V((.70, -.44, .06 + w)), k); g['fh'] = q['fh'].lerp(n + V((.70, .42, .04 - w)), k)
     return g
 T2 = (33.68, 33.95)
 def st_ribs2(t):
     e = lambda v, w: sum(K(t, (q, 0.), (q + .06, v * w_, 'o')) for q, w_ in zip(T2, w)); fl = sum(imp(t, q, 1., .05, 6) for q in T2)
     g = man('g', t, 'ribs2', [(33.5, -.80), (T2[0], -.80), (T2[0] + .06, -.86, 'o'), (T2[1], -.86), (T2[1] + .06, -.95, 'o')], [(33.5, 1.06), (T2[0], 1.06), (T2[0] + .08, 1.02, 'o'), (T2[1], 1.03), (T2[1] + .08, .97, 'o')], [(33.5, 18.), (T2[0], 16.), (T2[0] + .06, 25., 'o'), (T2[1], 22.), (T2[1] + .06, 34., 'o')], lambda r: 6 + sum(imp(r, q, 17, .05, 5) for q in T2), y=XY, s=1, feet_=((-.44, 0.), (-1.42, 0.)))
     open_(g, t, 1.); n = tors(g, 'g')[1]; d = K(t, (T2[1], 0.), (34.1, 1.)); g['nh'] += V((.10 * fl, 0, .10 * fl - .16 * d)); g['fh'] += V((.08 * fl, 0, .06 * fl - .1 * d))
-    h = man('h', t, 'ribs2', [(33.5, .30), (T2[0], .27), (34.1, .21)], [(33.5, .66), (T2[0], .72), (34.1, .72)], [(33.5, 22.), (T2[0], 13.), (34.1, 13.)], [(33.5, -6.), (34.1, -10.)], y=XY + .02, s=-1, guard=(.25, -.07), feet_=((.06, 0.), (.58, 0.)), hits=[H_(T2[0], 'n', body_(.46, .085, -.13), .20, .07, .14, 1.1), H_(T2[1], 'f', body_(.50, .085, -.02), .22, .08, .16, 1.2)])
+    h = man('h', t, 'ribs2', [(33.5, .30), (T2[0], .27), (34.1, .21)], [(33.5, .66), (T2[0], .72), (34.1, .72)], [(33.5, 22.), (T2[0], 13.), (34.1, 13.)], [(33.5, -6.), (34.1, -10.)], y=XY + .02, s=-1, guard=(.25, -.07), feet_=((.06, 0.), (.58, 0.)), hits=[H_(T2[0], 'n', body_(.46, .085, -.13), .20, .07, .14, 1.1), H_(T2[1], 'f', body_(.50, .03, -.02), .22, .08, .16, 1.2)])
     return h, g
 CJ = 34.5
 def st_jaw(t):
     """one punch from below, out of the legs, on the jaw. Everything after it is slow"""
     g = man('g', t, 'jaw', [(34.1, -.95), (CJ, -.93), (CJ + .10, -1.00, 'o'), (34.86, -1.08)], [(34.1, .97), (CJ, .94), (CJ + .12, 1.19, 'o'), (34.86, 1.19)], [(34.1, 34.), (CJ, 32.), (CJ + .09, 2., 'o'), (34.86, -14.)], [(34.1, 14.), (CJ, 4.), (CJ + .05, -52., 'o'), (34.86, -44.)], y=XY, s=1, feet_=((-.44, .07 * K(t, (CJ, 0.), (CJ + .14, 1.))), (-1.42, 0.)))
     n = tors(g, 'g')[1]; a = K(t, (34.1, 0.), (34.3, 1.)); k = K(t, (CJ, 0.), (CJ + .20, 1., 'o'))
-    for kk, sy in (('nh', -1), ('fh', 1)): p0 = n + V((.52 if sy < 0 else .56, sy * .45, .0)); p1 = n + V((.10, sy * .46, -.66)); p2 = n + V((.50, sy * .56, .22)); g[kk] = p0.lerp(p1, a).lerp(p2, k)
+    for kk, sy in (('nh', -1), ('fh', 1)): p0 = n + V((.70, sy * .43, -.04)); p1 = n + V((.10, sy * .46, -.66)); p2 = n + V((.52, sy * .56, -.22 if sy < 0 else -.05)); g[kk] = p0.lerp(p1, a).lerp(p2, k)
     h = man('h', t, 'jaw', [(34.1, .21), (34.34, .34), (CJ, .36), (34.86, .33)], [(34.1, .72), (34.36, .50), (34.41, .50), (CJ, .80, 'i'), (CJ + .08, .86, 'o'), (34.86, .85)], [(34.1, 13.), (34.36, 26.), (CJ, 0.), (CJ + .08, -8., 'o'), (34.86, -6.)], [(34.1, -10.), (CJ, -14.), (34.86, -24.)], y=XY + .02, s=-1, guard=(.25, -.08), feet_=((.06, 0.), (.58, .05 * K(t, (CJ - .05, 0.), (CJ + .1, 1.)))),
-            hits=[H_(CJ, 'n', lambda o, b, tt: JAW() if tt <= CJ + .004 else JAW().lerp(V((.02, XY - .12, RH + 1.86)), K(tt, (CJ, 0.), (CJ + .11, 1., 'o'))), load=.38, hold=.6, big=1.2, cock=(-.10, -.12, -.62), arc=(-.02, 0, -.10))])
+            hits=[H_(CJ, 'n', lambda o, b, tt: JAW() if tt <= CJ + .004 else JAW().lerp(V((.02, XY - .12, RH + 1.80)), K(tt, (CJ, 0.), (CJ + .11, 1., 'o'))), load=.38, hold=.6, big=1.2, cock=(-.06, .20, -.66), arc=(-.02, 0, -.10))])
     return h, g
 _jw = []
 def JAW():
@@ -170,12 +175,12 @@ def st_fall(t):
     g = man('g', t, 'fall', [(35.3, -1.08), (35.62, -1.10), (CF - .08, -1.02), (CF, -1.0)], [(35.3, 1.19), (35.56, 1.12), (CF - .10, .30, 'i'), (CF, .20, 'l'), (CF + .09, .26, 'o'), (CF + .20, .20, 'i')], [(35.3, -14.), (35.62, -26.), (CF, -92., 'i'), (CF + .09, -83., 'o'), (CF + .22, -89., 'i')], [(35.3, -44.), (35.7, -10.), (CF - .04, 14.), (CF + .05, -10.), (CF + .16, 5.), (CF + .30, 0.)], y=XY, s=1,
             feet_=((K(t, (35.3, -.44), (CF - .10, -.44), (CF + .22, .14)), K(t, (35.3, .07), (35.5, 0.), (CF - .1, 0.), (CF + .06, .16), (CF + .24, .02, 'i'))), (K(t, (35.3, -1.42), (35.42, -1.42), (35.74, -.62), (CF - .06, -.60), (CF + .30, .10)), K(t, (35.42, 0.), (35.58, .10), (35.74, 0.), (CF - .04, 0.), (CF + .12, .10), (CF + .32, .02, 'i')))))
     n = tors(g, 'g')[1]; k = K(t, (35.5, 0.), (CF + .02, 1.)); b = imp(t, CF, .14, .06, 10); fl = RH + .175
-    g['nh'] = (n + V((.50, -.56, .22))).lerp(V((n.x + .62, XY - .52, fl + b)), k); g['fh'] = (n + V((.50, .56, .22))).lerp(V((n.x - .50, XY + .52, fl + b)), k)
+    g['nh'] = (n + V((.52, -.56, -.22))).lerp(V((n.x + .40, XY - .62, fl + b)), k); g['fh'] = (n + V((.52, .56, -.05))).lerp(V((n.x - .60, XY + .66, fl + b)), k)
     for kk in ('nh', 'fh'): g[kk].z = max(g[kk].z, fl)
     g['bend'] = -1 if t > 35.92 else 1
     h = man('h', t, 'fall', [(35.3, .33), (35.62, .42), (36.3, .72), (37.5, .72)], [(35.3, .85), (35.8, .79), (CF + .02, .79), (CF + .09, .75), (36.6, .78)], [(35.3, -6.), (35.9, 8.), (37.5, 13.)], [(35.3, -24.), (36., 6.), (37.5, 16.)], s=-1, y=XY + .02, guard=(.24, -.06), feet_=((K(t, (35.86, .06), (36.06, .48)), .05 * math.sin(PI * K(t, (35.86, 0.), (36.06, 1.)))), (K(t, (35.62, .58), (35.84, 1.0)), .05 * math.sin(PI * K(t, (35.62, 0.), (35.84, 1.))) + .05 * (1 - K(t, (35.3, 0.), (35.5, 1.))))))
     n = tors(h, 'h')[1]; q = arms(dict(h), None); u = K(t, (35.35, 0.), (35.8, 1.)); d = K(t, (36.15, 0.), (36.8, 1.)); br = .010 * math.sin((t - 36) * 7) * K(t, (36., 0.), (36.4, 1.))
-    h['nh'] = V((.02, XY - .12, RH + 1.86)).lerp(q['nh'], u).lerp(n + V((-.12, -.20, -.50)), d); h['fh'] = q['fh'].lerp(n + V((-.10, .20, -.50)), d); h['z'] += br; return h, g
+    h['nh'] = V((.02, XY - .12, RH + 1.80)).lerp(q['nh'], u).lerp(n + V((-.12, -.20, -.50)), d); h['fh'] = q['fh'].lerp(n + V((-.10, .20, -.50)), d); h['z'] += br; return h, g
 ST = {k[3:]: v for k, v in list(globals().items()) if k.startswith('st_') and k[3:] in SH}
 def state(sh, a):
     h, g = ST[sh](a); f0 = (dict(h), dict(g)); arms(h, f0[1]); arms(g, f0[0]); return h, g
@@ -197,11 +202,11 @@ def camera(sh, t, h, g):
     if sh == 'drive': m = K(t, (20., -1.2), (21.5, .95, 'l')); return P_(m - 2.35, .50, RH + 3.7), (m + .22, .55, RH + .55), 48., K(t, (20., -10.), (21.5, 12.)), [(q, .035) for q in T7]
     if sh == 'knee': return P_(.35, -2.1, RH + .10), (K(t, (21.5, .80), (22., .88)), .35, RH + .92), 60., 5., [(21.68, .05)]
     if sh == 'kill': return P_(-.72, K(t, (22., -4.6), (23., -4.2)), RH + .72), (-.72, 0, RH + .92), 50., 0., [(22.95, .03)]
-    if sh == 'up': return P_(K(t, (31.5, -2.05), (32.5, -1.65)), K(t, (31.5, -2.35), (32.5, -2.9)), RH + K(t, (31.5, .22), (32.5, .42))), (K(t, (31.5, -1.45), (32.5, -.95)), XY, RH + K(t, (31.5, .36), (31.8, .55), (32.5, 1.12))), K(t, (31.5, 44.), (32.5, 54.)), K(t, (31.5, -9.), (32.4, 2.)), [(31.52, .015)]
-    if sh == 'inside': u = K(t, (32.86, 0.), (33.34, 1.)); return V((-2.75, -1.62, RH + 2.02)).lerp(V((-.72, -3.15, RH + 1.02)), u), V((.02, XY, RH + 1.30)).lerp(V((-.16, XY, RH + 1.34)), u), K(t, (32.5, 54.), (32.9, 57.), (33.4, 46.)), K(t, (32.5, 5.), (33.4, -4.)), [(CI, .025)]
-    if sh == 'ribs2': z = sum(imp(t, q, 6, .04, 7) for q in T2); return P_(K(t, (33.5, .62), (34.1, .30)), -2.75, RH + .70), (-.28, XY, RH + 1.36), 47. - z, K(t, (33.5, -7.), (34.1, 3.)), [(q, .035) for q in T2]
-    if sh == 'jaw': u = K(t, (34.40, 0.), (34.62, 1.)); return P_(-.10, K(t, (34.1, -3.0), (34.5, -2.75), (35.3, -3.05)), RH + .34), (-.30, XY, RH + 1.10 + .30 * u), K(t, (34.1, 50.), (34.5, 56.), (35.3, 55.)), K(t, (34.1, -7.), (34.6, 7.)), [(CJ, .06)]
-    return P_(K(t, (35.3, -1.85), (37.5, -1.95)), K(t, (35.3, -3.35), (37.5, -3.1)), RH + .34), (-.72, XY, RH + K(t, (35.3, 1.15), (CF, .78), (37.5, .82))), 56., K(t, (35.3, 5.), (37.5, 0.)), [(CF, .10), (CF + .16, .03)]
+    if sh == 'up': return P_(K(t, (31.5, -2.25), (32.5, -1.75)), K(t, (31.5, -2.6), (32.5, -3.1)), RH + K(t, (31.5, .22), (32.5, .42))), (K(t, (31.5, -1.52), (32.0, -1.36), (32.5, -.98)), XY, RH + K(t, (31.5, .36), (31.8, .58), (32.5, 1.08))), K(t, (31.5, 46.), (31.8, 54.), (32.5, 58.)), K(t, (31.5, -9.), (32.4, 2.)), [(31.52, .015)]
+    if sh == 'inside': u = K(t, (32.84, 0.), (33.16, 1.)); return V((-2.75, -1.62, RH + 2.02)).lerp(V((-.72, -3.15, RH + 1.02)), u), V((.02, XY, RH + 1.30)).lerp(V((-.16, XY, RH + 1.34)), u), K(t, (32.5, 54.), (32.9, 57.), (33.4, 46.)), K(t, (32.5, 5.), (33.4, -4.)), [(CI, .025)]
+    if sh == 'ribs2': z = sum(imp(t, q, 6, .04, 7) for q in T2); return P_(K(t, (33.5, .62), (34.1, .30)), -2.75, RH + .70), (-.27, XY, RH + 1.27), 53. - z, K(t, (33.5, -7.), (34.1, 3.)), [(q, .035) for q in T2]
+    if sh == 'jaw': u = K(t, (34.40, 0.), (34.62, 1.)); return P_(-.10, K(t, (34.1, -3.0), (34.5, -2.75), (35.3, -3.05)), RH + .34), (-.17 - .24 * u, XY, RH + 1.10 + .22 * u), K(t, (34.1, 56.), (34.5, 61.), (35.3, 64.)), K(t, (34.1, -7.), (34.6, 7.)), [(CJ, .06)]
+    return P_(K(t, (35.3, -3.25), (37.5, -3.05)), K(t, (35.3, -1.95), (CF, -2.10), (37.5, -2.25)), RH + K(t, (35.3, .40), (CF, .60), (37.5, .95))), (K(t, (35.3, -.80), (CF, -.72), (37.5, -.72)), -.08, RH + K(t, (35.3, 1.15), (35.7, 1.05), (CF, .60), (37.5, .66))), K(t, (35.3, 64.), (CF, 60.), (37.5, 57.)), K(t, (35.3, 5.), (37.5, 0.)), [(CF, .07), (CF + .16, .02)]
 # ---------------------------------------------------------------- build
 def room(c):
     """0:18.8 mom at home: the open empty box, the open door, rain. Own little place far away from the ring"""
@@ -236,8 +241,8 @@ def dc_light(c, rg):
     f = light('AREA', (-1.0, -5.5, 3.4), (-.2, 0, 1.9), 34, (.80, .86, 1), 2.6, c); f.visible_glossy = False
 class Scene:
     def __init__(s, c):
-        s.c = c; s.rg = ring(c); dc_light(c, s.rg); s.left = left_ropes(c); s.h = Man(c, 'son', SON); s.g = giant(c, old=True); s.o, s.mom, s.rain = room(c); sk = gloss('sackm', (.30, .05, .04), .45, .05); s.sack = [Limb(3, sk, c, fid()), Limb(2, metal('chain', (.3, .3, .32), .3, .1), c, fid())]
-        s.home = [o for o in c.objects if o.location.y < -40 or 'momo' in o.name or o.name.startswith('rain')]; s.beam = [o for o in c.objects if any(m.material and 'ringbeam' in m.material.name for m in o.material_slots)] + [o for o in c.objects if o.type == 'MESH' and o.data.vertices and o.pass_index < 1000 and o.location.length < 1e-3 and min(v.co.z for v in o.data.vertices) > 5.0]
+        s.c = c; s.rg = ring(c); dc_light(c, s.rg); s.left = left_ropes(c); s.h = Man(c, 'son', SON); s.g = giant(c, old=True); n_ = set(c.objects); s.o, s.mom, s.rain = room(c); own = [o for o in c.objects if o not in n_]; sk = gloss('sackm', (.30, .05, .04), .45, .05); s.sack = [Limb(3, sk, c, fid()), Limb(2, metal('chain', (.3, .3, .32), .3, .1), c, fid())]
+        s.home = own; s.beam = [o for o in c.objects if any(m.material and 'ringbeam' in m.material.name for m in o.material_slots)] + [o for o in c.objects if o.type == 'MESH' and o.data.vertices and o.pass_index < 1000 and o.location.length < 1e-3 and min(v.co.z for v in o.data.vertices) > 5.0]
         wet, dk = gloss('bloodm', (.42, .008, .012), .12, .02), gloss('bloodd', (.34, .006, .010), .25, .01); bx = (-XR - .5, XR + .5, YF - .4, YB + .4)
         s.cut = Cut(c, wet, a=-.50); s.B = {}
         def B(n): s.B[n] = Blood3D(c, wet, RH, bx, dk); return s.B[n]
@@ -258,9 +263,9 @@ class Scene:
         for o in s.beam: o.visible_camera = sh != 'drive'
         rope_alpha(s.rg, .22 if sh == 'kill' else 1.); 
         for o, _ in s.rg['front']: o.visible_camera = sh in ('kill', 'ropes', 'drive', 'glove', 'mom')
-        for l in s.left: l.o.visible_camera = sh not in ('inside', 'lift')
+        for l in s.left: l.o.visible_shadow = sh != 'fall'; l.o.visible_camera = sh not in ('inside', 'lift', 'fall', 'up')
         for i in s.rg['corners']:
-            for o in s.rg['corners'][i]: o.visible_camera = sh not in ('kill', 'fall', 'ropes', 'lift', 'jaw', 'ribs2', 'knee', 'up', 'inside')
+            for o in s.rg['corners'][i]: o.visible_shadow = sh != 'fall'; o.visible_camera = sh not in ('kill', 'fall', 'ropes', 'lift', 'jaw', 'ribs2', 'knee', 'up', 'inside')
         j = {'knee': (21.70, .30), 'fall': (CF + .25, .24), 'jaw': (CJ + .02, .22)}.get(sh)   # the hall jumps
         for i, F in enumerate(s.crowd):
             q = (t - j[0] - (i * 7 % 10) * .012) if j else -1; z = 0 if q < 0 else j[1] * abs(math.sin(q * 7.5 + (i % 3) * .2)) * min(1, q * 9); z += .012 * math.sin(t * 6 + i)
@@ -305,12 +310,12 @@ def paint(p, sh, t, a, h, g):
     if sh == 'jaw' and f(CJ) in (0, 1, 2): ax.burst_lines(p, pj(h['nh']), 1.0, 2, (255, 250, 236), 90, .24)
     if sh == 'fall': ax.ring(p, (-1.4, XY, RH + .02), t - CF, .8); hf.dust(p, (-1.55, XY + .1, RH + .03), t - CF, .55, (0, .1, .3), (.50, .52, .58), 1.0, .8)
 def render(s, cam, n, dst, rs):
-    t = n / 30 + 1e-6; sh, a, C, ro, h, g = s.put(t); look(cam, *C, ro); shoot(dst, ink=9 if rs > 1 else 5 if rs > .7 else 3, inkz=6)
+    t = film(n / 30) + 1e-6; sh, a, C, ro, h, g = s.put(t); look(cam, *C, ro); shoot(dst, ink=9 if rs > 1 else 5 if rs > .7 else 3, inkz=6)
     dr = 1. if sh != 'kill' else 1 - .55 * K(t, (CK - .06, 0.), (CK + .05, 1.)); air(dst, focus=60, blur=1.0, top=.85, sat=1.10 * dr, gain=(.80 if sh == 'drive' else 1.02) if sh != 'kill' else 1.02 * (.80 + .2 * dr)); h and paint(dst, sh, t, a, h, g)
 if __name__ == '__main__':
     out, rs, spp, n0, n1, stp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]); i, m = map(int, (sys.argv[7] if len(sys.argv) > 7 else '0/1').split('/')); os.makedirs(out, exist_ok=True)
     cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = max(1, 4 // m) if m <= 4 else 1
-    s = Scene(coll('b')); N = [n for n in range(n0, n1, stp) if shot_at(n / 30 + 1e-6)][i::m]
+    s = Scene(coll('b')); N = [n for n in range(n0, n1, stp) if shot_at(film(n / 30) + 1e-6)][i::m]
     if len(sys.argv) > 8: N = [int(q) for q in sys.argv[8].split(',')][i::m]
     for n in N:
         d = '%s/f_%04d.png' % (out, n)

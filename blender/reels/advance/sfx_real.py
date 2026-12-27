@@ -2,7 +2,7 @@
     python3 sfx_real.py <song> <folder with the voices> <folder with the unpacked npm packages> <out.wav>
 Packages (registry.npmjs.org, all CC0 sounds): game-sound-effects 0.2.6, @nice2dev/assets-audio 1.1.0, media-cut-workbench-sounds-sfx 0.1.0.
 Left out because their spectrum is clean sine waves, so made by a machine: weapons/arrow-hit, weapons/bow-release, ambience/rain and wind of nice2dev."""
-import subprocess, sys
+import os, subprocess, sys
 import numpy as np
 import song_one as O
 SR = O.SR; BT = O.BT; rn = np.random.default_rng(4)
@@ -97,7 +97,15 @@ def main(song, vo, packs, out):
     at(s('og:thunder-1', .85), B(77.5), .35); peak(s('cu:001-whoosh-fast', .8), N / SR - .05, .5)      # the arrow of second 0
     fx *= (1 - .75 * ((R > 11.9) & (R < O.DROP - .03)))[:, None]      # nothing on his scream
     dk *= np.interp(R, [0, B(40.3), B(40.5), B(41.3), B(41.5), B(44) - .01, B(44), B(49.6), B(52.), B(54.6), B(57), N / SR], [1, 1, .40, .40, 1, 1, .28, .28, .45, .55, 1, 1])      # after the volley the song only gets quieter, it goes on underneath
-    mix = song_ * dk[:, None] * .72 + voice * .80 + fx * .86; mix = np.tanh(mix * 1.05) * .97
+    # their king speaks (files are optional): foe_kneel, foe_dead, foe_laugh in the folder with the voices. (first sound at, latest end, loudness, far away 0-1). Song and sounds step back only while he speaks
+    foe = np.zeros((N, 2), np.float32)
+    for n, t0, t1, v, far in (('foe_kneel', B(11), 7.34, .80, .35), ('foe_dead', B(52.7) - .02, 29.80, .85, .15), ('foe_laugh', 29.62, 31.35, .62, .55)):
+        p = next((q for q in (vo + '/' + n + e for e in ('.wav', '.mp3')) if os.path.exists(q)), None)
+        if not p: continue
+        x = O.load(p); e = abs(x).max(1); k = np.where(e > .06 * e.max())[0]; x = x[max(0, k[0] - int(.012 * SR)):k[-1] + int(.12 * SR)]; m = int((t1 - t0) * SR); print('%s %.2f s, room %.2f s%s' % (n, len(x) / SR, m / SR, '  TOO LONG, faded out' if len(x) > m else '')); x = x[:m].copy(); f = int(.10 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None]; x = hp(x, 90); x /= np.sqrt((x ** 2).mean()) / .16; x = np.tanh(x * 1.1); i = int(t0 * SR); foe[i:i + len(x)] += x * v
+        for d, g in ((.083, .30), (.171, .20), (.290, .13), (.430, .08)): j = i + int(d * SR); y = lp(x, 2600)[:, ::-1]; foe[j:j + len(y)] += y[:max(0, N - j)] * g * v * (.4 + far)      # an open field answers, darker than he is
+        w = np.interp(R, [t0 - .10, t0, t0 + len(x) / SR, t0 + len(x) / SR + .35], [0, 1, 1, 0]); dk *= 1 - .45 * w; fx *= (1 - .45 * w)[:, None]
+    mix = song_ * dk[:, None] * .72 + voice * .80 + fx * .86 + foe; mix = np.tanh(mix * 1.05) * .97
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
     db = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); mid = lambda x: hp(lp(x, 4000), 1000); m1 = mid(song_ * dk[:, None] * .72); m2 = mid(fx * .86)
     for n, k in (('crown', 0), ('parry', 6), ('shot', 17), ('drop', 28), ('arrow', 30), ('cut', 32), ('back', 33), ('clash', 39.95), ('VOLLEY', 44), ('dad falls', 49.45), ('fist', 61.6), ('ADVANCE', 60), ('meet', 62), ('blow', 64), ('smash', 66), ('CLANG', 70), ('THE CUT', 74), ('knees', 79.5), ('dies', 85.8), ('KNEEL', 92.06)): t = B(k); print('%-9s beat %5.1f  %6.2f s  sounds %+5.1f dB over the song (1-4 kHz)' % (n, k, t, db(m2, t, t + .1) - db(m1, t, t + .1)))

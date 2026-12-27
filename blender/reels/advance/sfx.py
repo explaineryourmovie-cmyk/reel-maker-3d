@@ -1,6 +1,6 @@
-"""python3 sfx.py <song.mp3> <out.wav> [seconds]
+"""python3 sfx.py <song.mp3> <out.wav> [seconds] [voice of the king, starts at 10.5 s]
 The sound of the hook. Beat 0 = .07 s, then one every .5385 s; the song starts at 19.267 s, so its drop comes at 15.13 s. Everything but the song is made here. The song never goes into the repo."""
-import importlib.util, os, subprocess, sys, wave, numpy as np
+import importlib.util, os, subprocess, sys, wave, numpy as np, re
 HERE = os.path.dirname(os.path.abspath(__file__)); q_ = importlib.util.spec_from_file_location('dadmix', HERE + '/../dad-calling/mix.py'); M = importlib.util.module_from_spec(q_); q_.loader.exec_module(M)
 SR = 48000; START = 19.267; B = lambda k: .07 + .5385 * k; T_ = lambda d: np.arange(int(d * SR)) / SR; tau = 2 * np.pi; rn = np.random.default_rng(4)
 hp = lambda x, f: x - M.lp(x, f); pan = lambda x, p: x * np.array([min(1, 1 - p), min(1, 1 + p)], np.float32)
@@ -17,12 +17,12 @@ def crack(): x = hp(M.noise(.20, 700, 9000), 700) * (np.exp(-T_(.20) * 42) + .5 
 def cutfx(): x = M.lp(hp(M.noise(.22, 900, 8000), 800), 7000) * np.exp(-T_(.22) * 20)[:, None]; b = M.boom(.45, 58); s_ = squelch(); o = np.zeros((max(len(x), len(b), len(s_)), 2), np.float32); o[:len(x)] += x * 1.1; o[:len(b)] += b; o[:len(s_)] += s_ * .5; return o
 def fight(at, fx, R):
     """10 to 25 s: every sound belongs to a contact in charge.py, on the same beat"""
-    at(M.boom(1.2, 36), B(19), .55); at(M.lp(M.noise(4.6, 90, 700), 600) * np.minimum(1, T_(4.6) / 2)[:, None], 10.4, .16)      # ADVANCE., then wind
-    at(creak(.3, 150), B(21), .22); at(squelch(), B(24.2), .40); at(squelch(), B(26) - .05, .60); at(thunk(), B(26), .55); at(ring(.5, 900, 9, ((1, 1.), (1.7, .5))), B(24.6), .06)   # he gets up
-    q = T_(1.0) ; at(M.noise(1.0, 300, 7000)[:len(q)] * (q ** 3)[:, None], B(28) - 1.0, .55); at(M.boom(1.8, 32), B(28), 1.1); at(horn(1.55), B(28), .62); at(M.noise(.6, 200, 9000) * np.exp(-T_(.6) * 6)[:, None], B(28), .35)   # THE DROP
-    at(M.boom(.5, 48), B(28.75), .55); at(M.boom(.7, 42), B(29.5), .85); at(horn(.6, 98), B(29.5), .5); at(M.whoosh(.45, 200, 4000), B(30) - .15, .6)
-    for k in np.arange(30, 37, .5): at(pan(M.lp(M.boom(.18, 66), 420), rn.uniform(-.3, .3)), B(k), .42)      # his feet
-    for k in np.arange(30, 45, .25): at(pan(M.lp(M.boom(.14, rn.uniform(55, 95)), 300), rn.uniform(-.9, .9)), B(k) + rn.uniform(-.05, .05), .13 * (not 38.5 < k < 42))   # everybody else's
+    at(M.lp(M.noise(4.6, 90, 700), 600) * np.minimum(1, T_(4.6) / 2)[:, None], 10.4, .16)      # ADVANCE., then wind
+    r0 = SCREAM - 1.; at(creak(.3, 150), r0 + .02, .22); at(squelch(), r0 + .25, .40); at(squelch(), r0 + .72, .55); at(thunk(), r0 + .78, .5); [at(M.boom(.5, 52), VOX[k], g) for k, g in (('ADV', .4), ('GOD', .4), ('DAM', .5))]; at(ring(.7, 2100, 4, ((1, 1.), (1.62, .5), (2.4, .3))), VOX['ADV'] - .10, .10)   # he gets up
+    q = T_(1.0) ; at(M.boom(1.8, 32), B(28), 1.1); at(horn(1.55), B(28), .62); at(M.noise(.6, 200, 9000) * np.exp(-T_(.6) * 6)[:, None], B(28), .35)   # THE DROP
+    [at(pan(thunk(), p), B(k), .6) or at(squelch(), B(k) + .06, .5) or at(pan(flyby(.30), p), B(k) - .24, .5) for k, p in ((29, .5), (30, -.4))]; [at(pan(flyby(.22), rn.uniform(-.8, .8)), B(28.3) + i * .24, .28) for i in range(6)]
+    for k in np.arange(28, 37, .5): at(pan(M.lp(M.boom(.18, 66), 420), rn.uniform(-.3, .3)), B(k), .42)      # his feet
+    for k in np.arange(28, 45, .25): at(pan(M.lp(M.boom(.14, rn.uniform(55, 95)), 300), rn.uniform(-.9, .9)), B(k) + rn.uniform(-.05, .05), .13 * (not 38.5 < k < 42))   # everybody else's
     at(crack(), B(31), .95); at(M.boom(.6, 46), B(31), .8); [at(M.whoosh(.26, 500, 7500), B(k) - .20, .75) for k in (32, 33)]; [at(cutfx(), B(k), 1.) for k in (32, 33)]; at(ring(.9, 1350, 4, ((1, 1.), (1.4, .7), (2.3, .5), (4.1, .3))), B(33) - .02, .22)
     at(M.lp(M.whoosh(.36, 120, 2200), 2200), B(33.88) - .20, 1.); at(M.boom(.7, 50), B(34), 1.05); at(crack(), B(34), .5); at(M.lp(ring(.5, 340, 9, ((1, 1.), (1.6, .8), (2.4, .5))), 2600), B(34), .45)   # the cape, the shield
     for i in range(9): at(pan(M.lp(M.boom(.16, 78), 600), .8 - .2 * i), B(34.2) + i * .095, .5)              # the horse
@@ -36,7 +36,8 @@ def fight(at, fx, R):
     for i in range(7): at(pan(crack(), rn.uniform(-.8, .8)), B(41.82) + i * .04, .34); at(pan(M.boom(.35, 60), rn.uniform(-.7, .7)), B(43.2) + i * .045, .40)
     at(squelch(), B(44.35) - .05, .8); at(M.lp(M.whoosh(.35, 100, 1500), 1500), B(43.9), .5); at(M.lp(crack(), 1600), B(44.6), .5); at(M.whoosh(.32, 150, 5000), B(45) - .28, .9); at(M.boom(1.6, 33), B(45), 1.3); at(horn(1.1, 110), B(45), .55); at(thunk(), B(45), .7)
     for i in range(3): at(M.lp(M.noise(.12, 150, 1600), 1300) * np.exp(-T_(.12) * 30)[:, None], B(45.3) + i * .17, .5)   # the flag snaps in the wind
-def main(song, out, dur):
+c_ = open(HERE + '/charge.py').read(); VOX = eval(re.search(r"^VOX = (.*?); SCREAM", c_, re.M).group(1)); SCREAM = VOX['I'] - .07
+def main(song, out, dur, voice=None):
     N = int(dur * SR); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(START), '-t', str(dur), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; S = np.frombuffer(raw, np.float32).reshape(-1, 2).copy(); S = np.concatenate([S, np.zeros((max(0, N - len(S)), 2), np.float32)])[:N]; R = np.arange(N) / SR; fx = np.zeros((N, 2), np.float32)
     def at(x, t, g): i = int(t * SR); x = np.asarray(x, np.float32); j = max(0, -i); i = max(0, i); x = x[j:][:max(0, N - i)]; fx[i:i + len(x)] += x * g
     # the war far away: a low rumble, and steel now and then
@@ -56,10 +57,13 @@ def main(song, out, dur):
     if dur > 6: at(M.boom(1.3, 38), B(11), .95); at(M.lp(M.noise(.5, 60, 700), 600) * np.exp(-T_(.5) * 7)[:, None], B(11), .5)   # KNEEL.
     at(M.lp(M.whoosh(.55, 120, 1400), 1200), 3.92, .45)                              # the cape swings round, he steps in front
     g = np.interp(R, [0, B(0), B(0) + .02, B(0) + .25, B(1), B(2) - .07, B(2) - .05, B(2) + .10, B(2) + .30, B(6) - .30, B(6) - .12, B(6), B(6) + .10, B(6) + .45, dur], [1, 1, .55, .72, .80, .80, .25, .25, 1, 1, .35, .35, .6, 1, 1])
-    if dur > 24: g = g * np.interp(R, [0, B(38.6), B(39.1), B(41.7), B(41.9), B(42) - .01, B(42) + .01, B(43), B(44.5), B(45) - .06, B(45), dur], [1, 1, .16, .10, .03, .03, .8, 1, .55, .30, 1, 1]); fight(at, fx, R)   # the music holds its breath in the ring of spears
+    if dur > 24: g = g * np.interp(R, [0, B(38.6), B(39.1), B(41.7), B(41.9), B(42) - .01, B(42) + .01, B(43), B(44.5), B(45) - .06, B(45), dur], [1, 1, .16, .10, .03, .03, .8, 1, .55, .30, 1, 1]); fight(at, fx, R)
+    if dur > 24:
+        d0 = VOX['I'] - .45; dk = np.clip((R - d0) / .35, 0, 1) * (R < B(28) - .01); S = S * (1 - .84 * dk)[:, None] * np.interp(R, [0, 9.9, 10.1, VOX['I'] - .5, VOX['I'] - .45], [1, 1, .5, .5, 1])[:, None]   # his words: the song is only turned down, no riser, no filter (Anisagi: every word clear), full again on the drop
+        if voice: x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', voice, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2); c_ = int((11.7 - 10.5) * SR); fx *= (1 - .5 * dk)[:, None]; at(x[:c_], 10.05, 1.5); at(x[c_:], 11.7, 1.8)   # the music holds its breath in the ring of spears
     mix = S * g[:, None] * .72 + fx * .80   # the song ducks under the blow and almost dies as the crown hits the mud, and again just before the blade
     f_ = np.minimum(1, (N - np.arange(N)) / (.04 * SR)); mix *= f_[:, None]; mix = np.tanh(mix * 1.05) * .97
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
     rms = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6)
     for n, a, b in (('hit', .07, .3), ('hang', .3, .6), ('fall', .6, 1.1), ('mud', 1.1, 1.3), ('push', 1.6, 2.4), ('end', 2.8, 4.9)): print('%-5s song %6.1f  sounds %6.1f dB' % (n, rms(S * g[:, None] * .72, a, b), rms(fx * .80, a, b)))
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 5.)
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 5., sys.argv[4] if len(sys.argv) > 4 else None)

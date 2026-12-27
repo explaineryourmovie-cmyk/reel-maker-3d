@@ -452,3 +452,13 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - Song on the beat: `HB(k)`, start the song so that a beat falls on the first hit, not the other way round. It ducks 0.1 s BEFORE a blow. sfx.py prints how loud the sounds are against the song.
 - The enemy may never appear (Anisagi on the hook: "feels like appearing from the earth"): army and king stand in the world from the first picture of the shot, soft and smoky, and are revealed by focus (`blur_`) and thinning smoke only. This replaces "rides up over the crest" above. Big far things that come later get `visible_shadow = False`, else their shadow darkens the front.
 - `horse(walk=0..1)` = a real slow four-beat walk, hooves never slide: phase = way / (WALK * scale). 32 meshes are built once, `foe.data` is swapped per picture (`ride(way)`).
+
+### Round 7: a fight on the beat (reels/advance/charge.py, 10 to 25 s)
+- `tau(t)`: inside each beat slow right after the hit, fast into the next one. Contacts then sit exactly on the beat and every blow has weight without extra keys.
+- `fallen(...)`: a blow = bend round it first, real gravity, land on the back, one bounce. Throw him UP and out of the hero's way: a victim thrown forward at the hero's running speed floats beside him like a hug.
+- One key pose may not stand still: a scream needs a punch in on every word (closer, tilted, shake), a held breath needs steps (the ring closes on 3 beats, camera with it, up to the face), then WIDE for the blow so all bodies stay in the picture.
+- Spoken line: in the quiet part before the drop, song only turned down, no riser, no muffling (Anisagi: every word clear). The drop is the action, not the line. Word times live in one dict (`VOX`), picture, captions and sounds all read it.
+- Captions on the dark mud (y .815), never across the raised sword.
+- Dust as one puff looks like a ball: several puffs side by side, started .13 s in. Dark dust in a bright sky must be gone after .4 s.
+- Runner next to a tracking camera: no `figs`, else the street streaks smear all heads.
+- A crowd really runs with ten meshes of `warrior('run', run=phase)` swapped per picture.

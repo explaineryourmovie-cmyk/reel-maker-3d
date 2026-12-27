@@ -6,6 +6,8 @@ from rich import *
 from warkit import *
 import hitfx as H
 BT = .5385; B = lambda k: .07 + BT * k; PI = math.pi
+# where his words fall (s). The roar lies in the quiet part BEFORE the drop (Anisagi, 27 Dec); J1 = the mix of the voice, its quiet word is laid .45 s earlier. Everything from 10 to 15.13 s hangs on these numbers
+VOX = {'J1': dict(say=10.17, I=11.88, SAID=12.45, ADV=13.04, GOD=14.06, DAM=14.55)}['J1']; SCREAM = VOX['I'] - .07
 def tau(t, slow=.34):
     k = math.floor((t - .07) / BT); u = (t - .07) / BT - k; return B(k + slow * u + (1 - slow) * u ** 2.7)
 def run(ph, lean=24, amp=1.):
@@ -52,17 +54,27 @@ def setup(q):
         N.show(boy, True); Bp = p or P(**run(ph, lean)); J = boy.pose(Bp, (x, y), 0, rz=rz, breath=0); g = J['neck'] + V((.24, -.09, -.16)); d = V(flagd).normalized(); J = boy.pose(Bp, (x, y), 0, rz=rz, breath=0, nh=g, fh=g + d * .20); N.boyly(J, 0, t, lift=lift); N.flag.w, N.flag.h = 1.22, .84; N.flag.put(g - d * .55, g + d * 1.55, (-1, .05, .10), t * 1.3, droop=.16); N.beltcrown(J, (-.01, -.165, -.02), (.10, .42, .3)); return J
     kd = lambda *ks: lambda x: K(x, *ks)
     def shot1(t, o):
-        """the scream. He alone against the white, sword up; behind him the boy with the flag, then everybody. On beat 30 he goes first"""
-        T = tau(t); go = max(0, T - B(29.7)); x = 4.3 * go * go / (go + .22) if go else 0; w = ss(go / .25); up = K(t, (B(27.8), 0), (B(28), 1, 'o')); ph = 2 * PI * (T - B(29.75)) / BT
-        yell = P(lean=-9 * up, nk=-26 * up, nth=30, nkn=16, fth=-22, fkn=6); p = mix(yell, P(**run(ph, 30)), w); p['lean'] += .8 * math.sin(t * 46) * (1 - w); ang = mix(82, 196, w) + 3 * math.sin(t * 40) * (1 - w); kg(t, p, x, 0, 0, mix((.20, .52), (-.22, -.10), w), ang, wind=(-.5 - .35 * w, .15, .25))
-        bs = max(0, T - B(30)); boyrun(t, -1.35 + 3.6 * bs, 1.5, 2 * PI * (T - B(30)) / BT, lean=24 * ss(bs / .2), p=None if bs > 0 else P(lean=-4, nk=-8, nth=16, nkn=4, fth=-14, fkn=2))
-        mob(max(0, T - B(29.9)) + .001, -5.2, 3.6, y=(3.2, 12.), n=22, seed=3, span=5.2)
-        for i, o_ in enumerate(crowd):
-            u = (t - B(28.35) - .055 * (i % 9)) / .16
-            if t < B(29.9): o_.data = kn_[i % 3] if u < 0 else runm[False][2]; o_.scale = (1.02, 1.02, 1.02 if u < 0 else .72 + .30 * ss(u))
-        cx = K(t, (B(29.6), .15), (B(31), 1.9)); z, zz = [K(t, (B(28), a0), (B(28) + .10, a1, 'o'), (B(28.75) - .02, a1 * .985, 'l'), (B(28.75) + .07, a2, 'o'), (B(29.5) - .02, a2 * .985, 'l'), (B(29.5) + .07, a3, 'o'), (B(29.75), a3), (B(30.1), a4)) for a0, a1, a2, a3, a4 in ((1.15, 1.02, .78, .50, .92), (1.45, 1.45, 1.62, 1.72, 1.45))]
-        hs = sum(a * math.exp(-(t - B(k)) * 9) for k, a in ((28, .06), (28.75, .035), (29.5, .045)) if t >= B(k)); o.update(cam=((cx - .1, -5.0 * z, .42 + .25 * (1 - z)), (cx, 0, zz), 44), roll=K(t, (B(28.75), 0), (B(28.75) + .07, -2.5, 'o'), (B(29.5) - .02, -2.5), (B(29.5) + .07, 4, 'o'), (B(29.75), 4), (B(30.1), 0)), shake=hs * math.cos(t * 92) + .010 * math.sin(t * 70))
-        o['caps'] = pop('I SAID', (.5, .815), 1.7, t, B(28), B(28.75)) + pop('ADVANCE,', (.5, .815), 2.5, t, B(28.75), B(29.5)) + pop('GODDAMMIT!', (.5, .815), 2.35, t, B(29.5), B(31)); o['flash'] = 1 - (t - B(28) + .02) / .10
+        """the roar, while the music is gone: grey, only him. Head down, sword low; it goes up on ADVANCE; the camera jumps closer on every word; behind him his men get off their knees"""
+        I_, S_, A_, G_, D_ = (VOX[k] for k in ('I', 'SAID', 'ADV', 'GOD', 'DAM')); up = K(t, (S_ - .10, 0), (S_ + .05, .16, 'o'), (A_ - .16, .20), (A_ + .02, 1, 'o')); br = 1 + .5 * (t > G_) + .5 * (t > D_)
+        p = mix(P(lean=26, nk=26, nth=34, nkn=26, fth=-24, fkn=10), P(lean=-9 - 3 * br, nk=-24 - 4 * br, nth=30, nkn=16, fth=-22, fkn=6), up); p['lean'] += .8 * br * math.sin(t * 46) * up; kg(t, p, 0, 0, 0, mix((.16, -.36), (.20, .52), up), mix(-38, 82, up) + 2.5 * br * math.sin(t * 40) * up, wind=(-.5 - .15 * br, .15, .25 + .1 * br))
+        boyrun(t, -1.35, 1.5, 0, p=P(lean=-4, nk=-8, nth=16, nkn=4, fth=-14, fkn=2)); mob(.001, -5.2, 3.6, y=(3.2, 12.), n=22, seed=3, span=5.2)
+        for i, o_ in enumerate(crowd): u = (t - A_ - .30 - .10 * (i % 9)) / .16; o_.data = kn_[i % 3] if u < 0 else runm[False][2]; o_.scale = (1.02, 1.02, 1.02 if u < 0 else .72 + .30 * ss(u))
+        z, zz = [K(t, (I_, a0), (I_ + .10, a1, 'o'), (S_ - .03, a1 * .98, 'l'), (S_ + .05, a1 * .84, 'o'), (A_ - .04, a1 * .81, 'l'), (A_ + .05, a2, 'o'), (G_ - .02, a2 * .93, 'l'), (G_ + .06, a3, 'o'), (D_ - .02, a3 * .99, 'l'), (D_ + .06, a4, 'o'), (B(28), a4 * .96, 'l')) for a0, a1, a2, a3, a4 in ((.92, .84, 1.02, .66, .44), (1.32, 1.32, 1.56, 1.72, 1.78))]
+        hs = sum(a * math.exp(-(t - k) * 8) for k, a in ((S_, .022), (A_, .055), (G_, .035), (D_, .05)) if t >= k); o.update(cam=((-.1, -5.0 * z, .42 + .25 * (1 - z)), (.02, 0, zz), 44), roll=K(t, (A_ - .02, 0), (A_ + .05, -2.5, 'o'), (G_ - .02, -2.5), (G_ + .05, 3, 'o'), (D_ - .02, 3), (D_ + .05, -5, 'o')), shake=hs * math.cos(t * 92) + .009 * br * up * math.sin(t * 70))
+        o['caps'] = pop('I', (.5, .815), 1.8, t, I_, S_ - .03) + pop('I SAID', (.5, .815), 2., t, S_ - .03, A_ - .03) + pop('ADVANCE,', (.5, .815), 2.5, t, A_ - .03, G_ - .03) + pop('GOD', (.5, .815), 2.4, t, G_ - .03, D_ - .03) + pop('DAMMIT!', (.5, .815), 2.7, t, D_ - .03, B(28) - .02)
+    def shot1b(t, o):
+        """THE DROP: white, and everybody runs. The king first, the boy with the flag right behind him, arrows from the front; a man falls beside them on each beat"""
+        T = tau(t); go = T - B(28); x = -2.7 + 3.4 * go * (go + .10) / (go + .22); ph = 2 * PI * (T - B(27.75)) / BT; kg(t, P(**run(ph, 32)), x, 0, 0, (-.22, -.10), 198 + 6 * math.sin(ph), wind=(-.9, .15, .35)); hit_ = lambda k: T - B(k)
+        boyrun(t, x - 1.02 + .10 * math.sin(T * 3), .55, ph + 2.2, lean=24, flagd=(-.10 + .10 * math.sin(ph), .03, 1.)); mob(T, x - 1.5, .35, y=(3., 11.), n=26, seed=3, span=4.2)
+        for i, (k, dx, y_) in enumerate(((29, .92, 1.15), (30, -.55, 1.5))):
+            s_ = hit_(k); xh = -2.7 + 3.4 * (B(k) - B(28)) * .93 + dx; h_ = V((xh + .12, y_ - .1, 1.28)); a_ = V((-1, -.05, -.16)).normalized()
+            if s_ < 0: Q = man(men[i], hel[i], xh + 3.4 * s_, y_, 0, P(**run(ph + 1 + i, 20))); blade(i, Q['nh'], .9)
+            else: fallen(men[i], hel[i], xh, y_, 0, s_, -.9, 1.7); blade(i, V((xh - .3 - 1.5 * s_, y_, 1.4 + 2 * s_ - 4.9 * s_ * s_)), .9 + 9 * s_)
+            if s_ < .02: lance(i, h_ - a_ * (22 * max(0, -s_)), a_, .5, .3)
+        for i in range(5):   # arrows past the lens, always some
+            u = (T * 2.1 + i * .37) % 1; a_ = V((-1, .02 * i, -.14)).normalized(); lance(i + 2, V((x + 4.2 - 8.4 * u, (-1.5, .9, -1.0, 2.2, 3.4)[i], (1.95, 2.2, .75, 1.7, 2.3)[i] - .9 * u)), a_, .35, .35)
+        k2 = t - B(28); cx = x - .28; o.update(cam=((cx + K(t, (B(28), .9), (B(31), -.2)), K(t, (B(28), -3.2), (B(28) + .16, -5.0, 'o'), (B(29), -4.7), (B(30), -4.4), (B(31), -4.0)), K(t, (B(28), .75), (B(31), .42))), (cx, 0, 1.38), 48), roll=2.5 * math.sin(PI * (T - B(28)) / BT / 2)); o['flash'] = 1 - (k2 + .02) / .12
+        o['hits'] = [(B(28), V((-2.7, -.1, .10)), (0, 0, 1), 3)] + [(B(k), V((-2.7 + 3.4 * (B(k) - B(28)) * .93 + dx, y_, 1.25)), (-1, 0, .4), 0) for k, dx, y_ in ((29, .92, 1.15), (30, -.55, 1.5))]
     def shot2(t, o):
         """beside him: a spear breaks on his shoulder, two men go down, he doesn't slow"""
         T = tau(t); D0 = -2.7; x = D0 + 3.3 * (T - B(31)); ph = 2 * PI * (T - B(31)) / BT; p = P(**run(ph, 27)); l_ = max(near(T - B(32), .10), near(T - B(33), .12)); p = mix(p, P(lean=30, nk=-10, nth=66, nkn=56, fth=-46, fkn=10), l_); r_ = near(T - B(31), .13); p = mix(p, P(lean=42, nk=-22, nth=50, nkn=44, fth=-44, fkn=12), r_); p['tw'] = 26 * r_
@@ -131,7 +143,8 @@ def setup(q):
     def act(t):
         o = dict(shake=0, caps=[], roll=0, slash=[], hits=[], flash=0); off(); [N.show(m, False) for m in men]; [setattr(q.o, 'hide_render', True) for q in N.mcl]; N.show(fk, False); [setattr(q, 'hide_render', True) for q in N.fly]
         N.crown.hide_render = t >= B(31) and t < B(43.5) and not B(32.3) < t < B(33.9)
-        if t < B(31): shot1(t, o)
+        if t < B(28): shot1(t, o)
+        elif t < B(31): shot1b(t, o)
         elif t < B(33.88): N.show(boy, tau(t) > B(32.3)); shot2(t, o)
         elif t < B(37): N.show(boy, False); shot3(t, o)
         elif t < B(43.5): N.show(boy, False); shot4(t, o)

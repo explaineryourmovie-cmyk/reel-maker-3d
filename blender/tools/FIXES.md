@@ -48,7 +48,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Rain is painted after the camera blur; blurred sideways the streaks become little boxes _(dad-calling, 2026-12-23)_
 - A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 
-## Checked before every render (40)
+## Checked before every render (41)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -90,6 +90,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A reel without its plan cannot be rendered _(marry-me)_
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
+- What the hook promises is asked by second 5, paid at once at the turn (2.4 of the next 4 s), fills at least 15 % of the reel and is paid again in the last 3 s _(advance, 2026-12-27 ("we promised a crazy fight, but we didn't show"))_
 
 ## Checked on the picture and the finished video (10)
 
@@ -104,7 +105,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (28)
+## Only a person can judge (the plan must answer it) (29)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -134,3 +135,4 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Before the rescue: is the rescuer nowhere in the picture, not even in the background? _(dad-calling v1, 2026-12-24 ("a 3rd person is already there"))_
 - Night or show scene: is every glow made by a lamp in the picture, and is black still black? _(dad-calling v1, 2026-12-24 ("glowing without reason"))_
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
+- Feeling per beat from -5 to 5 on paper: is the last beat the highest, and is the scene after the biggest hit as strong as the hit? _(advance, 2026-12-27)_

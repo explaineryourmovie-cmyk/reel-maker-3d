@@ -1,6 +1,6 @@
 {
- "dur": 45,
- "max_dur": 46,
+ "dur": 51.9,
+ "max_dur": 53,
  "hero": "hero",
  "hook_caption": "KNEEL.",
  "hook_figs": 3,
@@ -8,7 +8,7 @@
  "sets": [
   [
    0,
-   45,
+   51.9,
    "field"
   ]
  ],

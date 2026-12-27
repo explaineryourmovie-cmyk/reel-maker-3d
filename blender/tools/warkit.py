@@ -499,6 +499,7 @@ def warrior(kind='swing', foe=False, seed=1, run=None):
     S_ = lambda y: tuple(V(P3(nk, y)) - u * .09)
     for (e, h), y in ((A1, .20), (A2, -.20)): O.append(T([S_(y), P3(e, y * 1.25), P3(h, y)], (.058, .052, .048))); O.append((*sweep([(h[0], y, h[1] - .062 * math.cos(b), max(.003, .066 * math.sin(b))) for b in np.arange(7) * math.pi / 6], n=1, seg=10), 0))
     h = V(P3(A1[1], .20)); w = V((wd[0], 0, wd[1])).normalized()
+    if kind in ('stand', 'vow'): O.append((*sweep([(*P3(nk, 0), .055), (*H, .055)], n=1, seg=8), 0))      # they are seen from near: without a neck the head floats
     if kind == 'lunge': O.append((*sweep([(*(h - w * .8), .018), (*(h + w * 1.35), .018)], n=1, seg=6), 3)); O.append((*sweep([(*(h + w * 1.33), .045), (*(h + w * 1.62), .003)], n=1, seg=6), 2))
     elif kind == 'bow': b = [(h.x - .30 * (1 - math.cos(a * 1.15)) , h.y, h.z + .78 * math.sin(a)) for a in np.linspace(-1.3, 1.3, 13)]; O.append((*sweep([(*q_, .020) for q_ in b], n=1, seg=6), 3)); O.append((*sweep([(*b[0], .006), (-.06, h.y, 1.42, .006), (*b[-1], .006)], n=1, seg=5), 3))
     elif kind != 'dead': O.append((*sweep([(*(h - w * .1), .02), (*(h + w * .08), .036), (*(h + w * .72), .028), (*(h + w * .86), .003)], n=1, seg=6, flat=.35), 2)); O.append((*sweep([(*(h + w * .09 + V((w.z, 0, -w.x)) * .11), .020), (*(h + w * .09 - V((w.z, 0, -w.x)) * .11), .020)], n=1, seg=6), 3))

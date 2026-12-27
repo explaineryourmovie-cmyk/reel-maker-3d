@@ -20,9 +20,13 @@ VOX = {'P1': dict(say=10.62, I=12.60, SAID=13.06, ADV=13.35, GOD=13.94, DAM=14.2
 def tau(t, slow=.34):
     q = (t - .07) / BT if t < B(28) else 28 + (t - B(28)) / BT2; k = math.floor(q); u = q - k; k += slow * u + (1 - slow) * u ** 2.7; return B(k) if t < B(28) else T_(k)
 KICK = {28: 1., 29: .4, 31: .7, 32: 1.1, 34: .9, 36: 1.2, 37: 1.3, 38: .4, 39: .5, 40: 1.5}      # how hard the camera is thrown back by a blow
+SOFT = .75      # the rain of the last scene (Anisagi, 27 Dec). 0 switches it off, only the last scene has to be rendered again then
 def wet(t):
-    """how hard it rains: it starts when he goes down, pours while the armies fight, and stops with the war"""
-    return K(t, (B(50.5), 0), (B(53), .70), (B(62.5), .70), (B(66), 1), (B(78), 1), (B(80.6), 0))
+    """how hard it rains: the first drops when he goes down, it pours while the armies fight, and turns into soft() when the wind dies with him"""
+    return K(t, (B(51.3), 0), (B(53.2), .70), (B(62.5), .70), (B(66), 1), (B(78), 1), (T_(80.5), .75), (T_(85.6), 0))
+def soft(p, t):
+    """the last rain: thin, straight down, lit by the low sun. A second rain, because a lean that changes in the middle would make every drop jump"""
+    rain(p, t, SOFT * K(t, (T_(83.5), 0), (T_(86.5), 1)), lean=.02, col=(236, 204, 178), v=2.1, seed=33)
 def rain(path, t, k, lean=.22, col=(206, 206, 216), v=2.6, seed=21, splash=True):
     """rain in three depths, driven by the wind (lean = sideways per down). With a big lean and a warm colour it is dust that a gust carries past"""
     if k <= .01: return
@@ -52,8 +56,8 @@ while len(DR_) < 60 * 54: DR_.append(DR_[-1] + skyfx.gust(5 + len(DR_) / 60., GU
 def weather(t):
     """sky and air of every second: the clouds shut when his father falls, lightning in them at the kill, they open a little at the end"""
     g = skyfx.gust(t, GUSTS, STILL); fl = sum(a * math.exp(-max(0, t - q) * 9) * (t >= q) for q, a in ((T_(48), .5), (T_(53.7), .5), (T_(60), .8), (T_(70), .6), (T_(73.45), 1.), (T_(74), 1.3), (T_(74) + .16, .7)))
-    cl = K(t, (T_(46), 0), (T_(48.5), .55), (T_(59.5), .55), (T_(60.2), .1), (T_(65), .15), (T_(67), .55), (T_(74), .7), (T_(78), .35), (T_(88), 0)); k = K(t, (5., 0), (7.2, .9))
-    return dict(g=g, sky=dict(k=k, flash=fl, close=cl, wind=1.6, wound=(-.10, .34) if t < T_(76) else (.10, .26), size=.15, dark=.55 if t < T_(44) or T_(59.5) <= t < T_(64) else .30, far=900 if t > T_(76) or t < 10 else 42), air=dict(g=g, k=K(t, (5., .15), (8., .7), (DROP, 1.)), drift=DR_[min(len(DR_) - 1, max(0, int((t - 5) * 60)))], embers=1. if t > T_(44) else .5, smoke=(116, 104, 96) if T_(28) <= t < T_(44) or T_(59.5) <= t < T_(65) else (92, 82, 92) if t > T_(77) else (84, 40, 34) if t > T_(44) else (120, 104, 92)))
+    cl = K(t, (T_(46), 0), (T_(48.5), .55), (T_(59.5), .55), (T_(60.2), .1), (T_(65), .15), (T_(67), .55), (T_(72.4), .6), (T_(73.4), .25), (T_(74), .0), (T_(76), .0), (T_(78), .2), (T_(88), 0)); k = K(t, (5., 0), (7.2, .9))
+    return dict(g=g, sky=dict(k=k, flash=fl, close=cl, wind=1.6, wound=(-.10, .34) if t < T_(72.6) else (.16, .44) if t < T_(76) else (.10, .26), size=.24 if T_(72.6) <= t < T_(76) else .15, dark=.55 if t < T_(44) or T_(59.5) <= t < T_(64) else .30, far=900 if t > T_(76) or t < 10 else 42), air=dict(g=g, k=K(t, (5., .15), (8., .7), (DROP, 1.)), drift=DR_[min(len(DR_) - 1, max(0, int((t - 5) * 60)))], embers=1. if t > T_(44) else .5, smoke=(116, 104, 96) if T_(28) <= t < T_(44) or T_(59.5) <= t < T_(65) else (92, 82, 92) if t > T_(77) else (84, 40, 34) if t > T_(44) else (120, 104, 92)))
 def light(t):
     """(dust in the sky, is the sun through) : white in the charge, dark while the spears close, the sun breaks through with the flag"""
     return (mix(.35, 1., ss((t - B(62.95)) / .25)), 1 if t > B(63) else 0) if t > B(50) else (0, 0) if t < B(28) else (1., 0) if t < B(37) else (mix(1., .42, ss((t - B(37)) / .35)), 0) if t < B(38) else (mix(.42, .60, ss((t - B(40)) / .4)), 0) if t < B(41.35) else (.62, 0) if t < B(43) - .03 else (1., 1)

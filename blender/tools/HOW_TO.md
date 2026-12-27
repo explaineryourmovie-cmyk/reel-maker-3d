@@ -508,3 +508,7 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - One crown, one journey: kid holds it up to dad, dad wears it, kid lifts it off his dead father. In a side view put the prop above the head in the PICTURE (screen), or it hides the face.
 - A crown over a kid's forehead with dark points reads as a skull: keep it above the eyes.
 - Every helper object that has a `put` must be placed or hidden in every scene, or it shows up as a big ball at the origin.
+- Rain that changes its lean must be a SECOND rain that fades in (charge.py `soft`), a lean that turns in the middle makes every drop jump. `SOFT = 0` switches the rain of the last scene off.
+- A small figure can only reach .35 m: check hand to prop with the numbers of the pose (`B['ns']`, `ch_`). To crown his father the kid needs the father to bow deep, not to kneel (he kneels only at the end).
+- Nobody stands exactly between two people who touch each other: leave an aisle in the crowd behind them.
+- Before the kill: open the clouds behind the place where the head will fly, a black head needs the brightest patch of the sky.

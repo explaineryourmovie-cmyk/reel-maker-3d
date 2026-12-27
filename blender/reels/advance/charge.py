@@ -11,22 +11,23 @@ B = lambda k: .07 + BT * min(k, 28) + BT2 * max(0, k - 28); END = B(46)
 VOX = {'P1': dict(say=10.62, I=12.60, SAID=13.06, ADV=13.35, GOD=13.94, DAM=14.22)}['P1']; SCREAM = VOX['I'] - .07
 def tau(t, slow=.34):
     q = (t - .07) / BT if t < B(28) else 28 + (t - B(28)) / BT2; k = math.floor(q); u = q - k; return B(k + slow * u + (1 - slow) * u ** 2.7)
-KICK = {28: 1., 29: .4, 29.9: .4, 31: .7, 32: .9, 33: 1.1, 34: .9, 36: 1.2, 37: 1.3, 38: .4, 39: .5, 40: 1.5, 42: .6, 43: 1.3}      # how hard the camera is thrown back by a blow
+KICK = {28: 1., 29: .4, 29.9: .4, 31: .7, 32: .9, 33: 1.1, 34: .9, 36: 1.2, 37: 1.3, 38: .4, 39: .5, 40: 1.5}      # how hard the camera is thrown back by a blow
 def warp(t):
     """time in the picture: it slows down before a contact, leaps into it, stands still for two pictures on it, then catches up. The contact itself stays on the beat"""
-    for k in (29, 31, 32, 33, 34, 36, 37, 42, 43):
+    for k in (29, 31, 32, 33, 34, 36, 37):
         s = t - B(k)
         if -.20 < s < 0: return B(k) - .20 * (-s / .20) ** .72
         if 0 <= s < .24: return B(k) + (.006 * s / .075 if s < .075 else .006 + (.234) * (s - .075) / .165)
     return t
 def light(t):
     """(dust in the sky, is the sun through) : white in the charge, dark while the spears close, the sun breaks through with the flag"""
-    return (1., 1) if t > B(60) else (0, 0) if t < B(28) else (1., 0) if t < B(37) else (mix(1., .42, ss((t - B(37)) / .35)), 0) if t < B(38) else (mix(.42, .60, ss((t - B(40)) / .4)), 0) if t < B(41.35) else (.62, 0) if t < B(43) - .03 else (1., 1)
+    return (mix(.35, 1., ss((t - B(62.95)) / .25)), 1 if t > B(63) else 0) if t > B(50) else (0, 0) if t < B(28) else (1., 0) if t < B(37) else (mix(1., .42, ss((t - B(37)) / .35)), 0) if t < B(38) else (mix(.42, .60, ss((t - B(40)) / .4)), 0) if t < B(41.35) else (.62, 0) if t < B(43) - .03 else (1., 1)
 def run(ph, lean=24, amp=1.):
     """a full sprint: ph in radians, one round = one beat, a foot lands on every half beat"""
     leg = lambda a: (14 + 50 * amp * math.sin(a), 16 + 74 * amp * max(0, math.cos(a)) ** 1.2 + 14 * max(0, -math.sin(a)))
     (a, b), (c, d) = leg(ph), leg(ph + PI); return dict(lean=lean, nk=-8, nth=a, nkn=b, fth=c, fkn=d)
 def near(x, w): return math.exp(-(x / w) ** 2)
+EXTRA = []   # what ending.py brings along and nobody may see here
 def setup(q):
     N = types.SimpleNamespace(**q); N.kx = [0.]; c = N.c; king, boy, men, hel, fk = N.king, N.boy, N.men, N.hel, N.fk
     [N.lit.objects.link(o) for o in (N.kcl.o, N.tab.o, king.head, N.sword, N.fur_.o, boy.tee, boy.head, bpy.data.objects[N.bh.name]) if o.name not in N.lit.objects]
@@ -80,7 +81,7 @@ def setup(q):
     def shot1b(t, o):
         """THE DROP: white, and everybody runs. The king first, the boy with the flag right behind him, arrows from the front; a man falls beside them on each beat"""
         T = tau(t); go = T - B(28); x = -2.7 + 3.7 * go * (go + .10) / (go + .13); ph = 2 * PI * (T - B(27.75)) / BT2; kg(t, P(**run(ph, 30, 1.28)), x, 0, 0, (-.22, -.10), 198 + 6 * math.sin(ph), wind=(-.9, .15, .35)); hit_ = lambda k: T - B(k)
-        boyrun(t, x - 1.28 + .08 * math.sin(T * 3), .75, ph + 2.2, lean=22, flagd=(-.10 + .10 * math.sin(ph), .03, 1.)); mob(T, x - 1.5, .30, y=(4.6, 13.), n=22, seed=3, span=4.6); [setattr(o_, 'hide_render', True) for o_ in crowd if -1.15 < o_.location.x - x < 1.0 and o_.location.y < 9.5]
+        boyrun(t, x - 1.28 - .75 * ss((go - .15) / 1.05) + .08 * math.sin(T * 3), .75 + 1.9 * ss((go - .15) / 1.05), ph + 2.2, lean=22, flagd=(-.10 + .10 * math.sin(ph), .03, 1.)); mob(T, x - 1.5, .30, y=(4.6, 13.), n=22, seed=3, span=4.6); [setattr(o_, 'hide_render', True) for o_ in crowd if -1.15 < o_.location.x - x < 1.0 and o_.location.y < 9.5]
         for i, (k, dx, y_) in enumerate(((29, -2.05, 1.5), (29.9, -2.15, -.75))):
             s_ = hit_(k); xh = -2.7 + 3.7 * (B(k) - B(28)) * .93 + dx; h_ = V((xh + .12, y_ - .1, 1.28)); a_ = V((-1, -.05, -.16)).normalized()
             if s_ < 0: Q = man(men[i], hel[i], xh + 3.7 * s_, y_, 0, P(**run(ph + 1 + i, 20))); blade(i, Q['nh'], .9)
@@ -107,7 +108,7 @@ def setup(q):
         X1 = D0 + 3.3 * 2 * BT2 + 1.05; s = T - B(33)
         if s < 0: u = K(T, (B(32), 0), (B(32.7), 1)); hh = V((X1 - .10 + 2.2 * -s - .22, -.12, 1.62 + .22 * u)); man(men[1], hel[1], X1 - 2.2 * s, .12, PI, mix(P(**run(-ph, 16)), P(lean=-6, nk=-6, nth=44, nkn=20, fth=-30, fkn=10), u), nh=hh, fh=hh + V((.08, .1, -.08))); blade(0, hh, PI - 1.2 + 2.2 * u)
         else: fallen(men[1], hel[1], X1, .12, PI, s, 1.9, .4, z0=.9, limp=-20)
-        mob(T - B(31), x + 1., 3.3, y=(5., 16.), n=24, foe=11, seed=5); boyrun(t, x - 2.0, 2.4, ph, lean=22) if T > B(32.3) else N.flag.put((0, 0, -30), (0, 0, -28), (1, 0, 0), t)
+        mob(T - B(31), x + 1., 3.3, y=(5., 16.), n=24, foe=11, seed=5); boyrun(t, x - 1.35 - .35 * (T - B(31)), 3.0 + 2.2 * (T - B(31)), ph, lean=22 + 9 * math.sin(T * 7), flagd=(-.10 + .28 * math.sin(T * 5.), .03, 1.))
         wd_ = K(T, (B(31.15), 1), (B(32), 0)); wh_ = K(t, (B(32.28), 0), (B(32.52), 1, 'i'), (B(32.74), 1), (B(33), 0, 'i')); cx = x + .50 + .45 * wd_ + 1.15 * wh_; o.update(cam=((cx - .30, -1.1 * wd_ + K(T, (B(31), -4.2), (B(32), -2.7, 'i'), (B(32.5), -4.3), (B(33), -4.6, 'i'), (B(34), -4.9)) + .9 * wh_, .62 - .2 * wh_), (cx, 0, 1.22 + .22 * wh_), 47), roll=2.2 * math.sin(PI * (T - B(31)) / BT2 / 2)); C = J['neck'] + V((ho[0], 0, ho[1]))
         for k_, a0, a1 in ((32, -118, 52), (33, 104, -42)):
             s = t - B(k_)
@@ -129,7 +130,7 @@ def setup(q):
             Q = man(men[3], hel[3], px, 1.05 * (1 - ss(pl * 1.6)) - .05, PI, P(lean=-24 - 64 * ss(pl), nk=-24 * pl, nth=78 + 22 * L_ - 50 * (pl - L_), nkn=70 - 40 * L_, fth=78 + 8 * L_ - 70 * (pl - L_), fkn=70 - 30 * L_, nsh=70 - 60 * min(1, pl * 3) + 170 * ss((pl - .55) / .4), nel=34, fsh=60 - 80 * min(1, pl * 3) + 190 * ss((pl - .5) / .4), fel=40), rz=z)
             if t < B(36.5): J = king.pose(p, (x, 0), 0, breath=0, nh=Q['neck'] + V((-.03, -.10, -.02)), fh=J['fh'])
             N.kingly(J, 0, (-.8, .1, .35), t); N.kcl.put(J, 0, (-.8, .10, .35), t * 1.6, L=.98, sc=1.08, open_=98); N.hold(N.sword, J['fh'], d)
-        mob(T - B(31), x + 1., 3., y=(5., 16.), n=24, foe=13, seed=8); N.flag.put((0, 0, -30), (0, 0, -28), (1, 0, 0), t)
+        mob(T - B(31), x + 1., 3., y=(5., 16.), n=24, foe=13, seed=8); boyrun(t, x - 1.75 - .3 * (T - B(34)), 6.3 + 1.2 * (T - B(34)), ph * .8, lean=20 + 10 * math.sin(T * 6), flagd=(-.10 + .3 * math.sin(T * 4.6), .03, 1.)); head_turn(king, PI * .85 * near(t - B(34.62), .11)) if t < B(34.95) else None
         cx = K(T, (B(33.9), -.45), (B(34.4), -.20), (B(35), .35), (B(36), .55), (B(37), .70)); o.update(cam=((cx + .45, K(T, (B(33.9), -3.7), (B(34), -2.9, 'i'), (B(34.5), -4.6), (B(35), -5.7), (B(36), -3.0, 'i'), (B(37), -2.9)), .30), (cx, 0, K(T, (B(34), 1.10), (B(35), 1.55), (B(36), .95, 'i'), (B(37), .95))), 45), roll=-2.5 * near(T - B(34), .2) + 3 * near(T - B(36), .2))
         o['hits'] = [(B(34), V((-.1, -.15, 1.05)), (1, 0, .3), 0), (B(36), V((x + 1.0, -.1, .10)), (0, 0, 1), 4)]
     KNEE = P(lean=30, nk=34, nth=84, nkn=86, fth=-4, fkn=94)
@@ -170,38 +171,69 @@ def setup(q):
         a = (k2 - .03) / .40
         if 0 < a < 1.02: h = hel[5]; h.hide_render = False; h.matrix_world = Matrix.Translation(V((.62, -1.0, 1.35)).lerp(C + V((.36, .50, .22)), a) + V((0, 0, .5 * math.sin(PI * min(1, a))))) @ Euler((k2 * 24, k2 * 15, 1.)).to_matrix().to_4x4() @ Matrix.Scale(.72, 4)
         o['hits'] = [(B(40), V((0, -.3, .10)), (0, 0, 1), 4)]; o['mb'] = 19 if 0 < sp < 1 else 5 if .2 < a < 1.02 else 0
+    bows = [obj(join(warrior('bow', True, 4 + i), 'bowm%d' % i, [blk] * 4), c, idx=999) for i in range(7)]; mine += bows; armym = [obj(runm[False][i % 10], c, idx=999) for i in range(150)]; mine += armym; tearm = mat('tearm', (.50, .74, 1.), 1.1); trs = [Limb(4, tearm, c, 999) for _ in range(2)]; trd = [new(ball(), tearm, c, 999) for _ in range(4)]; off_ = [q.o for q in trs] + trd; mine += off_; r_ = random.Random(8); PLACE = []
+    while len(PLACE) < 150: k_ = len(PLACE); y = 1.5 + 34 * (k_ / 150.) ** 1.25; x = r_.uniform(-1, 1) * (1.2 + .62 * y); PLACE.append((x + (.75 if x > 0 else -.75) * (y < 9), y, r_.random()))
+    def hidekid(): [setattr(o_, 'hide_render', True) for o_ in off_]
+    def kidcrown(J, yaw, t, up, cry=1.):
+        """his father's crown on the kid: far too big. up 0 = it hangs over his eyes, 1 = held up. Tears run out from under the rim, cry = how many. Gives the point of the rim in front"""
+        N.bh.hide_render = True; N.tie.o.hide_render = True; N.crown.hide_render = False; Hd = J['head']; u = (Hd - J['neck']).normalized(); f = V((math.cos(yaw), math.sin(yaw), 0)); f = (f - u * f.dot(u)).normalized(); s_ = u.cross(f); R_ = .155 * boy.sc; tl = mix(.16, -.20, up); f2 = f * math.cos(tl) - u * math.sin(tl); u2 = f2.cross(s_); C = Hd + u * mix(-.012, .052, up)
+        N.crown.pass_index = N.crb; N.crown.matrix_world = Matrix.Translation(C) @ Matrix((f2, s_, u2)).transposed().to_4x4() @ Matrix.Scale(.86, 4); pt = lambda a, e, k=1.02: Hd + (f * math.cos(e) * math.cos(a) + s_ * math.cos(e) * math.sin(a) + u * math.sin(e)) * R_ * k
+        for i, q in enumerate(trs):
+            q.o.hide_render = cry <= 0; a = (.50, -.50)[i]; ln = min(1, cry) * (.92 + .08 * math.sin(t * 3 + i)); q.put([pt(a * (1 - .10 * w), .22 - 1.05 * ln * w) for w in (0, .33, .66, 1)], .0105)
+        for i, q in enumerate(trd): w = (t * 1.5 + i * .27 + .1 * (i % 2)) % 1; a = (.50, -.50)[i % 2]; P_ = pt(a * .9, .2 - 1.1 * min(1, w / .5), 1.04) - V((0, 0, 4.9 * (max(0, w - .5) / 1.5) ** 2)); q.hide_render = cry < .5; q.matrix_world = Matrix.Translation(P_) @ Matrix.Diagonal((.015, .015, .020, 1))
+        return N.crown.matrix_world @ V((.150, 0, 0))
+    def clash(t, t0, X):
+        """two lines run into each other at X, second t0: ours from the left. The front men go down, the others are pushed back a few steps, but the line holds"""
+        r = random.Random(11); s = t - t0; push = 1.3 * ss(s / 1.1)
+        for i, o_ in enumerate(armym[:64]):
+            foe_ = i % 2; rank = i // 16; y = 2.3 + r.random() * 9.; q = r.random(); sd = 1 if foe_ else -1; w = .32 + .95 * rank + .5 * q; near = rank == 0 and i % 5 < 2; v = 4.2 + q
+            x = X + sd * (w + v * max(0, -s)) + push * (1 if foe_ or rank else .8); u = max(0, s - .08 * q) if near else 0; tilt = -min(1, u / .42) ** 1.6 * 1.45
+            o_.hide_render = False; o_.data = runm[bool(foe_)][int((t / BT2 * (1 if s < .15 * rank else .55) + q) * 10) % 10]; o_.location = (x + (.5 * min(1, u / .4) * sd), y, rise(y, x) + .32 * math.sin(PI * min(1, u / .42))); o_.rotation_euler = (0, tilt, PI if foe_ else 0); o_.scale = (1.02,) * 3
+    def flee(t, t0):
+        """their king is dead: the others break and run, to the left in the scene (the last pictures are mirrored)"""
+        r = random.Random(4)
+        for i, o_ in enumerate(armym[:34]): y = r.uniform(6., 15.); q = r.random(); x = r.uniform(-3., 7.) - (4.6 + q) * (t - t0); o_.hide_render = x < -9; o_.data = runm[True][int((t / BT2 + q) * 10) % 10]; o_.location = (x, y, rise(y, x)); o_.rotation_euler = (0, 0, PI); o_.scale = (1.02,) * 3
     def shot5(t, o):
-        """the flag goes down with the boy. A hand takes the pole. Up again, both of them in one picture"""
-        fa = K(t, (B(44.0), 0), (B(44.05), .10, 'o'), (B(44.48), 1, 'i')); up = K(t, (B(44.66), 0), (B(45), 1, 'i')); lw = K(t, (B(46.2), 0), (B(46.8), 1)); T = tau(t); x = kd((B(43), -1.9), (B(44.2), -.30, 'o'))(t); ph = 2 * PI * (t - B(43)) / BT2; w = ss(fa * 1.4)
-        fd = mix(mix((-.14, .03, 1.), (.88, -.05, .30), fa), (.05, .02, 1.), up); fd = (fd[0], fd[1], fd[2] + .06 * math.exp(-max(0, t - B(45)) * 6) * math.sin(max(0, t - B(45)) * 30)); down = P(lean=44, nk=10, nth=78, nkn=96, fth=6, fkn=84); stand = P(lean=-6, nk=-14, nth=26, nkn=6, fth=-24, fkn=4); Bp = mix(mix(P(**run(ph, 26)), down, w), stand, up); BJ = boyrun(t, x, 0, ph, flagd=fd, p=Bp, fw=mix((-1, .05, .10), (-.35, .0, -1.), fa * (1 - up)), lift=.10 - .3 * w * (1 - up))
-        kx = kd((B(44.15), 2.8), (B(44.55), 1.02, 'o'), (B(44.66), 1.0), (B(45), .52, 'i'))(t); g = BJ['neck'] + V((.24, -.09, -.16)) + V(fd).normalized() * mix(.72, .58, up); p = mix(P(lean=26, nk=-16, nth=50, nkn=54, fth=-34, fkn=20), P(lean=-5, nk=-14, nth=18, nkn=6, fth=-24, fkn=4), up); N.show(king, t > B(44.1)); N.kx[0] = .2; J = king.pose(p, (kx, .30), PI * (1 - up) if 0 else 0, breath=0, nh=tuple(g) if t > B(44.52) else None, fh=(kx + .42, .55, .95 + .9 * up - .95 * lw)); wd = (-.75, .1, .30); N.kingly(J, 0, wd, t); stuckarrow(J, 0, t) if t > B(44.1) else None; N.kcl.put(J, 0, wd, t * 1.6, L=.98, sc=1.08, open_=98); N.hold(N.sword, J['fh'], (.5, .1, -.2 + 1.3 * up - 1.6 * lw)); [setattr(o_, 'hide_render', t <= B(44.1)) for o_ in (N.sword,)]
-        s_ = t - B(44); pt = BJ['neck'] + V((.24, -.09, -.16)) + V(fd).normalized() * .95; ad = V((-1, -.04, -.30)).normalized()   # the arrow that knocks the flag out of his hands
-        if -.22 < s_ and t < B(44.62): ap = pt - ad * (20 * max(0, -s_)); lance(6, ap - ad * .30, ad, .55, .38)
-        fo.hide_render = foc.hide_render = False
-        mob(T - B(43), 0, 3.2, y=(4.5, 15.), n=26, foe=0, seed=12); [setattr(o_, 'hide_render', True) for o_ in crowd if o_.location.x > 1.0 and t > B(45)]; k2 = max(0, t - B(45)); o.update(cam=((K(t, (B(43), -.6), (B(44.3), .05), (B(45), .12)), K(t, (B(43), -4.4), (B(44.4), -4.7), (B(45), -4.4, 'i'), (B(46.2), -4.15, 'l'), (END + 2 * BT2, -4.9)), K(t, (B(43), .7), (B(44.4), .45), (B(45), .30))), (K(t, (B(43.4), .16), (B(44.4), .52), (B(45), .16), (B(46.1), .18), (B(47.2), .62)), 0, K(t, (B(43), 1.15), (B(44.4), 1.05), (B(45), 1.55, 'i'))), 45), roll=-3 * fa * (1 - up)); o['flash'] = .6 - k2 / .16 if k2 > 0 else 0; o['hits'] = [(B(43), V((.1, -.2, .08)), (0, 0, 1), 2)]
+        """the kid stands alone with the flag. Their king points, a row of bows turns to him. His father, far away in the crowd, sees it"""
+        if t < B(43.6):
+            u = K(t, (B(41.35), 0), (B(42.3), 1, 'l')); wp = K(t, (B(42.25), 0), (B(42.6), 1)); dr = K(t, (B(42.5), 0), (B(43.1), 1)); N.show(king, False); [setattr(o_, 'hide_render', True) for o_ in (N.sword, N.kcl.o, N.tab.o, N.fur_.o)]
+            boyrun(t, 0, 0, 0, p=P(lean=-3 + 1.2 * math.sin(t * 33), nk=-10 + 12 * math.sin(t * 6), nth=14, nkn=8, fth=-14, fkn=6), lift=.10); fo.data = N.arm6[min(7, int(8 * K(t, (B(41.7), 0), (B(42.7), 1))))]; fo.location = (9.0, 8.5, -.1); fo.rotation_euler = (0, 0, PI + .35); fo.scale = (1.35,) * 3; bpy.context.view_layer.update(); foc.matrix_world = fo.matrix_basis @ Matrix.Translation((-.02, 0, 2.60)); fo.hide_render = foc.hide_render = False
+            for i, o_ in enumerate(bows): o_.hide_render = False; y_ = 1.2 + .95 * i; q = ss((t - B(42.35) - .035 * i) / .22); o_.location = (6.1 + .34 * i + .12 * (i % 2), y_, rise(y_, 6.)); o_.rotation_euler = (0, -.16 * dr, mix(PI * .45, PI + .08, q)); hh = V(o_.location) + V((-.48, 0, 1.42)); lance(i, hh, (-1, 0, .16), .42, .42) if i < 7 and q >= 1 else None
+            mob(t, 2., .6, y=(9., 17.), n=24, foe=12, seed=16); ca = mix((.9 - .5 * u, -6.4 + .5 * u, .95), (3.9 + .5 * dr, -3.3 + .5 * dr, .85), wp); ta = mix((.55, 0, 1.22), (7.0, 4.2, 1.60), wp); o.update(cam=(ca, ta, 46), roll=-3 * wp); o['mb'] = 9 if 0 < wp < 1 else 0; N.kx[0] = 4. * wp; o['focus'] = mix(6., 9., wp); o['blur'] = .5
+        else:
+            N.show(boy, False); N.flag.put((0, 0, -30), (0, 0, -28), (1, 0, 0), t); hw = K(t, (B(43.72), 0), (B(43.92), 1, 'o')); yaw = -.15 + (PI + .15) * hw; x = 9.2; zi = K(t, (B(43.9), 0), (B(44.12), 1, 'o')); J, d = kg(t, P(lean=mix(20, -4, hw), nk=mix(16, -12, hw), nth=30, nkn=30, fth=-26, fkn=18), x, 0, yaw, mix((.30, -.30), (.05, -.42), hw), mix(-20, -58, hw), wind=(.5 * math.sin(PI * hw) - .2, .5 * hw, .15)); stuckarrow(J, yaw, t); mob(t, x, .8, y=(4., 14.), n=26, foe=17, seed=31); H_ = J['head']
+            o.update(cam=((x - .55 + .15 * zi, mix(-3.6, -1.75, zi), 1.42), (H_.x - .05, H_.y, H_.z - .10), 44), roll=mix(0, 5, zi)); o['mb'] = 9 if 0 < hw < 1 else 0; o['focus'] = mix(3.6, 1.8, zi); o['blur'] = 1.6
     def shot6(t, o):
-        """HE SAID ADVANCE!: now the boy shouts it. He is alone in the picture for a beat, then all of them storm past him, and in front of them the others run for their lives with a horse without a rider"""
-        T = t - B(68.5); g = K(t, (B(70.6), 0), (B(71), 1, 'i')); ph = 2 * PI * (t - B(71)) / BT2; go = max(0, t - B(71)); x = -.35 + 2.0 * go * (go + .1) / (go + .35); up = K(t, (B(68.5), .2), (B(69.4), .3), (B(69.55), 1, 'o')); BJ = boyrun(t, x, 0, ph, flagd=(mix(-.05, .20, g) + .05 * math.sin(ph) * g, .03, 1.), p=mix(P(lean=-10 * up + 1.4 * math.sin(t * 44) * up, nk=-26 * up, nth=26, nkn=8, fth=-24, fkn=6), P(**run(ph, 26)), g), lift=mix(.10 + .28 * up, .12, g)); N.show(king, False); hide_ = [N.sword, N.kcl.o, N.tab.o, N.fur_.o, N.pad if hasattr(N, 'pad') and hasattr(N.pad, 'hide_render') else N.sword]; [setattr(q, 'hide_render', True) for q in hide_]; N.kx[0] = x
-        mob(T, x, 0, y=(3.4, 14.), n=26, foe=0, seed=21); r = random.Random(6)
-        for i, o_ in enumerate(crowd):
-            yy = (1.1, -.9, 1.9, 2.6)[i] if i < 4 else r.uniform(3., 13.); x0 = r.uniform(-9., -2.6) if i < 16 else r.uniform(1.5, 8.); v = (7.4 if i < 4 else 6.) * r.uniform(.9, 1.1) if i < 16 else 5.6; xx = x0 + v * max(0, t - B(69.9)) if i < 16 else x0 + v * T; o_.location = (xx, yy, rise(yy, xx)); o_.hide_render = False
-        hrs.hide_render = False; hrs.data = gal[int(t * 38) % 16]; hrs.matrix_world = Matrix.Translation((-3.5 + 6.6 * T, 2.2, .05 + .08 * abs(math.sin(t * 13)))) @ Matrix.Scale(1.12, 4)
-        o.update(cam=((mix(-.25, x + .55, g), mix(mix(-3.1, -2.35, K(t, (B(68.5), 0), (B(70.7), 1))), -4.6, K(t, (B(70.7), 0), (B(71.5), 1))), mix(.55, .45, g)), (mix(-.25, x + .35, g), 0, mix(1.05, 1.35, K(t, (B(70.7), 0), (B(71.5), 1)))), 46), roll=-3 * up * (1 - g) + 2.5 * math.sin(ph / 2) * g); o['shake'] += .012 * up * (1 - g) * math.sin(t * 70); o['caps'] = pop('"HE SAID', (.5, .100), 1.7, t, B(68.5), B(71.2)) + pop('ADVANCE!"', (.5, .165), 2.2, t, B(69.5), B(71.2)); k2 = t - B(71); o['flash'] = .8 - k2 / .14 if k2 >= 0 else 0; o['hits'] = [(B(71), V((-.35, -.1, .10)), (0, 0, 1), 3)]
+        """the kid. He takes the helmet off, he cries, his father's crown falls over his eyes, he holds it up with one hand. HE SAID ADVANCE!: the camera flies back in one move, and behind him there is an army"""
+        N.show(king, False); [setattr(q, 'hide_render', True) for q in (N.sword, N.kcl.o, N.tab.o, N.fur_.o, *N.back5, *[d.o for d in N.drip])]; N.kx[0] = 0; HA = B(63); s = t - HA; yaw = -PI / 2 + .30; f = V((math.cos(yaw), math.sin(yaw), 0)); sd = V((f.y, -f.x, 0)); go = max(0, t - HA - .05); y = -2.1 * go * (go + .05) / (go + .3); g = ss((t - HA) / .25); ph = 2 * PI * (t - HA) / BT2
+        cr = 1 - ss((t - B(61.2)) / .4); sob = (math.sin(t * 24) + .5 * math.sin(t * 37)) * (.55 + .45 * math.sin(t * 4.4)) * cr; sh = K(t, (B(61.4), 0), (B(61.9), .45, 'o'), (HA - .05, .5), (HA + .06, 1, 'o')); p = mix(mix(P(lean=13 + 2.6 * sob, nk=32 + 3.2 * sob, nth=6, nkn=6, fth=-6, fkn=5), P(lean=-7 + 1.2 * math.sin(t * 46) * sh, nk=-24 * sh, nth=18, nkn=8, fth=-18, fkn=5), sh), P(**run(ph, 20)), g)
+        J = boy.pose(p, (0, y), yaw, breath=0); Hd = J['head']; he = K(t, (B(56.1), 0), (B(56.75), 1)); ha = max(0, t - B(56.75)); on = K(t, (B(57.1), 0), (B(57.95), 1)); up = K(t, (B(57.95), .9), (B(58.4), .75, 'l'), (B(58.7), 0, 'i'), (B(60.1), 0), (B(60.5), 1, 'o')); rimh = K(t, (B(59.5), 0), (B(60.1), 1)); pole = (J['neck'] - sd * .22 + f * .16 + V((0, 0, -.30))).lerp(J['neck'] - sd * .20 + f * .20 + V((0, 0, .34)), K(t, (HA - .10, 0), (HA + .05, 1, 'o')))
+        top = Hd + V((0, 0, .06)) + f * .06; low = J['hip'] + f * .22 + V((0, 0, .12)); two = low.lerp(top, 1 - K(t, (B(56.75), 0), (B(57.1), 1)) if t < B(57.1) else on); nh = (two + sd * .13).lerp(J['neck'] + sd * .24 + f * .12 + V((0, 0, -.24)), K(t, (B(58), 0), (B(58.5), 1))).lerp(Hd + f * .10 + sd * .13 + V((0, 0, .05)), rimh); fh = (two - sd * .13).lerp(pole, K(t, (B(58), 0), (B(58.6), 1))); J = boy.pose(p, (0, y), yaw, breath=0, nh=tuple(nh), fh=tuple(fh)); lift = N.boyly(J, yaw, t, lift=.10 * he); hidekid()
+        if t < B(57.1):   # the helmet comes off and drops out of the picture
+            M = N.bh.matrix_world.copy(); fl = V((0, 0, .16 * he)) + f * .10 * he - V((0, 0, 4.9 * ha * ha)) + f * .9 * ha; N.bh.matrix_world = Matrix.Translation(fl) @ M; N.crown.hide_render = True
+        else:
+            rim = kidcrown(J, yaw, t, up, K(t, (B(56.9), 0), (B(57.8), 1)))
+            if on < 1: M = N.crown.matrix_world.copy(); N.crown.matrix_world = Matrix.Translation(two - Hd + V((0, 0, .05)) * (1 - on) - V((0, 0, .06)) - f * .06) @ M
+        N.flag.w, N.flag.h = 1.5, 1.03; N.flag.put((.66, .75, 0), (.70, .80, 3.3), (1, .3, .1), t, droop=.24)
+        
+        for i, (o_, (x, yy, q)) in enumerate(zip(armym, PLACE)): rn_ = max(0, t - HA - (.10 + .12 * i if i < 2 else .28 + .16 * q)); v = 4.2 + .6 * q; w = yy - v * rn_ * rn_ / (rn_ + .35); o_.data = runm[False][int((t / BT2 + q) * 10) % 10 if rn_ > .05 * q else 2 + 5 * (i % 2)]; o_.location = (x, w, rise(max(1., w), x)); o_.rotation_euler = (0, 0, -PI / 2 + .25 * (q - .5)); o_.scale = (1.02,) * 3; o_.hide_render = False
+        z = K(t, (HA - .03, 0), (HA + .10, .10, 'i'), (B(65.4), .92, 'o'), (B(68), 1)); a = K(t, (B(56), 0), (B(61.5), 1)); C0 = V((.16, -1.62 + .30 * a, 1.0)); C1 = V((.25, y - 4.7, 1.55)); o.update(cam=(tuple(C0.lerp(C1, z)), tuple(V((.05, y, 1.02 + .02 * a)).lerp(V((.05, y + 2., 1.10)), z)), mix(38, 47, z)), roll=1.5 * math.sin(t * 1.3) * (1 - z)); o['shake'] += .008 * sh * (1 - g) * math.sin(t * 70) + .05 * (math.exp(-s * 8) * math.cos(s * 92) if s >= 0 else 0)
+        o['breath'] = (Hd + f * .20 - V((0, 0, .06)), t, cr); o['caps'] = pop('"HE SAID', (.5, .100), 1.7, t, B(61.6), B(66)) + pop('ADVANCE!"', (.5, .165), 2.3, t, HA, B(66)); o['flash'] = .75 - s / .14 if s >= 0 else 0; o['hits'] = [(HA + .36, V((x_, 1.2, .1)), (0, 0, 1), 0) for x_ in (-1.6, 1.6, -3., 3.)]; o['focus'] = mix(1.6, 11., z); o['blur'] = mix(2.6, .6, z)
     def act(t):
-        o = dict(shake=0, caps=[], roll=0, slash=[], hits=[], flash=0); off(); [N.show(m, False) for m in men]; [setattr(q.o, 'hide_render', True) for q in N.mcl]; N.show(fk, False); [setattr(q, 'hide_render', True) for q in N.fly]
+        [setattr(q, 'hide_render', True) for q in EXTRA]; o = dict(shake=0, caps=[], roll=0, slash=[], hits=[], flash=0); off(); [N.show(m, False) for m in men]; [setattr(q.o, 'hide_render', True) for q in N.mcl]; N.show(fk, False); [setattr(q, 'hide_render', True) for q in N.fly]
         N.crown.hide_render = t >= B(30.4) and t < B(41.35) and not B(32.3) < t < B(33.55)
         hel[5].hide_render = True
         r = t; t = warp(t)
         if r < B(28): shot1(r, o)
         elif r < B(30.4): shot1b(t, o)
-        elif r < B(33.55): N.show(boy, tau(t) > B(32.3)); shot2(t, o)
-        elif r < B(36.5): N.show(boy, False); shot3(t, o)
+        elif r < B(33.55): N.show(boy, True); shot2(t, o)
+        elif r < B(36.5): N.show(boy, True); shot3(t, o)
         elif r < B(38): N.show(boy, False); shot3b(t, o)
         elif r < B(41.35): N.show(boy, False); shot4(t, o)
-        elif r < B(50): shot5(t + 2 * BT2, o)
+        elif r < B(50): shot5(r, o)
         else: shot6(r, o)
         t = r
-        if any(-.07 < t - B(k) < .0 for k in (31, 32, 33, 34, 36, 37, 43)) or B(32.3) < t < B(32.54) or B(32.76) < t < B(33): o['mb'] = 9
+        if any(-.07 < t - B(k) < .0 for k in (31, 32, 33, 34, 36, 37)) or B(32.3) < t < B(32.54) or B(32.76) < t < B(33): o['mb'] = 9
         if t >= B(28):
             (c0, c1, fv) = o['cam']
             for i, (k, w) in enumerate(KICK.items()):
@@ -219,6 +251,8 @@ def setup(q):
         return L
     def paint(p, t, o):
         """on the finished picture: dust from every blow, a few dark drops, splinters, the white flash of a cut"""
+        if o.get('breath') and o['breath'][2] > .05:   # his breath in the cold, one cloud per sob
+            P_, tb, cr = o['breath']; q = (tb * 1.45) % 1; H.dust(p, V(P_), q / 1.45, .16 * cr, (.5, -1, .15), (.80, .82, .84), T=.62, seed=int(tb * 1.45) + 3)
         for h, P_, d, kind in o['hits']:
             s = t - h
             if s < 0: continue
@@ -236,5 +270,5 @@ def setup(q):
             from PIL import Image
             im = Image.open(p).convert('RGB'); Image.blend(im, Image.new('RGB', im.size, (255, 252, 246)), min(1, o['flash'])).save(p)
     def leave(): off(); [N.show(m, False) for m in men]; [setattr(h, 'hide_render', True) for h in hel]
-    act.leave = leave
+    act.leave = leave; act.tools = types.SimpleNamespace(run=run, kidcrown=kidcrown, hidekid=hidekid, mob=mob, man=man, fallen=fallen, blade=blade, lance=lance, hrs=hrs, gal=gal, wind=lambda: None, flee=flee, clash=clash)
     return act, paint, N.kx

@@ -14,7 +14,7 @@ DAD = dict(sc=1.06, tee=(.05, .22, .25), shorts=(.72, .70, .66), shoes=(.10, .10
 SON = dict(sc=1.0, tee=OR, shorts=(.025, .025, .035), shoes=(.8, .05, .04), emit=.05)                       # orange shirt, BLACK shorts
 BOY = {**SON, 'sc': .62}                                                                                     # the same colours, small
 MOM = dict(sc=.98, dress=(.34, .05, .16), shoes=(.12, .05, .06), emit=.05)                                   # wine red dress, young and old
-YOUNG, GREY = (.018, .014, .018), (.62, .62, .66)                                                            # black hair, grey hair
+YOUNG, GREY = (.018, .014, .018), (.26, .26, .29)                                                            # black hair, grey hair
 GIANT = dict(sc=1.48, tee=(.030, .031, .040), shorts=(.10, .01, .015), shoes=(.05, .05, .06), emit=.03, far=(.55, .55, .6)); GSC = 1.48; GB = 1.35   # bulk for pose()
 BLACK_GLOVE = (.030, .030, .038)
 class Scar:

@@ -79,7 +79,7 @@ def build(c):
         # her
         back = sm(t, 1.35, 2.3); left = t > 2.62; hair.default_value = tuple(lerp(u, v, sm(t, 1.05, 1.9)) for u, v in zip(YOUNG, GREY)) + (1,)
         if not left:
-            mx = -.44 + x - 2.6 * back * back; u = upd.um(t); p, _, z = gait(u, False); p['lean'], p['nk'] = 8, lerp(20, 12, back); nat = m.pose(p, (mx, -.32), 0, rz=z * .98); nh, fh = nat['nh'].copy(), nat['fh'].copy()
+            u = upd.um(t); p, dx, z = gait(u, False); mx = -.44 + dx * .98; p['lean'], p['nk'] = 8, lerp(20, 12, back); nat = m.pose(p, (mx, -.32), 0, rz=z * .98); nh, fh = nat['nh'].copy(), nat['fh'].copy()
             on = sm(t, -.1, .22) * (1 - sm(t, 1.12, 1.5)); eye = hd + V((.045 * sc / .62, -.115 * sc / .62, .015)); nh = nh.lerp(eye, on); tk = sm(t, .85, 1.15) * (1 - sm(t, 1.5, 1.9)); fh = fh.lerp(gx + V((-.05, .14, .06)), tk)
             m.pose(p, (mx, -.32), 0, rz=z * .98, nh=nh, fh=fh); mine = sm(t, 1.15, 1.22); far = m.J['fh']
             for q in (0, 1): c0 = gx + V((.07 * sc + .03 * q, .06 + .14 * q, -.02 + .03 * q)); c1 = far + V((.06 + .03 * q, -.10 + .14 * q, -.05)); h = c0.lerp(c1, mine); gl[q].put(h, h + V((-.10, .02, .20)))
@@ -92,7 +92,7 @@ def build(c):
         dist = lerp(lerp(4.7, 6.3, q), 4.9, near) + .75 * out - .10 * max(0, t - 3.6); zc = lerp(1.25, 1.55, near); zt = lerp(lerp(1.05, 1.36, q), 1.30, near) + jolt
         look(cam, (cx, -dist, zc + jolt), (cx + .02, 0, zt), 39, -2.5 * sm(t, 3.45, 3.6)); return dict(halos=[(L[1] + V((-s, .46, 0)), .24, (1, .66, .34), .5 * (1 - sm(t, 1.75, 2.2))) for L in LP] if t < 2.2 else [], focus=dist + 1.9)
     N = 540; dt = DUR / N; us = [0.]
-    for i in range(N): t = i * dt; x_ = lambda t: bx(t) - 2.6 * sm(t, 1.35, 2.3) ** 2; us.append(us[-1] + max(0, x_(t + dt) - x_(t)) / mst)
+    for i in range(N): t = i * dt; x_ = lambda t: bx(t) - 2.0 * sm(t, 1.35, 2.3); us.append(us[-1] + max(0, x_(t + dt) - x_(t)) / mst)
     upd.um = lambda t: us[min(N, int(t / dt + .5))]
     return upd
 def main():

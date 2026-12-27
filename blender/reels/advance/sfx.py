@@ -41,6 +41,7 @@ def fight(at, fx, R):
     at(pan(flyby(.30), .6), B(42) - .22, .7); at(thunk(), B(42), 1.); at(crack(), B(42), .5); at(squelch(), B(42.45), .8); at(M.lp(crack(), 1600), B(42.55), .5); at(M.whoosh(.32, 150, 5000), B(43) - .26, .9); at(M.boom(1.6, 33), B(43), 1.3); at(horn(1.0, 110), B(43), .55); at(thunk(), B(43), .7); at(M.lp(horn(1.0, 55), 420), B(44.5), .8); at(M.boom(1.4, 30), B(45), .7)   # and far away the other king
     for i in range(5): at(M.lp(M.noise(.12, 150, 1600), 1300) * np.exp(-T_(.12) * 30)[:, None], B(43.3) + i * .17, .5)   # the flag snaps in the wind
 VOX = eval(re.search(r"^VOX = (.*?); SCREAM", c_, re.M).group(1)); SCREAM = VOX['I'] - .07
+ECHO = True   # the king's scream as a memory under HE SAID ADVANCE!; False = without it
 def ending(S, g, at, R, N, song):
     """from the volley (beat 46) to the end, on the beats of ending.py. The song jumps once, under the arrows, to its own second quiet part, so its second drop falls on beat 63"""
     cut = lambda a, d, f: (lambda L: np.stack([np.interp(np.arange(int(d * SR)) * f, np.arange(len(L)), L[:, c]) for c in (0, 1)], -1))(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-t', str(d * f + 1), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2))
@@ -66,7 +67,10 @@ def ending(S, g, at, R, N, song):
     for q in range(16): at(pan(M.lp(squelch(), 1300), rn.uniform(-.8, .8)), L(89) + rn.uniform(0, .5), .16)
     for q in range(7): at(M.lp(M.noise(.14, 150, 1400), 1100) * np.exp(-T_(.14) * 26)[:, None], L(74.5 + 2.8 * q), .16)                                    # the flag still moves
     A_ = os.environ.get('VOICES', '/mnt/project-files/reels/advance/audio'); rd = lambda f: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A_ + '/' + f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
-    at(rd('king_fine.mp3'), B(54.2), 1.5); at(rd('boy_advance.mp3'), B(69.5) - .72, 1.6); at(rd('boy_won.mp3'), L(74.4) - .04, 1.2)   # his held ADVANCE begins on beat 69.5
+    at(rd('king_fine.mp3'), B(54.2), 1.5); 
+    if ECHO:   # the boy only has a caption; under it his father's scream comes back once, from far away: ADVANCE GODDAMMIT, its last word on beat 71 as they all storm
+        x = rd('king_P1.mp3')[int(2.82 * SR):int(4.50 * SR)].copy(); x *= np.minimum(1, np.minimum(np.arange(len(x)) / 1400., (len(x) - np.arange(len(x))) / 5000.))[:, None]; x = hp(M.lp(x, 2600), 260); t0 = B(71) - (VOX['DAM'] - 13.32)
+        for d, v, p in ((0, .95, 0), (.13, .34, -.5), (.27, .24, .5), (.44, .14, -.3)): at(pan(x, p), t0 + d, v)
     return S, g
 def main(song, out, dur, voice=None):
     N = int(dur * SR); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(START), '-t', str(dur), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; S = np.frombuffer(raw, np.float32).reshape(-1, 2).copy(); S = np.concatenate([S, np.zeros((max(0, N - len(S)), 2), np.float32)])[:N]; R = np.arange(N) / SR; fx = np.zeros((N, 2), np.float32)

@@ -24,7 +24,9 @@ def main(song, out, dur):
     at(ring(.5, 2100, 5, ((1, 1.), (1.62, .5), (2.4, .3))), 2.62, .06)                # the sword comes out of the mud
     at(pan(flyby(.42), .55), B(6) - .32, .55); at(M.whoosh(.26, 500, 7000), B(6) - .25, .6)   # the arrow for the boy, the blade
     at(ring(1.3, 1480, 2.6, ((1, 1.), (1.37, .8), (2.13, .7), (3.3, .5), (5.1, .3))), B(6), .42); at(crownhit()[:int(.2 * SR)], B(6), .25); at(M.boom(.5, 52), B(6), .85); at(pan(flyby(.3), -.4), B(6) + .10, .22)
-    at(M.boom(1.0, 34), B(8), .75)                                                   # their king comes up over the crest
+    at(M.boom(1.0, 34), B(8), .45)
+    for i in range(5):   # their king's horse, slow, far away: one hoof every .29 s, as in the picture
+        x = M.lp(M.boom(.16, 70), 500) + M.lp(M.noise(.16, 60, 900), 700)[:len(M.boom(.16, 70))] * np.exp(-T_(.16) * 40)[:, None] * .8; at(pan(x, .25), 3.72 + i * .29, .20 + .07 * i)
     at(M.lp(M.whoosh(.55, 120, 1400), 1200), 3.92, .45)                              # the cape swings round, he steps in front
     g = np.interp(R, [0, B(0), B(0) + .02, B(0) + .25, B(1), B(2) - .07, B(2) - .05, B(2) + .10, B(2) + .30, B(6) - .30, B(6) - .12, B(6), B(6) + .10, B(6) + .45, dur], [1, 1, .55, .72, .80, .80, .25, .25, 1, 1, .35, .35, .6, 1, 1]); mix = S * g[:, None] * .72 + fx * .80   # the song ducks under the blow and almost dies as the crown hits the mud, and again just before the blade
     f_ = np.minimum(1, (N - np.arange(N)) / (.04 * SR)); mix *= f_[:, None]; mix = np.tanh(mix * 1.05) * .97

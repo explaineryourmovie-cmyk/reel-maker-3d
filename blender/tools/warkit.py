@@ -29,8 +29,18 @@ def join(parts, name, mats):
     me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); [me.materials.append(m) for m in mats]; me.polygons.foreach_set('material_index', mi); me.shade_smooth(); return me
 def obj(me, c, p=(0, 0, 0), yaw=0., s=1., idx=None): o = bpy.data.objects.new(me.name, me); o.location = p; o.rotation_euler = (0, 0, yaw); o.scale = (s,) * 3; o.pass_index = nid() if idx is None else idx; c.objects.link(o); return o
 # ---------- horse and rider, looking along +x, hoofs at z = 0 ----------
-def horse(pose='stand', seg=12, rear=0.):
-    """parts of a horse, material 0. pose: stand, step, stamp. rear = degrees it goes up on its hind legs"""
+def walkleg(front, ph, y, seg, duty=.64, A=.30, lift=.17):
+    """one leg of a walking horse at the phase ph (0 to 1): the hoof stays on the ground and goes back at an even speed, then swings forward bent. The knee bends forward, the hock backward"""
+    ph %= 1.; S, L1, L2, x0, sg = ((.52, 1.16), .54, .575, .60, 1) if front else ((-.47, .96), .455, .50, -.54, -1)
+    if ph < duty: hx, hz, tilt = x0 + A * (1 - 2 * ph / duty), 0., 0.
+    else: q = (ph - duty) / (1 - duty); e = q * q * (3 - 2 * q); hx, hz, tilt = x0 - A + 2 * A * e, lift * math.sin(math.pi * q) ** 1.2, math.sin(math.pi * min(1, q * 1.35)) * .9
+    fx, fz = hx - .06 * math.cos(tilt) - .07 * math.sin(tilt) * .6, hz + .125; dx, dz = fx - S[0], fz - S[1]; d = min(math.hypot(dx, dz), (L1 + L2) * .998); a = math.atan2(dz, dx); b = math.acos(max(-1, min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))); kx, kz = S[0] + L1 * math.cos(a + sg * b), S[1] + L1 * math.sin(a + sg * b)
+    m = lambda p, q, k: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k); K_, F_ = (kx, kz), (fx, fz); u = m(S, K_, .45); l = m(K_, F_, .5); toe = (hx - .10 * math.sin(tilt), hz + .03 * math.sin(tilt))
+    P = [(.50, 1.30, .160), (*u, .108), (*K_, .078), (*l, .050), (*F_, .058), (*toe, .080)] if front else [(-.58, 1.24, .235), (*S, .160), (*m(S, K_, .62), .098), (*K_, .076), (*l, .050), (*F_, .060), (*toe, .080)]
+    return sweep([(x, y, z, r) for x, z, r in P], seg=seg, flat=.85)
+WALK = .30 * 2 / .64   # how far the horse gets in one whole round of the walk (times its scale): phase = way / (WALK * scale), then no hoof slides
+def horse(pose='stand', seg=12, rear=0., walk=None):
+    """parts of a horse, material 0. pose: stand, step, stamp. rear = degrees it goes up on its hind legs. walk = 0 to 1, a moment of a slow four-beat walk"""
     y = .17; P = [sweep([(-.86, 0, 1.30, .10), (-.74, 0, 1.36, .27), (-.45, 0, 1.36, .335), (-.05, 0, 1.27, .325), (.35, 0, 1.27, .345), (.62, 0, 1.33, .30), (.80, 0, 1.40, .15)], seg=seg + 4, flat=.86),
         sweep([(.44, 0, 1.40, .28), (.72, 0, 1.68, .225), (.93, 0, 1.97, .165), (1.03, 0, 2.18, .125), (1.06, 0, 2.27, .06)], seg=seg, flat=.62),
         sweep([(.96, 0, 2.21, .085), (1.08, 0, 2.17, .135), (1.24, 0, 2.02, .118), (1.40, 0, 1.84, .080), (1.50, 0, 1.72, .078), (1.55, 0, 1.655, .045)], seg=seg, flat=.66)]
@@ -39,6 +49,11 @@ def horse(pose='stand', seg=12, rear=0.):
     P += [sweep([(-.84, 0, 1.52, .05), (-1.02, 0, 1.42, .085), (-1.14, .02, 1.05, .11), (-1.12, .03, .66, .085), (-1.18, .03, .40, .01)], seg=8, flat=.7)]
     F = dict(stand=[(.50, 1.22, .155), (.53, .92, .105), (.53, .70, .078), (.54, .44, .05), (.55, .20, .056), (.60, .08, .062), (.63, 0, .082)], step=[(.50, 1.22, .155), (.72, .98, .10), (.92, .86, .078), (.84, .62, .05), (.74, .46, .056), (.72, .36, .06), (.69, .28, .076)], stamp=[(.50, 1.22, .155), (.66, .95, .10), (.78, .74, .078), (.76, .48, .05), (.72, .26, .056), (.76, .15, .06), (.79, .07, .078)])
     H = [(-.58, 1.24, .235), (-.47, .94, .155), (-.62, .68, .082), (-.66, .58, .07), (-.62, .34, .05), (-.60, .18, .058), (-.55, .08, .062), (-.52, 0, .082)]; H2 = [(x + (.16 if z < .9 else .05), z, r) for x, z, r in H]
+    if walk is not None:
+        a = .055 * math.sin(4 * math.pi * walk + .6); ca, sa = math.cos(a), math.sin(a)   # the head nods with every step
+        P = P[:1] + [([(.5 + (x - .5) * ca - (z - 1.4) * sa, y_, 1.4 + (x - .5) * sa + (z - 1.4) * ca) for x, y_, z in v], f) for v, f in P[1:-1]] + P[-1:]
+        P += [walkleg(fr, walk + o_, s * y, seg) for fr, s, o_ in ((False, -1, 0.), (True, -1, .75), (False, 1, .5), (True, 1, .25))]
+        return [(v, f, 0) for v, f in P]
     for s, L in ((-1, F[pose]), (1, F['stand']), (-1, H), (1, H2 if pose != 'stand' else H)): P.append(sweep([(x, s * y, z, r) for x, z, r in L], seg=seg, flat=.85))
     if rear:
         a = rear * math.pi / 180; ca, sa = math.cos(a), math.sin(a)

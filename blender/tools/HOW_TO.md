@@ -450,3 +450,5 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - A boy in a long tunic is a girl in a dress: short tunic, tight belt, wide trousers. Blood on a round head = a small cut with thin runs, a big patch reads as a printed logo.
 - Fear shows as trembling (`tr`): two mixed fast sines on body, knees, hands and helmet. Without it a still stretch freezes.
 - Song on the beat: `HB(k)`, start the song so that a beat falls on the first hit, not the other way round. It ducks 0.1 s BEFORE a blow. sfx.py prints how loud the sounds are against the song.
+- The enemy may never appear (Anisagi on the hook: "feels like appearing from the earth"): army and king stand in the world from the first picture of the shot, soft and smoky, and are revealed by focus (`blur_`) and thinning smoke only. This replaces "rides up over the crest" above. Big far things that come later get `visible_shadow = False`, else their shadow darkens the front.
+- `horse(walk=0..1)` = a real slow four-beat walk, hooves never slide: phase = way / (WALK * scale). 32 meshes are built once, `foe.data` is swapped per picture (`ride(way)`).

@@ -25,8 +25,8 @@ def fight(at, fx, R):
     for k in np.arange(28, 45, .25): at(pan(M.lp(M.boom(.14, rn.uniform(55, 95)), 300), rn.uniform(-.9, .9)), B(k) + rn.uniform(-.05, .05), .13 * (not 37 < k < 40))   # everybody else's
     at(crack(), B(31) + .13, .95); at(M.boom(.6, 46), B(31), .8); [at(M.whoosh(.26, 500, 7500), B(k) - .20, .75) for k in (32, 33)]; [at(cutfx(), B(k), 1.) for k in (32, 33)]; at(ring(.9, 1350, 4, ((1, 1.), (1.4, .7), (2.3, .5), (4.1, .3))), B(33) - .02, .22)
     at(M.lp(M.whoosh(.36, 120, 2200), 2200), B(33.55) - .20, 1.); at(M.boom(.7, 50), B(34), 1.05); at(crack(), B(34), .5); at(M.lp(ring(.5, 340, 9, ((1, 1.), (1.6, .8), (2.4, .5))), 2600), B(34), .45)   # the cape, the shield
-    for i in range(5): at(pan(M.lp(M.boom(.16, 78), 600), .8 - .1 * i), B(34.1) + i * .075, .5)
-    for i in range(5): at(pan(M.lp(M.boom(.16, 78), 600), -.2 * i), B(35.75) + i * .09, .4)              # the horse
+    for i in range(5): at(pan(M.lp(M.boom(.16, 78), 600), .8 - .1 * i), B(34.1) + i * .075, .9)
+    for i in range(5): at(pan(M.lp(M.boom(.16, 78), 600), -.2 * i), B(35.75) + i * .09, .8)              # the horse
     for k, v in ((32, .8), (33, 1.), (34, .8), (36, 1.1), (40, 1.3), (43, 1.1)): t = T_(.75); at(M.st(np.tanh(1.6 * np.sin(tau * np.cumsum(38 + 70 * np.exp(-t * 26)) / SR)) * np.exp(-t * 4.6)), B(k), v)   # one deep blow under each of the big hits
     t = T_(.75); f_ = 900 * np.exp(-t * .9) + 260 * np.sin(tau * 11 * t) * t; at(pan(hp(M.lp(M.st(np.tanh(2 * np.sin(tau * np.cumsum(f_) / SR) + np.sin(tau * 2 * np.cumsum(f_) / SR)) * np.sin(np.pi * t / .75) ** .6), 3200), 500), .3), B(34.6), .24)
     at(M.boom(.5, 60), B(35), .7); at(creak(.25, 170), B(35.05), .25); at(M.whoosh(.40, 150, 3000), B(36) - .36, .8); at(M.boom(1.1, 38), B(36), 1.15); at(squelch(), B(36), 1.); at(M.whoosh(.22, 600, 8000), B(37) - .18, .8); at(cutfx(), B(37), 1.1); at(M.boom(1.4, 34), B(37), .9); at(squelch(), B(37.55), .8); at(M.boom(.5, 46), B(37.55), .7); at(M.lp(M.noise(.5, 60, 1200), 1000) * np.exp(-T_(.5) * 8)[:, None], B(36), .7)   # off the saddle, down
@@ -42,6 +42,14 @@ def fight(at, fx, R):
     for i in range(5): at(M.lp(M.noise(.12, 150, 1600), 1300) * np.exp(-T_(.12) * 30)[:, None], B(43.3) + i * .17, .5)   # the flag snaps in the wind
 VOX = eval(re.search(r"^VOX = (.*?); SCREAM", c_, re.M).group(1)); SCREAM = VOX['I'] - .07
 ECHO = True   # the king's scream as a memory after HE SAID ADVANCE!; False = without it
+HERO = [(0, 1.0, 'm'), (2, .5, 'w'), (6, 1.1, 'm'), (17, .9, 'w'), (28, 1.2, 'w'), (29, .6, 'w'), (31, 1.0, 'c'), (32, 1.1, 'm'), (33, 1.3, 'm'), (34, 1.1, 'c'), (36, 1.1, 'w'), (37, 1.3, 'm'), (40, 1.5, 'm'), (42, 1.0, 'c'), (43, 1.0, 'c'), (49, 1., 'w'), (50, 1., 'w'), (51, 1.05, 'w'), (52, 1.1, 'w'), (53, 1.2, 'w'), (63, 1.4, 'w'), (64, 1.1, 'w'), (66, 1.6, 'm'), (71, 1., 'w'), (85.75, .5, 'm')]   # (beat, how loud, m metal / w wet / c wood): the hits that must stick out, also on a phone speaker
+def bite(kind):
+    """the part of a hit that a phone can play, 1 to 5 kHz: a hard crack, then metal, wet flesh or splinters"""
+    d = .42; t = T_(d); n = M.lp(hp(M.noise(d, 900, 6000), 900), 5200)[:len(t)]; x = n * (np.exp(-t * 60) * 2.2)[:, None]
+    if kind == 'm': x = x + ring(d, 1650, 7, ((1, 1.), (1.47, .8), (2.09, .7), (2.56, .5)))[:len(t)] * .55
+    if kind == 'w': x = x + n * (np.exp(-np.maximum(0, t - .035) * 17) * (t > .035) * (.55 + .45 * np.sin(tau * 31 * t)))[:, None] * 1.5
+    if kind == 'c': x = x + n * sum(np.exp(-np.maximum(0, t - q) * 70) * (t > q) * v for q, v in ((.03, 1.4), (.07, .9), (.12, .6)))[:, None]
+    return x / abs(x).max()
 def ending(S, g, at, R, N, song):
     """from the volley (beat 46) to the end, on the beats of ending.py. The song jumps once, under the arrows, to its own second quiet part, so its second drop falls on beat 63"""
     cut = lambda a, d, f: (lambda L: np.stack([np.interp(np.arange(int(d * SR)) * f, np.arange(len(L)), L[:, c]) for c in (0, 1)], -1))(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-t', str(d * f + 1), '-i', song, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2))
@@ -94,7 +102,7 @@ def main(song, out, dur, voice=None):
     at(ring(1.3, 1480, 2.6, ((1, 1.), (1.37, .8), (2.13, .7), (3.3, .5), (5.1, .3))), B(6), .42); at(crownhit()[:int(.2 * SR)], B(6), .25); at(M.boom(.5, 52), B(6), .85); at(pan(flyby(.3), -.4), B(6) + .10, .22)
     at(M.boom(1.0, 34), B(8), .45)
     for i in range(8):   # their king's horse, slow, far away: one hoof every .29 s, as in the picture
-        x = M.lp(M.boom(.16, 70), 500) + M.lp(M.noise(.16, 60, 900), 700)[:len(M.boom(.16, 70))] * np.exp(-T_(.16) * 40)[:, None] * .8; at(pan(x, .25), 3.72 + i * .29, .20 + .07 * min(i, 4))
+        x = M.lp(M.boom(.16, 70), 500) + M.lp(M.noise(.16, 60, 900), 700)[:len(M.boom(.16, 70))] * np.exp(-T_(.16) * 40)[:, None] * .8; at(pan(x, .25), 3.72 + i * .29, .42 + .10 * min(i, 4)); at(pan(M.lp(hp(M.noise(.05, 700, 3500), 700), 3200) * np.exp(-T_(.05) * 90)[:, None], .25), 3.72 + i * .29, .16)
     if dur > 6: at(M.boom(1.3, 38), B(11), .95); at(M.lp(M.noise(.5, 60, 700), 600) * np.exp(-T_(.5) * 7)[:, None], B(11), .5)   # KNEEL.
     at(M.lp(M.whoosh(.55, 120, 1400), 1200), 3.92, .45)                              # the cape swings round, he steps in front
     g = np.interp(R, [0, B(0), B(0) + .02, B(0) + .25, B(1), B(2) - .07, B(2) - .05, B(2) + .10, B(2) + .30, B(6) - .30, B(6) - .12, B(6), B(6) + .10, B(6) + .45, dur], [1, 1, .55, .72, .80, .80, .25, .25, 1, 1, .35, .35, .6, 1, 1])
@@ -106,6 +114,14 @@ def main(song, out, dur, voice=None):
         at(creak(.45, 120), B(16), .16); at(pan(M.lp(thunk(), 900), .5), B(16.62), .5); at(pan(flyby(.34), .5), B(17) - .27, .75); at(thunk(), B(17), 1.1); at(M.boom(.7, 44), B(17), .8); at(squelch(), B(17), .5); at(squelch(), B(17) + .70, .6); at(M.boom(.4, 58), B(17) + .70, .5)   # one finger, one bow, one arrow
         g = g * np.interp(R, [0, B(16.4), B(16.7), B(17) - .01, B(17) + .01, B(17.6), dur], [1, 1, .30, .22, .55, 1, 1])
     if dur > 30: S, g = ending(S, g, at, R, N, song)
+    dk = np.ones(N)
+    for k, v, kind in HERO:
+        i = int(B(k) * SR)
+        if i < N: at(bite(kind), B(k), .85 * v); q = (np.arange(N - i)) / SR; dk[i:] = np.minimum(dk[i:], 1 - min(.85, .75 * v) * np.exp(-(q / .13) ** 2))
+    g = g * dk; band = lambda x: hp(M.lp(x, 4000), 1000)
+    for k, v, kind in HERO:
+        i = int(B(k) * SR); r = lambda x: 20 * np.log10(np.sqrt((band(x[max(0, i - 4800):i + 14400])[min(i, 4800):][:4800] ** 2).mean()) + 1e-6)
+        if i < N: print('beat %5.2f %6.2f s  1-4 kHz: sounds %+5.1f dB over the song' % (k, B(k), r(fx * .80) - r(S * g[:, None] * .72)))
     mix = S * g[:, None] * .72 + fx * .80   # the song ducks under the blow and almost dies as the crown hits the mud, and again just before the blade
     f_ = np.minimum(1, (N - np.arange(N)) / (.04 * SR)); mix *= f_[:, None]; mix = np.tanh(mix * 1.05) * .97
     with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())

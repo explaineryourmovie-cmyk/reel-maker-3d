@@ -1,0 +1,3 @@
+#!/bin/bash
+# several stills at once: ./run.sh rs spp name name ...
+r=$1; s=$2; shift 2; mkdir -p /tmp/s; for n in "$@"; do timeout 280 python3 stills.py $n /tmp/s/$n.png $r $s > /tmp/s/$n.log 2>&1 & done; wait; for n in "$@"; do grep -q ^still /tmp/s/$n.log || { echo "== $n"; tail -4 /tmp/s/$n.log; }; done; date -u +%T

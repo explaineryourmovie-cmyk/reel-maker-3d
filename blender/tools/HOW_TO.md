@@ -462,3 +462,13 @@ Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a h
 - Dust as one puff looks like a ball: several puffs side by side, started .13 s in. Dark dust in a bright sky must be gone after .4 s.
 - Runner next to a tracking camera: no `figs`, else the street streaks smear all heads.
 - A crowd really runs with ten meshes of `warrior('run', run=phase)` swapped per picture.
+
+### Round 8: a fight that is FELT on the beat (27 Dec 2026, ADVANCE)
+Hits that only sit on the beat were not noticed ("beat sync you haven't added, right?"). Each big hit now gets all of these, on one beat number (`charge.py`: `KICK`, `warp`):
+- `warp(t)`: slower before the contact, a leap into it, two pictures standing still on it, then it catches up. The contact itself never leaves the beat.
+- the camera goes a little wide before the blow, is thrown in on it, swings out (roll). How hard = `KICK`, growing towards the last hit.
+- the song is cut dead half a beat before the 3 or 4 biggest ones, then comes back with a deep blow under it (`sfx.py`, `g`).
+- `hitfx.ink` = black blood (sheet, threads, drops, patches on the ground); keep it off the hero's head, black dots there read as eyes. `hitfx.inklens` = drops on the glass, only round the border. `hitfx.flip` = ONE picture black and white turned round, only on the 2 to 4 hardest.
+- slow motion belongs under the shout, the picture stands still with a foot in the air in the last breath before the drop.
+- the song may run faster from the drop on: `FAST` in charge.py, every time after the drop follows it.
+- a small rough of a fight must have all 30 pictures a second, every second one hides the freezes and flips. Draw it on the free machines (clip_request.txt, rs 1, 3 samples).

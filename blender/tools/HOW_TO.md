@@ -290,3 +290,7 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 3. Air: `finish_air` + `clouds` (smoke by depth, a post pass, no new render). Big round lamps behind fighters look like cheap discs.
 4. In a hit: the glove touches the head, no arm of the victim covers the head, his feet are off the floor.
 5. Lay it beside a DAD CALLING and an ADVANCE frame before showing it. Still open against ADVANCE: torn, hanging cloth and deep background layers.
+6. Cloth: `reels/get-up/garb.py` `dress_man()` (vest, shorts, waistband, sleeves as folded meshes in warkit's `battered`). A noise bump on the kit's stiff shirt reads as a plastic bag. Vest and body share one ink number, else every tear gets a fat black line; the kit's body ends in a wide bell that pokes through shorts, dress_man narrows it.
+7. Sweat and blood: `garb.spray()` in post. Solid white drops read as paper, straight lines with a ball read as pins; a thin tail that swells into a round front reads as wet.
+8. Give every depth effect the FULL depth file (`.zf.npy`, env ZFULL): the quarter file makes stairs round the men. The crowd needs a real ink number (not 999), else a leg in front of it loses its outline.
+9. `reels/get-up/filmburn.py`: melting film. Pass `keep=` for the heads, .13 is enough for the edges.

@@ -26,7 +26,7 @@ def s_lace(c):
     """0:00 mom pulls the lace of his glove tight, his other hand on hers"""
     rg = ring(c, crowd=False); [setattr(o, 'hide_render', True) for o, _ in rg['front']]; d = Man(c, 'dad', DAD, gl='n'); m = mom(c); G_ = V((-.16, -.30, RH + 1.06))
     d.pose(P(lean=4, nk=16, **IDLE), (-.62, 0), 0, rz=RH + .885, nh=tuple(G_), fh=(.12, -.30, RH + 1.10)); m.pose(P(lean=8, nk=20, **IDLE), (.48, 0), PI, rz=RH + .81, nh=(-.06, -.52, RH + .86), fh=(.03, -.42, RH + 1.16)); J = d.a.J
-    lc = Lace(c); lc.put(J['nh'], J['ne'], (m.J['nh'], m.J['fh']), DAD['sc']); light('AREA', (-.6, -2.6, RH + 2.2), (0, 0, RH + 1), 60, (1, .82, .6), .8, c)
+    lc = Lace(c); [setattr(o, 'pass_index', 999) for L in lc.x + lc.e + lc.b for o in ([L.o] if hasattr(L, 'o') else L.t + L.b)]; lc.put(J['nh'], J['ne'], (m.J['nh'], m.J['fh']), DAD['sc']); light('AREA', (-.6, -2.6, RH + 2.2), (0, 0, RH + 1), 60, (1, .82, .6), .8, c)
     return dict(cam=((-.08, -3.0, RH + 1.45), (-.06, 0, RH + 1.12), 31), roll=3, caps=cap("I'LL COME BACK.", .09, 1.4))
 def s_fall(c):
     """0:01.8 the giant's right hand, dad drops like a light that goes out"""
@@ -59,7 +59,7 @@ def s_walk(c):
     # what is left of the ring behind them: post, ropes, white floor that runs out into the road, its lamp
     B = Batch(c, 42); ir = metal('iron', (.07, .075, .09), .35, .1); B.tube((-.92, .6, 0), (-.92, .6, 1.9), .06, ir, 14); [B.blob((-.89, .55, z), (.09, .09, .15), gloss('padw', (.62, .03, .05), .35), 18) for z in (.55, 1.0, 1.45)]; B.done()
     for k, z in enumerate((.55, 1.0, 1.45)): B = Batch(c, 43 + k); m_ = gloss('ropw%d' % k, ((.10, .16, .50), (.72, .72, .74), (.62, .03, .05))[k], .35); B.tube((-.92, .55, z), (-6, .9, z), .026, m_, 10); B.tube((-.92, .5, z), (-2.4, -3.0, z), .026, m_, 10); B.done()
-    g = G('floorw', (.5, .5, .54), .45, .3); g.set('Alpha', g.ramp(g.add(g.mul(g.sep(g.pos(True))[0], -1.), g.mul(g.noise(g.pos(True), 2.2, 4), .9)), .35, 1.1)); o = rbox((-3.2, -1.3, .012), (6.4, 5.2, .012), g.m, c, idx=4, r=0)
+    g = G('floorw', (.5, .5, .54), .45, .3); g.set('Alpha', g.ramp(g.add(g.mul(g.sep(g.pos(True))[0], -1.), g.mul(g.noise(g.pos(True), 2.2, 4), .9)), -.1, 1.3)); o = rbox((-2.2, -1.3, .012), (8.4, 5.2, .012), g.m, c, idx=4, r=0)
     light('SPOT', (-1.7, -.4, 5.2), (-1.3, -.4, 0), 1500, (1, .96, .9), .2, c, 46); op.cone(c, (-1.7, -.4, 5.2), (-1.5, -.4, .05), .2, 1.7, (1, .95, .88), .06, 'wb')
     P0 = [lamp(c, x, 1.5, 3.1, 620)[1] for x in (1.35, 3.8)]; light('AREA', (.3, -5, 3), (0, 0, .9), 70, (.65, .75, 1), 2, c)
     return dict(cam=((.0, -6.6, 1.25), (.0, 0, 1.42), 42), air=dict(halos=[(p, .24, (1, .66, .34), .5) for p in P0], focus=8.5, blur=1.6))

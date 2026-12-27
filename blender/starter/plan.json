@@ -63,5 +63,22 @@
   ]
  ],
  "max_cut": 5,
- "human": {}
+ "human": {},
+ "promise": {
+  "ask": "He says tomorrow every year, will he start today?",
+  "asked": 0,
+  "turn": 4,
+  "paid": [
+   [
+    4,
+    13,
+    "he trains and runs"
+   ],
+   [
+    13,
+    16,
+    "he is home, changed"
+   ]
+  ]
+ }
 }

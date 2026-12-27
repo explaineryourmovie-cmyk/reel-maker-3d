@@ -1,11 +1,24 @@
 """Gates 2 of 2 on the scene dump (2026-12-22): the reel notes that were only written down until now.
 usage: python3 story_gates.py dump.json plan.json     exit 1 on FAIL. Normally called by run_gates.py, which also runs reel_gates + first_render_gates.
-Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, FLASH COUNT, NOT HELD, NO ENDING LINE.
+Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, FLASH COUNT, NOT HELD, NO ENDING LINE, PROMISE.
+python3 story_gates.py --paper plan.json     checks only the promise, before any scene exists.
 plan.json keys used here (all optional): insert [[t0,t1]] = shots where framing rules rest, closeups [[t0,t1]] = object close-ups (no body in view), montage [[t0,t1]], max_cut 3.5, max_dead 5,
 cta "text", floor_free [[t0,t1]] = no feet on the ground on purpose (jump, bike, bed),
 hidden [[t0,t1]] = figures swap pose in the dark or behind something."""
 import json, math, sys
 
+def promise(Pn):
+    """What the hook promises has to be paid (ADVANCE, 2026-12-27: a battle cry, then under 1 s of fighting; 63 % still watching became 49 % in 4 s).
+    plan.json "promise": {"ask": "the question in the viewer's head", "asked": 2.0, "turn": 14.0, "paid": [[14, 19, "what is seen"], [44, 48, "..."]]}
+    asked = second the question is clear, turn = second the hero hits back (drop, battle cry), paid = seconds that SHOW the promised thing (a run-up or a talk doesn't count)."""
+    p, d = Pn.get('promise') or {}, Pn['dur']
+    if len(str(p.get('ask', '')).split()) < 4 or not p.get('paid') or 'asked' not in p or 'turn' not in p: return ['PROMISE MISSING plan.json "promise" needs ask, asked, turn and paid (see story_gates.promise)']
+    F, t, pay = [], p['turn'], sorted(p['paid']); near = sum(max(0, min(b, t + 4) - max(a, t)) for a, b, *_ in pay); total = sum(b - a for a, b, *_ in pay)
+    if p['asked'] > 5: F.append('PROMISE LATE the question is clear at %.1f s, must be by 5 s' % p['asked'])
+    if near < 2.4: F.append('PROMISE NOT PAID AT THE TURN only %.1f of the 4 s after %.1f s show the promised thing, needs 2.4' % (near, t))
+    if total < .15 * d: F.append('PROMISE TOO SMALL %.1f s of %.0f s show the promised thing, needs %.1f' % (total, d, .15 * d))
+    if max(b for a, b, *_ in pay) < d - 3: F.append('PROMISE OPEN AT THE END the last payment stops at %.1f s, it has to reach the last 3 s' % max(b for a, b, *_ in pay))
+    return F
 def segs(flags, D, dt):
     """[(t0, t1)] runs of True"""
     out, a = [], None
@@ -102,8 +115,9 @@ def check(D, Pn):
             if n in fr['figs'] and math.dist(fr['figs'][n][k + 'h'], p) > (.13 if pr == 'phone' else .3): bad.setdefault((pr, n), []).append(fr['t'])
     for (pr, n), ts in bad.items(): F.append('NOT HELD %s floats away from the hand of %s on %d frames, first %.2f s' % (pr, n, len(ts), ts[0]))
     if not any(fr['caps'] for fr in D if fr['t'] > end - 2.5): F.append('NO ENDING LINE no words in the last 2.5 s: end on a question or a line people answer')
-    return F, W
+    return F + promise(Pn), W
 if __name__ == '__main__':
+    if sys.argv[1] == '--paper': F = promise(json.load(open(sys.argv[2]))); print('\n'.join(['FAIL ' + f for f in F] or ['PROMISE PASS'])); sys.exit(1 if F else 0)
     F, W = check(json.load(open(sys.argv[1])), json.load(open(sys.argv[2])))
     for w in W: print('WARN', w)
     for f in F: print('FAIL', f)

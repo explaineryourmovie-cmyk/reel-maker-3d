@@ -995,6 +995,26 @@
    "src": "dad-calling v3, 2026-12-24",
    "kind": "human",
    "ask": "Does beat_drift.py show the same offset in every row, from the first to the last beat?"
+  },
+  {
+   "id": "promise-paid",
+   "fix": "What the hook promises is asked by second 5, paid at once at the turn (2.4 of the next 4 s), fills at least 15 % of the reel and is paid again in the last 3 s",
+   "src": "advance, 2026-12-27 (\"we promised a crazy fight, but we didn't show\")",
+   "kind": "gate",
+   "codes": [
+    "PROMISE MISSING",
+    "PROMISE LATE",
+    "PROMISE NOT PAID AT THE TURN",
+    "PROMISE TOO SMALL",
+    "PROMISE OPEN AT THE END"
+   ]
+  },
+  {
+   "id": "feeling-curve",
+   "fix": "The feeling curve is drawn on paper first: low, turn, second low, second hit, highest point at the very end",
+   "src": "advance, 2026-12-27",
+   "kind": "human",
+   "ask": "Feeling per beat from -5 to 5 on paper: is the last beat the highest, and is the scene after the biggest hit as strong as the hit?"
   }
  ]
 }

@@ -1,7 +1,7 @@
 """ADVANCE, a king's last stand. Only the pictures of the first 5 seconds so far (story v5, not animated).
 stills: python3 scene.py --times 0.2,1.2,2.4,3.6,4.6 --rs 2 --spp 24 --out /tmp/s
 One place for all of them. The enemy stands at +y, arrows come from up there on the right. Blue + gold = ours, black = them."""
-import sys, os
+import os, sys
 sys.path.insert(0, os.environ.get('KIT') or next(p for p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), q) for q in ('../tools', '../../tools')) if os.path.isdir(p)))
 from reelkit import *
 from rich import *
@@ -299,7 +299,7 @@ def s_field(c, cam):
         [setattr(o, 'hide_render', n not in (1, 6, 10, 11)) for o in spat.o]
         fire_ = FIRE if n < 3 else FIRE5 if n < 8 else ()
         ashen(ask if n == 7 else 1. if n > 6 else 0., ((key, (1, .56, .25)), (kick, (1, .42, .14))), dust=charge.light(t)[0] * (1 - c8.get('red', 0)) if n == 8 else 1. - c8.get('red', 1.) if n in (9, 10) else 0., red=(c8.get('red', 1.) if n in (9, 10) else c8.get('red', 0) if n in (8, 13) else float(n == 11)), blue=1. - c8.get('red', 0) if n == 13 else float(n > 11), **(dict(edge=.55 if n == 11 else .62, cold=(1., .20, .09)) if 8 < n < 12 else dict(edge=.62, cold=(1., .62, .36)) if n > 11 else {})); key.matrix_world = low_ if n == 12 else key0; key.data.color = {12: (1., .78, .62), 13: (1., .60, .32)}.get(n, tuple(key.data.color)); kick.data.energy = kw.get('kick', 90); key.data.energy = kw['key']; front.data.energy = kw['fr']
-        return dict(cam=cam_, sub=n, roll=c8['roll'] if c8 else 0, travel=False, mb=c8.get('mb', 0) if c8 else 0, shake=shk, caps=caps, figs=figs, pre=[lambda p: (c8 and c8.update(z=np.load(p + '.zf.npy')), sls and sls.append(np.load(p + '.zf.npy')), ltn and bolt(p, *ltn), t >= 5. and Zf.update(z=np.load(p + '.zf.npy')), battleair(p, SUN, t, smoke=sm, fires=fire_, **hz), t >= 5. and (skyfx.cruelsky(p, Zf['z'], t, hz.get('warm', (255, 150, 72)), hz.get('cool', (74, 70, 92)), **w_['sky']), skyfx.air(p, Zf['z'], t, **w_['air'])), strk and streaks(p, strk), n == 8 and [slash(p, *q) for q in c8['slash']], n == 8 and paint8(p, t, c8), wh and whip(p, wh), sls and slash(p, *sls[:-1], z=sls[-1]), n > 8 and paint9(p, t, c8), spk and sparks(p, *spk), mudlens(p, mudk, edge=True))], post=[lambda p: film(p, t)], air=dict(**blur_, top=.86, sat=1.04))
+        return dict(cam=cam_, sub=n, roll=c8['roll'] if c8 else 0, travel=False, mb=c8.get('mb', 0) if c8 else 0, shake=shk, caps=caps if os.environ.get('WORDS') else [], figs=figs, pre=[lambda p: (c8 and c8.update(z=np.load(p + '.zf.npy')), sls and sls.append(np.load(p + '.zf.npy')), ltn and bolt(p, *ltn), t >= 5. and Zf.update(z=np.load(p + '.zf.npy')), battleair(p, SUN, t, smoke=sm, fires=fire_, **hz), t >= 5. and (skyfx.cruelsky(p, Zf['z'], t, hz.get('warm', (255, 150, 72)), hz.get('cool', (74, 70, 92)), **w_['sky']), skyfx.air(p, Zf['z'], t, **w_['air'])), strk and streaks(p, strk), n == 8 and [slash(p, *q) for q in c8['slash']], n == 8 and paint8(p, t, c8), wh and whip(p, wh), sls and slash(p, *sls[:-1], z=sls[-1]), n > 8 and paint9(p, t, c8), spk and sparks(p, *spk), mudlens(p, mudk, edge=True))], post=[lambda p: film(p, t)], air=dict(**blur_, top=.86, sat=1.04))
     return upd
 R = Reel(__file__, {'field': s_field})
 if __name__ == '__main__': R.main()

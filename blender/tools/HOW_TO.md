@@ -24,6 +24,8 @@ linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink li
 1. Write plan.json `"promise"`: ask (the question in the viewer's head), asked, turn (he hits back), paid (seconds that SHOW the promised thing; a run-up doesn't count).
 2. `python3 blender/tools/story_gates.py --paper blender/reels/<name>/plan.json` must PASS before stills. run_gates.py checks it again.
 3. Draw the feeling per beat from -5 to 5. Target for ~48 s: one clear picture 0, it breaks by 3, worst felt to 12, turn 13, promised thing 13-21, second low ~26, second hit ~30, small doubt ~40, full payment 45, end within a second or two.
+4. Blind-read the WHOLE story, not only the hook: a fresh reader who knows nothing names the second they would leave, the moment that hit, and why each person acts. Fix, then read again with a NEW reader.
+5. A change of heart needs one visible action with the hero object, planted in the first seconds (boxing mom: she ties dad's glove at 0:00; at the turn she starts to untie her son's, then pulls it tight). A scream alone was not believed.
 Why: the worst loss after the hook came right after the biggest hit in ADVANCE (14 points in 4 s), MARRY ME? (10) and ALL GOOD (10), where the next scene was weaker. Did you eat? and DAD CALLING kept the energy and lost 5.
 The limits (5 s, 2.4 s, 15 %, 3 s) are our own choice from five reels, not a law. Graphs: claude.ai artifact "Hook to payoff graphs", numbers in project files reels/graphs/.
 

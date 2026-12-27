@@ -501,3 +501,10 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - A song cut out of order, at another speed or with stops sounds like three songs. One speed, one key, its own order, two joins at most, each on a phrase line (16 beats): `reels/advance/song_one.py`. Under a line only turn it down.
 - A wounded man never sprints: start him near, upright, a few heavy strides. In a charge every hand holds a weapon, and after a few metres the armies are already in blows.
 - Fight: one event every second beat, not on every beat; more is felt as rushed.
+
+### ADVANCE v7, second half (sky, handover, kneel)
+- `skyfx.py`: `cruelsky` (torn storm sky, opens and closes with the story) + `air` (ash, rain, wind). Ash flakes must stay small and faint (.0050 of the width): bigger ones read as grey blobs. Too much domain warp makes a sky look like marble.
+- An army that kneels ALL AT ONCE: warkit kinds `stand` and `vow` have the same topology, so one shape morph moves thousands. Standing and kneeling men look alike from the front: camera low while they stand (a wall in front of the light), then rise as they go down.
+- One crown, one journey: kid holds it up to dad, dad wears it, kid lifts it off his dead father. In a side view put the prop above the head in the PICTURE (screen), or it hides the face.
+- A crown over a kid's forehead with dark points reads as a skull: keep it above the eyes.
+- Every helper object that has a `put` must be placed or hidden in every scene, or it shows up as a big ball at the origin.

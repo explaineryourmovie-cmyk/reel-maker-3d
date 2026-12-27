@@ -37,7 +37,7 @@ def air(path, z, t, g, way=-1, ash=(176, 166, 160), smoke=(96, 60, 52), k=1., em
         for dz, sp, sc, a_ in ((3.6, .16, .30, .34), (6.5, .09, .45, .40)):
             n = .6 * _at(T, X * sc - way * drift * sp, Y * sc * 2.4 + t * .006) + .4 * _at(T, X * sc * 2.7 - way * drift * sp * 1.3 * 2.7, Y * sc * 5. - t * .01); gz = zz[min(h - 1, int(h * .97))].mean(); low = np.clip((zz - dz) / 1.2, 0, 1) * (zz < 60); m = np.clip((n - .50) * 3.2, 0, 1) * low * a_ * k * (.55 + .5 * min(1, g)); m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255; o = np.asarray(im, np.float32); im = Image.fromarray(np.clip(o * (1 - m[..., None]) + np.array(smoke, np.float32) * m[..., None], 0, 255).astype(np.uint8))
     r = random.Random(41)
-    for n_, sz, sp, bl, al, hot in ((90, .0015, .30, 0, .55, 0), (34, .0034, .55, .0010, .50, 0), (9, .0125, 1.0, .0060, .30, 0), (int(26 * embers), .0017, .50, 0, .95, 1)):
+    for n_, sz, sp, bl, al, hot in ((90, .0015, .30, 0, .55, 0), (34, .0034, .55, .0010, .50, 0), (8, .0095, 1.0, .0050, .17, 0), (int(26 * embers), .0017, .50, 0, .95, 1)):
         m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
         for i in range(int(n_ * min(1.4, k))):
             x0, y0, ph, q = r.random(), r.random(), r.uniform(0, 6.3), r.uniform(.6, 1.4); x = (x0 + way * drift * sp * q + .02 * math.sin(t * 1.7 * q + ph)) % 1.1 - .05; y = (y0 + (.030 if not hot else -.05) * q * t + .05 * drift * sp + .018 * math.sin(t * 2.3 * q + ph)) % 1.06 - .03

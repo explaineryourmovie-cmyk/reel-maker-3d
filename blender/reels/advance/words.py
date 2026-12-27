@@ -5,14 +5,15 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools/fonts/Cinzel.ttf')
 T = lambda k: 15.18 + (k - 28) * 8.585 / 16; HB = lambda k: .07 + .5385 * k
+# Instagram: nothing above 250 px, nothing right of 930 px (its buttons), so a line is at most 780 px wide in the middle
 # (text, y of the middle 0-1, size in px at 1080, from, to, loud 0-1). Quiet lines fade, loud ones hit
-W_ = [('Stay behind me,', .085, 92, HB(3), 2.96, 0), ('son.', .137, 92, HB(4) - .10, 2.96, 0),
-      ('KNEEL.', .125, 200, HB(11), 7.0, .55), ('Advance.', .145, 104, 10.62, 11.55, 0),
+W_ = [('Stay behind me,', .152, 92, HB(3), 2.96, 0), ('son.', .200, 92, HB(4) - .10, 2.96, 0),
+      ('KNEEL.', .172, 200, HB(11), 7.0, .55), ('Advance.', .165, 104, 10.62, 11.55, 0),
       ('I SAID', .755, 150, 12.60, 13.32, .5), ('ADVANCE,', .755, 196, 13.32, 13.91, 1), ('GOD', .755, 230, 13.91, 14.19, 1), ('DAMMIT!', .755, 214, 14.19, 14.95, 1),
-      ('YOUR KING', .092, 116, T(52.7), T(54.7), .35), ('IS DEAD.', .152, 146, T(53.2), T(54.7), .6),
-      ('HE SAID', .110, 124, T(59.5), T(61.15), .5), ('ADVANCE!', .182, 200, T(60), T(61.15), 1),
-      ('Stay behind me,', .080, 92, T(70.5), T(72.6), 0), ('son.', .132, 92, T(71.4), T(72.6), 0),
-      ("I'm fine,", .095, 92, T(82), T(84.4), 0), ('son.', .150, 92, T(82.9), T(84.4), 0)]
+      ('YOUR KING', .155, 116, T(52.7), T(54.7), .35), ('IS DEAD.', .212, 146, T(53.2), T(54.7), .6),
+      ('HE SAID', .156, 124, T(59.5), T(61.15), .5), ('ADVANCE!', .216, 200, T(60), T(61.15), 1),
+      ('Stay behind me,', .154, 92, T(70.5), T(72.6), 0), ('son.', .202, 92, T(71.4), T(72.6), 0),
+      ("I'm fine,", .154, 92, T(82), T(84.4), 0), ('son.', .202, 92, T(82.9), T(84.4), 0)]
 _c = {}
 def letters(txt, px, loud):
     """the line as a mask, letters set apart like on a film poster"""
@@ -25,7 +26,7 @@ def lay(im, t):
     W, H = im.size; u = W / 1080
     for i, (txt, y, px, a, b, loud) in enumerate(W_):
         if not a - .001 <= t < b: continue
-        s = t - a; m = letters(txt, px, loud); fit = min(1, .84 * 1080 / (m.width - px)); hit = math.exp(-s * 16); z = fit * u * (1 + .022 * s / max(.6, b - a) * 2 + (.05 + .11 * loud) * hit * (loud > 0)); al = min(1, (s + .034) / (.034 if loud else .16)) * min(1, (b - t) / (.05 if loud else .14))
+        s = t - a; m = letters(txt, px, loud); fit = min(1, .70 * 1080 / (m.width - px)); hit = math.exp(-s * 16); z = fit * u * (1 + .022 * s / max(.6, b - a) * 2 + (.05 + .11 * loud) * hit * (loud > 0)); al = min(1, (s + .034) / (.034 if loud else .16)) * min(1, (b - t) / (.05 if loud else .14))
         m = m.resize((max(1, int(m.width * z)), max(1, int(m.height * z))), Image.LANCZOS); jx = loud * 11 * u * math.exp(-s * 9) * math.cos(s * 95); jy = loud * 8 * u * math.exp(-s * 9) * math.sin(s * 81 + 1); x0, y0 = int(W / 2 - m.width / 2 + jx), int(y * H - m.height / 2 + jy)
         L = Image.new('L', (W, H), 0); L.paste(m, (x0, y0)); box = (0, max(0, y0 - int(60 * u)), W, min(H, y0 + m.height + int(60 * u))); L = L.crop(box); R = im.crop(box)
         sm = L.resize((L.width // 4, L.height // 4), Image.BILINEAR); sh = sm.filter(ImageFilter.GaussianBlur(7 * u)).resize(L.size, Image.BILINEAR); tight = L.filter(ImageFilter.GaussianBlur(5 * u)); dark = ImageChops.lighter(sh.point(lambda v: min(255, int(v * 1.9))), tight.point(lambda v: min(255, int(v * 1.6)))); R.paste((6, 4, 5), (0, 0), dark.point(lambda v: int(v * .80 * al)))

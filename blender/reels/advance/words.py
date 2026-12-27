@@ -13,7 +13,10 @@ W_ = [('Stay behind me,', .152, 92, HB(3), 2.96, 0), ('son.', .200, 92, HB(4) - 
       ('YOUR KING', .155, 116, 28.0, 29.72, .35), ('IS DEAD.', .212, 146, 29.06, 29.72, .6),
       ('HE SAID', .156, 124, T(59.5), T(61.15), .5), ('ADVANCE!', .216, 200, T(60), T(61.15), 1),
       ('Stay behind me,', .154, 92, T(70.5), T(72.6), 0), ('son.', .202, 92, T(71.4), T(72.6), 0),
-      ("I'm fine,", .154, 92, T(82), T(84.4), 0), ('son.', .202, 92, T(82.9), T(84.4), 0)]
+      ('Never kneel,', .154, 104, 43.62, 45.78, 0), ('son.', .208, 128, 44.93, 45.78, 0),
+      # the end is about the king: first half when he is dead, second half on the beat on which the whole army goes down, held to the last picture
+      ('A king kneels', .152, 112, 47.35, 49.40, .3), ('to no one.', .208, 128, 47.85, 49.40, .3),
+      ('NOT EVEN', .152, 124, T(92.05), 60, .6), ('DEATH.', .214, 190, T(92.05) + .27, 60, .9)]
 _c = {}
 def letters(txt, px, loud):
     """the line as a mask, letters set apart like on a film poster"""

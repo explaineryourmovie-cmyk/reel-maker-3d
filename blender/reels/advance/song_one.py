@@ -1,6 +1,6 @@
 """The song of ADVANCE as ONE song: its own speed, its own order, two joins, both on a phrase line (16 beats = 8.585 s). Only turned down under the lines, never stopped, sped up or pitched.
     python3 song_one.py <song> <folder with the voices> <out.wav>        prints where every phrase starts and how well the joins fit"""
-import subprocess, sys
+import os, subprocess, sys
 import numpy as np
 SR = 48000; D = 34.447; BT = 8.585 / 16; START = 19.267; DROP = D - START      # the first drop of the song and of the reel
 P = lambda k: D + k * 16 * BT      # phrase k after the first drop: 0-4 loud, 4-8 quiet and build, 8-12 loud, 12-14 the outro with its last note
@@ -22,11 +22,14 @@ def build(f, vo):
     x = load(f)
     for i in (1, 2): a, b = PARTS[i]; d = fit(x, PARTS[i - 1][1], a); print('join %d: next part moved %+.0f ms' % (i, d * 1000)); PARTS[i] = (a + d, b + d)
     y = song(x); T = np.arange(len(y)) / SR; lin = lambda *k: np.interp(T, [q[0] for q in k], [q[1] for q in k])
-    g = lin((0, 1), (10.1, 1), (10.5, .62), (11., .18), (DROP - .04, .166), (DROP - .033, 1.03), (R2 - 1.15, 1), (R2 - .85, .42), (R2 - .02, .42), (R2, .80), (R2 + .75, .80), (R2 + 1., 1), (KILL - .12, 1), (KILL, .16), (R3 - .10, .16), (R3, 1.2), (FINE - .3, 1.2), (FINE, .72), (FINE + 1., .72), (FINE + 1.4, 1.2), (R3 + 16 * BT + .7, 1.2), (R3 + 16 * BT + .98, 0))
+    # dad's last line: dad_last.wav replaces the old "I'm fine, son." if it is there; he puts the crown right 43.5-45.5 s, then his head sinks
+    new = os.path.exists(vo + '/dad_last.wav'); last = load(vo + ('/dad_last.wav' if new else '/king_fine.mp3')); SAY = 43.60 if new else FINE; act = lambda q: np.sqrt((q[abs(q).max(1) > .15 * abs(q).max()] ** 2).mean()); last = last * (act(load(vo + '/king_fine.mp3')) / act(last) if new else 1.)      # as loud as the old line
+    e = abs(last).max(1); e = np.where(e > .08 * e.max())[0]; ln = (e[-1] - e[0]) / SR if new else 1.; print('last line %.2f-%.2f s' % (SAY, SAY + ln))
+    g = lin((0, 1), (10.1, 1), (10.5, .62), (11., .18), (DROP - .04, .166), (DROP - .033, 1.03), (R2 - 1.15, 1), (R2 - .85, .42), (R2 - .02, .42), (R2, .80), (R2 + .75, .80), (R2 + 1., 1), (KILL - .12, 1), (KILL, .16), (R3 - .10, .16), (R3, 1.2), (SAY - .3, 1.2), (SAY, .42 if new else .72), (SAY + ln, .42 if new else .72), (SAY + ln + .4, 1.2), (R3 + 16 * BT + .7, 1.2), (R3 + 16 * BT + .98, 0))
     mix = np.zeros_like(y)
     def at(v, t, k): i = int(t * SR); v = v[:len(mix) - i]; mix[i:i + len(v)] += v * k * .80
     on = lambda v: int(np.argmax(abs(v).max(1) > .08 * abs(v).max())) / SR
-    at(load(vo + '/king_P1.mp3')[:int(4.75 * SR)], 10.5, 1.8); at(load(vo + '/boy_advance.mp3'), R2 - .72, 1.7); q = load(vo + '/king_fine.mp3'); at(q, FINE - on(q), 1.5)
+    at(load(vo + '/king_P1.mp3')[:int(4.75 * SR)], 10.5, 1.8); at(load(vo + '/boy_advance.mp3'), R2 - .72, 1.7); at(last, SAY - on(last), 2.3 if new else 1.5)
     return y * g[:, None], mix / .80
 def main(f, vo, out):
     y, v = build(f, vo); mix = y * .72 + v * .80

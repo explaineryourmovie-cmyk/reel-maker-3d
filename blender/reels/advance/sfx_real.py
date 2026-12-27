@@ -113,6 +113,7 @@ def main(song, vo, packs, out):
     db = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); mid = lambda x: hp(lp(x, 4000), 1000); m1 = mid(song_ * dk[:, None] * .72); m2 = mid(fx * .86)
     for n, k in (('crown', 0), ('parry', 6), ('shot', 17), ('drop', 28), ('arrow', 30), ('cut', 32), ('back', 33), ('clash', 39.95), ('VOLLEY', 44), ('dad falls', 49.45), ('fist', 61.6), ('ADVANCE', 60), ('meet', 62), ('blow', 64), ('smash', 66), ('CLANG', 70), ('THE CUT', 74), ('knees', 79.5), ('dies', 85.8), ('KNEEL', 92.06)): t = B(k); print('%-9s beat %5.1f  %6.2f s  sounds %+5.1f dB over the song (1-4 kHz)' % (n, k, t, db(m2, t, t + .1) - db(m1, t, t + .1)))
     if FOE:
+        for w, a, b in (('NEVER', 43.62, 44.1), ('KNEEL', 44.52, 44.88), ('SON', 44.93, 45.45)): print('%-8s voice %.0f dB, the rest %.0f dB' % (w, db(mid(voice * .80), a, b), db(mid(song_ * dk[:, None] * .72 + fx * .86), a, b)))
         for w, a, b in (('KNEEL', 6.0, 6.5), ('chuckle', 6.7, 7.6), ('YOUR', 28.02, 28.38), ('KING', 28.46, 28.95), ('IS', 29.06, 29.36), ('DEAD', 29.42, 29.80), ('laugh', 29.9, 31.2)): bed = mid(song_ * dk[:, None] * .72 + voice * .80 + fx * .86); print('%-8s voice %.0f dB, the rest %.0f dB' % (w, db(mid(foe), a, b), db(bed, a, b)))
     print('after the volley 26.5-27.6 s: song %.0f, sounds %.0f dB' % (db(song_ * dk[:, None] * .72, 26.5, 27.6), db(fx * .86, 26.5, 27.6)))
 if __name__ == '__main__': main(*sys.argv[1:5])

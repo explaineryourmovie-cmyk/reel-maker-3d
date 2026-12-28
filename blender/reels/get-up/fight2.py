@@ -66,7 +66,7 @@ class Duel(pu.One):
             L.put(p + [V((-2.19, 2.48, RH + z))], .023)
     def cloths(s, f, J, J0):
         for G_, Jn, Jo, sc, bu, seed, tuck in ((s.gh, J[2], J0[2], 1., 1., 1., True), (s.gg, J[3], J0[3], GSC, GB, 3., False)): c = Cloth.__new__(Cloth); c.G, c.a = G_, (sc, bu, seed, tuck); c.put(Jn, Jo, .8, .010 * math.sin(f * .7 + sc))
-    def frame(s, f): J0 = s.pose(max(0, f - 1)); J = s.pose(f); s.cloths(f, J, J0); s.rope(f); [setattr(o, 'hide_render', f >= 165) for o in s.right]; s.kick.data.energy = max([28 * math.exp(-(f - t) * 1.1) for t in (0, 48, 120, 156) if 0 <= f - t < 5] or [0]); return s.cam(f)
+    def frame(s, f): J0 = s.pose(max(0, f - 1)); J = s.pose(f); s.cloths(f, J, J0); s.rope(f); [setattr(o, 'hide_render', f >= 96) for L in s.ropes for o in L.t + L.b]; [setattr(o, 'hide_render', f >= 165) for o in s.right]; s.kick.data.energy = max([28 * math.exp(-(f - t) * 1.1) for t in (0, 48, 120, 156) if 0 <= f - t < 5] or [0]); return s.cam(f)
     def cam(s, f):
         q = KE(f); sk = lambda t, a=.05, d=.3: V((a * math.exp(-(f - t) * d) * math.sin(f * 2.4), 0, a * math.exp(-(f - t) * d) * math.cos(f * 2.9))) if f >= t else V((0, 0, 0)); ht = lambda t, a=9, d=.2: a * math.exp(-(f - t) * d) if f >= t else 0.; h, g = state(f); hd = lims(h, 1, 1., h['y'])[2]; gd = lims(g, -1, GSC, g['y'])[2]
         if f < 48: u = q((5, 0.), (44, 1.)); return mix((-1.42, -2.45, RH + .52), (-1.10, -1.72, RH + .78), u), mix((-.02, 0, RH + 1.50), (.20, .1, RH + 1.66), u) + sk(0), 54 - 6 * u - ht(0, 10) + 7 * q((36, 0.), (46, 1.)), -9 + 12 * u

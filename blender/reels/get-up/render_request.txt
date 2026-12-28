@@ -1,2 +1,2 @@
-fight2.py
+train.py
 v1

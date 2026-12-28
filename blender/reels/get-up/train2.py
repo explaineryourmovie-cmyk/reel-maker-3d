@@ -93,7 +93,7 @@ def stance(f, hits, clos=False):
     for q, sg in (('nh', 1), ('fh', -1)):
         mine = [h for h, s in hits if s == sg]; sh = nk + V((-.09 * math.sin(T_) * -sg * 1., -.10 * sg * abs(math.cos(T_)) - .0, -.06)); guard = hd + V((.23, -.14 * sg, -.15)); back = sh + V((-.40 if not clos else -.20, -.16 * sg, -.24 if not clos else -.08))
         p = [h for h in mine if h <= f]; nx = [h for h in mine if h > f]; tn = nx[0] - f if nx else 99.; sp = f - p[-1] if p else 99.; go = 3. if not clos else 2.2; per = 24 if not clos else 12
-        C = skin_at(f, ZC + (.05 if sg > 0 else -.02), -.045 * sg) + V((-.10 if clos else -.13, 0, 0)); cb = K(tn, (go, 1.), (go + (4.5 if not clos else 3.), 0.)); rest = guard.lerp(back, cb)
+        C = skin_at(f, ZC + (.05 if sg > 0 else -.02), -.045 * sg) + V((-.055 if clos else -.13, 0, 0)); cb = K(tn, (go, 1.), (go + (4.5 if not clos else 3.), 0.)); rest = guard.lerp(back, cb)
         if tn <= go: u = K(tn, (0., 1.), (go, 0.)) ** 1.5; w = 4 * u * (1 - u); h_ = back.lerp(C, u) + V((0, -.08 * sg * w, -.04 * w))
         elif sp < (9 if not clos else 5): u = K(sp, (2.5 if not clos else 1., 1.), (9. if not clos else 5., 0.)); h_ = rest.lerp(C, u)
         else: h_ = rest
@@ -135,7 +135,7 @@ class Cell:
             for i in range(26): o = new(ball(), bw, c, 999); q_ = rn.uniform(.008, .034); o.matrix_world = Matrix.Translation((rn.gauss(-.25, .30), rn.gauss(-.12, .24), RH + .001)) @ Matrix.Diagonal((q_ * rn.uniform(.8, 1.5), q_, .0022, 1))
         s.m = None
         if s.hits is H1 or s.hits is H3: s.m = mom(c, True); s.m.pose(P(lean=3, nk=10 + 14 * (s.hits is H3), nth=2, nkn=2, fth=-2, fkn=2), (3.62, .92), PI - .1, nh=(3.50, .66, RH + .86), fh=(3.52, 1.18, RH + .86), rz=RH + .80)
-        mi = fogfx.Mist(density=.12, low=(1.0, .10), tint=(.008, .010, .018), far=9., n=16, seed=4, base=RH); L = [fogfx.source((-.15, -.25, RH + 3.1), (1, .84, .62), 1.5, to=(-.3, 0, RH), ang=60)] + [fogfx.source(a, (.40, .58, 1), .75, to=t, ang=34) for a, t in q] + [fogfx.source((4.0, 1.02, RH + 1.5), (.7, .82, 1), 1.0, to=(0, .1, RH + .6), ang=60)]; s.A = dict(pre=[mi.grab], post=[lambda p: mi.paint(p, NOW['t'], L, ())])
+        mi = fogfx.Mist(density=.12, low=(1.0, .10), tint=(.008, .010, .018), far=9., n=getattr(s, 'slices', 16), seed=4, base=RH); L = [fogfx.source((-.15, -.25, RH + 3.1), (1, .84, .62), 1.5, to=(-.3, 0, RH), ang=60)] + [fogfx.source(a, (.40, .58, 1), .75, to=t, ang=34) for a, t in q] + [fogfx.source((4.0, 1.02, RH + 1.5), (.7, .82, 1), 1.0, to=(0, .1, RH + .6), ang=60)]; s.A = dict(pre=[mi.grab], post=[lambda p: mi.paint(p, NOW['t'], L, ())])
     def pose(s, f):
         b = state(f); p = P(lean=b['lean'], nk=b['nk'], tw=b['tw'], **pu.legs((b['x'], b['z']), b['nf'], b['ff'], .002, 1.))
         if b.get('ntoe'): p['ntoe'] = b['ntoe']
@@ -181,6 +181,7 @@ class Death(Cell):
     hits = H3; gl = False; soak = 1.; blood = 1.; prints = 12; vest = (.36, .075, .007); far = (4.4, 6.0, .007, .30); smear = False; f0 = 312
     def cam(s, f): q = lambda *k: K(f, *k); sh, h = s.shake(f, .070); u = q((314, 0.), (338, 1.)); w = q((336, 0.), (347, 1.)); return V((-1.15 + .55 * u - .5 * w, -2.55 + .75 * u - .5 * w, RH + .52 + .55 * u - .25 * w)), V((.0 + .02 * u, -.05, RH + 1.24 + .22 * u - .10 * w)) + sh, 56 - 8 * h - 8 * u + 6 * w, 10 - 13 * u
 class Ride(Cell):
+    slices = 56      # the camera flies: with 16 slices the tip of the light cone jumps from slice to slice
     pa = 34.; hits = []; gl = True; soak = 1.; blood = .55; prints = 5; vest = (.40, .085, .008); far = (4.4, 6.0, .007, .30); smear = False; f0 = 346
     def cam(s, f):
         lo, tg, fv, ro = ridecam(f); w = K(f, (356, 0.), (366, 1.)); u = K(f, (348, 0.), (360, 1.)); return V((-1.35 - .15 * u, -2.75 + .30 * u, RH + .52)).lerp(lo, w), V((-.52, 0, RH + 1.32)).lerp(tg, w), 58 + (fv - 58) * w, -8 + (ro + 8) * w

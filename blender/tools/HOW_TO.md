@@ -319,3 +319,15 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - An effect that also tints the picture (`filmburn.through`) must fade its tint in over ~10 frames (`hook_join.heat`), else the colour jumps on its first frame. Check: mean difference frame to frame, look at every spike that is not a cut.
 - Match cut on a hit: build the training floor at ring height and use the same body function (`punch.son`) with the sack's face where the giant's jaw will be; .4 s black between.
 - Painted strokes and sprays lie on top of the picture: skip them when his head, body or the sack stands between the lens and the fist (`train.Train.clear`).
+
+## Weight, blood, tear, water (GET UP! part 1 v2, 28 Dec, get-up/train2.py, fight3.py, part2_join.py)
+- A training punch has weight when he coils ~7 frames, steps in with the fist, and the THING HIT answers: sack is a mesh that folds round the fist, its lower end lags, it swings away on the beat (`train2.Sack`, `sway`, `fold`). A stiff sack makes every punch look weak.
+- "Trained to death" = tape on bare hands, blood that adds up hit by hit (prints on the sack, runs on the forearm, drops on the floor), then his body gives up: he hangs on the sack, breath, shaking knees.
+- Tape and gloves have different radii: measure fist centre to skin AND look at the hit at full size; a constant that is right for a glove (.13) leaves a visible gap at a taped fist (.055).
+- Drop without black: same pose + same camera path in two sets (`ridecam` used by cellar and ring), ring rendered ~10 frames early, poster torn open from the fist (`part2_join.tear`). The real face opens exactly behind the printed one.
+- Floor to water: waterline climbs over the lens (`part2_join.dive`), 8 frames. Under water everything must drift (shafts, bubbles, blood that stays where it left him), one warm lamp gets smaller.
+- A light pulse (heartbeat) needs a soft rise over 3+ frames; `exp(-|d|)` is a one-frame flicker.
+- `fogfx.Mist`: with a flying camera use ~56 slices, at 16 the tip of a light cone jumps.
+- Several shots in one Blender run: clear cached materials between shots (`part2.fresh`), else dad gets the son's orange. Compute the camera before the pose.
+- One GitHub machine hangs: cancel the run, put its id into `get-up/collect_request.txt`, push (get-up-collect.yml brings the finished pieces), render the missing piece here with `k/72c`.
+- Flicker check: a frame far from the mean of its two neighbours (`tools/flash_check.py DIR shot ...`), then look at each one: hits are fine, light changes are not.

@@ -80,5 +80,25 @@
     "he is home, changed"
    ]
   ]
+ },
+ "opening": {
+  "who": "the man on his bed",
+  "threat": "another year lost, his alarm rings",
+  "line": "I start tomorrow",
+  "one_place": 4,
+  "tries": 3,
+  "ask": "Will he start today?",
+  "blind": [
+   {
+    "who": "a tired man",
+    "what": "he puts it off again",
+    "stay": true
+   },
+   {
+    "who": "a lazy man at home",
+    "what": "someone reminds him of last year",
+    "stay": true
+   }
+  ]
  }
 }

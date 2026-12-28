@@ -20,6 +20,10 @@ Look base (LOCKED, person loved it): reels/crowd-cliff/blender/hall2.py = Skin+S
 linked copies), fake beam cones (emission * (1-facing)^2.6, camera-only), ink lines from Object Index + Depth passes
 (ink.py, Freestyle fails behind transparent beams), depth haze, render 2x then downscale, AgX Medium High Contrast.
 
+## Opening gate, BEFORE anything after the opening is built (2026-12-28, Anisagi: no loose or weak openings any more)
+1. Second 0 = who we care about + the threat, in one clear picture. 2. The first 4 s stay in one place, best one shot, no jump in time. 3. What matters is seen bright and sharp (a death = he goes down and stays down), never by blur or through someone's eyes. 4. One short human line or action ("WATCH ME, SON."). 5. The hero TRIES before he loses. 6. One open question. 7. Fresh viewers get only the first 4 s, on paper and again as a rough moving clip, and must say who, what happened, and if they would stay.
+Write it into plan.json `"opening"`; `story_gates.py --paper plan.json` checks 1, 2, 4, 5, 6 and 7. Number 3 a program can't see: look yourself. In the starter's plan.json the viewers' answers are only an example, replace them with real ones.
+
 ## Promise and payment, on paper BEFORE any picture (2026-12-27, from the graphs of our five posted reels)
 1. Write plan.json `"promise"`: ask (the question in the viewer's head), asked, turn (he hits back), paid (seconds that SHOW the promised thing; a run-up doesn't count).
 2. `python3 blender/tools/story_gates.py --paper blender/reels/<name>/plan.json` must PASS before stills. run_gates.py checks it again.

@@ -997,6 +997,18 @@
    "ask": "Does beat_drift.py show the same offset in every row, from the first to the last beat?"
   },
   {
+   "id": "opening-gate",
+   "fix": "The opening shows who we care about and the threat at second 0, stays 4 s in one place, the hero tries before he loses, and fresh viewers of the first 4 s can say who, what and stay",
+   "src": "get-up, 2026-12-28 (Anisagi: no loose or weak openings any more)",
+   "kind": "gate",
+   "codes": [
+    "OPENING MISSING",
+    "OPENING JUMPS",
+    "OPENING NO FIGHT",
+    "OPENING NOT READ"
+   ]
+  },
+  {
    "id": "promise-paid",
    "fix": "What the hook promises is asked by second 5, paid at once at the turn (2.4 of the next 4 s), fills at least 15 % of the reel and is paid again in the last 3 s",
    "src": "advance, 2026-12-27 (\"we promised a crazy fight, but we didn't show\")",

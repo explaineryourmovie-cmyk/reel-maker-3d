@@ -1,7 +1,7 @@
 """Gates 2 of 2 on the scene dump (2026-12-22): the reel notes that were only written down until now.
 usage: python3 story_gates.py dump.json plan.json     exit 1 on FAIL. Normally called by run_gates.py, which also runs reel_gates + first_render_gates.
-Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, FLASH COUNT, NOT HELD, NO ENDING LINE, PROMISE.
-python3 story_gates.py --paper plan.json     checks only the promise, before any scene exists.
+Codes: EDGE CUT, FACE COVERED, CAMERA INSIDE, POP, FEET SLIDE, UNDER FLOOR, DEAD STRETCH, NO CLOSE-UPS, ONE PLACE, SLOW MONTAGE, STATIC CHAT, FLASH COUNT, NOT HELD, NO ENDING LINE, PROMISE, OPENING.
+python3 story_gates.py --paper plan.json     checks only the opening and the promise, before any scene exists.
 plan.json keys used here (all optional): insert [[t0,t1]] = shots where framing rules rest, closeups [[t0,t1]] = object close-ups (no body in view), montage [[t0,t1]], max_cut 3.5, max_dead 5,
 cta "text", floor_free [[t0,t1]] = no feet on the ground on purpose (jump, bike, bed),
 hidden [[t0,t1]] = figures swap pose in the dark or behind something."""
@@ -18,6 +18,18 @@ def promise(Pn):
     if near < 2.4: F.append('PROMISE NOT PAID AT THE TURN only %.1f of the 4 s after %.1f s show the promised thing, needs 2.4' % (near, t))
     if total < .15 * d: F.append('PROMISE TOO SMALL %.1f s of %.0f s show the promised thing, needs %.1f' % (total, d, .15 * d))
     if max(b for a, b, *_ in pay) < d - 3: F.append('PROMISE OPEN AT THE END the last payment stops at %.1f s, it has to reach the last 3 s' % max(b for a, b, *_ in pay))
+    return F
+def opening(Pn):
+    """No weak openings any more (GET UP!, 2026-12-28: 45.6 % skipped the first one; on the second build "it's like he killed him without him even trying").
+    plan.json "opening": {"who": "who we care about, seen at second 0", "threat": "what is about to hurt them, in the same picture", "line": "one short human line or action", "one_place": 5.0, "tries": 1.3, "loses": 3.4,
+    "ask": "the one open question", "blind": [{"who": "...", "what": "...", "stay": true}]}
+    one_place = second of the first jump in place or time, tries = second the hero acts, loses = second he is beaten (leave it out if he isn't), blind = answers of fresh viewers who got ONLY the first 4 s."""
+    o = Pn.get('opening') or {}; miss = [k for k in ('who', 'threat', 'line', 'ask') if len(str(o.get(k, '')).split()) < 2] + [k for k in ('one_place', 'tries') if k not in o]
+    if miss: return ['OPENING MISSING plan.json "opening" needs ' + ', '.join(miss) + ' (see story_gates.opening)']
+    F, B = [], o.get('blind') or []; ok = [b for b in B if b.get('who') and b.get('what')]
+    if o['one_place'] < 4: F.append('OPENING JUMPS the place or time changes at %.1f s, the first 4 s stay in one place' % o['one_place'])
+    if 'loses' in o and o['tries'] >= o['loses']: F.append('OPENING NO FIGHT he loses at %.1f s and has not tried anything before' % o['loses'])
+    if len(ok) < 2 or len(ok) < len(B) or sum(bool(b.get('stay')) for b in B) * 2 <= len(B): F.append('OPENING NOT READ needs 2 or more fresh viewers of the first 4 s; all must say who and what happens, more than half must stay')
     return F
 def segs(flags, D, dt):
     """[(t0, t1)] runs of True"""
@@ -115,9 +127,9 @@ def check(D, Pn):
             if n in fr['figs'] and math.dist(fr['figs'][n][k + 'h'], p) > (.13 if pr == 'phone' else .3): bad.setdefault((pr, n), []).append(fr['t'])
     for (pr, n), ts in bad.items(): F.append('NOT HELD %s floats away from the hand of %s on %d frames, first %.2f s' % (pr, n, len(ts), ts[0]))
     if not any(fr['caps'] for fr in D if fr['t'] > end - 2.5): F.append('NO ENDING LINE no words in the last 2.5 s: end on a question or a line people answer')
-    return F + promise(Pn), W
+    return F + opening(Pn) + promise(Pn), W
 if __name__ == '__main__':
-    if sys.argv[1] == '--paper': F = promise(json.load(open(sys.argv[2]))); print('\n'.join(['FAIL ' + f for f in F] or ['PROMISE PASS'])); sys.exit(1 if F else 0)
+    if sys.argv[1] == '--paper': Pn = json.load(open(sys.argv[2])); F = opening(Pn) + promise(Pn); print('\n'.join(['FAIL ' + f for f in F] or ['OPENING AND PROMISE PASS'])); sys.exit(1 if F else 0)
     F, W = check(json.load(open(sys.argv[1])), json.load(open(sys.argv[2])))
     for w in W: print('WARN', w)
     for f in F: print('FAIL', f)

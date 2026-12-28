@@ -316,3 +316,6 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Camera riding on a glove: it only feels fast if the field of view falls (90 to 60) while the fist path is long and the hall slides past.
 - An orbit round a hit stops before the camera reaches the ropes on the far side, or hide those ropes.
 - Rolling the camera upside down with a falling man: turn colour to teal and let the canvas become the water's surface in the same move.
+- An effect that also tints the picture (`filmburn.through`) must fade its tint in over ~10 frames (`hook_join.heat`), else the colour jumps on its first frame. Check: mean difference frame to frame, look at every spike that is not a cut.
+- Match cut on a hit: build the training floor at ring height and use the same body function (`punch.son`) with the sack's face where the giant's jaw will be; .4 s black between.
+- Painted strokes and sprays lie on top of the picture: skip them when his head, body or the sack stands between the lens and the fist (`train.Train.clear`).

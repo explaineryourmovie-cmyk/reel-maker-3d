@@ -26,6 +26,8 @@ class Open6(Open):
         L = dict(nth=q((60, 6.), (72, -8.)), nkn=q((60, 6.), (72, 4.)), fth=q((60, -6.), (72, -22.)), fkn=q((60, 6.), (72, 18.))); o = V((BX, BY, 0)); rest = V((.17, .16, 1.22))
         glove = s.dadhand(f); nh = w((0, tuple(o + rest)), (72, tuple(o + rest)), (78, (BX + .06, BY + .40, 1.14))); fh = w((0, tuple(o + V((-.17, .16, 1.22)))), (44, tuple(o + V((-.17, .16, 1.22)))), (49, (BX - .20, BY + .05, 1.78), 'o'), (60, (BX - .16, BY + .16, 1.50)), (74, (BX - .20, BY + .50, 1.09)))
         nh = mix(nh, (BX + .30, BY + .16, 1.80), q((32, 0.), (38, 1., 'o'), (48, 1.), (54, .3), (62, 0.))); g = q((92, 0.), (99, 1.)); nh = mix(nh, glove + V((-.075, -.03, .055)), g); fh = mix(fh, glove + V((-.10, .06, .03)), g)
+        u, v = q((46, 0.), (52, 1., 'o'), (64, 1.), (74, 0.)), q((48, 0.), (53, 1., 'o'), (62, 1.), (70, 0.))      # the hit: both hands go to his own head (arms in the air read as cheering)
+        if u > 0: h = V(s.b.pose(P(lean=bl, nk=bnk, **L), (BX - .15 * q((58, 0.), (74, 1.)), BY), by, rz=BZH, nh=tuple(nh), fh=tuple(fh), breath=0)['head']); fh = mix(fh, h + V((-.138, -.02, -.01)), u); nh = mix(nh, h + V((.138, -.02, -.01)), v)
         Jb = s.b.pose(P(lean=bl, nk=bnk, **L), (BX - .15 * q((58, 0.), (74, 1.)), BY), by, rz=BZH, nh=tuple(nh), fh=tuple(fh), breath=0); H = V(Jb['head'])
         # ---- dad
         d = s.dad(f, H); Jd = s.d.pose(d['P'], d['root'], d['yaw'], rz=RH + d['z'], nh=tuple(d['nh']), fh=tuple(d['fh']))

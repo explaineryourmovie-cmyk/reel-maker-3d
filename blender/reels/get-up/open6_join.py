@@ -7,10 +7,11 @@ import hook_join as hj; from filmburn import through; from PIL import Image, Ima
 SHIFT = 24; END = 1434 + SHIFT; K = hj.K
 def rs(src, out): im = Image.open(src).convert('RGB'); (im if im.size == (W, H_) else im.resize((W, H_), Image.LANCZOS)).save(out)
 op = lambda n: '%s/open_%03d.png' % (OP, min(n, 170))
-def line(p, txt, t, n, y=.115):
-    """what he says: calm white words on a soft dark bed, so no lamp of the hall shines inside a letter"""
-    im = Image.open(p).convert('RGB'); F = ImageFont.truetype(hj.FT, int(W * .096 * K(t, (0, .90), (3, 1.03), (5, 1.)))); al = K(t, (0, 1.), (2, 1.), (n - 4, 1.), (n, 0.)); L = Image.new('L', im.size); ImageDraw.Draw(L).text((W / 2, H_ * y), txt, font=F, fill=255, anchor='mm'); bed = Image.new('L', im.size); x0, y0, x1, y1 = ImageDraw.Draw(L).textbbox((W / 2, H_ * y), txt, font=F, anchor='mm'); m = W * .03; ImageDraw.Draw(bed).rounded_rectangle((x0 - m, y0 - m, x1 + m, y1 + m), m, fill=255); b = np.asarray(bed.filter(ImageFilter.GaussianBlur(W * .045)), np.float32)[..., None] / 255
-    a = np.asarray(im, np.float32) * (1 - .82 * al * b); l = np.asarray(L, np.float32)[..., None] / 255 * al; Image.fromarray(np.clip(a * (1 - l) + 255 * l, 0, 255).astype(np.uint8)).save(p)
+def line(p, rows, t, n, x=.232, y=.352):
+    """what he says stands beside HIS head (on top of the picture viewers gave the line to the giant), white on a soft dark bed, so no lamp of the hall shines inside a letter"""
+    im = Image.open(p).convert('RGB'); F = ImageFont.truetype(hj.FT, int(W * .066 * K(t, (0, .94), (3, 1.03), (5, 1.)))); al = K(t, (0, 1.), (n - 4, 1.), (n, 0.)); L = Image.new('L', im.size); D = ImageDraw.Draw(L); bed = Image.new('L', im.size)
+    for i, txt in enumerate(rows): c = (W * x, H_ * y + i * W * .078); D.text(c, txt, font=F, fill=255, anchor='mm'); x0, y0, x1, y1 = D.textbbox(c, txt, font=F, anchor='mm'); m = W * .025; ImageDraw.Draw(bed).rounded_rectangle((x0 - m, y0 - m, x1 + m, y1 + m), m, fill=255)
+    b = np.asarray(bed.filter(ImageFilter.GaussianBlur(W * .045)), np.float32)[..., None] / 255; a = np.asarray(im, np.float32) * (1 - .82 * al * b); l = np.asarray(L, np.float32)[..., None] / 255 * al; Image.fromarray(np.clip(a * (1 - l) + 255 * l, 0, 255).astype(np.uint8)).save(p)
 def memory_():
     s = open(HERE + '/part3_join.py').read(); a = s.index('def memory(R):'); b = s.index('def shout('); t = s[a:b]
     x = "'%s/fall_%03d.png' % (HD, round(K(R, (724, 0), (738, 12), (742, 14), (755, 42))))"; assert t.count(x) == 1; t = t.replace(x, "op(round(K(R, (724, 30), (738, 46), (742, 48), (755, 62))))")
@@ -27,10 +28,10 @@ def one(n):
         t = '%s/t/%04d' % (OUT, n); rs(op(n), t + 'a.png'); rs('%s/room_%03d.png' % (RAW, R), t + 'b.png'); through(t + 'a.png', t + 'b.png', out, r=K(n, (127, -.08), (135, .14), (147, .46), (158, .80), (170, 1.75)), c=(.42, .77), sy=1.25, seed=12)
     elif 748 <= n < 780: Image.fromarray((np.clip(into(R), 0, 1) * 255).astype(np.uint8)).save(out)
     else: rs('%s/%04d.png' % (OLD, R), out); return
-    if n < 40: line(out, 'WATCH ME, SON.', n, 40)
+    if n < 40: line(out, ('WATCH ME,', 'SON.'), n, 40)
     if 73 <= n < 94: hj.call(out, 'DAD?', n - 73, 21)
     if 98 <= n < 134: hj.call(out, 'GET UP!', n - 98, 18) if n < 116 else hj.call(out, 'GET UP!', n - 116, 18)
     if 160 <= n < 170: hj.words(out, '10 YEARS LATER', K(n, (160, .72), (163, 1.1), (166, 1.)))
 if __name__ == '__main__':
-    for n in range(pi, END, pn):
+    for n in range(pi, int(os.environ.get('GU_END', END)), pn):
         if not os.path.exists('%s/%04d.png' % (OUT, n)): one(n)

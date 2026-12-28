@@ -373,3 +373,9 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Three people straight behind each other read as a totem pole: put them on a diagonal, smallest in front.
 - No rope across a fist or a face: leave the top front rope out, let the others ride on the back of the man who leans through.
 - Test the first picture alone AND the pair on fresh viewers, ask "what is the tall one doing?". It finds this kind of fault for the price of one still.
+
+## A talking line in a picture with two men (GET UP! new opening)
+- The words of a line stand right beside the head of the man who says it, on a soft dark bed. On top of the picture, a fresh viewer gave "WATCH ME, SON." to the wrong man.
+- Arms thrown up by a shocked child read as cheering. Shock = both hands on his own head (`open6.py`, frames 46-74).
+- When a memory of a shot is shown again later in the reel, re-cut the memory too when the shot changes (`open6_join.memory_`).
+- New seconds in front of a finished reel: put the first hit on a beat of the song and push the old mix by whole beats (here 2 beats = 24 frames); nothing behind it has to be drawn or timed again.

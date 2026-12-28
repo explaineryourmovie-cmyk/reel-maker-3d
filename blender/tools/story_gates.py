@@ -22,13 +22,17 @@ def promise(Pn):
 def opening(Pn):
     """No weak openings any more (GET UP!, 2026-12-28: 45.6 % skipped the first one; on the second build "it's like he killed him without him even trying").
     plan.json "opening": {"who": "who we care about, seen at second 0", "threat": "what is about to hurt them, in the same picture", "line": "one short human line or action", "one_place": 5.0, "tries": 1.3, "loses": 3.4,
-    "ask": "the one open question", "blind": [{"who": "...", "what": "...", "stay": true}]}
+    "ask": "the one open question", "doing": [[0, "dad", "takes the hit"], [0, "giant", "swings"], ... every person in the picture, every second 0-3], "blind": [{"who": "...", "what": "...", "stay": true, "nonsense": ""}]}
+    doing = what a REAL one would do in that second; a man who waits while the other talks killed the second build ("the big guy is letting him do that, this doesn't make any sense"). nonsense = answer to "does anything here make no sense?"
     one_place = second of the first jump in place or time, tries = second the hero acts, loses = second he is beaten (leave it out if he isn't), blind = answers of fresh viewers who got ONLY the first 4 s."""
     o = Pn.get('opening') or {}; miss = [k for k in ('who', 'threat', 'line', 'ask') if len(str(o.get(k, '')).split()) < 2] + [k for k in ('one_place', 'tries') if k not in o]
     if miss: return ['OPENING MISSING plan.json "opening" needs ' + ', '.join(miss) + ' (see story_gates.opening)']
     F, B = [], o.get('blind') or []; ok = [b for b in B if b.get('who') and b.get('what')]
     if o['one_place'] < 4: F.append('OPENING JUMPS the place or time changes at %.1f s, the first 4 s stay in one place' % o['one_place'])
     if 'loses' in o and o['tries'] >= o['loses']: F.append('OPENING NO FIGHT he loses at %.1f s and has not tried anything before' % o['loses'])
+    do = o.get('doing') or []; who = {w for _, w, _ in do}; gap = ['%s at %d s' % (w, t) for w in sorted(who) for t in range(4) if not any(int(a) == t and w == p for a, p, _ in do)]; idle = ['%s at %s s: %s' % (w, t, x) for t, w, x in do if set(x.lower().replace(',', ' ').split()) & {'waits', 'wait', 'waiting', 'watches', 'stands', 'listens', 'idle'} and 'because' not in x]
+    if len(who) < 2 or gap or idle: F.append('OPENING SOMEONE WAITS "doing" needs an action for every person in every second 0-3, nobody just waits (or say because ...): ' + '; '.join((gap + idle)[:4] or ['list is empty']))
+    if any(b.get('nonsense', '?') for b in B): F.append('OPENING MAKES NO SENSE ask every fresh viewer "does anything here make no sense?" and fix what they name: ' + '; '.join(str(b.get('nonsense', 'not asked')) for b in B if b.get('nonsense', '?')))
     if len(ok) < 2 or len(ok) < len(B) or sum(bool(b.get('stay')) for b in B) * 2 <= len(B): F.append('OPENING NOT READ needs 2 or more fresh viewers of the first 4 s; all must say who and what happens, more than half must stay')
     return F
 def segs(flags, D, dt):

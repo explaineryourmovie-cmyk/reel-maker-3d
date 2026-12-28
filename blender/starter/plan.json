@@ -88,16 +88,20 @@
   "one_place": 4,
   "tries": 3,
   "ask": "Will he start today?",
+  "doing": [[0, "man", "slaps his alarm off"], [1, "man", "pulls the blanket over his head"], [2, "man", "scrolls on his phone"], [3, "man", "sits up"],
+            [0, "friend", "knocks on the door"], [1, "friend", "walks in"], [2, "friend", "pulls the curtain open"], [3, "friend", "throws him his shoes"]],
   "blind": [
    {
     "who": "a tired man",
     "what": "he puts it off again",
-    "stay": true
+    "stay": true,
+    "nonsense": ""
    },
    {
     "who": "a lazy man at home",
     "what": "someone reminds him of last year",
-    "stay": true
+    "stay": true,
+    "nonsense": ""
    }
   ]
  }

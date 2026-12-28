@@ -129,12 +129,14 @@ def check():
 def main():
     os.environ['ZFULL'] = '1'
     if sys.argv[1] == 'check': return check()
-    out, mode, im = sys.argv[1:4]; i, n = map(int, im.split('/')); full = mode == 'full'; rs = 1 if full else .5; spp = 6 if full else 2; os.makedirs(out, exist_ok=True); F = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else list(range(END)); mm_().Z2 = '/tmp/hm_%d.npy' % os.getpid()
+    out, mode, im = sys.argv[1:4]; run = im.endswith('c'); i, n = map(int, im.strip('c').split('/'))   # 3/72c = the 3rd of 72 pieces in one run (GitHub machines), 1/4 = every 4th frame
+    full = mode == 'full'; rs = 1 if full else .5; spp = 6 if full else 2; os.makedirs(out, exist_ok=True); F = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else list(range(END)); mm_().Z2 = '/tmp/hm_%d.npy' % os.getpid()
+    Q = [(m, f) for m, (C, a, b) in SHOTS.items() for f in F if a <= f < b]; Q = Q[len(Q) * i // n:len(Q) * (i + 1) // n] if run else [q for j, q in enumerate(Q) if j % n == i]
     for name, (C, a, b) in SHOTS.items():
-        T = [f for j, f in enumerate(F) if a <= f < b and j % n == i]; T = [f for f in T if not os.path.exists('%s/%s_%03d.png' % (out, name, f))]
+        T = [f for m, f in Q if m == name]; T = [f for f in T if not os.path.exists('%s/%s_%03d.png' % (out, name, f))]
         if not T: continue
         [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
-        cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = max(1, 4 // n); o = C(coll('b' + name))
+        cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = 1 if n >= 4 else 4 // n; o = C(coll('b' + name))
         for f in T: d = '%s/%s_%03d.png' % (out, name, f); t = '%s/t_%d.png' % (out, os.getpid()); render(o, cam, f, t, rs, full); os.replace(t, d); print(name, f, flush=True)
     print('done', flush=True)
 if __name__ == '__main__': main()

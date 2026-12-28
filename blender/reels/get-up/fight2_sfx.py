@@ -25,5 +25,5 @@ x = load('/mnt/project-files/reels/get-up/song/caramel_jester_umbrella.mp3', '-s
 kf = lambda *k: np.interp(T, [F_(a) for a, _ in k], [b for _, b in k])[:, None]
 mu = kf((217, 0), (236, 1)); x = x * (1 - mu) + fil(x, 380) * mu * 1.25                                                                     # he goes under: the song too
 g = kf((-12, 0), (-1, 0), (0, .75), (6, 1.0), (47, 1.0), (48, .55), (56, 1.0), (119, 1.0), (120, .6), (128, 1.0), (155, 1.0), (156, .55), (164, 1.0), (192, 1.0), (204, .5), (214, .12), (216, .5), (226, .95), (263, .9))
-o = x * g + B['dry'] * .8 + B['voice']; o = np.tanh(o * 1.05) * .92; o[-900:] *= np.linspace(1, 0, 900)[:, None]
+o = x * g * .62 + B['dry'] * .85 + B['voice']; o = np.tanh(o * 1.05) * .92; o[-900:] *= np.linspace(1, 0, 900)[:, None]
 import wave; w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((o * 32000).astype(np.int16).tobytes()); w.close(); print('peak %.2f' % abs(o).max(), 'rms per .4 s', ' '.join('%.2f' % np.sqrt((o[i:i + 19200] ** 2).mean()) for i in range(0, N, 19200)))

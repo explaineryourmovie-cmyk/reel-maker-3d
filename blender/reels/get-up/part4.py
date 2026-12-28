@@ -161,7 +161,7 @@ class Weep(Hug):
     """on their knees, close. He won and it breaks out of him. Then dad: light and embers, his last shirt, his gloves, no shadow; they feel him and do not see him. He burns away"""
     def __init__(s, c):
         super().__init__(c); greyhair(s.m); s.w.data.energy = 290; s.w.location = (-1.9, -2.6, RH + 2.4); s.w.rotation_euler = (V((-.72, 0, RH + .9)) - s.w.location).to_track_quat('-Z', 'Y').to_euler(); REC.clear(); n0 = set(c.objects); s.dad = Man(c, 'dad', DAD); J = s.dadpose(1330); dirty(c, 'dad', DAD, 1., .9); leather(c, 'gldad', RED_GLOVE)
-        dress_man(c, 'dad', s.dad, J, (.035, .20, .23), (.30, .135, .014), (.55, .52, .45), (0, 0, 0), True, .25, 1., 1., .45, None, True); s.do = [o for o in c.objects if o not in n0]; s.gd = REC[:]; REC.clear()
+        dress_man(c, 'dad', s.dad, J, (.035, .20, .23), (.30, .135, .014), (.55, .52, .45), (0, 0, 0), True, .25, 1., 1., .45, None, True); s.do = [o for o in c.objects if o not in n0]; s.gd = REC[:]; s.gd[5].nocap = True; REC.clear()
         for o in s.do: o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
         s.do = [o for o in s.do if not o.hide_render]; [setattr(o, 'hide_render', True) for o in s.do]; s.dl = light('POINT', (-.72, .10, RH + 1.55), None, 0., (.72, .90, 1.), .25, c)
     tears = staticmethod(lambda R: K(R, (TH - 10, .25), (TH + 40, 1.)))

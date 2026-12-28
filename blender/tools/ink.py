@@ -24,6 +24,9 @@ for ax in (0, 1):
     e[(slice(None),) * ax + (0,)] = False   # np.roll compares the first row/column with the LAST one: it drew a false black line along the picture edge
     na = z <= zb
     ink |= e & na; ink |= np.roll(e & ~na, -1, ax)
+if idx.shape[1] >= 1000:   # a few lone pixels (two parts that touch, a ray that slipped through) grow into a black square as wide as the line: drop everything that is no line
+    from scipy.ndimage import label
+    lb, _n = label(ink, np.ones((3, 3))); ink &= np.bincount(lb.ravel())[lb] >= 14
 THIN = None
 if '--thin' in sys.argv:   # line hierarchy (2026-12-22): set/prop edges get a thin soft line, only characters (id >= 1000) the bold one
     fg_ = np.zeros(ink.shape, bool)

@@ -18,9 +18,16 @@ class Cloth:
     """the cloth of dress_man() that follows the body: pushed back by where the body was a moment ago"""
     def __init__(s, sc, bulk, seed, tuck): s.G, s.a = REC[:], (sc, bulk, seed, tuck); REC.clear()
     def put(s, J, J0, k=.8, wind=0.):
-        sc, bu, seed, tuck = s.a; W = ((V(J0['hip']) - V(J['hip'])) + (V(J0['neck']) - V(J['neck']))) * .5 * k; W = W * min(1., .16 * sc / max(W.length, 1e-6)); W.z += wind; G_ = s.G
+        sc, bu, seed, tuck = s.a; s.caps(J, sc); W = ((V(J0['hip']) - V(J['hip'])) + (V(J0['neck']) - V(J['neck']))) * .5 * k; W = W * min(1., .16 * sc / max(W.length, 1e-6)); W.z += wind; G_ = s.G
         vest(G_[0], J, sc, bu, W * (0. if tuck else 1.), seed, (.060 / .52) if tuck else -.14); [shortleg(G_[1 + i], J, q, sc, bu, W * .55, seed + 2 + i * 1.9) for i, q in enumerate('nf')]
         pelvis(G_[3], J, sc, bu, .045, -.12, .128, seed, .5, .12); pelvis(G_[4], J, sc, bu, .085, .025, (.158 if tuck else .139), seed, .4); [sleeve(G_[5 + i], J, q, sc, bu, W * .3, seed + 5 + i) for i, q in enumerate('nf') if len(G_) > 5 + i]
+    def caps(s, J, sc):
+        """seen from above, the top of a sleeve is an open pipe next to the vest (a dark hole on the shoulder): a ball of the same shirt closes it"""
+        if len(s.G) < 7 or getattr(s.G[5], 'nocap', False): return
+        for g, q in zip(s.G[5:7], 'nf'):      # kept on the sleeve itself: some shots make a new Cloth for every frame
+            if not hasattr(g, 'ball'):
+                me = bpy.data.meshes.new('cap'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=.069 * sc); [setattr(f, 'smooth', True) for f in bm.faces]; bm.to_mesh(me); bm.free(); me.materials.append(g.o.data.materials[0]); g.ball = bpy.data.objects.new('cap', me); g.o.users_collection[0].objects.link(g.ball)
+            g.ball.pass_index = g.o.pass_index; g.ball.data.materials[0] = g.o.data.materials[0]; g.ball.hide_render = g.o.hide_render; a = V(J[q + 's']); g.ball.location = a + (V(J['neck']) - a) * .20
 def warp(T, f):
     for (a, u), (b, v) in zip(T, T[1:]):
         if f <= b: return u + (v - u) * (f - a) / (b - a)
@@ -52,13 +59,7 @@ class Fall:
         lo = lo.lerp(V((-1.95, -2.05, RH + .22)), k); tg = tg.lerp(V((hd.x + .28, 0, max(hd.z, RH + .28))), K(f, (17, 0.), (36, .55), (60, .95))); ro = K(f, (17, 7.), (60, 40.)); fv -= 4 * k
         if r < 1: q = g + V((.66 - .10 * min(1, f / 8), -.50, .22)); lo = q.lerp(lo, r); tg = V((-.62, 0, RH + 1.42)).lerp(tg, r); w = K(f, (0, 90.), (9, 60., 'l')); fv = w + (fv - w) * r; ro = -16 + 23 * r
         am = .045 * math.exp(-(f - 12) * .3) if f >= 12 else 0; return lo, tg + V((am * math.sin(f * 2.4), 0, am * math.cos(f * 2.9))), fv, ro
-    def caps(s, J):
-        """seen from above, the top of a sleeve is an open pipe next to the vest: a ball of the same shirt closes it"""
-        if not hasattr(s, 'ball'):
-            G_ = s.cd.G[0].o; s.ball = []
-            for _ in 'nf': me = bpy.data.meshes.new('cap'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=.069); bm.to_mesh(me); bm.free(); me.materials.append(G_.data.materials[0]); me.shade_smooth(); o = bpy.data.objects.new('cap', me); G_.users_collection[0].objects.link(o); o.pass_index = G_.pass_index; s.ball.append(o)
-        for o, q in zip(s.ball, 'nf'): a = V(J[q + 's']); o.location = a + (V(J['neck']) - a) * .20
-    def frame(s, f): a = warp(s.T, f); J0 = s.pose(a - .035); J = s.pose(a); s.caps(J[0]); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); return s.cam(f)
+    def frame(s, f): a = warp(s.T, f); J0 = s.pose(a - .035); J = s.pose(a); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); return s.cam(f)
     def finish(s, f, p, zp):
         a = warp(s.T, f); far_(p, zp); [q(p) for q in s.A['post']]; grade(p, 1.22, 1.16, .40); clouds(p, zp, k=.45); depth_(p, zp)
         if a > 0: H = s.body(min(a, .06))['hd']; C = H + V((.17, -.05, -.01)); spray([(H + V((-.08, 0, .10)), (-1, -.15, .75), 520, 9., .40, 0), (H + V((0, 0, .14)), (-.4, -.2, 1), 260, 5.5, .50, 0), (C + V((-.04, -.12, -.03)), (-1, -.25, .30), 150, 6.5, .40, 1), (H + V((.05, -.14, -.02)), (-.6, -.2, -.5), 46, 1.6, .5, 1)], a + .004)(p)

@@ -40,6 +40,7 @@ class Open8(Open7):
             Q = []
             for i in range(41): x = -XR + 2 * XR * i / 40; w = max(0., 1 - abs(x - m.x) / 1.6) ** 1.4; Q.append(V((x, YF - push * w + wob * math.sin(PI * i / 40), RH + RZ[k] - .45 * push * w + .4 * wob * math.sin(PI * i / 40))))
             L.put(Q if k < 2 else [q - V((0, 0, 30)) for q in Q], .021)
+    HITS = Open7.HITS[1:]      # the jab is gone, so its sweat too
     def finish(s, c, p, zp):
         Open7.finish(s, c, p, zp)
         if c < C1: H = s.hit0(); t = (c - 13) / 30 * .65; c < 34 and spray([(H + V((-.05, 0, .10)), (-.9, -.35, .55), 380, 7., .40, 0), (H + V((0, -.1, .0)), (-.5, -.7, .10), 140, 5.5, .42, 1)], t)(p)

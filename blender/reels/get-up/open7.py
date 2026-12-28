@@ -73,11 +73,12 @@ class Open7(Open6):
             L.put(Q if k < 2 else [q - V((0, 0, 30)) for q in Q], .021)
     def frame(s, f):
         J0 = s.at(f - 1); J = s.at(f); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); s.w.put(K(f, (KILL - 1, .80), (KILL + 1, 1.))); r = f - SH; s.pool.hide_render = r < 63; g = K(r, (63, .12), (130, 1.15, 'o')); s.pool.scale = (g, g, 1); s.pool.location = (.0, 0, 0); s.rope(J[0], f); s.J = J; return s.cam(f)
+    HITS = ((J1, 150), (J2, 130), (J3, 420))
     def finish(s, f, p, zp):
         NOW['tc'] = min(f, KILL + 4) / 30; z = np.load(zp) - 1.5; np.save(zp, z); far_(p, zp); [q(p) for q in s.A['post']]; grade(p, 1.18, 1.10, .40); clouds(p, zp, k=.40); stands(p, zp)
         for c_, who, hand in ((J3, 0, 'nh'), (KILL, 1, 'nh')):
             if c_ - 6 <= f <= c_: trail(p, zp, [V(s.at(f - i * .35)[who][hand]) for i in range(1, 12)], K(f, (c_ - 6, .2), (c_ - 3, 1.)))
-        for c_, n_ in ((J1, 150), (J2, 130), (J3, 420)):      # sweat, and at the big one blood, off the giant
+        for c_, n_ in s.HITS:      # sweat, and at the big one blood, off the giant
             if c_ <= f < c_ + 16: H = V(s.at(c_ + 1)[1]['head']); H = H if c_ != J2 else H + V((-.10, 0, -.55)); t = (f - c_) / 30 * .7 + .004; spray([(H + V((-.05, 0, .08)), (.8, -.35, .55), n_, 6., .40, 0)] + ([(H + V((-.08, -.08, 0)), (.6, -.5, .30), 130, 5., .42, 1)] if c_ == J3 else []), t)(p)
         if f >= KILL: H = V(s.at(KILL)[0]['head']); t = (f - KILL) / 30 * K(f, (KILL, .5), (KILL + 8, .8)) + .004; f < KILL + 32 and spray([(H + V((-.05, 0, .12)), (-.9, -.35, .55), 420, 7.5, .40, 0), (H + V((0, -.1, .0)), (-.5, -.7, .10), 170, 5.5, .42, 1), (H + V((.05, 0, .16)), (-.2, -.2, 1), 200, 4.5, .50, 0)], t)(p)
 if __name__ == '__main__':

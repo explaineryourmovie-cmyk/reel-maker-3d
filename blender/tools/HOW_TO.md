@@ -301,6 +301,7 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 
 ## One punch that hits (GET UP!, 28 Dec, blender/reels/get-up/punch.py)
 - Make ONE punch until it hits, then build the fight from it. 15 frames loaded and creeping, 4 frames strike, 3 frames held contact, 1-2 frames snap, slow motion after.
+- Compare a new opening with the old one BEFORE the full-size render (29 Dec, GET UP!): one sheet of stills of the first 6 s for each, neutral names, fresh viewers, ask which one they keep watching. The clearer opening lost 8 of 8: its punches all came from one angle and the time jump came at 8.2 s. What won 2 of 2: the old opening's best first 0.4 s (camera riding the glove), a match cut on the blow, then the clear slow death, time jump at 6 s. Stills only hint, real views decide. Example: `reels/get-up/open10_join.py`.
 - The contact must be readable as a silhouette: air between the two heads, straight arm, nothing of the other man in front of the glove.
 - Order: hips, shoulders, arm, contact, head, shoulders, hips, feet. Each starts later than the one before. The hit man never stops after the snap: his knees give and he keeps sinking, a held pose reads as frozen.
 - Fast glove = one sharp picture plus one painted stroke (animefx.smear). Averaging 4 sub-frames shows 4 ghost gloves.

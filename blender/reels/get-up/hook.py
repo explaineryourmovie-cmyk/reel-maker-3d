@@ -9,6 +9,18 @@ import look, garb; REC = []; _G = garb.Garb
 class GarbR(_G):
     def __init__(s, *a, **k): super().__init__(*a, **k); REC.append(s)
 garb.Garb = GarbR
+def seen_(ax, ay, bx, by, W, H):
+    """how much of a line lies inside the picture, in picture widths"""
+    t0, t1, dx, dy = 0., 1., bx - ax, by - ay
+    for p, q in ((-dx, ax), (dx, W - ax), (-dy, ay), (dy, H - ay)):
+        if abs(p) < 1e-9:
+            if q < 0: return 0.
+        elif p < 0: t0 = max(t0, q / p)
+        else: t1 = min(t1, q / p)
+    return max(0., t1 - t0) * math.hypot(dx, dy) / W
+import math, inspect      # a drop that flies right past the lens became a white scratch over the whole picture: such a drop is thrown out of the frame (never skipped, the others must keep their dice)
+_s = inspect.getsource(garb.spray); _a = "L_ = math.hypot(bx - ax, by - ay) + 1e-3;"; assert _s.count(_a) == 1
+exec(_s.replace(_a, _a + " far = L_ > .55 * W * K_; SCR.append((seen_(ax, ay, bx, by, W * K_, H * K_), *[round(v / K_ / W, 5) for v in (ax, ay, bx, by)], bl)) if far and seen_(ax, ay, bx, by, W * K_, H * K_) > .1 else 0; ax, ay, bx, by = (-9e3, -9e3, -9e3, -9e3) if far else (ax, ay, bx, by);"), garb.__dict__); garb.SCR, garb.seen_ = [], seen_
 import punch as pu, bmesh
 from memory import *
 from PIL import ImageDraw
@@ -144,7 +156,7 @@ def main():
     os.environ['ZFULL'] = '1'
     if sys.argv[1] == 'check': return check()
     out, mode, im = sys.argv[1:4]; run = im.endswith('c'); i, n = map(int, im.strip('c').split('/'))   # 3/72c = the 3rd of 72 pieces in one run (GitHub machines), 1/4 = every 4th frame
-    full = mode == 'full'; fin = full and os.environ.get('GU_FINAL') == '1'; rs = 2 if fin else 1 if full else .5; spp = 6 if full else 2;   # GU_FINAL=1 (final.py) = 1080x1920
+    full = mode == 'full'; fin = full and os.environ.get('GU_FINAL') == '1'; rs = float(os.environ.get('GU_RS', 0)) or (2 if fin else 1 if full else .5); spp = 6 if full else 2;   # GU_FINAL=1 (final.py) = 1080x1920
     os.makedirs(out, exist_ok=True); F = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else list(range(END)); mm_().Z2 = '/tmp/hm_%d.npy' % os.getpid()
     Q = [(m, f) for m, (C, a, b) in SHOTS.items() for f in F if a <= f < b and m in os.environ.get('GU_SHOTS', m).split(',')]; Q = Q[len(Q) * i // n:len(Q) * (i + 1) // n] if run else [q for j, q in enumerate(Q) if j % n == i]
     for name, (C, a, b) in SHOTS.items():
@@ -152,6 +164,6 @@ def main():
         if not T: continue
         [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
         cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('GU_THREADS', 0)) or (1 if n >= 4 else 4 // n); o = C(coll('b' + name))
-        for f in T: d = '%s/%s_%03d.png' % (out, name, f); t = '%s/t_%d.png' % (out, os.getpid()); render(o, cam, f, t, rs, full); os.replace(t, d); print(name, f, flush=True)
+        for f in T: d = '%s/%s_%03d.png' % (out, name, f); t = '%s/t_%d.png' % (out, os.getpid()); render(o, cam, f, t, rs, full); os.replace(t, d); print(name, f, *(['SCRATCH', len(garb.SCR), round(max(garb.SCR)[0], 2), garb.SCR if os.environ.get('GU_RS') else ''] if garb.SCR else []), flush=True); garb.SCR.clear()
     print('done', flush=True)
 if __name__ == '__main__': main()

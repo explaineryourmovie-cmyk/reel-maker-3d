@@ -1,9 +1,9 @@
 """python final_join.py FINAL_FRAMES OUT.mp4|- [i/n] [FROM-TO]: the film in 1080x1920. FINAL_FRAMES = out/final unpacked with unpack(): <shot>_<file number>.png, all shots of final.py in one folder. Words, fire, tears of paper and water are laid on here.
 Until R 947 now; the comeback (R 942-1433) comes in from part5_join.py as soon as it is approved and rendered big"""
 import sys, os, subprocess
-A = sys.argv[1:]; D, O = A[:2]; PART = A[2] if len(A) > 2 else '0/1'; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); J = '/tmp/jf'; os.makedirs(J, exist_ok=True)
+AF = sys.argv[1:]; D = AF[0]; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); J = '/tmp/jf'; os.makedirs(J, exist_ok=True)
 sys.argv = ['part4_join.py', D, D, D, D, '-']; import part4_join as j4, final as fi; from part4_join import *
-p1 = p2.p1; j4.J = J; p1.J = p1.hj.J = J + '/a'; os.makedirs(J + '/a', exist_ok=True); p1.HD = p1.TD = D; END = 942
+A = AF; O = A[1]; PART = A[2] if len(A) > 2 else '0/1'; J = '/tmp/jf'; H = os.path.dirname(os.path.abspath(__file__)); p1 = p2.p1; j4.J = J; p1.J = p1.hj.J = J + '/a'; os.makedirs(J + '/a', exist_ok=True); p1.HD = p1.TD = D; END = 942
 def unpack(src, dst):
     """every film of out/final back into pictures, named by its .lst"""
     os.makedirs(dst, exist_ok=True)

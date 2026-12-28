@@ -340,3 +340,4 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Into a head: camera drives at the forehead, the memory grows inside a round soft edge that swims (`part3_join.into`). Out of water: `dive` played backwards.
 - A person who is only a shadow: normal body with `visible_camera = False`, lamp low behind, camera above; check that the head of the shadow stays in frame.
 - White skin close to the lens burns out: for a close-up lower gain first, then give the background lamps and a row of dark heads, or she stands in black nothing (`standsoff`).
+- Distance checks do not see what the CAMERA sees: a loose arm of the man who is hit can hide the glove. Look at every contact frame from the shot camera; the arm that missed swings back behind him (`arm_back`).

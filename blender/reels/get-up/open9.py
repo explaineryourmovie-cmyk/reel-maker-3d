@@ -26,27 +26,35 @@ stands9 = _far()
 _s = hook._s      # with hook.py's fix for drops at the lens
 for a_, b_ in (("dt = .003 + .014 * r.random() ** 2", "dt = (.003 + .014 * r.random() ** 2) * NOW['sm']"), ("w = W * K_ / 1080 *", "w = W * K_ / 1080 * NOW['zm'] *")): assert _s.count(a_) == 1, a_; _s = _s.replace(a_, b_)
 garb.NOW = NOW; exec(_s.replace('def spray', 'def spray9'), garb.__dict__); spray9 = garb.spray9      # slow time: the drops are round pearls, not streaks
-RH_ = .155
+import stickfig as sf_
+_p = inspect.getsource(sf_.Fig.pose); _a = "cs = 1 if sd.y >= 0 else -1;"; assert _p.count(_a) == 1; _n = {}; exec(inspect.cleandoc('x\n' + _p)[2:].replace(_a, "cs = getattr(s, 'cs_', 0) or (1 if sd.y >= 0 else -1);").replace('super()', 'super(Fig, s)'), sf_.__dict__, _n); sf_.Fig.pose = _n['pose']
+_p = inspect.getsource(p4.Wound.put); _a = "fl = U.cross(F_).dot(S_) > 0"; assert _p.count(_a) == 1; _b = "F_ = (F_ - U * F_.dot(U)).normalized();"; assert _p.count(_b) == 1; _p = _p.replace(_b, _b + " F_ = F_ if getattr(s, 'fl_', None) is None else U.cross((lambda c_: c_ - U * U.dot(c_))(V((math.sin(max(yaw, -.35)), -math.cos(max(yaw, -.35)), 0)))).normalized();"); exec(inspect.cleandoc('x\n' + _p)[2:].replace(_a, "fl = U.cross(F_).dot(S_) > 0 if getattr(s, 'fl_', None) is None else s.fl_"), p4.__dict__, _n); p4.Wound.put = _n['put']
+class Slow8(Open8):
+    """the kit calls the arm on the camera's side "near" and swaps both arms the moment a body turns past the camera: unseen at full speed, a jump in slow motion. Here every arm stays the same arm until he lies there"""
+    keep = False
+    def turned(s, d):
+        if not s.keep: return d
+        p = {({'n': 'f', 'f': 'n'}[k[0]] + k[1:] if k[0] in 'nf' and k[1:] in ('th', 'kn', 'toe', 'sh', 'el', 'roll') else k): v for k, v in d[0].items()}; p['tw'] = -p.get('tw', 0.); return (p, *d[1:4], d[5], d[4])
 class Open9:
     air = Open8.air
     gain = staticmethod(lambda t: Open7.gain(CL(t)))
-    def __init__(s, c): s.o = Open8(c); s.A = s.o.A; s.J = s.o.at(54)
+    def __init__(s, c): s.o = Slow8(c); s.A = s.o.A; s.J = s.o.at(54)
     def pose(s, t): return s.at(t)
     def at(s, t):
         """t = picture. The poses of the fight at that moment + what only slow motion shows"""
         c = CL(t); s.sq = (0., V((1, 0, 0)))
-        if t < T0 or t >= T1: return s.o.at(int(c))
-        J = s.o.at(c); q = lambda *k: K(t, *k); d, g, b = [r.fin if c < B1 else r.last for r in s.o.R]
+        if t < T0 or t >= T1: s.o.keep = False; s.o.d.a.cs_ = 0; s.o.w.fl_ = None; return s.o.at(int(c))
+        s.o.keep = c < B1; s.o.d.a.cs_ = 1 if c < B1 else 0; s.o.w.fl_ = False if t < LAND_T else None; J = s.o.at(c); q = lambda *k: K(t, *k); d, g, b = [r.fin if c < B1 else r.last for r in s.o.R]
         # ---------- dad: the glove goes in, the neck gives, then nothing in him holds any more
         def body(t):
             q = lambda *k: K(t, *k); p = dict(d[0]); p['nk'] += q((80, 0.), (95, -9.), (112, -46., 'o'), (126, -44.), (143, 0.)); p['tw'] = p.get('tw', 0.) + q((80, 0.), (96, 6.), (114, 34.), (138, 0.)); p['lean'] += q((84, 0.), (96, -4.), (118, -24.), (126, -20.), (141, 0.)); x = d[1][0] + q((94, 0.), (116, -.12), (144, 0.)); kn = q((110, 0.), (131, 1.), (145, 0.))
-            for a_, v_ in (('nth', 34), ('nkn', 66), ('fth', 30), ('fkn', 62)): p[a_] = p.get(a_, 0.) + v_ * kn      # his knees give way first
+            for a_, v_ in (('nth', 34), ('nkn', 66), ('fth', 40), ('fkn', 96)): p[a_] = p.get(a_, 0.) + v_ * kn      # his knees give way first
             return p, (x, d[1][1]), d[2], d[3] + q((94, 0.), (112, .035), (122, 0.)) - .20 * kn
-        b_ = body(t); m = V(s.o.R[0].do((*b_, *d[4:]))['neck']); w = q((94, 0.), (116, 1.), (124, 1.), (142, 0.)); nh, fh = mix(d[4], m + V((.42, -.30, -.12 + .06 * w)), w), mix(d[5], m + V((.50, .22, -.02)), w)      # the head flies, the arms come after it: nobody holds them any more
+        b_ = body(t); j0 = s.o.R[0].do((*b_, *d[4:])); b_ = (*b_[:3], b_[3] + max(0., RH + .06 - min(V(j0[k]).z for k in ('nf', 'ff', 'nt', 'ft'))) * q((104, 0.), (112, 1.), (138, 1.), (146, 0.))); m = V(s.o.R[0].do((*b_, *d[4:]))['neck']); w = q((94, 0.), (116, 1.), (124, 1.), (142, 0.)); nh, fh = mix(d[4], m + V((.42, -.30, -.12 + .06 * w)), w), mix(d[5], m + V((.50, .22, -.02)), w)      # the head flies, the arms come after it: nobody holds them any more
         Jd = s.o.R[0].do((*b_, nh, fh)); H = V(Jd['head'])
         # ---------- the giant's glove: stays on the head while the head gives way, then the head is faster than the glove
         D = V((.26, -.08, .07)); si = q((80, 0.), (94, 1., 'o'), (103, 0.)); k = q((76, 0.), (81, 1.), (131, 1.), (147, 0.)); T = H + D * (1 - .26 * si)
-        if t > 95: T = mix(s.stop(), s.stop() + V((-.17, -.02, -.05)), q((95, 0.), (112, 1., 'o'))) + V((.12, .02, -.40)) * q((112, 0.), (134, 1.))
+        if t > 95: T = mix(s.stop(), s.stop() + V((-.17, -.02, -.05)), q((95, 0.), (112, 1., 'o'))) + V((.22, .24, -.30)) * q((112, 0.), (134, 1.))
         Jg = s.o.R[1].do((*g[:4], mix(g[4], T, k), g[5])) if k > 0 else J[1]
         s.sq = (.30 * si, D.normalized())
         # ---------- the boy: arms still up when it lands; they come down slowly, to his own head
@@ -59,8 +67,8 @@ class Open9:
         c = CL(t); a = s.o.cam(c)
         if t < T0 or t >= T1: return a
         # in on the head while time stands, down with him, back out before he lands
-        q = lambda *k: K(t, *k); H = V(s.J[0]['head']); u = q((74, 0.), (98, 1.), (124, 1.), (149, 0.)); lo = mix(s.o.cam(min(c, 101.9))[0] if c < KILL + 12 else a[0], (-.52, -3.95, 1.62), u); Q = mix(H, V((.10, -.6, 2.2)), .35) + V((.0, 0, -.20)); a1 = Open6.cam(s.o, min(c, KILL) - SH)[1] if c < 112 else a[1]; b1 = Open6.cam(s.o, 59.5)[1]; v = q((112, 0.), (144, 1.)); base = mix(a1, a[1], v) if c < 114 else a[1]
-        tr = .010 * u; return lo, mix(base, Q, u) + V((tr * math.sin(t * 1.9) * q((80, 1.), (90, 0.)), 0, tr * math.cos(t * 2.3) * q((80, 1.), (90, 0.)))), a[2] + (31. - a[2]) * u, a[3] + q((80, 0.), (112, -5.), (142, 0.))
+        q = lambda *k: K(t, *k); H = V(s.J[0]['head']); u = q((74, 0.), (98, 1.), (124, 1.), (149, 0.)); v = q((112, 0.), (144, 1.)); a0 = s.o.cam(min(c, KILL - .01)); lo = mix(mix(a0[0], a[0], v), (-.52, -3.95, 1.62), u); Q = mix(H, V((.10, -.6, 2.2)), .35) + V((.0, 0, -.20)); a1 = a0[1]; v = q((112, 0.), (144, 1.)); base = mix(a1, a[1], v) if c < 114 else a[1]
+        tr = .030 * math.exp(-(t - HIT_T) * .22) if t >= HIT_T else 0.; return lo, mix(base, Q, u) + V((tr * math.sin(t * 1.9), 0, tr * math.cos(t * 2.3))), a[2] + (31. - a[2]) * u, a[3] + q((80, 0.), (112, -5.), (142, 0.))
     def frame(s, t):
         c = CL(t); J0 = s.at(t - 1) if t > T0 else s.at(t); J = s.at(t); v = max(.05, c - CL(t - 1)) if t > T0 else 2.; s.J = J; s.o.cd.put(J[0], J0[0], k=.8 / max(.35, min(1., v))); s.o.cg.put(J[1], J0[1]); s.o.w.put(K(c, (KILL - .5, .80), (KILL + 1, 1.))); r = c - SH; s.o.pool.hide_render = r < 63; g = K(r, (63, .12), (130, 1.15, 'o')); s.o.pool.scale = (g, g, 1); s.o.pool.location = (.0, 0, 0); s.o.rope(J[0], c)
         k, D = s.sq; h = s.o.d.a.head

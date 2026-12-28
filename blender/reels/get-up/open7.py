@@ -19,11 +19,12 @@ class Open7(Open6):
     gain = staticmethod(lambda f: Open6.gain(f - SH))
     def __init__(s, c):
         super().__init__(c); s.old = False; s.R = [Rec(s.d), Rec(s.g), Rec(s.b)]
+    def turned(s, d): return d
     def six(s, f): J = Open6.at(s, f); return J, [r.last for r in s.R]
     def at(s, f):
         if f >= B1: return s.six(f - SH)[0]
         if f > J3 + 2 and not hasattr(s, 'C3'): s.at(J3 + 2)      # a machine may start anywhere
-        q = lambda *k: K(f, *k); (Jo, (d0, g0, b0)) = s.six(min(f, 22)); (_, (d1, g1, b1)) = s.six(64 if f > KILL - 6 else 22); br = math.sin(f / 30 * 7)
+        q = lambda *k: K(f, *k); (Jo, (d0, g0, b0)) = s.six(min(f, 22)); (_, (d1, g1, b1)) = s.six(64 if f > KILL - 6 else 22); d1 = s.turned(d1); br = math.sin(f / 30 * 7)
         # ---------- the giant: waits, takes three, turns his head back, kills
         w = q((0, 1.), (20, 1.), (27, 0.)); beat = abs(math.sin((f + 1) / 7 * PI)); r1, r2, r3 = q((J1, 0.), (J1 + 3, 1., 'o'), (J1 + 8, .25)), q((J2, 0.), (J2 + 3, 1., 'o'), (J3 - 2, .35)), q((J3, 0.), (J3 + 5, 1., 'o'), (76, .9), (88, 0.))
         blow = q((KILL - 6, 0.), (KILL, 1., 'i')); aft = q((KILL, 0.), (KILL + 7, 1., 'o')); load = q((82, 0.), (94, 1.), (KILL - 6, 1.), (KILL, 0.))

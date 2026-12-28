@@ -1,5 +1,5 @@
 """Sound of the hook, 6.4 s: chosen song, recorded CC0 hits, voices. python hook_sfx.py OUT.wav [packs folder]
-0.40 the punch, 2.00 he lands and his ears close (all muffled), 2.1 GET UP! far away, 3.2 her hand shuts, 3.8 fire, 4.9 dad: I'll come back"""
+0.40 the punch, 2.00 he lands and his ears close (all muffled), 2.03 the boy: DAD!!, 2.78 mom: GET UP!, 3.2 her hand shuts, 3.8 fire, 4.9 dad: I'll come back"""
 import sys, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
 SR = 48000; DUR = 6.4; N = int(DUR * SR); T = np.arange(N) / SR; PK = sys.argv[2] if len(sys.argv) > 2 else '/tmp/packs'; VO = '/mnt/project-files/reels/boxing-mom/audio/'; rn = np.random.default_rng(3)
@@ -17,11 +17,13 @@ for p, r, v, lo in ((G + 'chop_food-1.mp3', .75, .9, None), (F + 'sfx/impact/pun
 for p, r, v, lo in ((C + '019-hit-low.wav', .62, .9, 700), (F + 'drums/acoustic/41.mp3', .5, 1.2, 200), (F + 'sfx/impact/plank-medium-2.mp3', .5, .4, 1500)): peak(s(p, r, lo), 2.0, v)
 peak(s(F + 'sfx/impact/soft-heavy-2.mp3', .6, 500), 3.2, .9)
 for t in (2.35, 2.62, 3.15, 3.42, 3.95): at(s(G + 'heartbeat-1.mp3', .85, 300)[:int(.42 * SR)], t, .8)                      # his heart, slower and slower
-b, m = load(VO + 'boy.wav'), load(VO + 'mom_young.wav'); cut = lambda x, a, z: x[int(a * SR):int(z * SR)].copy()
-for x, t, v in ((cut(b, 0, .72), 2.10, 1.), (cut(m, 0, .72), 2.62, 1.), (cut(b, 2.0, 2.75), 3.02, .8)): x[-600:] *= np.linspace(1, 0, 600)[:, None]; at(room(fil(fil(x, 1500), 220, 'high') / abs(x).max(), 1.9, .62, 1500), t, .95 * v, 'voice')      # dad hears them through water
+b, m, dd = load(VO + 'boy.wav'), load(VO + 'mom_young.wav'), load(VO + 'raw/boy_dad.mp3'); cut = lambda x, a, z: x[int(a * SR):int(z * SR)].copy()
+def far(x, t, v, lo):      # dad hears them through water, but the word must be understood
+    x[-900:] *= np.linspace(1, 0, 900)[:, None]; x = x / abs(x).max(); y = fil(fil(x, lo), 200, 'high'); at(room(y / abs(y).max(), 1.7, .45, 2200), t, v, 'voice')
+far(cut(dd, .20, 1.02), 2.03, 1.0, 3200); far(cut(dd, 1.70, 2.72), 2.62, .55, 1500); far(cut(m, 0, .72), 2.78, .95, 2600); far(cut(b, 2.0, 2.75), 3.02, .6, 1600)
 d = load(VO + 'dad_ill_come_back.wav'); at(room(d / abs(d).max(), 1.4, .35, 3000), 4.75, .85, 'voice')
 cr = np.zeros((N, 2), np.float32); y = s(G + 'campfire-1.mp3'); y = np.tile(y, (N // len(y) + 1, 1))[:N]; cr += y / np.sqrt((y ** 2).mean()) * .16
-env = np.interp(T, [0, 2, 3.5, 3.9, 4.3, 5.3, 5.7], [.10, .10, .25, 1, .9, .35, 0])[:, None]; B['dry'] += cr * env
+env = np.interp(T, [0, 1.3, 1.5, 2.0, 2.3, 3.3, 3.5, 4.3, 5.0, 5.4], [0, 0, .8, 1, .15, .15, .8, 1, .4, 0])[:, None]; B['dry'] += cr * env
 x = load('/mnt/project-files/reels/get-up/song/caramel_jester_umbrella.mp3', '-t', '7')[:N]; mu = np.interp(T, [0, 1.95, 2.02, 3.7, 4.2, 6.4], [0, 0, 1, 1, 0, 0])[:, None]; x = x * (1 - mu) + fil(x, 420) * mu * 1.2      # under water while he lies there
 g = np.interp(T, [0, .36, .42, .9, 2, 2.1, 3.8, 4.4, 4.7, 5.6, 6.2, 6.4], [1.5, 1.5, .5, 1.4, 1.3, .8, .8, 1.0, .7, .7, 1.0, 1.0])[:, None]
 o = x * g + B['dry'] * .8 + B['voice']; o = np.tanh(o * 1.05) * .92; o[-900:] *= np.linspace(1, 0, 900)[:, None]

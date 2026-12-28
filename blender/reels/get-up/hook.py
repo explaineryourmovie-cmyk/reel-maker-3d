@@ -42,14 +42,14 @@ class Fall:
         q = lambda *k: K(a, *k); b = dict(x=q((-.08, .52), (0., .32, 'l'), (.06, .08, 'o'), (.45, -.04)), z=q((-.08, 1.08), (0., 1.05), (.45, 1.02)), lean=q((-.08, 12.), (0., 28., 'l'), (.06, 33., 'o'), (.45, 40.)), nk=q((-.08, -4.), (.45, -2.)), tw=q((-.08, 62.), (0., -28., 'l'), (.06, -55., 'o'), (.45, -66.))); lf = q((-.08, 0.), (-.01, 1.)); b['nf'] = (.02 - .50 * lf, .10 * math.sin(PI * lf)); b['ff'] = (1.02, 0.); return b
     def pose(s, a, only=False):
         d, g = s.body(a), s.big(a); hit = lambda t: s.body(t)['hd'] + V((.17, -.05, -.01)) + V((.06, -.08, .02)); n = V(pu.tor({**g, 'y': .16}, -1, GSC)[1]); u = K(a, (-.110, 0.), (0., 1., 'l')); u = .45 * u + .55 * u * u; w = 4 * u * (1 - u)
-        nh = (n + V((.46, -.46, .02))).lerp(hit(0.), u) + V((0, -.20 * w, .06 * w)) if a <= 0 else hit(min(a, .06)) + V((K(a, (.06, 0.), (.16, -.22, 'o'), (.45, -.10)), K(a, (.06, 0.), (.45, .10)), K(a, (.06, 0.), (.16, -.08), (.45, -.40))))
+        nh = (n + V((.80, -.40, -.06))).lerp(hit(0.), u) + V((0, -.20 * w, .06 * w)) if a <= 0 else hit(min(a, .06)) + V((K(a, (.06, 0.), (.16, -.22, 'o'), (.45, -.10)), K(a, (.06, 0.), (.45, .10)), K(a, (.06, 0.), (.16, -.08), (.45, -.40))))
         Jd = s.d.pose(d['P'], (d['x'], 0), 0, rz=RH + d['z'], nh=tuple(d['nh']), fh=tuple(d['fh'])); Jg = s.g.pose(P(lean=g['lean'], nk=g['nk'], tw=g['tw'], **legs((g['x'], g['z']), g['nf'], g['ff'], PI - .002, GSC)), (g['x'], .16), PI - .002, rz=RH + g['z'], nh=tuple(nh), fh=(g['x'] + .06, .62, RH + 1.62)); return Jd, Jg
     def cam(s, f):
         """0-10 on the glove's back, swings out to the side for the contact (the approved angle on 17), then falls and rolls with his head"""
         a = warp(s.T, f); g = V(s.pose(a)[1]['nh']) if f < 18 else V(); r = K(f, (7, 0.), (13, 1.)); k = K(f, (17, 0.), (60, 1.)); hit = math.exp(-(f - 12) * .22) if f >= 12 else 0.; hd = s.body(max(a, 0.))['hd']
         lo = V((-1.50, -2.95, RH + .20)); tg = V((-.64, 0, RH + 1.27)); fv = 56 - 8 * hit; ro = 7.
         lo = lo.lerp(V((-1.95, -2.05, RH + .22)), k); tg = tg.lerp(V((hd.x + .28, 0, max(hd.z, RH + .28))), K(f, (17, 0.), (36, .55), (60, .95))); ro = K(f, (17, 7.), (60, 40.)); fv -= 4 * k
-        if r < 1: q = g + V((.62, -.52, .20)); lo = q.lerp(lo, r); tg = V((-.62, 0, RH + 1.42)).lerp(tg, r); fv = 74 + (fv - 74) * r; ro = -16 + 23 * r
+        if r < 1: q = g + V((.66 - .10 * min(1, f / 8), -.50, .22)); lo = q.lerp(lo, r); tg = V((-.62, 0, RH + 1.42)).lerp(tg, r); w = K(f, (0, 90.), (9, 60., 'l')); fv = w + (fv - w) * r; ro = -16 + 23 * r
         am = .045 * math.exp(-(f - 12) * .3) if f >= 12 else 0; return lo, tg + V((am * math.sin(f * 2.4), 0, am * math.cos(f * 2.9))), fv, ro
     def frame(s, f): a = warp(s.T, f); J0 = s.pose(a - .035); J = s.pose(a); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); return s.cam(f)
     def finish(s, f, p, zp):
@@ -109,7 +109,7 @@ SHOTS = dict(fall=(Fall, 0, 60), dream=(Dream, 60, 120), room=(Room, 114, END))
 def render(o, cam, f, dst, rs, full):
     NOW['t'] = f / 30; lo, tg, fv, ro = o.frame(f); look_(cam, tuple(lo), tuple(tg), fv, ro); shoot(dst, ink=5 if rs >= 1 else 3, inkz=9); zp = '/tmp/hz_%d.npy' % os.getpid()
     if full:
-        shutil.copy(dst + '.zf.npy', dst + '.z.npy'); shutil.copy(dst + '.zf.npy', zp); [q(dst) for q in (o.A['pre'] if hasattr(o, 'A') else ())]; air(dst, **o.air); o.finish(f, dst, zp); finish(dst, [])
+        shutil.copy(dst + '.zf.npy', dst + '.z.npy'); shutil.copy(dst + '.zf.npy', zp); [q(dst) for q in (o.A['pre'] if hasattr(o, 'A') else ())]; air(dst, **{**o.air, **({'gain': K(f, (6, 1.0), (13, 1.4))} if isinstance(o, Fall) else {})}); o.finish(f, dst, zp); finish(dst, [])
     for p in (zp, dst + '.far.npy', dst + '.zf.npy', dst + '.z.npy'): os.path.exists(p) and os.remove(p)
 def check():
     setup(54, 96, 1, 1); bad = 0

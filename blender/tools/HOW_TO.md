@@ -362,3 +362,8 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - **Scratches:** a drop of spray that flies past the lens is projected to an endless thin line over the whole picture (also behind the camera). `hook.py` throws every drop longer than .55 picture widths out of the frame. Find old ones without a real render: `GU_RS=.2 python partX.py OUT full 0/1c FRAMES` prints SCRATCH with the coordinates (~1.5 s a picture), `part5_join.heal()` wipes them out of finished pictures.
 - **Circling camera round a hug:** check where the hands lie from EVERY angle of the circle. Gloves placed "round her" for one view stuck out behind her 40 degrees later; put them ON her back (`HOLD` in part4.py).
 - `from other_join import *` brings that file's O, PART, A, J with it and overwrites your own: read your own arguments after the import.
+
+## Last mile of a full render (GET UP!, 28 Dec)
+- Hand the last 30-40 pictures out one by one to free machines (`reels/get-up/final4.py`): the tail took 15 min instead of waiting for 2 slow machines.
+- Turn finished stretches into video while the tail still renders (`reels/get-up/final_encode.sh A B`), then glue the pieces with ffmpeg concat and `-c copy`. crf 17 gave ~135 MB; crf 19 with maxrate 10M = 61 MB, crf 22 with maxrate 6M = 37 MB for the phone.
+- A join that was cut off by a time limit leaves half-written pictures: open every picture once before the encode.

@@ -21,6 +21,10 @@ _state = f2.state
 def state3(o): return pre(o) if o < 0 else _state(o)
 f2.state = state3
 class Duel3(Duel):
+    def pose(s, a):
+        if a >= 0: return super().pose(a)
+        f2.state = lambda _: pre(a); J = super().pose(0); f2.state = state3; return J
+    def gain(s, F): return s.air.get('gain', 1.) * K(F, (9, .66), (16, 1.))      # right in front of the lens his white head would burn out
     def rope(s, o): return super().rope(max(o, 0))
     def frame(s, F):
         f = F - OFF; o = old(f) if f >= 0 else f; J0 = s.pose(old(f - 1) if f >= 1 else f - 1); J = s.pose(o); s.cloths(o, J, J0); s.rope(o); [setattr(q, 'hide_render', o >= 165) for q in s.right]; [setattr(q, 'hide_render', o >= 96) for L in s.ropes for q in L.t + L.b]; s.kick.data.energy = max([28 * math.exp(-(f - t) * 1.1) for t in (0, 36, 96, 132) if 0 <= f - t < 5] or [0])

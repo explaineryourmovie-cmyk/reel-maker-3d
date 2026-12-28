@@ -33,7 +33,7 @@ def paint(d, who, tears=0.):
             x0 = a0 + (r.random() - .5) * L * 1.7; ln = (.25 + 1.55 * r.random()) * k * (1.25 if i < 2 else .8); wd = (.020 + .024 * r.random()) * (.6 + .5 * k); ph = r.random() * 9; t = (e0 - .02) - EL; path = x0 + .10 * np.sin(t * 3.1 + ph) + .035 * np.sin(t * 9 + ph * 2); dx = (AZ - path) * c
             B = np.maximum(B, sm(wd * (1 - .35 * np.clip(t / max(ln, .01), 0, 1)) - np.abs(dx), -.010, .010) * (t > 0) * (t < ln)); B = np.maximum(B, sm(wd * 1.5 - np.hypot(dx, t - ln), -.01, .01) * (ln > .15))
     if tears:      # two bright tracks from where the eyes would be, through the blood
-        for x0, ph, l in ((.95, 0., 1.5), (1.45, 2., 1.25), (.40, 1., 1.3), (-.42, 4., 1.3)): t = .10 - EL; ln = l * tears; dx = (AZ - x0 - .05 * np.sin(t * 4 + ph)) * c; T = np.maximum(T, sm(.040 - np.abs(dx), -.012, .012) * (t > 0) * (t < ln)); T = np.maximum(T, sm(.062 - np.hypot(dx, t - ln), -.012, .012))
+        for x0, ph, l in ((.95, 0., 1.5), (1.45, 2., 1.25), (.40, 1., 1.3), (-.42, 4., 1.3)): t = .10 - EL; ln = l * tears; dx = (AZ - x0 - .05 * np.sin(t * 4 + ph)) * c; T = np.maximum(T, sm(.058 - np.abs(dx), -.012, .012) * (t > 0) * (t < ln)); T = np.maximum(T, sm(.085 - np.hypot(dx, t - ln), -.012, .012))
     return B, G_, T
 class Wound:
     """hangs on one man: an empty that turns with his head carries the picture, the head's own skin stays under it"""
@@ -41,7 +41,7 @@ class Wound:
         s.m, s.w = man, who; s.e = bpy.data.objects.new('wound' + who, None); c.objects.link(s.e); s.no = 0; s.im = None; s.last = None      # a new picture FILE each time and it stays on disk: Cycles shows pixels set in memory, packed and reloaded ones as black
         o = man.a.head; m = o.material_slots[0].material.copy(); o.material_slots[0].material = m; g = G.__new__(G); g.m, g.T = m, m.node_tree; g.b = g.T.nodes['Principled BSDF']; tc = g.n('TexCoord'); tc.object = s.e; tx = g.n('TexEnvironment'); tx.interpolation = 'Cubic'; s.tx = tx; g.T.links.new(tc.outputs['Object'], tx.inputs[0]); r, sw, wt = g.sep(tx.outputs[0])[:3]
         def src(k): i = g.b.inputs[k]; return i.links[0].from_socket if i.links else tuple(i.default_value)[:3] if hasattr(i.default_value, '__len__') else i.default_value
-        k = g.mix(g.mul(sw, .72), src('Base Color'), (.30, .055, .085)); k = g.mix(r, k, g.mix(g.ramp(g.noise(g.pos(), 9., 3), .35, .7), (.30, .004, .006), (.075, .002, .004))); k = g.mix(g.mul(wt, .80), k, (.45, .72, .95)); g.set('Base Color', k); s.g = g
+        k = g.mix(g.mul(sw, .72), src('Base Color'), (.30, .055, .085)); k = g.mix(r, k, g.mix(g.ramp(g.noise(g.pos(), 9., 3), .35, .7), (.30, .004, .006), (.075, .002, .004))); k = g.mix(g.mul(wt, .92), k, (.30, .62, .98)); g.set('Base Color', k); s.g = g
         ro = src('Roughness'); wet = g.m_('MAXIMUM', r, wt); g.set('Roughness', g.add(g.mul(g.m_('SUBTRACT', 1., wet), ro), g.mul(wet, .14)))
     def put(s, d, tears=0.):
         J, yaw = s.m.J_, s.m.yaw_; hd, nk = V(J['head']), V(J['neck']); U = (hd - nk).normalized(); F_ = V((math.cos(yaw), math.sin(yaw), 0)); F_ = (F_ - U * F_.dot(U)).normalized(); S_ = U.cross(F_); S_ = S_ if S_.y < 0 else -S_
@@ -134,7 +134,7 @@ class Back4(Back):
     def __init__(s, c): super().__init__(c); s.m = oldmom(c)
     def tell(s, r):
         if r <= 1112: return back(r)
-        return fin(r), back(1127)[1]
+        return fin(r), back(min(r, 1127))[1]
     def frame(s, F):
         r = F + OFF - D60; cam = super().frame(F - D60); on = r >= 1088; [setattr(o, 'hide_render', not on) for o in s.m.objs]; [setattr(q, 'hide_render', not on) for L in s.ropes for q in L.t + L.b]
         if on:
@@ -149,9 +149,14 @@ class Back4(Back):
     def finish(s, F, p, zp): super().finish(F - D60, p, zp)
 # ---------- weep
 TH = 1236
-def sob(R): t = (R - TH) / 30; e = K(R, (TH, .2), (TH + 24, 1.), (TH + 120, 1.), (TH + 200, .35)); return e * max(0., math.sin(t * 2 * PI * 2.3)) ** 2 * (.45 + .55 * math.sin(t * 2.6 + .6) ** 2)
+SOBS = (0, 36, 70, 106, 138, 168, 196)      # each one: he fights for air, his shoulders climb, then it shakes out of him in jerks that die down
+def sob(R):
+    """-> (air 0..1 = drawn in, held; jerk 0..1 = one shake down)"""
+    t = R - TH - 10; i = max([k for k in SOBS if k <= t] or [0]); t -= i; e = 1. if i < 106 else .75 if i < 160 else .5
+    if t < 0: return 0., 0.
+    air = K(t, (0, 0.), (9, 1.)) * K(t, (9, 1.), (13, 0.)); j = max([math.exp(-(t - k) * .42) * min(1, (t - k + 1) / 2) * v for k, v in ((11, 1.), (16, .85), (21, .65), (26, .45)) if t >= k] or [0.]); return e * air, e * j
 def crying(R):
-    q = KE(R); b = sob(R); h = dict(fin(1175)); a = q((TH + 6, 0.), (TH + 26, 1.)); h.update(lean=23. + 5 * a + 2.6 * b, nk=22. + 12 * a - 5 * b, z=KZ + .012 * b - .02 * a); _, n, hd = lims(h, 1, 1., -.10); m = V((MX, .05, RH + .80)); h['nh'] = mix(V(h['nh']), V((MX + .10, -.19, RH + .80 + .02 * b)), a); h['fh'] = mix(V(h['fh']), V((MX + .13, .20, RH + .92 + .02 * b)), a); return h
+    q = KE(R); ai, b = sob(R); h = dict(fin(1175)); a = q((TH + 6, 0.), (TH + 26, 1.)); h.update(lean=23. + 5 * a - 5.5 * ai + 5. * b, nk=22. + 12 * a - 16 * ai + 9 * b, z=KZ + .016 * ai - .022 * b - .02 * a); _, n, hd = lims(h, 1, 1., -.10); m = V((MX, .05, RH + .80)); h['nh'] = mix(V(h['nh']), V((MX + .10, -.19, RH + .80 + .05 * ai - .04 * b)), a); h['fh'] = mix(V(h['fh']), V((MX + .13, .20, RH + .92 + .05 * ai - .04 * b)), a); return h
 class Weep(Hug):
     """on their knees, close. He won and it breaks out of him. Then dad: light and embers, his last shirt, his gloves, no shadow; they feel him and do not see him. He burns away"""
     def __init__(s, c):
@@ -164,24 +169,34 @@ class Weep(Hug):
     def dadpose(s, R):      # he stands behind them, bent over both; his arms come round and his gloves lie on their backs, on our side
         br = math.sin(R / 30 * 1.7); a = K(R, (TH + 84, 0.), (TH + 124, 1.)); o_ = 1 - a; x = -.70
         return s.dad.pose(P(lean=6 + 15 * a + .6 * br, nk=14 + 20 * a, nth=10, nkn=22, fth=4, fkn=20), (x, .46 - .04 * a), -PI / 2, rz=RH + .80, nh=(x - .22 - .16 * o_, -.17 + .30 * o_, RH + .93 + .22 * o_ + .006 * br), fh=(x + .25 + .16 * o_, -.15 + .30 * o_, RH + .86 + .24 * o_ + .006 * br))
+    def pose_head(s, R): return lims(crying(R), 1, 1., -.10)[2]
     def burn(s, R): return max(K(R, (TH + 78, 1.15), (TH + 112, -.25)), K(R, (TH + 150, -.25), (TH + 194, 1.15)) if R > TH + 130 else -1.)
     def frame(s, F):
-        R = F + OFF; cam = Tale.frame(s, F); b = s.burn(R); br = math.sin(R / 30 * 2.2 + 1); sb = sob(R); st_ = .02 * math.sin((R - TH) * .11); J = s.Jh; n, hd = V(J['neck']), V(J['head'])
-        s.m.pose(P(lean=14 + .5 * br - 1.2 * sb, nk=22 + .8 * br, nth=6, nkn=94, fth=2, fkn=90), (MX, .05), -PI + .002, rz=RH + KZ, nh=(n.x - .17, -.25, n.z - .16 + st_), fh=(hd.x - .11, .09, hd.z + .03 - st_)); s.dadon = b < 1.1
+        R = F + OFF; cam = Tale.frame(s, F); b = s.burn(R); br = math.sin(R / 30 * 2.2 + 1); ai, sb = sob(R); st_ = .055 * math.sin((R - TH) * .13); J = s.Jh; n, hd = V(J['neck']), V(J['head'])
+        s.m.pose(P(lean=14 + .5 * br - 1.6 * ai + 2.2 * sb, nk=22 + .8 * br + 4 * K(R, (TH + 16, 0.), (TH + 40, 1.)) + 3 * sb, nth=6, nkn=94, fth=2, fkn=90), (MX, .05), -PI + .002, rz=RH + KZ, nh=(n.x - .17, -.25, n.z - .16 + st_), fh=(hd.x - .11, .09, hd.z + .03 - st_)); s.dadon = b < 1.1
         if s.dadon: J1, J0 = s.dadpose(R), s.dadpose(R); q = Cloth.__new__(Cloth); q.G, q.a = s.gd, (1.06, 1., 1., True); q.put({k: V(v) for k, v in J1.items() if hasattr(v, '__len__')}, {k: V(v) for k, v in J0.items() if hasattr(v, '__len__')}, .8, .006 * math.sin(R * .3)); s.Jd = J1
         s.dl.data.energy = 16. * np.clip(1 - b, 0, 1) * (1 + .15 * math.sin(R * 1.7)); s.dl.data.color = (.72, .90, 1.) if R < TH + 150 else (1., .62, .30); return cam
-    def eye(s, R): u = K(R, (TH, 0.), (TH + 215, 1.)); v = K(R, (TH + 50, 0.), (TH + 115, 1.)); return V((-.96 + .24 * u, -2.25 + .25 * u - .42 * v, RH + .84 + .06 * u + .14 * v)), V((-.71, 0, RH + .86 + .02 * u + .19 * v)), 45. - 2 * u, -3. + 3 * u
+    def eye(s, R): u = K(R, (TH, 0.), (TH + 215, 1.)); v = K(R, (TH + 62, 0.), (TH + 112, 1.)); c = K(R, (TH, 0.), (TH + 55, 1.)) * (1 - v); return V((-.96 + .24 * u + .22 * c, -2.25 + .25 * u - .42 * v + .62 * c, RH + .84 + .06 * u + .14 * v + .08 * c)), V((-.71 + .13 * c, 0, RH + .86 + .02 * u + .19 * v + .05 * c)), 45. - 2 * u, -3. + 3 * u - 2 * c
     def gain(s, F): return 1.05
     def finish(s, F, p, zp):
         R = F + OFF; b = s.burn(R)
         far_(p, zp, 3.2, 4.4, .016, .35); [q(p) for q in s.A['post']]; grade(p, 1.16, 1.08, .36); clouds(p, zp, k=.30); warmth(p, .10); s.dadon and s.ghost(p, zp, R, b); hd = V(s.Jh['head'])      # dad after the blur and the smoke, or they swallow him
-        for j in range(3): spray([(hd + V((.09, -.14, -.09)), (.02, -.05, -1.), 4, .7, .12, 0)], .02 + ((R + 5 * j) % 14) / 32, seed=int((R + 5 * j) // 14) * 3 + j, mist=0.)(p)      # his tears drop
+        tearfall(p, s, R)
         embers(p, s, R)
         if R > TH + 196: im = np.asarray(Image.open(p).convert('RGB'), np.float32); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r_ = np.hypot(xx / W - .5, (yy / H - .46) * 1.5)[..., None]; k = K(R, (TH + 196, 0.), (TH + 215, 1.)); Image.fromarray((im * (1 - k * np.clip((r_ - .16) / .4, 0, 1) * .92)).astype(np.uint8)).save(p)
     def ghost(s, p, zp, R, b):
         [setattr(o, 'hide_render', False) for o in s.do]; t = p + '.gh.png'; shoot(t, ink=5, inkz=9); [setattr(o, 'hide_render', True) for o in s.do]; z1 = np.load(t + '.zf.npy').astype(np.float32); z0 = np.load(zp).astype(np.float32); shutil.copy(t + '.zf.npy', t + '.z.npy'); air(t, **{**s.air, 'gain': 1.05}); B_ = np.asarray(Image.open(t).convert('RGB'), np.float32) / 255; [os.path.exists(t + e) and os.remove(t + e) for e in ('', '.zf.npy', '.z.npy', '.far.npy')]
         A = np.asarray(Image.open(p).convert('RGB'), np.float32) / 255; H, W = A.shape[:2]; m = Image.fromarray(((z1 < z0 - .012) * 255).astype(np.uint8)).resize((W, H), 0).filter(ImageFilter.MaxFilter(3)); sm = lambda q, r: np.asarray(q.filter(ImageFilter.GaussianBlur(r * W)), np.float32)[..., None] / 255; M = sm(m, .0018); N = burnmap(W, H); keep = np.clip((N - b) / .05, 0, 1)[..., None]; hot = np.exp(-((N - b - .03) / .045) ** 2)[..., None] * M
         lum = B_.mean(-1, keepdims=True); C = .66 * B_ + .34 * (lum ** .85) * np.array((.78, .95, 1.06)); C = C * 1.12 + .07 * np.array((.6, .9, 1.)); inner = np.clip(M - sm(m, .012), 0, 1); al = (.84 + .4 * inner) * M * keep; al = np.clip(al, 0, .94); X = A * (1 - al) + C * al + inner * keep * np.array((.55, .80, .95)) * .8; mk = Image.fromarray(((M * keep)[..., 0] * 255).astype(np.uint8)); X = 1 - (1 - np.clip(X, 0, 1)) * (1 - np.clip((sm(mk, .035) * .20 + sm(mk, .09) * .16) * np.array((.60, .86, 1.)), 0, 1)); X = X * (1 - .7 * hot) + hot * np.array((1.0, .50, .14)) * 1.25; hk_i = Image.fromarray((np.clip(hot[..., 0], 0, 1) * 255).astype(np.uint8)); X = X + sm(hk_i, .02) * np.array((.8, .32, .07)) * .9; Image.fromarray((np.clip(X, 0, 1) * 255).astype(np.uint8)).save(p)
+def tearfall(p, s, R):
+    """big bright drops: each hangs at the lowest edge of his head, grows, falls on her dress and bursts"""
+    im = Image.open(p).convert('RGB'); W, H = im.size; S2 = 3; L = Image.new('L', (W * S2, H * S2)); d = ImageDraw.Draw(L); dt = 9
+    for n, (dx, dy, ph) in enumerate(((.015, -.10, 0), (.075, -.09, 4), (-.05, -.09, 7))):
+        k = (R - TH - 6 - ph) // (dt * 2 + 1); t = R - TH - 6 - ph - k * (dt * 2 + 1)
+        if R - TH < 14 + ph or k < 0: continue
+        r = random.Random(int(k) * 7 + n); J = s.pose_head(R - max(0, t - 6)); c = J + V((dx + r.uniform(-.015, .015), dy, -.115)); g = min(1, t / 6); f = max(0, t - 6) / 30; z = -4.2 * f * f - .15 * f; x, y = proj(c + V((0, 0, z))); q = W * (.0042 + .0040 * r.random()) * (.35 + .65 * g) * S2; st = 1 + 4.5 * f * 2; X, Y = x * W * S2, y * H * S2
+        d.ellipse((X - q, Y - q * st, X + q, Y + q * 1.15), fill=255); d.polygon([(X - q * .8, Y - q * .3 * st), (X, Y - q * (1.6 + st)), (X + q * .8, Y - q * .3 * st)], fill=255)
+    m = np.asarray(L.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255; e = np.asarray(L.resize((W, H), Image.LANCZOS).filter(ImageFilter.MaxFilter(3)), np.float32)[..., None] / 255; gl = np.asarray(L.resize((W, H)).filter(ImageFilter.GaussianBlur(W * .006)), np.float32)[..., None] / 255; a = np.asarray(im, np.float32) / 255; a = a * (1 - .75 * (e - m).clip(0, 1)); a = a * (1 - m * .85) + m * .85 * np.array((.78, .93, 1.)); a = 1 - (1 - a) * (1 - np.clip(gl * .5 * np.array((.6, .85, 1.)), 0, 1)); Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
 _bm = {}
 def burnmap(W, H):
     """0..1: where he burns first (his edges, from below) and last (his arms round them, his head)"""

@@ -27,7 +27,7 @@ peak(s(F + 'sfx/impact/plank-medium-2.mp3', 1.5, 2500), r(1181), .22); peak(s(F 
 # ---------- he breaks
 cry = load(A_ + 'son_cry_came_back.mp3'); cry = nrm(cry); fd = np.linspace(1, 0, 1500)[:, None]
 def sob_(a, z, R, v): x = cry[int(a * SR):int(z * SR)].copy(); x[-1500:] *= fd; at(room(x, 1.0, .14, 5000), r(R), v, 'voice')
-sob_(1.0, 1.80, 1243, 1.5); sob_(0, 3.1, 1272, 1.05); sob_(1.0, 1.80, 1384, 1.0); sob_(2.4, 3.1, 1402, 1.6)
+sob_(1.0, 1.78, 1242, 1.7); sob_(1.0, 1.78, 1278, 1.7); sob_(0, 3.1, 1272, 1.05); sob_(1.0, 1.78, 1380, 1.1); sob_(1.0, 1.78, 1410, .8)      # each on one of his sobs (part4.SOBS)
 dad = nrm(load(A_ + 'dad_you_did_it.mp3')); at(room(fil(dad, 3400), 2.6, .62, 2400), r(1358), .80, 'voice')
 for R, v in ((1240, .55), (1266, .5), (1292, .48), (1320, .45), (1350, .42), (1382, .40), (1416, .36)): thump(R, .82, v, .45)
 fi = load(G + 'campfire-1.mp3'); fi = np.tile(fi, (N // len(fi) + 1, 1))[:N]; B['dry'] += fil(fi, 250, 'high') / np.sqrt((fi ** 2).mean()) * .085 * np.interp(T, [r(1312), r(1330), r(1350), r(1382), r(1396), r(1424), r(1446)], [0, .5, .12, .12, 1, .8, 0])[:, None]; peak(s(C + '001-whoosh-fast.wav', .30, 1500), r(1396), .45)

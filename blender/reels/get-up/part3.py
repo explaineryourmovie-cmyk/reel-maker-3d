@@ -73,6 +73,9 @@ def jaw(R):
     a = warp(AJ, R); h, g = pu.state(min(a, .47)); h, g = dict(h), dict(g); g.update(bigx(a)); g['y'] = .15; _, n, hd = lims(g, -1, GSC, .15); e = K(a, (.40, 0.), (.80, 1.)); g['nh'] = V(g['nh']).lerp(V((n.x + .10, -.62, max(RH + .13, n.z - .05))), e); g['fh'] = V(g['fh']).lerp(V((n.x + .02, .80, max(RH + .13, n.z))), e); w = K(R, (1040, 1.), (1052, 0.)); g['fh'] = V(g['fh']).lerp(n + V((-.26, .22, -.52)), w); w = K(R, (1078, 0.), (1112, 1.))
     if w > 0: st = K(R, (1096, 0.), (1112, 1.)); t = dict(x=-.90, z=.80, lean=15., nk=14., tw=0., y=-.10, nf=(-.80 - .02 * st, .05 * math.sin(PI * st)), ff=(-1.02, .05 * math.sin(PI * w)), ntoe=0.); _, m, _ = lims(t, 1, 1., -.10); t['nh'] = m + V((-.01, -.20, -.50)); t['fh'] = m + V((.05, .20, -.50)); h = mst(h, t, w)
     return h, g
+def arm_back(R, gn, thru, q):
+    """the arm that missed goes back over his own head and hangs behind him, so that the camera SEES the red glove go into the ribs"""
+    e = q((996, 0.), (1007, 1.)); p = mix(thru, gn + V((.50, -.42, -.40)), e) + V((0, -.10, .62)) * math.sin(PI * e); return mix(p, gn + V((-.10, -.52, -.62)), q((1024, 0.), (1036, 1.)))
 def back(R):
     q = KE(R)
     if R >= 1036: return jaw(R)
@@ -86,7 +89,7 @@ def back(R):
     P1, P2 = C + V((-.30, -.20, 0.)), C + V((-.30, .02, -.02))
     if R >= 984: h['nh'] = mix(mix(guard, bk, q((986, 0.), (1000, 1.))), P1, q((1001, 0.), (1008, 1., 'i'))) if R <= 1011 else mix(P1, bk, q((1011, 0.), (1022, 1.))); h['fh'] = mix(mix(gf, bf, q((1006, 0.), (1013, 1.))), P2, q((1014, 0.), (1020, 1., 'i'))) if R <= 1023 else mix(P2, hd + V((.25, .10, -.06)), q((1023, 0.), (1032, 1.)))
     up = q((953, 1.), (963, 0.)); wind = gn + V((.72, -.42, -.02)); low = gn + V((-.24, -.42, -.36)); THRU = V((-1.02, -.06, RH + 1.46)); u = q((977, 0.), (985, 1., 'i')); w = 4 * u * (1 - u)
-    ar = gn + V((-.10, -.46, .74 + .03 * math.sin(R * .7))); g['nh'] = mix(mix(low, ar, up), wind, q((965, 0.), (976, 1.))) if R < 977 else mix(wind, THRU, u) + V((0, -.16 * w, .10 * w)) if R < 986 else mix(THRU + V((-.03 * q((985, 0.), (996, 1.)), 0, 0)), gn + V((-.10, -.52, -.62)), q((998, 0.), (1012, 1.)))
+    ar = gn + V((-.10, -.46, .74 + .03 * math.sin(R * .7))); g['nh'] = mix(mix(low, ar, up), wind, q((965, 0.), (976, 1.))) if R < 977 else mix(wind, THRU, u) + V((0, -.16 * w, .10 * w)) if R < 986 else arm_back(R, gn, THRU + V((-.03 * q((985, 0.), (996, 1.)), 0, 0)), q)
     af = gn + V((-.06, .50, .72 - .03 * math.sin(R * .7))); g['fh'] = mix(mix(gn + V((-.36, .26, -.12)), af, up), mix(gn + V((-.10, .50, -.20)), gn + V((-.26, .22, -.52)), q((1010, 0.), (1020, 1.))), q((978, 0.), (990, 1.)))
     if R >= 1022: u = q((1022, 0.), (1036, 1.)); j = jaw(R); h, g = mst(h, j[0], u), mst(g, j[1], u); h['nf'] = (h['nf'][0], h['nf'][1] + .07 * math.sin(PI * u))
     h['hit'] = None; return h, g

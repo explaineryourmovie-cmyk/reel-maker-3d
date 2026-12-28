@@ -331,3 +331,12 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Several shots in one Blender run: clear cached materials between shots (`part2.fresh`), else dad gets the son's orange. Compute the camera before the pose.
 - One GitHub machine hangs: cancel the run, put its id into `get-up/collect_request.txt`, push (get-up-collect.yml brings the finished pieces), render the missing piece here with `k/72c`.
 - Flicker check: a frame far from the mean of its two neighbours (`tools/flash_check.py DIR shot ...`), then look at each one: hits are fine, light changes are not.
+
+## No missing step in a fight (GET UP! full rough, 28 Dec, get-up/part3.py, part3_join.py)
+- RULE (from the reel's owner): never cut from a man falling to the same man punching. Between them the viewer must see: he staggers, a foot or hand catches him, he turns, he winds up. If there is no time for it, the fall was too big: make it a stagger.
+- Every shot STARTS in the pose, place and camera direction in which the last one ended. Camera cuts are free, bodies are not. `python part3.py joins` walks the whole fight frame by frame across all cuts without rendering and lists every hand, foot, hip or head that jumps, and every limb inside a body. Copy it for each new fight and run it BEFORE the render.
+- Two moves that don't fit: blend the two states over ~18 frames (`mst`, `joined`) instead of cutting; or add a link shot on whole beats (24 frames at 150 BPM), then the song stays in time.
+- A whole comeback as one camera take = one list of camera keys over all blows (`back`): nothing can go missing where there is no cut.
+- Into a head: camera drives at the forehead, the memory grows inside a round soft edge that swims (`part3_join.into`). Out of water: `dive` played backwards.
+- A person who is only a shadow: normal body with `visible_camera = False`, lamp low behind, camera above; check that the head of the shadow stays in frame.
+- White skin close to the lens burns out: for a close-up lower gain first, then give the background lamps and a row of dark heads, or she stands in black nothing (`standsoff`).

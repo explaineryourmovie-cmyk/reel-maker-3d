@@ -367,3 +367,9 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Hand the last 30-40 pictures out one by one to free machines (`reels/get-up/final4.py`): the tail took 15 min instead of waiting for 2 slow machines.
 - Turn finished stretches into video while the tail still renders (`reels/get-up/final_encode.sh A B`), then glue the pieces with ffmpeg concat and `-c copy`. crf 17 gave ~135 MB; crf 19 with maxrate 10M = 61 MB, crf 22 with maxrate 6M = 37 MB for the phone.
 - A join that was cut off by a time limit leaves half-written pictures: open every picture once before the encode.
+
+## A hook picture that reads at a glance (GET UP! new hook, 28 Dec, `reels/get-up/open5.py`)
+- A fist held up high reads as cheering. A punch reads when the man leans in from the side, arm bent, fist at the height of the other's head, clear air between the two heads.
+- Three people straight behind each other read as a totem pole: put them on a diagonal, smallest in front.
+- No rope across a fist or a face: leave the top front rope out, let the others ride on the back of the man who leans through.
+- Test the first picture alone AND the pair on fresh viewers, ask "what is the tall one doing?". It finds this kind of fault for the price of one still.

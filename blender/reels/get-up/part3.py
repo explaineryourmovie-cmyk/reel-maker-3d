@@ -147,7 +147,7 @@ class Deep(Sea):
             lo, tg, fv, ro = Sea.cam(s, min(f, 263)); u = K(f, (258, 0.), (290, 1.)); v = K(f, (286, 0.), (323, 1., 'i')); sw = V((.02 * math.sin(f * .05), 0, .02 * math.sin(f * .07))); lo = mix(mix(lo, (-.05, -3.0, RH + 1.15), u), s.hd + V((0, -.36, .42)), v) + V((0, 0, .55 * math.sin(PI * v))) + sw * (1 - v); return lo, mix(mix(tg, (-.12, -.1, RH + .30), u), s.hd, K(f, (284, 0.), (306, 1.))), fv + 2 * v, ro + (0 - ro) * u - 26 * v
         if f < 500: u = K(f, (456, 0.), (480, 1.)); return V((-.10, -2.55 + .12 * u, RH + 1.95 - .05 * u)), V((-.14, -.12, RH + .10)), 50., -2. + 2 * u
         if f < 528: g = V(sink2(290)[2]) + V((0, YS, 0)); u = K(f, (516, 0.), (528, 1.)); return g + V((.55 - .10 * u, -1.55 + .15 * u, .30)), g + V((-.12, .1, .14)), 40., 6. - 4 * u
-        h = V(s.J['head']); return V((.30, -1.65, h.z - 1.15)), h + V((0, 0, .25)), 72., 10. * math.sin(f * .6)
+        h = V(s.J['head']); return V((.30, -1.65, max(RH + .10, h.z - 1.15))), h + V((0, 0, .25)), 72., 10. * math.sin(f * .6)
     def finish(s, F, p, zp):
         f = F + OFF - 408; water(p, zp, f, s.J); k = K(f, (296, 1.), (323, .62)) if f < 400 else K(f, (456, .80), (478, .34)) if f < 500 else K(f, (516, .30), (520, .42), (522, 1.05, 'i'), (528, 1.0)) if f < 528 else 1.18
         if k != 1: im = np.asarray(Image.open(p).convert('RGB'), np.float32); Image.fromarray(np.clip(im * k, 0, 255).astype(np.uint8)).save(p)
@@ -161,7 +161,7 @@ class Echo(hk.Dream):
         for o in c.objects:
             for sl in getattr(o, 'material_slots', []):
                 if sl.material and sl.material.name.startswith('boy') and sl.material.use_nodes: s.ba.append(sl.material.node_tree.nodes['Principled BSDF'].inputs['Alpha'])
-        [setattr(o, 'hide_render', True) for o in c.objects if o.pass_index == 90 and o.type == 'MESH' and len(o.data.vertices) and (lambda p: -4.2 < p.x < -2.9 and -.6 < p.y < 1.5)(o.matrix_world @ (sum((v.co for v in o.data.vertices), V()) / len(o.data.vertices)))]; s.warm = [(o, V(o.data.color)) for o in c.objects if o.type == 'LIGHT' and o.data.energy in (5200, 520, 160)]
+        [setattr(o, 'hide_render', True) for o in c.objects if o.pass_index == 90 and o.type == 'MESH' and len(o.data.vertices) and (lambda p: -4.2 < p.x < -2.9 and -.6 < p.y < 1.5)(o.matrix_world @ (sum((v.co for v in o.data.vertices), V()) / len(o.data.vertices)))]; s.en = {o: o.data.energy for o in c.objects if o.type == 'LIGHT'}; s.warm = [(o, V(o.data.color)) for o in c.objects if o.type == 'LIGHT' and o.data.energy in (5200, 520, 160)]
         if s.real: [setattr(o.data, 'energy', o.data.energy * .42) for o, _ in s.warm]; light('SPOT', (-4.6, 1.5, 3.2), (-3.2, 0, 1.6), 700, (.42, .60, 1), .10, c, 36); [setattr(o, 'hide_render', True) for o in c.objects if o.type == 'MESH' and any(m and m.name.startswith('boy') for m in o.data.materials)]
     def pose(s, R):
         q = KE(R); b = s.F.body(.455); n = b['hd']; rc = q((756, .1), (790, 1.), (850, .9), (872, 0.)) if not s.real else 0.; tr = .006 * math.sin(R * 2.3)
@@ -178,7 +178,7 @@ class Echo(hk.Dream):
         R = F + OFF; g = K(R, (812, 0.), (850, 1.)); al = K(R, (812, 1.), (842, 0.)); [setattr(a, 'default_value', al) for a in s.ba]
         for m in s.hair:
             i = m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; [m.node_tree.links.remove(l) for l in list(i.links)]; c_ = tuple(a + (b - a) * g for a, b in zip(YOUNG, GREY)); i.default_value = (*c_, 1)
-        for o, c0 in s.warm: o.data.color = V(c0).lerp(V((.86, .92, 1.)), .85 * g)
+        for o, c0 in s.warm: o.data.color = V(c0).lerp(V((.86, .92, 1.)), .85 * g); o.data.energy = s.en[o] * (.42 if s.real else 1 - .52 * g)
         J = s.pose(R); s.cd.put(J[0], J[0]); return s.cam(R)
     def finish(s, F, p, zp):
         R = F + OFF; far_(p, zp, 2.75 if R < 800 else 2.3, 3.6, .030 - .012 * s.real, .55); grade(p, 1.12, 1.0, .3)

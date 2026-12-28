@@ -155,8 +155,9 @@ def sob(R):
     t = R - TH - 10; i = max([k for k in SOBS if k <= t] or [0]); t -= i; e = 1. if i < 106 else .75 if i < 160 else .5
     if t < 0: return 0., 0.
     air = K(t, (0, 0.), (9, 1.)) * K(t, (9, 1.), (13, 0.)); j = max([math.exp(-(t - k) * .42) * min(1, (t - k + 1) / 2) * v for k, v in ((11, 1.), (16, .85), (21, .65), (26, .45)) if t >= k] or [0.]); return e * air, e * j
+HOLD = ((MX + .03, -.17, .76), (MX + .035, .09, .82))      # his gloves lie on her back (they stuck out behind her while the camera went round)
 def crying(R):
-    q = KE(R); ai, b = sob(R); h = dict(fin(1175)); a = q((TH + 6, 0.), (TH + 26, 1.)); h.update(lean=23. + 5 * a - 5.5 * ai + 5. * b, nk=22. + 12 * a - 16 * ai + 9 * b, z=KZ + .016 * ai - .022 * b - .02 * a); _, n, hd = lims(h, 1, 1., -.10); m = V((MX, .05, RH + .80)); h['nh'] = mix(V(h['nh']), V((MX + .10, -.19, RH + .80 + .05 * ai - .04 * b)), a); h['fh'] = mix(V(h['fh']), V((MX + .13, .20, RH + .92 + .05 * ai - .04 * b)), a); return h
+    q = KE(R); ai, b = sob(R); h = dict(fin(1175)); a = q((TH + 6, 0.), (TH + 26, 1.)); h.update(lean=23. + 5 * a - 5.5 * ai + 5. * b, nk=22. + 12 * a - 16 * ai + 9 * b, z=KZ + .016 * ai - .022 * b - .02 * a); _, n, hd = lims(h, 1, 1., -.10); m = V((MX, .05, RH + .80)); h['nh'] = mix(V(h['nh']), V(HOLD[0]) + V((0, 0, RH + .05 * ai - .04 * b)), a); h['fh'] = mix(V(h['fh']), V(HOLD[1]) + V((0, 0, RH + .05 * ai - .04 * b)), a); return h
 class Weep(Hug):
     """on their knees, close. He won and it breaks out of him. Then dad: light and embers, his last shirt, his gloves, no shadow; they feel him and do not see him. He burns away"""
     def __init__(s, c):

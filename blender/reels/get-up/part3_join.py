@@ -32,7 +32,7 @@ def one(R):
     elif 942 <= R < 948: p2.dive(P3('back', R), P3('wake', R), out, 606 - (R - 941) * 8 / 6.5)
     else:
         n = next((n for n, a, b in SHOTS if a <= R < b), None); src = P3(n, R) if n else '%s/%03d.png' % (A2, R - 24 * (R >= 540))
-        if n in ('echo', 'dark') and (756 <= R < 762 or 858 <= R < 868): wr(rd(src) * K(R, (755, .10), (761, 1.), (858, 1.), (863, .25), (867, .55 if n == 'dark' else .3)), out)      # his eyes: they open on the canvas, they close
+        if n in ('echo', 'dark') and (756 <= R < 762 or 858 <= R < 874): wr(rd(src) * K(R, (755, .10), (761, 1.), (858, 1.), (863, .15), (865, .18), (874, 1.)), out)      # his eyes: they open on the canvas, they close
         else: Image.open(src).convert('RGB').save(out)
     if not WORDS: return
     for a, t, n in ((756, 'DAD!!', 21), (780, 'GET UP!', 21), (804, 'GET UP!', 21), (828, 'GET UP!', 24)):
@@ -44,3 +44,4 @@ if __name__ == '__main__':
     miss = [P3(n, R) for n, a, b in SHOTS for R in range(a, b) if not os.path.exists(P3(n, R))]; assert not miss, (len(miss), miss[:5])
     with ProcessPoolExecutor(4) as P: list(P.map(one, range(END), chunksize=6))
     subprocess.run([sys.executable, H + '/part3_sfx.py', '/tmp/p3.wav'], check=True); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', J + '/%04d.png', '-i', '/tmp/p3.wav', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', O], check=True)
+# PART2_FRAMES and the hook's fall frames are kept as near lossless films in the project files: reels/boxing-mom/work/part1_v2_frames_0-647.mp4 (%03d.png from 0), hook_fall_frames_0-65.mp4 (fall_%03d.png from 0). PART3_FRAMES = out/part3 unpacked by the .lst files, then out/part3_fix on top.

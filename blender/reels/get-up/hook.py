@@ -9,7 +9,7 @@ import look, garb; REC = []; _G = garb.Garb
 class GarbR(_G):
     def __init__(s, *a, **k): super().__init__(*a, **k); REC.append(s)
 garb.Garb = GarbR
-import punch as pu
+import punch as pu, bmesh
 from memory import *
 from PIL import ImageDraw
 from garb import vest, shortleg, pelvis, sleeve
@@ -52,7 +52,13 @@ class Fall:
         lo = lo.lerp(V((-1.95, -2.05, RH + .22)), k); tg = tg.lerp(V((hd.x + .28, 0, max(hd.z, RH + .28))), K(f, (17, 0.), (36, .55), (60, .95))); ro = K(f, (17, 7.), (60, 40.)); fv -= 4 * k
         if r < 1: q = g + V((.66 - .10 * min(1, f / 8), -.50, .22)); lo = q.lerp(lo, r); tg = V((-.62, 0, RH + 1.42)).lerp(tg, r); w = K(f, (0, 90.), (9, 60., 'l')); fv = w + (fv - w) * r; ro = -16 + 23 * r
         am = .045 * math.exp(-(f - 12) * .3) if f >= 12 else 0; return lo, tg + V((am * math.sin(f * 2.4), 0, am * math.cos(f * 2.9))), fv, ro
-    def frame(s, f): a = warp(s.T, f); J0 = s.pose(a - .035); J = s.pose(a); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); return s.cam(f)
+    def caps(s, J):
+        """seen from above, the top of a sleeve is an open pipe next to the vest: a ball of the same shirt closes it"""
+        if not hasattr(s, 'ball'):
+            G_ = s.cd.G[0].o; s.ball = []
+            for _ in 'nf': me = bpy.data.meshes.new('cap'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=.069); bm.to_mesh(me); bm.free(); me.materials.append(G_.data.materials[0]); me.shade_smooth(); o = bpy.data.objects.new('cap', me); G_.users_collection[0].objects.link(o); o.pass_index = G_.pass_index; s.ball.append(o)
+        for o, q in zip(s.ball, 'nf'): a = V(J[q + 's']); o.location = a + (V(J['neck']) - a) * .20
+    def frame(s, f): a = warp(s.T, f); J0 = s.pose(a - .035); J = s.pose(a); s.caps(J[0]); s.cd.put(J[0], J0[0]); s.cg.put(J[1], J0[1]); return s.cam(f)
     def finish(s, f, p, zp):
         a = warp(s.T, f); far_(p, zp); [q(p) for q in s.A['post']]; grade(p, 1.22, 1.16, .40); clouds(p, zp, k=.45); depth_(p, zp)
         if a > 0: H = s.body(min(a, .06))['hd']; C = H + V((.17, -.05, -.01)); spray([(H + V((-.08, 0, .10)), (-1, -.15, .75), 520, 9., .40, 0), (H + V((0, 0, .14)), (-.4, -.2, 1), 260, 5.5, .50, 0), (C + V((-.04, -.12, -.03)), (-1, -.25, .30), 150, 6.5, .40, 1), (H + V((.05, -.14, -.02)), (-.6, -.2, -.5), 46, 1.6, .5, 1)], a + .004)(p)
@@ -107,7 +113,7 @@ def Z2_(): return mm_().Z2
 def mm_(): import memory; return memory
 SHOTS = dict(fall=(Fall, 0, 66), dream=(Dream, 44, 116), room=(Room, 102, END))
 def render(o, cam, f, dst, rs, full):
-    NOW['t'] = f / 30; lo, tg, fv, ro = o.frame(f); look_(cam, tuple(lo), tuple(tg), fv, ro); shoot(dst, ink=5 if rs >= 1 else 3, inkz=9); zp = '/tmp/hz_%d.npy' % os.getpid()
+    NOW['t'] = f / 30; lo, tg, fv, ro = o.frame(f); look_(cam, tuple(lo), tuple(tg), fv, ro); shoot(dst, ink=9 if rs >= 2 else 5 if rs >= 1 else 3, inkz=9, thin=5 if rs >= 2 else 3); zp = '/tmp/hz_%d.npy' % os.getpid()
     if full:
         shutil.copy(dst + '.zf.npy', dst + '.z.npy'); shutil.copy(dst + '.zf.npy', zp); [q(dst) for q in (o.A['pre'] if hasattr(o, 'A') else ())]; air(dst, **{**o.air, **({'gain': o.gain(f)} if hasattr(o, 'gain') else {})}); o.finish(f, dst, zp); finish(dst, [])
     for p in (zp, dst + '.far.npy', dst + '.zf.npy', dst + '.z.npy'): os.path.exists(p) and os.remove(p)
@@ -130,13 +136,14 @@ def main():
     os.environ['ZFULL'] = '1'
     if sys.argv[1] == 'check': return check()
     out, mode, im = sys.argv[1:4]; run = im.endswith('c'); i, n = map(int, im.strip('c').split('/'))   # 3/72c = the 3rd of 72 pieces in one run (GitHub machines), 1/4 = every 4th frame
-    full = mode == 'full'; rs = 1 if full else .5; spp = 6 if full else 2; os.makedirs(out, exist_ok=True); F = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else list(range(END)); mm_().Z2 = '/tmp/hm_%d.npy' % os.getpid()
-    Q = [(m, f) for m, (C, a, b) in SHOTS.items() for f in F if a <= f < b]; Q = Q[len(Q) * i // n:len(Q) * (i + 1) // n] if run else [q for j, q in enumerate(Q) if j % n == i]
+    full = mode == 'full'; fin = full and os.environ.get('GU_FINAL') == '1'; rs = 2 if fin else 1 if full else .5; spp = 6 if full else 2;   # GU_FINAL=1 (final.py) = 1080x1920
+    os.makedirs(out, exist_ok=True); F = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else list(range(END)); mm_().Z2 = '/tmp/hm_%d.npy' % os.getpid()
+    Q = [(m, f) for m, (C, a, b) in SHOTS.items() for f in F if a <= f < b and m in os.environ.get('GU_SHOTS', m).split(',')]; Q = Q[len(Q) * i // n:len(Q) * (i + 1) // n] if run else [q for j, q in enumerate(Q) if j % n == i]
     for name, (C, a, b) in SHOTS.items():
         T = [f for m, f in Q if m == name]; T = [f for f in T if not os.path.exists('%s/%s_%03d.png' % (out, name, f))]
         if not T: continue
         [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
-        cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = 1 if n >= 4 else 4 // n; o = C(coll('b' + name))
+        cam = setup(int(540 * rs), int(960 * rs), 1, spp); S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('GU_THREADS', 0)) or (1 if n >= 4 else 4 // n); o = C(coll('b' + name))
         for f in T: d = '%s/%s_%03d.png' % (out, name, f); t = '%s/t_%d.png' % (out, os.getpid()); render(o, cam, f, t, rs, full); os.replace(t, d); print(name, f, flush=True)
     print('done', flush=True)
 if __name__ == '__main__': main()

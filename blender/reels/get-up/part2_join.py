@@ -29,8 +29,8 @@ def tear(front, back, out, f):
     L = L.resize((W, Hh), Image.LANCZOS).filter(ImageFilter.GaussianBlur(W / 1100)); im.paste(L, (0, 0), L); im.save(out)
 def dive(top, sea, out, f):
     """he goes in, and so do we: the surface climbs over the lens"""
-    a, b = [np.asarray(Image.open(q).convert('RGB'), np.float32) / 255 for q in (top, sea)]; Hh, W = a.shape[:2]; yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32); x = xx / W; l = K(f, (598, 1.06), (600, .86), (603, .42), (606, -.10)); y = yy / Hh - (l + .020 * np.sin(x * 8 + f * .9) + .011 * np.sin(x * 19 - f * 1.4)); m = np.clip(y * Hh / 2.5 + .5, 0, 1)[..., None]
-    rf = a[np.clip(yy + 10 * np.sin(xx / 21 + f), 0, Hh - 1).astype(int), np.clip(xx + 8 * np.sin(yy / 17 + f * 1.3), 0, W - 1).astype(int)] * np.array((.35, .62, .70)); u = np.clip(y / .20, 0, 1)[..., None]; low = rf * (1 - u) + b * u; X = a * (1 - m) + low * m; ln = np.exp(-(y * Hh / (W * .008)) ** 2) * .75 + np.exp(-np.clip(y, 0, 9) / .020) * (y > 0) * .28; X = 1 - (1 - np.clip(X, 0, 1)) * (1 - ln[..., None] * np.array((.80, .97, 1.))); Image.fromarray((np.clip(X, 0, 1) * 255).astype(np.uint8)).save(out)
+    a, b = [np.asarray(Image.open(q).convert('RGB'), np.float32) / 255 for q in (top, sea)]; Hh, W = a.shape[:2]; u_ = W / 540; yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32); x = xx / W; l = K(f, (598, 1.06), (600, .86), (603, .42), (606, -.10)); y = yy / Hh - (l + .020 * np.sin(x * 8 + f * .9) + .011 * np.sin(x * 19 - f * 1.4)); m = np.clip(y * Hh / (2.5 * u_) + .5, 0, 1)[..., None]
+    rf = a[np.clip(yy + 10 * u_ * np.sin(xx / (21 * u_) + f), 0, Hh - 1).astype(int), np.clip(xx + 8 * u_ * np.sin(yy / (17 * u_) + f * 1.3), 0, W - 1).astype(int)] * np.array((.35, .62, .70)); u = np.clip(y / .20, 0, 1)[..., None]; low = rf * (1 - u) + b * u; X = a * (1 - m) + low * m; ln = np.exp(-(y * Hh / (W * .008)) ** 2) * .75 + np.exp(-np.clip(y, 0, 9) / .020) * (y > 0) * .28; X = 1 - (1 - np.clip(X, 0, 1)) * (1 - ln[..., None] * np.array((.80, .97, 1.))); Image.fromarray((np.clip(X, 0, 1) * 255).astype(np.uint8)).save(out)
 def one(f):
     out = '%s/%03d.png' % (J, f)
     if f < 228: return p1.one(f)

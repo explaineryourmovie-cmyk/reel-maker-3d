@@ -26,16 +26,16 @@ def vest(G, J, sc, bulk, W, seed=1., low=-.14, amp=1., pull=None):
 def shortleg(G, J, q, sc, bulk, W, seed, down=.80):
     hp, kn = np.array(J[q + 'p']), np.array(J[q + 'k']); hip = np.array(J['hip']); X, Y, Z = frame3(J[q + 'p'] - J[q + 'k']); T = kn - hp
     def f(a, k):
-        c0 = hip * .45 + hp * .55; C = c0 + (hp + T * down - c0) * k[..., None]; r = (.094 + .008 * k ** .8) * sc * (1 + .25 * (bulk - 1)); r = r + wob(a, k, seed, 5) * (.005 + .012 * k ** 1.2) * sc
+        c0 = hip * .45 + hp * .55; C = c0 + (hp + T * down - c0) * k[..., None]; r = (.093 + .002 * k) * sc * (1 + .25 * (bulk - 1)); r = r + wob(a, k, seed, 5) * (.005 + .006 * k ** 1.2) * sc
         P = C + X * (np.cos(a) * r * 1.02)[..., None] + Y * (np.sin(a) * r)[..., None]; P = P + np.array(W) * (k ** 1.8)[..., None]; P[..., 2] -= .020 * sc * k ** 2 * np.maximum(0, np.sin(a * 2 + seed)); return P
     G.put(f)
 def pelvis(G, J, sc, bulk, u0, u1, r0, seed=0., fold=1., taper=0.):
     hip = np.array(J['hip']); X, Y, Z = frame3(J['neck'] - J['hip'])
     def f(a, k): r = r0 * sc * (1 + .05 * np.sin(k * PI)) * (1 - taper * k ** 2) + wob(a, k, seed, 11) * .004 * sc * fold; return hip + Z * ((u0 + (u1 - u0) * k) * sc)[..., None] + X * (np.cos(a) * r * (.86 + .3 * (bulk - 1)) * 1.12)[..., None] + Y * (np.sin(a) * r * bulk)[..., None]
     G.put(f)
-def sleeve(G, J, q, sc, bulk, W, seed, down=.62):
+def sleeve(G, J, q, sc, bulk, W, seed, down=.50):
     a0, b0 = np.array(J[q + 's']), np.array(J[q + 'e']); X, Y, Z = frame3(J[q + 's'] - J[q + 'e']); nk = np.array(J['neck'])
-    def f(a, k): C = a0 + (nk - a0) * .18 * (1 - k)[..., None] + (b0 - a0) * (k * down)[..., None]; r = (.074 + .012 * k) * sc + wob(a, k, seed, 4) * (.003 + .007 * k) * sc; return C + X * (np.cos(a) * r)[..., None] + Y * (np.sin(a) * r)[..., None] + np.array(W) * (k ** 2)[..., None]
+    def f(a, k): C = a0 + (nk - a0) * .18 * (1 - k)[..., None] + (b0 - a0) * (k * down)[..., None]; r = (.070 + .008 * k) * sc + wob(a, k, seed, 4) * (.003 + .004 * k) * sc; return C + X * (np.cos(a) * r)[..., None] + Y * (np.sin(a) * r)[..., None] + np.array(W) * (k ** 2)[..., None]
     G.put(f)
 def dress_man(c, name, man, J, vestcol, shortcol, bandcol, W=(.1, 0, 0), sleeves=True, rag=.35, bulk=1., seed=1., blood=.25, skin=None, tuck=False):
     """takes the kit's stiff shirt and shorts off and puts real cloth on. W = how far the hems trail (metres)"""

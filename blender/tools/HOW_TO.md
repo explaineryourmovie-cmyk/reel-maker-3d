@@ -303,3 +303,9 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Cloth in motion: keep the Garb objects and rebuild their grids from the new joints every frame, pushed back by where the body was .035 s ago.
 - Camera pushes to the glove on the contact, then follows the head that was hit.
 - `punch.py check` poses all frames without rendering and lists arms inside heads and jumping joints.
+10. Under water: `reels/get-up/drown.py` `water()` in post (depth fog that eats red, shafts, lamp through the surface, caustics, bubbles, blood as smoke). He sinks hips first, limbs, hems and laces trail UP; a flat back reads as lying on a bed. One small warm thing (burning scraps, `filmburn.scrap`) in a cold picture. Fog that eats too much red turns fire green.
+11. Depth: `killshot.depth_()` in post draws lamp rows, thin beams and rows of dark people that get paler with distance, only where the depth file says there is hall. Draw people only behind the 3D crowd, else they read as a fence.
+12. Memories: a cut-out with a torn edge reads as a sticker (two fresh viewers). `filmburn.ghost()` has no edge and is laid in after the fog, under the light shafts. `filmburn.edges()` = burning rim, `filmburn.through()` = burns open onto the next scene. Fire line thin and broken; a full bright line reads as lightning.
+13. A quiet room: one hard lamp, wall sunk to half (`memory.dim`), dust only inside the lamp's cone (`memory.lampdust`). Hold a glove by the cuff with the fist up, else it reads as a ball. No regular stitches on a round white head: baseball.
+15. One man, one light, nothing else beat both versions with memories round him (blind rank last -> 2nd of 4). Limp under water = one arm up to the light, the other drifting, back in a soft curve, head tipped back, one knee bent (POSES['d'] in drown.py). A loose glove right behind a head reads as a clown nose.
+14. From side views hide a limb that only shows as a white lump on the chest.

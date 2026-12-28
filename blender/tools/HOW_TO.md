@@ -309,3 +309,10 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 13. A quiet room: one hard lamp, wall sunk to half (`memory.dim`), dust only inside the lamp's cone (`memory.lampdust`). Hold a glove by the cuff with the fist up, else it reads as a ball. No regular stitches on a round white head: baseball.
 15. One man, one light, nothing else beat both versions with memories round him (blind rank last -> 2nd of 4). Limp under water = one arm up to the light, the other drifting, back in a soft curve, head tipped back, one knee bent (POSES['d'] in drown.py). A loose glove right behind a head reads as a clown nose.
 14. From side views hide a limb that only shows as a white lump on the chest.
+
+## Fire, dream calls and big camera rides (GET UP!, 28 Dec, hook.py, hook_join.py, fight2.py)
+- Fire never sits round the edge of the picture as a border: it reads as a photo frame. It starts at ONE spot and eats across into the next picture (`filmburn.through`, about .7-1.4 s), then it is gone.
+- A cry that tells the story comes first and is one word the viewer gets at once ("DAD!!"), before the second line ("GET UP!"). Half heard = soft glowing word that swells and melts, sound through water, but still understandable.
+- Camera riding on a glove: it only feels fast if the field of view falls (90 to 60) while the fist path is long and the hall slides past.
+- An orbit round a hit stops before the camera reaches the ropes on the far side, or hide those ropes.
+- Rolling the camera upside down with a falling man: turn colour to teal and let the canvas become the water's surface in the same move.

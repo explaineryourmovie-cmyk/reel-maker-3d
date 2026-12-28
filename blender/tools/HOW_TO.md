@@ -341,3 +341,12 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - A person who is only a shadow: normal body with `visible_camera = False`, lamp low behind, camera above; check that the head of the shadow stays in frame.
 - White skin close to the lens burns out: for a close-up lower gain first, then give the background lamps and a row of dark heads, or she stands in black nothing (`standsoff`).
 - Distance checks do not see what the CAMERA sees: a loose arm of the man who is hit can hide the glove. Look at every contact frame from the shot camera; the arm that missed swings back behind him (`arm_back`).
+
+## Damage, arrivals, a ghost (GET UP! rough v2, 28 Dec, get-up/part4.py)
+- RULE (from the reel's owner, "he looks like he came to a party with new clothes"): damage starts with the first hit, only builds up and never resets, on both men. One curve per man over the whole reel (`hurt_son(R)`, `hurt_giant(R)`), and `hurt(C, name)` puts it on any old shot: cuts, blood running down the head, swelling, torn and bloody shirt.
+- Wounds on a blank head: an environment picture in the head's own directions, carried by an empty that turns with the head (`Wound`, `paint`), so nothing swims. Cycles shows pictures whose pixels were set in memory, packed or reloaded as BLACK: write a new PNG for every state, load it, leave it on disk. Blender's column u looks to 360 * (.5 - u) degrees.
+- NOBODY TELEPORTS: whoever is needed in the next shot is seen arriving in the background of this one (mom climbs through the ropes while the giant falls, planted steps, then the hug).
+- Getting up = gasp, first try, the hand SLIPS, crash, trembling, second try on his own knee, and he stands exactly on the drop. Keep the gloves away from his head in the gasp.
+- A ghost in the same picture (`Weep.ghost`): render the frame a second time with him in it, mask = where his depth is nearer, lay him over AFTER blur and smoke (or they swallow him), pale + cold rim + glow, no shadow; one noise map burns him in and out, embers fly from the same places at the same moment. He stands BEHIND and above the others, gloves on their backs, or nobody sees him.
+- Materials are cached by NAME: `Mum('momo')` already owns 'momohair'; a new colour under an old name is silently ignored.
+- Shots whose file numbers cross 999 to 1000 are sorted wrong by `ls`: give them a base (`BASE`).

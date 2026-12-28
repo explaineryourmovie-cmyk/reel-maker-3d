@@ -7,6 +7,7 @@ A2, HD, D3, O = sys.argv[1:5]; WORDS = (sys.argv[5] if len(sys.argv) > 5 else '1
 sys.argv = ['part2_join.py', HD, HD, HD, O]; sys.path.insert(0, H); import part2_join as p2
 from concurrent.futures import ProcessPoolExecutor
 K = p2.K; hj = p2.p1.hj
+SHY = .79      # over the canvas; at .138 it covered her head (Anisagi, v1)
 SHOTS = (('turn1', 448, 464), ('turn2', 494, 514), ('link', 540, 576), ('deep', 672, 732), ('echo', 756, 864), ('dark', 864, 888), ('real', 888, 924), ('wake', 924, 948), ('back', 942, 1128), ('hug', 1128, 1200), ('give', 1200, 1248), ('top', 1248, 1314))
 def P3(n, R): return '%s/%s_%03d.png' % (D3, n, R - 400)
 rd = lambda p: np.asarray(Image.open(p).convert('RGB'), np.float32) / 255
@@ -24,7 +25,7 @@ def into(R):
     return 1 - (1 - np.clip(a * (1 - m) + b * m, 0, 1)) * (1 - np.clip(e * np.array((1., .93, .80)), 0, 1))
 def shout(p, t):
     """her real voice: no glow, no drift, hard and white, it hits and stands"""
-    im = Image.open(p).convert('RGB'); W, Hh = im.size; k = K(t, (0, 1.55), (3, .96), (5, 1.02), (17, 1.0), (18, 1.16), (22, 1.03), (35, 1.06)); F = ImageFont.truetype(hj.FT, int(W * .150 * k)); j = 9 * math.exp(-min(t, abs(t - 18) if t >= 18 else 99) / 4); x, y = W * .5 + j * math.sin(t * 5.1), Hh * .138 + j * math.cos(t * 4.3)
+    im = Image.open(p).convert('RGB'); W, Hh = im.size; k = K(t, (0, 1.55), (3, .96), (5, 1.02), (17, 1.0), (18, 1.16), (22, 1.03), (35, 1.06)); F = ImageFont.truetype(hj.FT, int(W * .150 * k)); j = 9 * math.exp(-min(t, abs(t - 18) if t >= 18 else 99) / 4); x, y = W * .5 + j * math.sin(t * 5.1), Hh * SHY + j * math.cos(t * 4.3)
     S_ = Image.new('L', (W, Hh)); ImageDraw.Draw(S_).text((x, y), 'GET UP!!', font=F, fill=255, anchor='mm'); s_ = np.asarray(S_.filter(ImageFilter.GaussianBlur(W * .02)), np.float32)[..., None] / 255; a = np.asarray(im, np.float32) * (1 - .6 * s_); im = Image.fromarray(a.astype(np.uint8)); ImageDraw.Draw(im).text((x, y), 'GET UP!!', font=F, fill=(255, 255, 255), anchor='mm', stroke_width=int(W * .006), stroke_fill=(0, 0, 0)); im.save(p)
 def one(R):
     out = '%s/%04d.png' % (J, R)

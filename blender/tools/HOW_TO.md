@@ -383,3 +383,6 @@ The first 10 stills were rejected ("no detail, no realism, our last match was be
 - Arms thrown up by a shocked child read as cheering. Shock = both hands on his own head (`open6.py`, frames 46-74).
 - When a memory of a shot is shown again later in the reel, re-cut the memory too when the shot changes (`open6_join.memory_`).
 - New seconds in front of a finished reel: put the first hit on a beat of the song and push the old mix by whole beats (here 2 beats = 24 frames); nothing behind it has to be drawn or timed again.
+- A line that belongs to the smaller man in front of a big one gets a small tail pointing at his head; placed beside him without a tail, 3 of 4 fresh viewers still wondered who speaks (`open7_join.line`).
+- Three hits in a row from the same camera read as "the same shoving pose". Give one of them a different body: he ducks under a swing and hits the ribs, and the camera moves in for the exchange and out again on the big hit (`open7.py`, frames 28-69).
+- Blood and sweat start where the head IS on the contact picture, never where it will be two pictures later (it hung in empty air).

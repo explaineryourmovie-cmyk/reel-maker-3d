@@ -14,6 +14,7 @@ dw = load(VO + 'raw/dad_watch_me.mp3'); say(cut(dw, .38, 1.60), g_(1), 1.0, .10,
 for n in (3, 10, 17): peak(s(F + 'sfx/foley/drop-leather.mp3', .62), g_(n), .30)      # the giant beats his gloves together
 peak(s(F + 'sfx/foley/drop-leather.mp3', .8), g_(31), .40)      # he is up
 for n, v, deep, bone in ((41, .62, .62, .92), (50, .85, .52, .74), (62, 1.30, .48, .62)): peak(s(C + '001-whoosh-fast.wav', .62), g_(n) - .08, .7 * v); blow(g_(n) + .012, v, deep, bone)      # jab, ribs, the big one
+peak(s(C + '001-whoosh-fast.wav', .50), g_(48) - .02, .9)      # the giant's hook goes over his head
 peak(s(F + 'sfx/impact/soft-heavy-2.mp3', .55, 400), g_(71), .7); peak(s(F + 'sfx/impact/soft-heavy-2.mp3', .5, 400), g_(97), .6)      # the giant's steps
 peak(s(C + '001-whoosh-fast.wav', .46), f(46), 1.3)
 blow(f(48) + .012, 1.5, .45, .58)

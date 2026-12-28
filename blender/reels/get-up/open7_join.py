@@ -7,10 +7,11 @@ import hook_join as hj; from filmburn import through; from PIL import Image, Ima
 E = 54; SHIFT = 24 + E; END = 1434 + SHIFT; K = hj.K
 def rs(src, out): im = Image.open(src).convert('RGB'); (im if im.size == (W, H_) else im.resize((W, H_), Image.LANCZOS)).save(out)
 op = lambda n: '%s/open_%03d.png' % (OP, min(n, 170 + E))
-def line(p, rows, t, n, x=.285, y=.330):
+def line(p, rows, t, n, x=.285, y=.335):
     """what he says stands beside HIS head (on top of the picture viewers gave the line to the giant), white on a soft dark bed, so no lamp of the hall shines inside a letter"""
     im = Image.open(p).convert('RGB'); F = ImageFont.truetype(hj.FT, int(W * .066 * K(t, (0, .94), (3, 1.03), (5, 1.)))); al = K(t, (0, 1.), (n - 4, 1.), (n, 0.)); L = Image.new('L', im.size); D = ImageDraw.Draw(L); bed = Image.new('L', im.size)
     for i, txt in enumerate(rows): c = (W * x, H_ * y + i * W * .078); D.text(c, txt, font=F, fill=255, anchor='mm'); x0, y0, x1, y1 = D.textbbox(c, txt, font=F, anchor='mm'); m = W * .025; ImageDraw.Draw(bed).rounded_rectangle((x0 - m, y0 - m, x1 + m, y1 + m), m, fill=255)
+    D.polygon([(W * (x + .015), H_ * y + W * .125), (W * (x + .055), H_ * y + W * .125), (W * (x + .075), H_ * y + W * .180)], fill=255)      # the little tail points at him: it is dad who speaks
     b = np.asarray(bed.filter(ImageFilter.GaussianBlur(W * .045)), np.float32)[..., None] / 255; a = np.asarray(im, np.float32) * (1 - .82 * al * b); l = np.asarray(L, np.float32)[..., None] / 255 * al; Image.fromarray(np.clip(a * (1 - l) + 255 * l, 0, 255).astype(np.uint8)).save(p)
 def memory_():
     s = open(HERE + '/part3_join.py').read(); a = s.index('def memory(R):'); b = s.index('def shout('); t = s[a:b]
@@ -28,7 +29,7 @@ def one(n):
         t = '%s/t/%04d' % (OUT, m); rs(op(m), t + 'a.png'); rs('%s/room_%03d.png' % (RAW, R), t + 'b.png'); through(t + 'a.png', t + 'b.png', out, r=K(n, (127, -.08), (135, .14), (147, .46), (158, .80), (170, 1.75)), c=(.42, .77), sy=1.25, seed=12)
     elif 724 <= R < 756: Image.fromarray((np.clip(into(R), 0, 1) * 255).astype(np.uint8)).save(out)
     else: rs('%s/%04d.png' % (OLD, R), out); return
-    if m < 38: line(out, ('WATCH ME,', 'SON.'), m, 38)
+    if m < 31: line(out, ('WATCH ME,', 'SON.'), m, 31)
     if 73 <= n < 94: hj.call(out, 'DAD?', n - 73, 21)
     if 98 <= n < 134: hj.call(out, 'GET UP!', n - 98, 18) if n < 116 else hj.call(out, 'GET UP!', n - 116, 18)
     if 160 <= n < 170: hj.words(out, '10 YEARS LATER', K(n, (160, .72), (163, 1.1), (166, 1.)))

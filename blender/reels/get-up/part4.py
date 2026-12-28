@@ -148,7 +148,7 @@ class Back4(Back):
     def gain(s, F): return super().gain(F - D60)
     def finish(s, F, p, zp): super().finish(F - D60, p, zp)
 # ---------- weep
-TH = 1236
+TH = 1236; IN0, IN1, OUT0, OUT1, FA0, FA1 = 78, 112, 150, 194, 196, 215      # after TH: dad comes, burns, the picture fades
 SOBS = (0, 36, 70, 106, 138, 168, 196)      # each one: he fights for air, his shoulders climb, then it shakes out of him in jerks that die down
 def sob(R):
     """-> (air 0..1 = drawn in, held; jerk 0..1 = one shake down)"""
@@ -170,12 +170,12 @@ class Weep(Hug):
         br = math.sin(R / 30 * 1.7); a = K(R, (TH + 84, 0.), (TH + 124, 1.)); o_ = 1 - a; x = -.70
         return s.dad.pose(P(lean=6 + 15 * a + .6 * br, nk=14 + 20 * a, nth=10, nkn=22, fth=4, fkn=20), (x, .46 - .04 * a), -PI / 2, rz=RH + .80, nh=(x - .22 - .16 * o_, -.17 + .30 * o_, RH + .93 + .22 * o_ + .006 * br), fh=(x + .25 + .16 * o_, -.15 + .30 * o_, RH + .86 + .24 * o_ + .006 * br))
     def pose_head(s, R): return lims(crying(R), 1, 1., -.10)[2]
-    def burn(s, R): return max(K(R, (TH + 78, 1.15), (TH + 112, -.25)), K(R, (TH + 150, -.25), (TH + 194, 1.15)) if R > TH + 130 else -1.)
+    def burn(s, R): return max(K(R, (TH + IN0, 1.15), (TH + IN1, -.25)), K(R, (TH + OUT0, -.25), (TH + OUT1, 1.15)) if R > TH + OUT0 - 20 else -1.)
     def frame(s, F):
         R = F + OFF; cam = Tale.frame(s, F); b = s.burn(R); br = math.sin(R / 30 * 2.2 + 1); ai, sb = sob(R); st_ = .055 * math.sin((R - TH) * .13); J = s.Jh; n, hd = V(J['neck']), V(J['head'])
         s.m.pose(P(lean=14 + .5 * br - 1.6 * ai + 2.2 * sb, nk=22 + .8 * br + 4 * K(R, (TH + 16, 0.), (TH + 40, 1.)) + 3 * sb, nth=6, nkn=94, fth=2, fkn=90), (MX, .05), -PI + .002, rz=RH + KZ, nh=(n.x - .17, -.25, n.z - .16 + st_), fh=(hd.x - .11, .09, hd.z + .03 - st_)); s.dadon = b < 1.1
         if s.dadon: J1, J0 = s.dadpose(R), s.dadpose(R); q = Cloth.__new__(Cloth); q.G, q.a = s.gd, (1.06, 1., 1., True); q.put({k: V(v) for k, v in J1.items() if hasattr(v, '__len__')}, {k: V(v) for k, v in J0.items() if hasattr(v, '__len__')}, .8, .006 * math.sin(R * .3)); s.Jd = J1
-        s.dl.data.energy = 16. * np.clip(1 - b, 0, 1) * (1 + .15 * math.sin(R * 1.7)); s.dl.data.color = (.72, .90, 1.) if R < TH + 150 else (1., .62, .30); return cam
+        s.dl.data.energy = 16. * np.clip(1 - b, 0, 1) * (1 + .15 * math.sin(R * 1.7)); s.dl.data.color = (.72, .90, 1.) if R < TH + OUT0 else (1., .62, .30); return cam
     def eye(s, R): u = K(R, (TH, 0.), (TH + 215, 1.)); v = K(R, (TH + 62, 0.), (TH + 112, 1.)); c = K(R, (TH, 0.), (TH + 55, 1.)) * (1 - v); return V((-.96 + .24 * u + .22 * c, -2.25 + .25 * u - .42 * v + .62 * c, RH + .84 + .06 * u + .14 * v + .08 * c)), V((-.71 + .13 * c, 0, RH + .86 + .02 * u + .19 * v + .05 * c)), 45. - 2 * u, -3. + 3 * u - 2 * c
     def gain(s, F): return 1.05
     def finish(s, F, p, zp):
@@ -183,7 +183,7 @@ class Weep(Hug):
         far_(p, zp, 3.2, 4.4, .016, .35); [q(p) for q in s.A['post']]; grade(p, 1.16, 1.08, .36); clouds(p, zp, k=.30); warmth(p, .10); s.dadon and s.ghost(p, zp, R, b); hd = V(s.Jh['head'])      # dad after the blur and the smoke, or they swallow him
         tearfall(p, s, R)
         embers(p, s, R)
-        if R > TH + 196: im = np.asarray(Image.open(p).convert('RGB'), np.float32); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r_ = np.hypot(xx / W - .5, (yy / H - .46) * 1.5)[..., None]; k = K(R, (TH + 196, 0.), (TH + 215, 1.)); Image.fromarray((im * (1 - k * np.clip((r_ - .16) / .4, 0, 1) * .92)).astype(np.uint8)).save(p)
+        if R > TH + FA0: im = np.asarray(Image.open(p).convert('RGB'), np.float32); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r_ = np.hypot(xx / W - .5, (yy / H - .46) * 1.5)[..., None]; k = K(R, (TH + FA0, 0.), (TH + FA1, 1.)); Image.fromarray((im * (1 - k * np.clip((r_ - .16) / .4, 0, 1) * .92)).astype(np.uint8)).save(p)
     def ghost(s, p, zp, R, b):
         [setattr(o, 'hide_render', False) for o in s.do]; t = p + '.gh.png'; shoot(t, ink=5, inkz=9); [setattr(o, 'hide_render', True) for o in s.do]; z1 = np.load(t + '.zf.npy').astype(np.float32); z0 = np.load(zp).astype(np.float32); shutil.copy(t + '.zf.npy', t + '.z.npy'); air(t, **{**s.air, 'gain': 1.05}); B_ = np.asarray(Image.open(t).convert('RGB'), np.float32) / 255; [os.path.exists(t + e) and os.remove(t + e) for e in ('', '.zf.npy', '.z.npy', '.far.npy')]
         A = np.asarray(Image.open(p).convert('RGB'), np.float32) / 255; H, W = A.shape[:2]; m = Image.fromarray(((z1 < z0 - .012) * 255).astype(np.uint8)).resize((W, H), 0).filter(ImageFilter.MaxFilter(3)); sm = lambda q, r: np.asarray(q.filter(ImageFilter.GaussianBlur(r * W)), np.float32)[..., None] / 255; M = sm(m, .0018); N = burnmap(W, H); keep = np.clip((N - b) / .05, 0, 1)[..., None]; hot = np.exp(-((N - b - .03) / .045) ** 2)[..., None] * M
@@ -206,11 +206,11 @@ def burnmap(W, H):
     return _bm[W, H]
 def embers(p, s, R):
     """they come together into him, and he goes up in them"""
-    if R < TH + 60: return
-    im = Image.open(p).convert('RGB'); W, H = im.size; r = random.Random(12); L = Image.new('RGB', (W, H)); d = ImageDraw.Draw(L); J = {k: V(v) for k, v in s.dadpose(min(max(R, TH + 84), TH + 194)).items() if hasattr(v, '__len__') and len(v) == 3}; seg = [('head', 'neck'), ('neck', 'hip'), ('neck', 'hip'), ('ns', 'ne'), ('ne', 'nh'), ('fs', 'fe'), ('fe', 'fh')]; bm = burnmap(W, H)
+    if R < TH + IN0 - 18: return
+    im = Image.open(p).convert('RGB'); W, H = im.size; r = random.Random(12); L = Image.new('RGB', (W, H)); d = ImageDraw.Draw(L); J = {k: V(v) for k, v in s.dadpose(min(max(R, TH + IN0 + 6), TH + OUT1)).items() if hasattr(v, '__len__') and len(v) == 3}; seg = [('head', 'neck'), ('neck', 'hip'), ('neck', 'hip'), ('ns', 'ne'), ('ne', 'nh'), ('fs', 'fe'), ('fe', 'fh')]; bm = burnmap(W, H)
     for i in range(420):
         a, b_ = r.choice(seg); P0 = J[a].lerp(J[b_], r.random()) + V((r.gauss(0, .07), r.gauss(0, .05), r.gauss(0, .06))); x, y = proj(P0); n = bm[int(np.clip(y * H, 0, H - 1)), int(np.clip(x * W, 0, W - 1))]; ph, v, sz = r.uniform(0, 6), r.uniform(.10, .34), r.random() ** 2
-        tin = TH + 78 + 34 * (1.15 - n) / 1.4; tout = TH + 150 + 44 * (n + .25) / 1.4; g_ = i % 2
+        tin = TH + IN0 + (IN1 - IN0) * (1.15 - n) / 1.4; tout = TH + OUT0 + (OUT1 - OUT0) * (n + .25) / 1.4; g_ = i % 2
         if g_ == 0: t = (tin - R) / 30; ok = 0 < t < 1.1; life = 1 - t / 1.1 if ok else 0
         else: t = (R - tout) / 30; ok = 0 < t < 2.2; life = 1 - t / 2.2 if ok else 0
         if not ok: continue

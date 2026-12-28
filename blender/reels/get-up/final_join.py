@@ -4,7 +4,7 @@ import sys, os, subprocess
 AF = sys.argv[1:]; DF = AF[0]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.argv = ['part5_join.py', *[DF] * 5, '-']; import part5_join as j5, final as fi, final2 as fi2; from part5_join import *
 J = '/tmp/jf'; os.makedirs(J + '/a', exist_ok=True); O = AF[1]; PART = AF[2] if len(AF) > 2 else '0/1'; p1 = p2.p1; j4.J = j5.J = J; p1.J = p1.hj.J = J + '/a'; p1.HD = p1.TD = DF
-j5.SCR = {k: v for k, v in j5.SCR.items() if int(k) < 942}      # the comeback was rendered with drops thrown out at the lens
+j5.SCR = {}      # here the scratches go out of the pictures themselves: clean(), numbers in final_scratch.json
 def unpack(src, dst):
     """every film of out/final* back into pictures, named by its .lst"""
     os.makedirs(dst, exist_ok=True)
@@ -12,6 +12,11 @@ def unpack(src, dst):
         if not q.endswith('.lst'): continue
         m = q[:-4]; N = open('%s/%s' % (src, q)).read().split(); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '%s/%s.mp4' % (src, m), dst + '/raw_' + m + '_%04d.png'], check=True)
         for i, f in enumerate(N): os.replace('%s/raw_%s_%04d.png' % (dst, m, i + 1), '%s/%s_%s.png' % (dst, m, f))
+def clean1(q): f, L = q; heal(Image.open(f).convert('RGB'), L).save(f)
+def clean(d):
+    """once after unpack(): pictures of out/final were rendered before hook.py threw out the drops at the lens"""
+    Q = [('%s/%s.png' % (d, k), L) for k, L in json.load(open(H + '/final_scratch.json')).items()]
+    with ProcessPoolExecutor(4) as P: list(P.map(clean1, Q))
 def missing(d): return [(m, f) for _, m, a, b, _ in fi.T + fi2.T for f in range(a, b) if not os.path.exists('%s/%s_%03d.png' % (d, m, f))]
 def one(R):
     out = '%s/%04d.png' % (J, R)

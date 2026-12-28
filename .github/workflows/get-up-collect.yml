@@ -1,5 +1,5 @@
 # One of the 18 machines hung or died? Cancel the run, write its run id into blender/reels/get-up/collect_request.txt and push:
-# the finished pieces land in out/<script>/ (render_request.txt must still name that script). <shot>.lst names the frames that are there; render the missing piece yourself (k/72c).
+# the finished pieces land in out/<script>/ (line 2 = the folder in out/, else the name in render_request.txt; works on a run that is still going). <shot>.lst names the frames that are there; render the missing piece yourself (k/72c).
 name: Get up collect
 on:
   push:
@@ -11,12 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: r
-        run: echo "id=$(cat blender/reels/get-up/collect_request.txt)" >> $GITHUB_OUTPUT
+        run: echo "id=$(head -1 blender/reels/get-up/collect_request.txt)" >> $GITHUB_OUTPUT
       - uses: actions/download-artifact@v4
         with: {pattern: 'piece-*', merge-multiple: true, path: new, run-id: '${{ steps.r.outputs.id }}', github-token: '${{ github.token }}'}
       - run: |
           which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
-          read S < blender/reels/get-up/render_request.txt; N=${S%.py}; O=/tmp/o; mkdir -p $O
-          for s in $(ls new | sed 's/_[0-9]*\.png//' | sort -u); do A=$(ls new/${s}_*.png | head -1 | sed 's/.*_0*\([0-9]*\)\.png/\1/'); A=${A:-0}; echo "$A $(ls new/${s}_*.png | wc -l)" > $O/$s.txt; ls new/${s}_*.png | sed "s/.*_\([0-9]*\)\.png/\1/" > $O/$s.lst; ffmpeg -v error -y -framerate 30 -pattern_type glob -i "new/${s}_*.png" -c:v libx264 -crf 10 -pix_fmt yuv444p $O/$s.mp4; done; cat $O/*.txt
+          read S < blender/reels/get-up/render_request.txt; N=${S%.py}; L2=$(sed -n 2p blender/reels/get-up/collect_request.txt); N=${L2:-$N}; O=/tmp/o; mkdir -p $O
+          for s in $(ls new | sed 's/_[0-9]*\.png//' | sort -u); do A=$(ls new/${s}_*.png | head -1 | sed 's/.*_0*\([0-9]*\)\.png/\1/'); A=${A:-0}; echo "$A $(ls new/${s}_*.png | wc -l)" > $O/$s.txt; ls new/${s}_*.png | sed "s/.*_\([0-9]*\)\.png/\1/" > $O/$s.lst; ffmpeg -v error -y -framerate 30 -pattern_type glob -i "new/${s}_*.png" -c:v libx264 -crf 13 -pix_fmt yuv444p $O/$s.mp4; done; cat $O/*.txt
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
           for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p blender/reels/get-up/out/$N; cp $O/* blender/reels/get-up/out/$N/; git add -f blender/reels/get-up/out/$N; git commit -qm "$N rendered [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

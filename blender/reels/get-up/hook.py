@@ -13,6 +13,13 @@ import punch as pu, bmesh
 from memory import *
 from PIL import ImageDraw
 from garb import vest, shortleg, pelvis, sleeve
+_rr = ImageDraw.ImageDraw.rounded_rectangle
+def rr_(s, xy, radius=0, *a, **k):
+    """PIL stops with "x1 must be greater than x0" for some sizes (round corners as wide as the box): one shadow in the crowd killed 20 frames of a run"""
+    for r in (radius, radius * .97, radius * .8, 0):
+        try: return _rr(s, xy, r, *a, **k)
+        except ValueError: pass
+ImageDraw.ImageDraw.rounded_rectangle = rr_
 look_ = pu.look_; END = 192; FC = 12
 class Cloth:
     """the cloth of dress_man() that follows the body: pushed back by where the body was a moment ago"""

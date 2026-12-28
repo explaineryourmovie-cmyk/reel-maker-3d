@@ -14,7 +14,7 @@ class Rec:
     """notes what open6 asks a body to do, so that the new moves can start and end exactly there"""
     def __init__(s, m): s.m = m; s.real = m.pose; m.pose = s; s.last = None
     def __call__(s, p, root, yaw=0., **k): s.last = (dict(p), tuple(root)[:2], yaw, k.get('rz', 0.), V(k['nh']), V(k['fh'])); s.kw = {q: v for q, v in k.items() if q not in ('rz', 'nh', 'fh')}; return s.real(p, root, yaw, **k)
-    def do(s, b, **k): return s.real(b[0], b[1], b[2], rz=b[3], nh=tuple(b[4]), fh=tuple(b[5]), **{**s.kw, **k})
+    def do(s, b, **k): s.fin = b; return s.real(b[0], b[1], b[2], rz=b[3], nh=tuple(b[4]), fh=tuple(b[5]), **{**s.kw, **k})
 class Open7(Open6):
     gain = staticmethod(lambda f: Open6.gain(f - SH))
     def __init__(s, c):

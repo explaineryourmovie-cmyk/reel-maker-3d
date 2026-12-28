@@ -6,14 +6,18 @@ import part4_join as j4; from part4_join import *
 J = j4.J = '/tmp/j5'; os.makedirs(J, exist_ok=True); END = 1434; TH = 1248
 def P5(R): return '%s/back_%03d.png' % (D5, R - 400) if R < TH else '%s/weep_%d.png' % (D5, R + 1600)
 def unpack5(src, dst):
-    """out/part5_fix: the film of `back` has a hole (620-640, then 683-847)"""
-    os.makedirs(dst, exist_ok=True); t = dst + '/raw'; os.makedirs(t, exist_ok=True)
-    for n, N in (('back', [*range(620, 641), *range(683, 848)]), ('weep', [*range(2848, 3034)])):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '%s/%s.mp4' % (src, n), '%s/%s_%%04d.png' % (t, n)], check=True); k = len([q for q in os.listdir(t) if q.startswith(n)]); assert k == len(N), (n, k, len(N))
-        for i, f in enumerate(N): os.replace('%s/%s_%04d.png' % (t, n, i + 1), '%s/%s_%03d.png' % (dst, n, f))
+    """out/part5_fix: the numbers of the pictures stand in <shot>.lst"""
+    t = dst + '/raw'; os.makedirs(t, exist_ok=True)
+    for n in ('back', 'weep'):
+        N = open('%s/%s.lst' % (src, n)).read().split(); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '%s/%s.mp4' % (src, n), '%s/%s_%%04d.png' % (t, n)], check=True); k = len([q for q in os.listdir(t) if q.startswith(n)]); assert k == len(N), (n, k, len(N))
+        for i, f in enumerate(N): os.replace('%s/%s_%04d.png' % (t, n, i + 1), '%s/%s_%s.png' % (dst, n, f))
+def calm(im):
+    """her wine red dress shouts pink under the ring lamp: only that colour (some blue in the red, hardly any green) is held down, so it meets the next shot"""
+    a = np.asarray(im, np.float32) / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]; q = b / np.maximum(r, .02); s = lambda x, u, v: np.clip((x - u) / (v - u), 0, 1); m = s(q, .24, .32) * s(-q, -.80, -.70) * s(-g / np.maximum(r, .02), -.50, -.38) * (r > .2); k = np.where(r > .30, (.30 + .34 * (r - .30)) / np.maximum(r, .02), 1.)[..., None]; m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(im.size[0] / 700)), np.float32)[..., None] / 255
+    return Image.fromarray((np.clip(a * (1 - m + m * k), 0, 1) * 255).astype(np.uint8))
 def one(R):
     if R < 1020: return j4.one(R)
-    out = '%s/%04d.png' % (J, R); Image.open(P4('back', R) if 1041 <= R < 1083 else P5(R)).convert('RGB').save(out)
+    out = '%s/%04d.png' % (J, R); im = Image.open(P4('back', R) if 1041 <= R < 1083 else P5(R)).convert('RGB'); im = calm(im) if 1200 <= R < TH else im; im.save(out)
     if 1020 <= R < 1040: hj.words(out, '8!', K(R, (1020, 3.2), (1023, 2.3), (1036, 2.4), (1039, 1.6)))
     if 1308 <= R < 1338: line(out, 'I CAME BACK.', .15, .105, K(R, (1307, 0.), (1312, 1.), (1331, 1.), (1338, 0.)))
     if 1344 <= R < 1382: ghostline(out, 'YOU DID IT.', .15, .105, K(R, (1343, 0.), (1351, 1.), (1369, 1.), (1382, 0.)), (R - 1344) / 30)

@@ -1,0 +1,36 @@
+# Renders the shots named in blender/mirror-man/request.txt on 18 machines. One line per shot: <shot> <size %> <samples> <first> <last>
+# Result: blender/mirror-man/out/<shot>_<size>.mp4 (near lossless), committed to the branch.
+name: Mirror man frames
+on:
+  push:
+    paths: ['blender/mirror-man/request.txt']
+permissions: {contents: write}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 numpy
+      - run: |
+          cd blender/mirror-man
+          while read S P N A B; do [ -n "$S" ] || continue; T=$((B-A+1)); X=$((A+T*${{ matrix.chunk }}/18)); Y=$((A+T*(${{ matrix.chunk }}+1)/18-1))
+          [ $Y -ge $X ] || continue; echo "$S $X-$Y"; python3 rend.py shots/$S $GITHUB_WORKSPACE/new/$S $P $N $X-$Y | grep -E "Saved|Error" || true; done < request.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: 'piece-${{ matrix.chunk }}', path: new, retention-days: 3, if-no-files-found: ignore}
+  collect:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'piece-*', merge-multiple: true, path: new}
+      - run: |
+          which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          D=blender/mirror-man; mkdir -p /tmp/o; cp $D/request.txt /tmp/req.txt
+          while read S P N A B; do [ -n "$S" ] || continue; C=$(ls new/$S/f*.png | wc -l); [ $C = $((B-A+1)) ] || { echo "::error::$S has $C frames"; exit 1; }
+          ffmpeg -nostdin -v error -y -framerate 30 -start_number $A -i new/$S/f%05d.png -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p /tmp/o/${S}_$P.mp4; done < /tmp/req.txt
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p $D/out; cp /tmp/o/*.mp4 $D/out/; git add $D/out; git commit -qm "mirror-man shots rendered [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

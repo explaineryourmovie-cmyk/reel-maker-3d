@@ -112,6 +112,11 @@ def bake(P,n,pre=28,q=6,settle=22,mix=None,hold=26):
     H=lambda v: np.concatenate([v,np.ones((len(v),1))],1); Bv=B(1); SI=int(os.environ.get('SMOOTH','4'))
     can=lambda x,M: np.einsum('vij,vj->vi',np.linalg.inv(M),H(x))[:,:3]
     cA=can(lap(REF[1],SI),B(1)); cB=can(lap(REF[end],SI),B(n)) if mix else cA; out=[]
+    if os.environ.get('CHEST'):     # irons out the two pinched dents on the chest
+        ss=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
+        def iron(c):
+            q=H(c)@mw.T; k_=(ss(q[:,2],1.08,1.18)*(1-ss(q[:,2],1.40,1.46))*(1-ss(np.abs(q[:,0]),.13,.18)))[:,None]; print('IRON',(k_>.5).sum(),q[:,:3].min(0),q[:,:3].max(0)); return c*(1-k_)+lap(c,140)*k_
+        cA=iron(cA); cB=iron(cB) if mix else cA
     for f in range(1,n+1):
         w=mix(f) if mix else 0; out.append(np.einsum('vij,vj->vi',B(f),H(cA*(1-w)+cB*w))[:,:3])
     return np.stack(out).astype(np.float32)

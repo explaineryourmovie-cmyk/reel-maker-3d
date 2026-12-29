@@ -2,7 +2,7 @@ import sys,time; sys.path.insert(0,'/tmp/work')
 from act import *
 import argparse
 start(); T0=time.time(); P=human(FACE,dict(muscle=.51,weight=.45),brow=os.environ.get('BROW','eyebrow009')); dress(P); rig=P['rig']
-m=cloth('tee',(.36,.37,.38) if (sys.argv[3] if len(sys.argv)>3 else 'open')=='open' else (.66,.62,.54),bump=.35); collar_mat(m); pm=cloth('pants',(.035,.038,.045))
+m=cloth('tee',(.36,.37,.38) if (sys.argv[3] if len(sys.argv)>3 else 'open') in('open','hero') else (.66,.62,.54),bump=.35); collar_mat(m); pm=cloth('pants',(.035,.038,.045))
 t=tee(P,mat=m,mat2=pm); rework_tee(t,rig)
 MY=-.82
 
@@ -49,7 +49,26 @@ def poser_end(r,t):
     u=ease(t,.72,1.35); curl(r,'L',1,[x*(1-u)+y*u for x,y in zip((38,42,50),(-10,-8,-6))])
     arm(r,'R',Vector((-.31,-.30,1.03)),(-.6,.6,-.1),(.15,-.85,-.45),(.2,-.3,-1),quiet=True)
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
+def poser_hero(r,t):
+    # stands tall and open, looks straight at you, raises one finger, then the second
+    h=ease(t,-.16,.40); i1=ease(t,.10,.36); i2=ease(t,.36,.60); g=ease(t,.95,1.40); b=ease(t,1.45,2.10); br=math.sin(2*math.pi*t/3.2); nod=math.sin(math.pi*min(1,max(0,(t-1.62)/.45)))
+    yaw=5-4*h-8*g+9*b+noise(t,1)*.6; tilt=2-3*h+5*g-5*b+noise(t,2)*.4; pit=3.0*(1-h)-2.6*g+1.2*b+2.6*nod+noise(t,3)*.4
+    rota(r,'spine03',(1,0,0),-4.5-1.2*g+.5*br); rota(r,'spine02',(0,0,1),yaw*.12+3); rota(r,'spine01',(1,0,0),-3.0-.6*br)
+    rota(r,'neck01',(1,0,0),-1.5); rota(r,'neck01',(0,0,1),yaw*.35); rota(r,'head',(0,0,1),yaw*.65-3); rota(r,'head',(0,1,0),tilt); rota(r,'head',(1,0,0),3+pit)
+    gaze(r,max(-30,min(30,camx_h(t)-yaw)),-2-pit*.9)
+    rota(r,'clavicle.L',(0,1,0),-5*h)
+    W0=Vector((.315,-.05,.925)); Wm=Vector((.36,-.33,1.16)); W1=Vector((.225,-.29,1.485+.010*math.sin(4*t)-.012*nod)); w=W0*(1-h)**2+Wm*2*h*(1-h)+W1*h*h; m2=lambda u,v:Vector(u)*(1-h)+Vector(v)*h
+    arm(r,'L',w,m2((.5,1,-.1),(.45,.25,-1)),m2((-.04,-.22,-1),(-.08+.05*g,.02,1)),m2((-1,.15,.05),(-.10,-1,0)),quiet=True)
+    c=lambda u,v,k:[x*(1-k)+y*k for x,y in zip(u,v)]; rel=((2,(12,16,10)),(3,(16,20,12)),(4,(20,24,14)),(5,(24,26,16))); fist={2:(76,96,62),3:(78,98,62),4:(74,96,62),5:(78,96,62)}; up={2:(-4,4,3),3:(-2,5,4)}; f_=ease(t,-.16,.12)
+    for f,a in rel:
+        q=c(a,fist[f],f_); k=i1 if f==2 else i2 if f==3 else 0; curl(r,'L',f,c(q,up[f],k) if f in up else q,spread=(-7*i2 if f==2 else 6*i2 if f==3 else 0))
+    curl(r,'L',1,c((6,8,8),(38,42,50),f_))
+    arm(r,'R',Vector((-.325,-.04+.004*br,.925)),(-.5,1,-.1),(.04,-.22,-1),(1,.15,.05),quiet=True)
+    for f,a in rel: curl(r,'R',f,a)
+    curl(r,'R',1,(6,8,8))
+camx_h=lambda t: math.degrees(math.atan2(.16*(1-ease(t,-.4,2.9)),2.2))
 if MODE=='end': poser=poser_end
+if MODE=='hero': poser=poser_hero
 animate(P,poser,N_)
 WK=(1.80,.24,.40,.60)   # wink: closes, stays shut, opens
 wink=lambda t: ease(t,WK[0],WK[0]+.13)*(1-ease(t,WK[0]+WK[2],WK[0]+WK[3]))
@@ -58,8 +77,10 @@ for f in range(1,N_+1):
     if MODE=='end':
         k=blink(t,(.30,)); s_=ease(t,.55,1.45); wk=wink(t); u=ease(t,.9,1.4)
         face(P,f,blinkL=max(k,1.0*wk),blinkR=max(k,-.18*wk),smile=.25+.70*s_+.08*wk,browR=.45*u+.55*wk+.5*(1-s_),browL=.35*u*(1-wk)+.4*(1-s_)-.35*wk,inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
+    if MODE=='hero':
+        k=blink(t,(.66,)); g=ease(t,.9,1.4); u=ease(t,.05,.4); face(P,f,blinkL=k,blinkR=k,smile=.22+.30*u+.38*g,browR=.35*u*(1-g)+.55*g,browL=.25*u*(1-g)+.15*g,press=.15*(1-u),inL=.05,inR=.05); continue
     face(P,f,blinkL=k,blinkR=k,smile=.40*(1-ease(t,.3,.8))+.62*ease(t,1.5,2.2),inL=.12,inR=.12,browL=.15*w+.15*hi,browR=.5*w+.75*hi,press=.35*w,slitL=.12*w,slitR=.12*w)
-print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.70,1.55)) if MODE=='end' else (lambda f: ease((f-1-OFF)/30,1.45,2.15))); print('BAKE',time.time()-T0,C_.shape)
+print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.70,1.55)) if MODE=='end' else (lambda f: ease((f-1-OFF)/30,-.10,.45)) if MODE=='hero' else (lambda f: ease((f-1-OFF)/30,1.45,2.15))); print('BAKE',time.time()-T0,C_.shape)
 bpy.context.scene.frame_set(1)
 # ---- room
 W=wall('sage',(.235,.33,.275)); WT=tiles('tile',(.80,.80,.76)); TR=plain('trim',(.8,.79,.75),.4); br=plain('brass',(.75,.5,.22),.22,1); ch=plain('chrome',(.85,.85,.85),.08,1); cer=plain('ceramic',(.86,.86,.84),.08); wd=wood('oak',(.42,.24,.11),(.26,.13,.055))
@@ -92,6 +113,7 @@ cam((.4,.74,1.67),V,52,2,4); c=bpy.data.objects['cam']; LM=[]; import json; from
 for f in range(1,N_+1):
     t=(f-1-OFF)/30
     if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.060+.005*u,0,-.110+.03*u)); lens=70+8*u
+    elif MODE=='hero': u=ease(t,-.5,2.9); L=Vector((.16*(1-u),-2.45+.80*u,1.40+.12*u)); A=Vector((.055+.025*u,-.05,1.275+.225*u)); lens=58+2*u
     else: u=ease(t,-.4,3.2); L=Vector((.42-.42*u,-2.35+.85*u,1.52+.10*u)); A=Vector((.035-.01*u,-.05,1.50+.075*u)); lens=58+2*u
     if 0: L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.035+.010*u,0,-.095+.02*u)); lens=74+26*u
     L=L+Vector((0,0,.004*noise(t,4,.4))); A=A+Vector((.003*noise(t,5,.35),0,.003*noise(t,6,.4)))

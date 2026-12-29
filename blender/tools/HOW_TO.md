@@ -102,6 +102,7 @@ Look numbers per shot: ReelMimic (blender/tools/reelmimic) vs the ref: brightnes
 - Never switch IK off in one frame: `freehand()` blends held hands into free arms. Stepping figures need a gait while they move, blend walk to stand over .3 beat.
 - Longer story on the same song: play one clean 8-beat loop twice, joined at the best match around the beat. Later shots keep their clock with `late()`.
 - Blind viewer: put a draft and the ref link in blender/blind/request.txt and push. blind_viewer.py has a viewer that knows nothing tell both stories back; fix what it finds confusing BEFORE the full render.
+- Song question ("did the song sink it?"): first line of request.txt = --song, then one version per line (own song / no sound / a hit reel's sound), + in front of the ones that also get the direct song question. song_viewer.py viewers hear the sound; compare versions, never read the scores as retention.
 - Now automatic in every kit reel (2026-12-22, from MARRY ME? v3): the edit look runs by itself inside plan.json "montage" (`EditFX.from_plan`; "fx": {...} replaces a part, "fx": false turns it off). `close()` = cut-in without smear, `freehand()` = hands let go in a blend. One chat card for all: chat_card.py (system line = me 2).
 - Render with 18 jobs, not 20: two runners stay free for scheduled jobs.
 

@@ -3,6 +3,7 @@
 usage: GEMINI_KEY=... python3 blind_viewer.py video.mp4|https://www.youtube.com/shorts/ID [more videos]   -> prints one JSON answer per video
 It gives no score: compare its story, its wrong guesses and its confusing moments with the plan, and with the same answers for the ref."""
 import json, os, sys, time
+if sys.argv[1:2] == ['--song']: os.execv(sys.executable, [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'song_viewer.py')] + sys.argv[2:])
 from gemini_review import req, upload, B
 ASK = """You are scrolling Instagram and this short animated reel comes up. You know nothing about it. Watch it once, picture and captions only.
 Answer in JSON with these keys:

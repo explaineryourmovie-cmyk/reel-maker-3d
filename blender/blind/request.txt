@@ -1,0 +1,7 @@
+--song
++blender/blind/song/getup_own.mp4
+blender/blind/song/getup_silent.mp4
+blender/blind/song/getup_advsound.mp4
++blender/blind/song/advance_own.mp4
+blender/blind/song/advance_getupsound.mp4
++blender/blind/song/eat_own.mp4

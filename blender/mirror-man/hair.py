@@ -86,9 +86,10 @@ def quiff(P,N=52000,seed=3,K=12,mat=None,Ltop=.056,side=.010):
                 dd=(q-hit[0]).dot(hit[1]); m_=.0009+.0006*k/K
                 if dd<m_: S[i,k]=(hit[0]+hit[1]*m_)[:]
     o=curves('hair',S,.00007,.00003,mat or hairmat()); P['hair']=o; tobone(o,P['rig']); return o
-FACE={'chin-bones-incr':.55,'chin-prominent-incr':.3,'chin-width-incr':.4,'chin-jaw-drop-incr':.25,'chin-height-incr':.15,'l-cheek-bones-incr':.45,'r-cheek-bones-incr':.45,
+FACE={'chin-bones-incr':.55,'chin-prominent-incr':.3,'chin-width-incr':.08,'chin-jaw-drop-incr':.05,'chin-height-incr':.15,'l-cheek-bones-incr':.45,'r-cheek-bones-incr':.45,
  'l-cheek-volume-decr':.45,'r-cheek-volume-decr':.45,'nose-width1-decr':.3,'nose-width3-decr':.25,'nose-hump-incr':.15,
- 'l-eye-scale-incr':.12,'r-eye-scale-incr':.12,'l-eye-height2-decr':.15,'r-eye-height2-decr':.15,'mouth-upperlip-volume-decr':.45,'mouth-upperlip-height-decr':.3,'mouth-scale-horiz-incr':.25,'mouth-lowerlip-volume-decr':.1,'head-rectangular':.35,
+ 'l-eye-scale-incr':.12,'r-eye-scale-incr':.12,'l-eye-height2-decr':.15,'r-eye-height2-decr':.15,'mouth-upperlip-volume-decr':.45,'mouth-upperlip-height-decr':.3,'mouth-scale-horiz-incr':.25,'mouth-lowerlip-volume-decr':.1,'head-rectangular':.15,'head-oval':.25,'neck-scale-horiz-decr':.75,'neck-scale-depth-decr':.35,'measure-neck-circ-decr':.35,
+ 'l-hand-fingers-diameter-decr':.85,'r-hand-fingers-diameter-decr':.85,'l-hand-fingers-length-incr':.25,'r-hand-fingers-length-incr':.25,
  'forehead-scale-vert-decr':.55,'forehead-trans-forward':.15,'eyebrows-trans-down':.1,'eyebrows-angle-down':.25,
  'caucasian/eyebrows-left-inner-up':.5,'caucasian/eyebrows-right-inner-up':.5,'caucasian/mouth-corner-puller':.25}
 def fuzz(P,N,reg,L,r,mat,seed=5,down=(0,.1,-1),lift=.5,name='stubble'):

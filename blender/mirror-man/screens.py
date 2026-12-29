@@ -3,7 +3,7 @@ import sys,subprocess,math,os,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageOps
 W,H=1080,2340; Y=(255,214,40); ft=lambda w,s: ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s)
 raw=subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1],'-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
-P=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3); R=sys.argv[2]
+P=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3); R=sys.argv[2]; raw2=subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1].replace('plate_','plate2_'),'-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout; P2=np.frombuffer(raw2,np.uint8).reshape(-1,H,W,3)
 ez=lambda t,a,b:(lambda u:u*u*(3-2*u))(min(1,max(0,(t-a)/(b-a))))
 SH=Image.new('L',(1,H)); SH.putdata([int(min(200,max(0,1-y/330)*110+max(0,(y-1560)/780)*200)) for y in range(H)]); SH=SH.resize((W,H))
 def status(d):
@@ -29,7 +29,7 @@ def zoomframe(i):
     return f
 def flipframe(i):
     t=(i-10)/30; f=Image.new('RGB',(W,H),(14,18,18)); d=ImageDraw.Draw(f,'RGBA'); status(d); d.text((W/2,215),'My selfie',font=ft('Bold',60),fill='white',anchor='mm'); d.line((100,190,75,215),fill='white',width=8); d.line((75,215,100,240),fill='white',width=8)
-    ph=Image.fromarray(P[-8]).crop((60,310,1020,1660)); w,h=960,1350
+    ph=Image.fromarray(P2[0]).crop((60,310,1020,1660)); w,h=960,1350
     g=ez(t,.42,.92); a=math.pi*g; cw=max(4,int(w*abs(math.cos(a)))); 
     if g>.5: ph=ImageOps.mirror(ph)
     m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w,h),56,fill=255); sk=math.sin(a)*60*(1 if g<.5 else -1)

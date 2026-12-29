@@ -90,11 +90,25 @@ SHD=emi('shade',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(sl
 tb('S_lampp',[(-2.15,2.7,.02),(-2.15,2.7,.8),(-2.15,2.7,1.5)],.012,BR); cy_('S_shade',(-2.15,2.7,1.62),.17,.26,SHD,r2=.12,bev=0)
 LIN=cloth('linen2',(.66,.55,.42),bump=.4); bx('S_bed',(-.6,3.6,.30),(1.7,1.9,.42),LIN,.08); bx('S_head',(-.6,4.62,.62),(1.8,.08,.9),WD,.02); bx('S_pil',(-1.0,4.3,.62),(.62,.42,.18),plain('pil',(.78,.70,.58),.9),.08); bx('S_pil',(-.2,4.3,.62),(.62,.42,.18),plain('pil2',(.62,.30,.13),.9),.08)
 for y in(1.2,2.6,4.0): bx('S_beam',(-.6,y,2.68),(6,.14,.12),WD,.006)
+LOC=os.environ.get('LOC','loft')
+if LOC=='terrace':     # sign two happens outside: open terrace, sea and string lights at sunset
+    for o in list(bpy.data.objects):
+        if re.match(r'S_(ceil|right|front|l1|l2|l3|l4|lm|lh|b1|b2|b3|b4|bm|bh|sill|curt|rod|sh|sv|bk|vase|af|ap|as|lampp|shade|bed|head|pil|beam)(\.\d+)?$',o.name): bpy.data.objects.remove(o)
+    SEA,n,l,p=nt('sea'); p.inputs['Base Color'].default_value=(.10,.13,.15,1); p.inputs['Roughness'].default_value=.16; no=n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=3.2; no.inputs['Detail'].default_value=8; co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs[3].default_value=(.6,3,1); l.new(co.outputs['Object'],mp.inputs[0]); l.new(mp.outputs[0],no.inputs[0]); bu=n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.8; bu.inputs['Distance'].default_value=.25; l.new(no.outputs[0],bu.inputs['Height']); l.new(bu.outputs[0],p.inputs['Normal'])
+    bx('S_sea',(-.6,10.3,-.4),(30,7.4,.1),SEA,0)
+    for x in np.arange(-4,4,.13): bx('S_rb',(x,4.6,.55),(.018,.018,1.0),DK,.002)
+    bx('S_rail',(0,4.6,1.07),(8.4,.07,.045),WD,.006)
+    BU=emi('bulb',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.66,.30,1)),e.inputs[1].__setattr__('default_value',26.0),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
+    for y,z,ph in((3.3,2.42,0),(4.3,2.30,.4),(2.4,2.62,.2)):
+        pts=[]
+        for i in range(23):
+            x=-4+i*.36+ph; q=((x+4)/1.8)%1; zz=z-.22*4*q*(1-q); pts.append((x,y,zz)); bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=.020,location=(x,Y(y),zz-.04)); b_=bpy.context.object; b_.name='S_bulb'; setmat(b_,BU); b_.visible_shadow=False
+        tb('S_wire',pts,.004,DK)
 # ---- light: low sun through the side window, glowing window behind, cool shadow side
 world((.40,.50,.72),.34)
 d=bpy.data.lights.new('S_sun','SUN'); d.energy=float(os.environ.get('SUN','13')); d.angle=math.radians(1.6); d.color=(1,.66,.34); so=bpy.data.objects.new('S_sun',d); bpy.context.collection.objects.link(so)
 sd=Vector((-1,S*(.15 if KIND!='phone' else -.1),-.22)); so.rotation_euler=sd.to_track_quat('-Z','Y').to_euler()
-light('S_side',(X1-.05,Y(.1),1.75),(0,Y(0),1.55),1.2,float(os.environ.get('SIDE_W','14')),(1,.70,.44)); light('S_back',(-.7,Y(4.75),1.7),(0,Y(0),1.5),1.9,95,(1,.68,.34)); light('S_hair',(-1.2,Y(1.5),2.45),(0,Y(0),1.65),.5,34,(1,.66,.38)); light('S_cool',(-1.9,Y(-.3),1.9),(0,Y(0),1.5),1.2,11,(.70,.80,1)); light('S_bounce',(0,Y(-.5),.55),(0,Y(0),1.6),.9,7,(1,.72,.48))
+light('S_eyes',(.15,Y(-.74 if KIND=='mirror' else -1.3),1.72),(0,Y(-.1),1.66),.7,float(os.environ.get('EYES','4.5')) if KIND=='mirror' else 4.5,(1,.80,.60)); light('S_side',(X1-.05,Y(.1),1.75),(0,Y(0),1.55),1.2,float(os.environ.get('SIDE_W','14')),(1,.70,.44)); light('S_back',(-.7,Y(4.75),1.7),(0,Y(0),1.5),1.9,95,(1,.68,.34)); light('S_hair',(-1.2,Y(1.5),2.45),(0,Y(0),1.65),.5,34,(1,.66,.38)); light('S_cool',(-1.9,Y(-.3),1.9),(0,Y(0),1.5),1.2,11,(.70,.80,1)); light('S_bounce',(0,Y(-.5),.55),(0,Y(0),1.6),.9,7,(1,.72,.48))
 # ---- haze: thin glowing veils in depth + slanted sun shafts, only seen by the camera and the mirror
 def veil(st,shaft=False):
     def b(n,l,o):
@@ -112,6 +126,26 @@ HZ=float(os.environ.get('HAZE','.017'))
 for i,y in enumerate((1.0,1.9,2.9,4.1)): quad('S_veil%d'%i,((X0,y,0),(X1,y,0),(X1,y,2.75),(X0,y,2.75)),emi('veil%d'%i,veil(HZ)))
 for i,(y,z,w) in enumerate(((.75,2.35,.42),(1.5,2.2,.5),(2.3,2.4,.4),(1.15,1.45,.34),(3.2,2.1,.6))):
     L=4.4; quad('S_shaft%d'%i,((X1,y,z-w),(X1-L,y+.3,z-w-L*.30),(X1-L,y+.3,z-L*.30),(X1,y,z)),emi('shaft%d'%i,veil(HZ*11,True)))
+if LOC=='terrace':
+    for m_ in bpy.data.materials:
+        if m_.name.startswith('tee') and m_.node_tree:
+            for n_ in m_.node_tree.nodes:
+                if n_.type=='MIX': n_.inputs[6].default_value=(.016,.032,.060,1); n_.inputs[7].default_value=(.024,.044,.080,1)
+        if m_.name.startswith('skycard'):
+            for n_ in m_.node_tree.nodes:
+                if n_.type=='MATH': n_.inputs[1].default_value=1.25
+                if n_.type=='VALTORGB': n_.color_ramp.elements[-1].color=(.80,.50,.42,1)
+    for o in list(bpy.data.objects):
+        if o.name.startswith('S_shaft') or o.name=='S_back': bpy.data.objects.remove(o)
+    light('S_skyback',(-.9,Y(4.0),2.5),(0,Y(0),1.55),2.4,120,(1,.62,.34))
+if KIND=='phone' and 'S_eyes' in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects['S_eyes'])
+if KIND=='phone':      # calmer skin on the hand
+    for m_ in bpy.data.materials:
+        if m_.name.startswith('skin'):
+            for n_ in m_.node_tree.nodes:
+                if n_.type=='HUE_SAT': n_.inputs['Saturation'].default_value=.78
+                if n_.type=='BSDF_PRINCIPLED': n_.inputs['Subsurface Weight'].default_value=.10
+    d.energy*=.55; d.color=(1,.78,.55)
 # dust in the sun
 DU=emi('dust',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.72,.42,1)),e.inputs[1].__setattr__('default_value',5.0),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.0016,location=(0,0,-9)); d0=bpy.context.object; setmat(d0,DU); d0.name='S_dust'

@@ -2,7 +2,7 @@ import sys,time; sys.path.insert(0,'/tmp/work')
 from act import *
 import argparse
 start(); T0=time.time(); P=human(FACE,dict(muscle=.56,weight=.46),brow=os.environ.get('BROW','eyebrow009')); dress(P); rig=P['rig']
-m=cloth('tee',(.36,.37,.38),bump=.35); collar_mat(m); pm=cloth('pants',(.035,.038,.045))
+m=cloth('tee',(.36,.37,.38) if (sys.argv[3] if len(sys.argv)>3 else 'open')=='open' else (.66,.62,.54),bump=.35); collar_mat(m); pm=cloth('pants',(.035,.038,.045))
 t=tee(P,mat=m,mat2=pm); rework_tee(t,rig)
 MY=-.82
 
@@ -22,10 +22,12 @@ def poser(r,t):
     rota(r,'clavicle.L',(0,1,0),-4)
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
     s=.010*math.sin(2*math.pi*(t-.2)/1.5)*(1-b)         # thumb and finger stroke the jaw
-    arm(r,'L',J+M@Vector((.112-.012*b,-.066-.01*b,-.092+s-.03*b)),(.05,.10,-1),M@Vector((-.55,.08,.80)),M@Vector((-.50,.86,.10)),quiet=True)
-    c=6*math.sin(2*math.pi*(t-.1)/1.5)*(1-b)
-    for f,g in((2,(10+c,24,16)),(3,(16+c,30,20)),(4,(24+c,36,24)),(5,(30+c,40,26))): curl(r,'L',f,g)
-    curl(r,'L',1,(4,12,16))
+    h=ease(t,.42,.98); J0=J+M@Vector((.112-.012*b,-.066-.01*b,-.092+s-.03*b)); TW=Vector((.195,-.30,1.50+.012*math.sin(5*t))); mx=lambda u,v:Vector(u)*(1-h)+Vector(v)*h
+    w_=TW*(1-h)**2+Vector((.21,-.30,1.42))*2*h*(1-h)+J0*h*h
+    arm(r,'L',w_,mx((.35,.3,-1),(.05,.10,-1)),mx((-.10,.02,1),M@Vector((-.55,.08,.80))),mx((-.12,-1,0),M@Vector((-.50,.86,.10))),quiet=True)
+    c=6*math.sin(2*math.pi*(t-.1)/1.5)*(1-b); hh=ease(t,.36,.80); fm=lambda u,v:[p_*(1-hh)+q_*hh for p_,q_ in zip(u,v)]
+    for f,u,g in((2,(-4,4,3),(10+c,24,16)),(3,(-2,5,4),(16+c,30,20)),(4,(74,96,62),(24+c,36,24)),(5,(78,96,62),(30+c,40,26))): curl(r,'L',f,fm(u,g),spread=(-7 if f==2 else 6 if f==3 else 0)*(1-hh))
+    curl(r,'L',1,(4+34*(1-hh),12+30*(1-hh),16+34*(1-hh)))
     arm(r,'R',Vector((-.31,-.30,1.03)),(-.6,.6,-.1),(.15,-.85,-.45),(.2,-.3,-1),quiet=True)
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
 def poser_end(r,t):
@@ -35,13 +37,13 @@ def poser_end(r,t):
     rota(r,'spine03',(1,0,0),-3-2.0*b+.5*br); rota(r,'spine01',(1,0,0),-1.6*b-.5*br)
     rota(r,'neck01',(1,0,0),-4+1.5*b); rota(r,'neck01',(0,0,1),yaw*.35); rota(r,'head',(0,0,1),yaw*.65); rota(r,'head',(0,1,0),tilt); rota(r,'head',(1,0,0),2+pit)
     gaze(r,max(-30,min(30,10-yaw)),-1-pit*.9)
-    rota(r,'clavicle.L',(0,1,0),-4*(1-a))
+    rota(r,'clavicle.L',(0,1,0),-4*(1-ease(t,.62,1.35)))
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
-    p0=J+M@Vector((.104,-.074,-.098)); p2=Vector((.36,-.12,.96)); p1=Vector((.40,-.34,1.24)); w=p0*(1-a)**2+p1*2*a*(1-a)+p2*a*a
+    a=ease(t,.62,1.35); p0=Vector((.200,-.30,1.50+.012*math.sin(5*t))); p2=Vector((.36,-.12,.96)); p1=Vector((.36,-.40,1.24)); w=p0*(1-a)**2+p1*2*a*(1-a)+p2*a*a
     mix=lambda u,v: (Vector(u)*(1-a)+Vector(v)*a)
-    arm(r,'L',w,mix((.05,.10,-1),(.35,1,-.1)),mix((-.55,.08,.80),(.02,-.18,-1)),mix((-.50,.86,.10),(-1,.15,.05)),quiet=True)
-    for f,g in((2,(10,24,16)),(3,(16,30,20)),(4,(24,36,24)),(5,(30,40,26))): curl(r,'L',f,[q*(1-a)+z*a for q,z in zip(g,(14,20,12))])
-    curl(r,'L',1,(4,12,16))
+    arm(r,'L',w,mix((.35,.3,-1),(.35,1,-.1)),mix((-.10,.02,1),(.02,-.18,-1)) if a<.5 else mix((-.10,-.6,1),(.02,-.18,-1)),mix((-.12,-1,0),(-1,.15,.05)),quiet=True)
+    for f,g in((2,(-4,4,3)),(3,(-2,5,4)),(4,(74,96,62)),(5,(78,96,62))): curl(r,'L',f,[q*(1-a)+z*a for q,z in zip(g,(14,20,12))],spread=(-7 if f==2 else 6 if f==3 else 0)*(1-a))
+    curl(r,'L',1,(38-34*a,42-30*a,50-34*a))
     arm(r,'R',Vector((-.31,-.30,1.03)),(-.6,.6,-.1),(.15,-.85,-.45),(.2,-.3,-1),quiet=True)
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
 if MODE=='end': poser=poser_end
@@ -52,9 +54,9 @@ for f in range(1,N_+1):
     t=(f-1-OFF)/30; k=blink(t,(.52,1.72)); w=ease(t,.3,.9)*(1-ease(t,1.6,2.2)); hi=1-ease(t,.35,.8)
     if MODE=='end':
         k=blink(t,(.30,)); s_=ease(t,.55,1.45); wk=wink(t); u=ease(t,.9,1.4)
-        face(P,f,blinkL=k,blinkR=max(k,wk),smile=.1+.75*s_+.25*wk,browL=.45*u+.35*wk,browR=.2*u*(1-wk),inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
-    face(P,f,blinkL=k,blinkR=k,smile=.22+.33*ease(t,1.5,2.2),inL=.12,inR=.12,browL=.15*w+.15*hi,browR=.5*w+.75*hi,press=.35*w,slitL=.12*w,slitR=.12*w)
-print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.05,1.05)) if MODE=='end' else None); print('BAKE',time.time()-T0,C_.shape)
+        face(P,f,blinkL=max(k,.97*wk),blinkR=max(k,.10*wk),smile=.25+.70*s_+.30*wk,browR=.45*u+.45*wk+.5*(1-s_),browL=.35*u*(1-wk)+.4*(1-s_),inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
+    face(P,f,blinkL=k,blinkR=k,smile=.40*(1-ease(t,.3,.8))+.62*ease(t,1.5,2.2),inL=.12,inR=.12,browL=.15*w+.15*hi,browR=.5*w+.75*hi,press=.35*w,slitL=.12*w,slitR=.12*w)
+print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.62,1.40)) if MODE=='end' else None); print('BAKE',time.time()-T0,C_.shape)
 bpy.context.scene.frame_set(1)
 # ---- room
 W=wall('sage',(.235,.33,.275)); WT=tiles('tile',(.80,.80,.76)); TR=plain('trim',(.8,.79,.75),.4); br=plain('brass',(.75,.5,.22),.22,1); ch=plain('chrome',(.85,.85,.85),.08,1); cer=plain('ceramic',(.86,.86,.84),.08); wd=wood('oak',(.42,.24,.11),(.26,.13,.055))
@@ -86,7 +88,7 @@ H=Vector((0,-.0632,1.7036)); V=Vector((H.x,2*MY-H.y,H.z))
 cam((.4,.74,1.67),V,52,2,4); c=bpy.data.objects['cam']; LM=[]; import json; from bpy_extras.object_utils import world_to_camera_view as W2C; D_=(N_-2*OFF)/30
 for f in range(1,N_+1):
     t=(f-1-OFF)/30
-    if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.105+.03*u,0,-.115+.035*u)); lens=70+8*u
+    if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.060+.005*u,0,-.110+.03*u)); lens=70+8*u
     else: u=ease(t,-.3,D_+.3); L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.035+.010*u,0,-.095+.02*u)); lens=74+26*u
     L=L+Vector((0,0,.004*noise(t,4,.4))); A=A+Vector((.003*noise(t,5,.35),0,.003*noise(t,6,.4)))
     c.location=L; c.rotation_mode='QUATERNION'; c.rotation_quaternion=(A-L).to_track_quat('-Z','Y'); c.data.lens=lens; c.data.dof.focus_distance=(V-L).length
@@ -96,4 +98,5 @@ sc=bpy.context.scene; sc.render.resolution_x=1080; sc.render.resolution_y=1920
 for f in range(1,N_+1):
     sc.frame_set(f); q=[W2C(sc,c,Vector((v.x,2*MY-v.y,v.z))) for v in((head(rig,'eye.L')+head(rig,'eye.R'))/2,tail(rig,'jaw'))]; LM.append([[q[0].x,1-q[0].y],[q[1].x,1-q[1].y]])
 json.dump(LM,open(OUT+'.face.json','w')); sc.frame_set(1)
+for q_ in P.values(): q_.visible_camera=False   # only his reflection shows, no blurry shoulder in front
 bpy.context.scene['tee']=P['tee'].name; save(OUT,C_); print('SAVED',time.time()-T0)

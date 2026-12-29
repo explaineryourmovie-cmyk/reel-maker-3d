@@ -45,7 +45,7 @@ def overlay(im,shot,f):
     if shot in('pz','pf'):
         n='1' if shot=='pz' else '2'; s=pop(t,.04 if n=='1' else .08); layer(im,lambda d,K: badge(d,K,150,230,74,n,s))
     if shot=='nose':
-        g=ease(t,2.45,2.75); 
+        g=ease(t,2.2,2.5); 
         def fn(d,K):
             s=pop(t,.12); W_=(250+(-20)*g)*s; H_=52*s; c=tuple(int(a*(1-g)+b*g) for a,b in zip((18,22,21),YE)); tx=(255,255,255) if g<.5 else (22,22,20)
             if s<.05: return

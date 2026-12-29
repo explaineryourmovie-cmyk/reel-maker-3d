@@ -22,9 +22,9 @@ def poser(r,t):
     rota(r,'clavicle.L',(0,1,0),-4)
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
     s=.010*math.sin(2*math.pi*(t-.2)/1.5)*(1-b)         # thumb and finger stroke the jaw
-    h=ease(t,.42,.98); J0=J+M@Vector((.112-.012*b,-.066-.01*b,-.092+s-.03*b)); TW=Vector((.195,-.30,1.50+.012*math.sin(5*t))); mx=lambda u,v:Vector(u)*(1-h)+Vector(v)*h
-    w_=TW*(1-h)**2+Vector((.21,-.30,1.42))*2*h*(1-h)+J0*h*h
-    arm(r,'L',w_,mx((.35,.3,-1),(.05,.10,-1)),mx((-.10,.02,1),M@Vector((-.55,.08,.80))),mx((-.12,-1,0),M@Vector((-.50,.86,.10))),quiet=True)
+    h=ease(t,.42,.98); J0=J+M@Vector((.112-.012*b,-.066-.01*b,-.092+s)); TW=Vector((.195,-.30,1.50+.012*math.sin(5*t))); mx=lambda u,v:Vector(u)*(1-h)+Vector(v)*h
+    w_=TW*(1-h)**2+Vector((.21,-.30,1.42))*2*h*(1-h)+J0*h*h; k_=ease(t,1.50,2.10); w_=w_*(1-k_)**2+Vector((.27,-.36,1.33))*2*k_*(1-k_)+Vector((.30,-.27,1.03))*k_*k_; dn=lambda u,v:Vector(u)*(1-k_)+Vector(v)*k_
+    arm(r,'L',w_,dn(mx((.35,.3,-1),(.05,.10,-1)),(.6,.6,-.3)),dn(mx((-.10,.02,1),M@Vector((-.55,.08,.80))),(-.20,-.80,-.50)),dn(mx((-.12,-1,0),M@Vector((-.50,.86,.10))),(-.6,.25,-.9)),quiet=True)
     c=6*math.sin(2*math.pi*(t-.1)/1.5)*(1-b); hh=ease(t,.36,.80); fm=lambda u,v:[p_*(1-hh)+q_*hh for p_,q_ in zip(u,v)]
     for f,u,g in((2,(-4,4,3),(10+c,24,16)),(3,(-2,5,4),(16+c,30,20)),(4,(74,96,62),(24+c,36,24)),(5,(78,96,62),(30+c,40,26))): curl(r,'L',f,fm(u,g),spread=(-7 if f==2 else 6 if f==3 else 0)*(1-hh))
     curl(r,'L',1,(4+34*(1-hh),12+30*(1-hh),16+34*(1-hh)))
@@ -51,15 +51,15 @@ def poser_end(r,t):
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
 if MODE=='end': poser=poser_end
 animate(P,poser,N_)
-WK=(1.80,.24,.46,.72)   # wink: closes, stays shut, opens
+WK=(1.80,.24,.40,.60)   # wink: closes, stays shut, opens
 wink=lambda t: ease(t,WK[0],WK[0]+.13)*(1-ease(t,WK[0]+WK[2],WK[0]+WK[3]))
 for f in range(1,N_+1):
     t=(f-1-OFF)/30; k=blink(t,(.52,1.72)); w=ease(t,.3,.9)*(1-ease(t,1.6,2.2)); hi=1-ease(t,.35,.8)
     if MODE=='end':
         k=blink(t,(.30,)); s_=ease(t,.55,1.45); wk=wink(t); u=ease(t,.9,1.4)
-        face(P,f,blinkL=max(k,.97*wk),blinkR=max(k,.10*wk),smile=.25+.70*s_+.30*wk,browR=.45*u+.45*wk+.5*(1-s_),browL=.35*u*(1-wk)+.4*(1-s_),inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
+        face(P,f,blinkL=max(k,1.0*wk),blinkR=max(k,-.18*wk),smile=.25+.70*s_+.08*wk,browR=.45*u+.55*wk+.5*(1-s_),browL=.35*u*(1-wk)+.4*(1-s_)-.35*wk,inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
     face(P,f,blinkL=k,blinkR=k,smile=.40*(1-ease(t,.3,.8))+.62*ease(t,1.5,2.2),inL=.12,inR=.12,browL=.15*w+.15*hi,browR=.5*w+.75*hi,press=.35*w,slitL=.12*w,slitR=.12*w)
-print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.70,1.55)) if MODE=='end' else None); print('BAKE',time.time()-T0,C_.shape)
+print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.70,1.55)) if MODE=='end' else (lambda f: ease((f-1-OFF)/30,1.45,2.15))); print('BAKE',time.time()-T0,C_.shape)
 bpy.context.scene.frame_set(1)
 # ---- room
 W=wall('sage',(.235,.33,.275)); WT=tiles('tile',(.80,.80,.76)); TR=plain('trim',(.8,.79,.75),.4); br=plain('brass',(.75,.5,.22),.22,1); ch=plain('chrome',(.85,.85,.85),.08,1); cer=plain('ceramic',(.86,.86,.84),.08); wd=wood('oak',(.42,.24,.11),(.26,.13,.055))

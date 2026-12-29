@@ -17,5 +17,5 @@ def lidfix(P,k=.85,col=None):
         l=p.inputs['Base Color'].links[0]; src=l.from_socket
         at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='lid'; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'
         mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=k; nt.links.new(at.outputs['Fac'],mu.inputs[0]); nt.links.new(mu.outputs[0],mx.inputs[0])
-        nt.links.new(src,mx.inputs[6]); mx.inputs[7].default_value=(*(col or (.50,.27,.18)),1); nt.links.new(mx.outputs[2],p.inputs['Base Color'])
+        nt.links.new(src,mx.inputs[6]); mx.inputs[7].default_value=(*(col or (.54,.27,.17)),1); nt.links.new(mx.outputs[2],p.inputs['Base Color'])
         print('LIDMAT',m.name,src.node.type)

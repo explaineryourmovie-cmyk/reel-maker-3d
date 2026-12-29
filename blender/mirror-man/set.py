@@ -165,7 +165,7 @@ if KIND=='phone':      # calmer skin on the hand
     for m_ in bpy.data.materials:
         if m_.name.startswith('skin'):
             for n_ in m_.node_tree.nodes:
-                if n_.type=='HUE_SAT': n_.inputs['Saturation'].default_value=.78
+                if n_.type=='HUE_SAT': n_.inputs['Saturation'].default_value=.92
                 if n_.type=='BSDF_PRINCIPLED': n_.inputs['Subsurface Weight'].default_value=.10
     d.energy*=.55; d.color=(1,.78,.55)
 if LOC=='terrace':    # just after sunset: pink and violet sky, string lights do the work

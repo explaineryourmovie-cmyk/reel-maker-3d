@@ -18,7 +18,7 @@ for g in G:
     ws=g.split(' '); C.append([w[i][1]-.05,0,[(x.lstrip('*'),x[0]=='*') for x in ws]]); assert [x.lstrip('*') for x in ws]==[q[0] for q in w[i:i+len(ws)]],(g,w[i:i+len(ws)]); i+=len(ws)
 for a,b in zip(C,C[1:]): a[1]=b[0]
 C[-1][1]=15.1; C[0][0]=-1
-CY={'mopen':1330,'pz':1660,'nose':1690,'pf':1660,'even':1700,'mend':1380}
+CY={'mopen':1330,'pz':1660,'nose':1690,'pf':1660,'even':1700,'mend':1600}
 def caption(im,t,shot):
     for a,b,ws in C:
         if a<=t<b:
@@ -125,8 +125,8 @@ def grade(im):
 WM=os.environ.get('WM','')      # watermark for a client preview
 def wmask():
     L=Image.new('L',(OW*2,OH*2),0); d=ImageDraw.Draw(L); F=ft(46,'Bold')
-    for r,y in enumerate(range(0,OH*2,int(330*k))):
-        for x in range(-int(300*k)*(r%2),OW*2,int(760*k)): d.text((x,y),WM,font=F,fill=62)
+    for r,y in enumerate(range(0,OH*2,int(620*k))):
+        for x in range(-int(490*k)*(r%2),OW*2,int(980*k)): d.text((x,y),WM,font=F,fill=46)
     L=L.rotate(24,Image.BICUBIC); return L.crop((OW//2,OH//2,OW//2+OW,OH//2+OH))
 def shot_at(i): return next(q for q in SH if q[1]<=i<q[2] or (q is SH[-1] and i>=q[1]))
 def get(s,f):

@@ -13,12 +13,12 @@ for o in P.values():
 quiff(P); stubble(P); follow(P)
 def poser(r,t):
     # looks at one side of his jaw, then turns to check the other
-    a=ease(t,.55,1.45); b=ease(t,1.75,2.5)
-    yaw=-15+a*21-b*7+noise(t,1)*.7; tilt=6-7*a+2*b+noise(t,2)*.5; pit=1-3.5*math.sin(math.pi*min(1,max(0,(t-.55)/.9)))+b*2+noise(t,3)*.5
+    a=ease(t,.95,1.65); b=ease(t,1.60,2.30); z_=ease(t,.28,.92); sw=math.sin(math.pi*min(1,max(0,(t-.95)/.7)))
+    yaw=6-36*z_+a*60-b*22+noise(t,1)*.8; tilt=-3+10*z_-13*a+4*b+noise(t,2)*.5; pit=3-3*z_-5*sw+b*2.5+noise(t,3)*.5
     br=math.sin(2*math.pi*t/3.2)
-    rota(r,'spine03',(1,0,0),-3+.5*br); rota(r,'spine02',(0,0,1),(yaw)*.10); rota(r,'spine01',(1,0,0),-.6*br)
+    rota(r,'spine03',(1,0,0),-3+.5*br); rota(r,'spine02',(0,0,1),(yaw)*.16); rota(r,'spine01',(1,0,0),-.6*br)
     rota(r,'neck01',(1,0,0),-4); rota(r,'neck01',(0,0,1),yaw*.35); rota(r,'head',(0,0,1),yaw*.65); rota(r,'head',(0,1,0),tilt); rota(r,'head',(1,0,0),2+pit)
-    gaze(r,-yaw*.75-2,-1-pit*.6)
+    gaze(r,max(-30,min(30,9.5-yaw*1.16)),-1-pit*.8)
     rota(r,'clavicle.L',(0,1,0),-4)
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
     s=.010*math.sin(2*math.pi*(t-.2)/1.5)*(1-b)         # thumb and finger stroke the jaw
@@ -31,10 +31,10 @@ def poser(r,t):
 def poser_end(r,t):
     # hand drops, chest opens, chin up, he likes what he sees
     a=ease(t,.10,1.0); b=ease(t,.75,1.45); nod=math.sin(math.pi*min(1,max(0,(t-1.55)/.5)))
-    yaw=-9+9*a+3.5*b+noise(t,1)*.6; tilt=5-6*a-2*b+noise(t,2)*.5; pit=4*(1-a)-3.2*b+3.2*nod+noise(t,3)*.4; br=math.sin(2*math.pi*t/3.2)
+    c_=ease(t,1.70,2.05)*(1-.5*ease(t,2.3,2.8)); yaw=-24*(1-ease(t,-.1,.75))+15*math.sin(math.pi*min(1,max(0,(t-.75)/.9)))**2+3*b-7*c_+noise(t,1)*.6; tilt=5-6*a-2*b+7*c_+noise(t,2)*.5; pit=4*(1-a)-3.2*b+3.2*nod+noise(t,3)*.4; br=math.sin(2*math.pi*t/3.2)
     rota(r,'spine03',(1,0,0),-3-2.0*b+.5*br); rota(r,'spine01',(1,0,0),-1.6*b-.5*br)
     rota(r,'neck01',(1,0,0),-4+1.5*b); rota(r,'neck01',(0,0,1),yaw*.35); rota(r,'head',(0,0,1),yaw*.65); rota(r,'head',(0,1,0),tilt); rota(r,'head',(1,0,0),2+pit)
-    gaze(r,-yaw*.9-2,-1-pit*.8)
+    gaze(r,max(-30,min(30,10-yaw)),-1-pit*.9)
     rota(r,'clavicle.L',(0,1,0),-4*(1-a))
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
     p0=J+M@Vector((.104,-.074,-.098)); p2=Vector((.36,-.12,.96)); p1=Vector((.40,-.34,1.24)); w=p0*(1-a)**2+p1*2*a*(1-a)+p2*a*a
@@ -46,13 +46,15 @@ def poser_end(r,t):
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
 if MODE=='end': poser=poser_end
 animate(P,poser,N_)
+WK=(1.80,.24,.46,.72)   # wink: closes, stays shut, opens
+wink=lambda t: ease(t,WK[0],WK[0]+.13)*(1-ease(t,WK[0]+WK[2],WK[0]+WK[3]))
 for f in range(1,N_+1):
-    t=(f-1)/30; k=blink(t,(.42,1.62)); w=ease(t,.6,1.3)*(1-ease(t,1.9,2.5))
+    t=(f-1-OFF)/30; k=blink(t,(.52,1.72)); w=ease(t,.3,.9)*(1-ease(t,1.6,2.2)); hi=1-ease(t,.35,.8)
     if MODE=='end':
-        k=blink(t,(.30,)); s_=ease(t,.55,1.45); wk=blink(t,(1.72,),.42); u=ease(t,.9,1.4)
-        face(P,f,blinkL=k,blinkR=max(k,wk),smile=.1+.75*s_+.12*wk,browL=.45*u,browR=.2*u*(1-wk),inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
-    face(P,f,blinkL=k,blinkR=k,smile=.12*ease(t,1.9,2.6),inL=.35-.2*w,inR=.35-.2*w,browL=.25*w,browR=.55*w,press=.35*w,slitL=.12*w,slitR=.12*w)
-print('ANIM',time.time()-T0); C_=bake(P,N_); print('BAKE',time.time()-T0,C_.shape)
+        k=blink(t,(.30,)); s_=ease(t,.55,1.45); wk=wink(t); u=ease(t,.9,1.4)
+        face(P,f,blinkL=k,blinkR=max(k,wk),smile=.1+.75*s_+.25*wk,browL=.45*u+.35*wk,browR=.2*u*(1-wk),inL=.3*(1-s_),inR=.3*(1-s_),press=.2*(1-s_)); continue
+    face(P,f,blinkL=k,blinkR=k,smile=.22+.33*ease(t,1.5,2.2),inL=.12,inR=.12,browL=.15*w+.15*hi,browR=.5*w+.75*hi,press=.35*w,slitL=.12*w,slitR=.12*w)
+print('ANIM',time.time()-T0); C_=bake(P,N_,mix=(lambda f: ease((f-1-OFF)/30,.05,1.05)) if MODE=='end' else None); print('BAKE',time.time()-T0,C_.shape)
 bpy.context.scene.frame_set(1)
 # ---- room
 W=wall('sage',(.235,.33,.275)); WT=tiles('tile',(.80,.80,.76)); TR=plain('trim',(.8,.79,.75),.4); br=plain('brass',(.75,.5,.22),.22,1); ch=plain('chrome',(.85,.85,.85),.08,1); cer=plain('ceramic',(.86,.86,.84),.08); wd=wood('oak',(.42,.24,.11),(.26,.13,.055))
@@ -81,13 +83,17 @@ world((.62,.72,.78),.35)
 light('win',(1.45,-.62,2.1),(0,-.1,1.6),.7,56,(1,.88,.74),1.0); light('fill',(-1.5,.2,2.2),(0,0,1.4),1.2,9,(.8,.9,1)); light('back',(.6,1.0,2.55),(0,1.9,1.3),1.2,26,(1,.95,.88)); light('rim',(-.9,1.2,2.4),(0,0,1.6),.5,16,(1,.95,.9))
 
 H=Vector((0,-.0632,1.7036)); V=Vector((H.x,2*MY-H.y,H.z))
-cam((.4,.74,1.67),V,52,2,4); c=bpy.data.objects['cam']; D_=N_/30
+cam((.4,.74,1.67),V,52,2,4); c=bpy.data.objects['cam']; LM=[]; import json; from bpy_extras.object_utils import world_to_camera_view as W2C; D_=(N_-2*OFF)/30
 for f in range(1,N_+1):
-    t=(f-1)/30
-    if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.150+.018*u,0,-.135+.035*u)); lens=52+3*u
-    else: u=ease(t,-.3,D_+.3); L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.14+.10*u,0,-.12+.055*u)); lens=54+6*u
+    t=(f-1-OFF)/30
+    if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.105+.03*u,0,-.115+.035*u)); lens=70+8*u
+    else: u=ease(t,-.3,D_+.3); L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.10+.075*u,0,-.11+.035*u)); lens=66+34*u
     L=L+Vector((0,0,.004*noise(t,4,.4))); A=A+Vector((.003*noise(t,5,.35),0,.003*noise(t,6,.4)))
     c.location=L; c.rotation_mode='QUATERNION'; c.rotation_quaternion=(A-L).to_track_quat('-Z','Y'); c.data.lens=lens; c.data.dof.focus_distance=(V-L).length
     for p in('location','rotation_quaternion'): c.keyframe_insert(p,frame=f)
     c.data.keyframe_insert('lens',frame=f); c.data.dof.keyframe_insert('focus_distance',frame=f)
+sc=bpy.context.scene; sc.render.resolution_x=1080; sc.render.resolution_y=1920
+for f in range(1,N_+1):
+    sc.frame_set(f); q=[W2C(sc,c,Vector((v.x,2*MY-v.y,v.z))) for v in((head(rig,'eye.L')+head(rig,'eye.R'))/2,tail(rig,'jaw'))]; LM.append([[q[0].x,1-q[0].y],[q[1].x,1-q[1].y]])
+json.dump(LM,open(OUT+'.face.json','w')); sc.frame_set(1)
 bpy.context.scene['tee']=P['tee'].name; save(OUT,C_); print('SAVED',time.time()-T0)

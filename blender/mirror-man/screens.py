@@ -15,7 +15,7 @@ def pill(d,label,on,press,toggle=True):
     d.rounded_rectangle((x0+k,y0+k,x1-k,y1-k),70,fill=(*col,225),outline=(255,255,255,int(70*(1-on))),width=3)
     return tx
 def zoomframe(i):
-    t=i/30; f=Image.fromarray(P[min(i,len(P)-1)]); f.paste((6,9,9),(0,0),SH); d=ImageDraw.Draw(f,'RGBA'); status(d); on=ez(t,.72,.86); pr=max(0,1-abs(t-.75)/.12)
+    t=(i-10)/30; f=Image.fromarray(P[min(i,len(P)-1)]); f.paste((6,9,9),(0,0),SH); d=ImageDraw.Draw(f,'RGBA'); status(d); on=ez(t,.72,.86); pr=max(0,1-abs(t-.75)/.12)
     g=ez(t,.75,1.45); s=60*(1-g)      # brackets tighten on the face
     for cx,sx in((150-s,1),(930+s,-1)):
         for cy,sy in((560-s,1),(1560+s,-1)):
@@ -28,8 +28,8 @@ def zoomframe(i):
     cx,cy=W/2,2110; d.ellipse((cx-100,cy-100,cx+100,cy+100),outline='white',width=11); d.ellipse((cx-79,cy-79,cx+79,cy+79),fill='white')
     return f
 def flipframe(i):
-    t=i/30; f=Image.new('RGB',(W,H),(14,18,18)); d=ImageDraw.Draw(f,'RGBA'); status(d); d.text((W/2,215),'My selfie',font=ft('Bold',60),fill='white',anchor='mm'); d.line((100,190,75,215),fill='white',width=8); d.line((75,215,100,240),fill='white',width=8)
-    ph=Image.fromarray(P[-1]).crop((60,310,1020,1660)); w,h=960,1350
+    t=(i-10)/30; f=Image.new('RGB',(W,H),(14,18,18)); d=ImageDraw.Draw(f,'RGBA'); status(d); d.text((W/2,215),'My selfie',font=ft('Bold',60),fill='white',anchor='mm'); d.line((100,190,75,215),fill='white',width=8); d.line((75,215,100,240),fill='white',width=8)
+    ph=Image.fromarray(P[-8]).crop((60,310,1020,1660)); w,h=960,1350
     g=ez(t,.42,.92); a=math.pi*g; cw=max(4,int(w*abs(math.cos(a)))); 
     if g>.5: ph=ImageOps.mirror(ph)
     m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w,h),56,fill=255); sk=math.sin(a)*60*(1 if g<.5 else -1)
@@ -44,6 +44,6 @@ def flipframe(i):
     d.line((cx,cy-40,cx,cy+40),fill=tx,width=6); d.polygon([(cx-14,cy-28),(cx-14,cy+28),(cx-46,cy+28)],outline=tx,width=6); d.polygon([(cx+14,cy-28),(cx+14,cy+28),(cx+46,cy+28)],fill=tx)
     d.text((570,1860),'Flipped' if t>.62 else 'Flip selfie',font=ft('Bold',68),fill=tx,anchor='mm')
     return f
-for n,fn,N in(('pz',zoomframe,82),('pf',flipframe,44)):
+for n,fn,N in(('pz',zoomframe,98),('pf',flipframe,59)):
     os.makedirs(f'{R}/{n}',exist_ok=True)
     for i in range(N): fn(i).resize((810,1755),Image.LANCZOS).save(f'{R}/{n}/f{i+1:05d}.jpg',quality=88)

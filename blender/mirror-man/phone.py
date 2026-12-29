@@ -50,7 +50,7 @@ def app(q):
     upd(); m=lambda R:Mw@Matrix(R.tolist())@Mw.inverted(); done=Matrix.Identity(3)
     for b,R in zip(fr_,(R1,R2,R3)): r=m(R); rotw(rig,b,r@done.inverted()); done=r
 for f in range(1,N_+1):
-    t=(f-1)/30; mx=lambda a,b,e:a*(1-e)+b*e
+    t=(f-1-OFF)/30; mx=lambda a,b,e:a*(1-e)+b*e
     q=mx(Qr,Qu,ease(t,TAP-.42,TAP-.10)); q=mx(q,Qt,ease(t,TAP-.10,TAP)); q=mx(q,Qu,ease(t,TAP+.05,TAP+.16)); q=mx(q,Qr,ease(t,TAP+.12,TAP+.55)); q=q+np.array([.010*noise(t,3),.010*noise(t,4),0,.012*noise(t,6),0])
     app(q)
     for b in fr_:
@@ -61,10 +61,22 @@ for o in bpy.data.objects:
     if o.type in('MESH','CURVE','CURVES'): o.hide_viewport=False
 c=bpy.data.objects['cam']; c.rotation_mode='QUATERNION'
 for f in range(1,N_+1):
-    t=(f-1)/30; u=ease(t,-.6,N_/30+.6)
+    t=(f-1-OFF)/30; u=ease(t,-.6,(N_-2*OFF)/30+.6)
     if MODE=='zoom': d=.385-.050*u; off=(.03-.02*u,.02-.006*u)
     else: d=.345-.030*u; off=(-.015+.03*u,.012+.004*u)
     L=C+N*d+U*(off[1]+.0014*noise(t,1,.5))+X*(off[0]+.0014*noise(t,2,.45)); A=C+U*(-.016+.0009*noise(t,3,.5))+X*(.008+.0009*noise(t,4,.5))
     qq=(A-L).to_track_quat('-Z','Y'); roll=Quaternion((0,0,1),math.radians(.5*noise(t,5,.4))); c.location=L; c.rotation_quaternion=qq@roll; c.data.dof.focus_distance=d-.006
     c.keyframe_insert('location',frame=f); c.keyframe_insert('rotation_quaternion',frame=f); c.data.dof.keyframe_insert('focus_distance',frame=f)
+import json; from bpy_extras.object_utils import world_to_camera_view as W2C
+sc=bpy.context.scene; sc.render.resolution_x=1080; sc.render.resolution_y=1920; o=[q for q in bpy.data.objects if q.type=='MESH' and any(m and m.name=='screen' for m in q.data.materials)][0]; uv=o.data.uv_layers[0].data; K=[]
+z_=max(v.co.z for v in o.data.vertices); pts={}
+for l_ in o.data.loops:
+    v=o.data.vertices[l_.vertex_index].co
+    if abs(v.z-z_)<1e-5: pts[l_.vertex_index]=(tuple(uv[l_.index].uv),v.copy())
+A_=np.array([[a[0],a[1],1] for a,_ in pts.values()]); V_=np.array([v[:] for _,v in pts.values()]); S_=np.linalg.lstsq(A_,V_,rcond=None)[0]
+for f in range(1,N_+1):
+    sc.frame_set(f); r=[]
+    for a,b in((0,0),(1,0),(1,1),(0,1)): w=W2C(sc,c,o.matrix_world@Vector(np.array([a,b,1.])@S_)); r.append([w.x,1-w.y])
+    K.append(r)
+json.dump(K,open(OUT+'.quad.json','w')); print('QUAD',K[0])
 bpy.context.scene.frame_set(1); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=OUT+'.blend',compress=True); print('SAVED')

@@ -34,6 +34,7 @@ def blink(t,times,d=.20):
 def noise(t,s=0,f=.6): return .5*math.sin(2*math.pi*f*t+s*1.7)+.32*math.sin(2*math.pi*f*1.83*t+s*2.9)+.18*math.sin(2*math.pi*f*3.1*t+s*.7)
 def gaze(rig,yaw,pitch):
     for s in 'LR': rota(rig,'eye.'+s,(0,0,1),yaw); rota(rig,'eye.'+s,(1,0,0),pitch)
+OFF=10   # frames before t=0 (handles for the joins)
 def animate(P,poser,n,fps=30,pre=28):
     """poser(rig,t) poses from rest; frames 1..n ; frames 1-pre..0 blend rest->first pose for the cloth"""
     rig=P['rig']; hide=[o for o in bpy.data.objects if o.type in('MESH','CURVES')]; st=[o.hide_viewport for o in hide]
@@ -42,7 +43,7 @@ def animate(P,poser,n,fps=30,pre=28):
     used=set(); prev={}
     for f in range(1,n+1):
         for b in rig.pose.bones: b.matrix_basis=Matrix()
-        upd(); poser(rig,(f-1)/fps)
+        upd(); poser(rig,(f-1-OFF)/fps)
         for b in rig.pose.bones:
             if f==1 and b.matrix_basis!=Matrix(): used.add(b.name)
             if b.name in used:
@@ -53,8 +54,8 @@ def animate(P,poser,n,fps=30,pre=28):
         if b.name in used:
             b.matrix_basis=Matrix(); b.keyframe_insert('rotation_quaternion',frame=1-pre-0); b.keyframe_insert('location',frame=1-pre)
     for o,s in zip(hide,st): o.hide_viewport=s
-def bake(P,n,pre=28,q=6,settle=14):
-    """cloth over the whole move -> float array [n,verts,3] in object space + static mesh"""
+def bake(P,n,pre=28,q=6,settle=22,mix=None,hold=26):
+    """shirt is simulated only into still poses, then its folds are locked to the body (skinned). mix(f)->0..1 blends start-pose folds to end-pose folds. No crawling folds."""
     t=P['tee']; body=P['body']; sc=bpy.context.scene
     subs=[(m,m.show_viewport) for o in P.values() if o.type=='MESH' for m in o.modifiers if m.type=='SUBSURF']
     for m,_ in subs: m.show_viewport=False
@@ -71,14 +72,14 @@ def bake(P,n,pre=28,q=6,settle=14):
     for k_,q_ in P.items():
         if k_.startswith('pants'): q_.modifiers.new('col','COLLISION'); q_.collision.thickness_outer=.005
     s=t.modifiers.new('s1','SUBSURF'); s.levels=s.render_levels=2
-    k=t.modifiers.new('cloth','CLOTH'); st=k.settings; st.quality=q; st.mass=.22; st.tension_stiffness=st.compression_stiffness=18; st.shear_stiffness=8; st.bending_stiffness=.12; st.air_damping=2
-    st.vertex_group_mass='pin'; st.pin_stiffness=1; st.shrink_min=-.04
+    k=t.modifiers.new('cloth','CLOTH'); st=k.settings; st.quality=q; st.mass=.22; st.tension_stiffness=st.compression_stiffness=18; st.shear_stiffness=8; st.bending_stiffness=float(os.environ.get('BEND','.9')); st.air_damping=2
+    st.vertex_group_mass='pin'; st.pin_stiffness=1; st.shrink_min=-.015
     k.collision_settings.collision_quality=3; k.collision_settings.distance_min=.003; k.collision_settings.use_self_collision=False
-    k.point_cache.frame_start=st0; k.point_cache.frame_end=n; out=[]
-    for f in range(st0,n+1):
+    k.point_cache.frame_start=st0; end=n+hold if mix else 1; k.point_cache.frame_end=end; out=[]; REF={}
+    for f in range(st0,end+1):
         sc.frame_set(f)
-        if f>=1:
-            dg=bpy.context.evaluated_depsgraph_get(); e=t.evaluated_get(dg); m=e.data; v=np.zeros(len(m.vertices)*3,np.float32); m.vertices.foreach_get('co',v); out.append(v.reshape(-1,3))
+        if f in(1,end):
+            dg=bpy.context.evaluated_depsgraph_get(); e=t.evaluated_get(dg); m=e.data; v=np.zeros(len(m.vertices)*3,np.float32); m.vertices.foreach_get('co',v); REF[f]=v.reshape(-1,3).astype(np.float64)
     dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(t.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg)
     mw=t.matrix_world.copy(); t.modifiers.clear(); t.data=me; t.parent=None; t.matrix_world=mw
     for f in me.polygons: f.use_smooth=True
@@ -91,9 +92,29 @@ def bake(P,n,pre=28,q=6,settle=14):
     for m,v in subs:
         try: m.show_viewport=v
         except ReferenceError: pass
-    A=np.stack(out)
-    # light smoothing in time takes out cloth jitter
-    K=np.array([1,2,3,2,1])/9; pad=np.concatenate([A[:1],A[:1],A,A[-1:],A[-1:]]); return sum(K[i]*pad[i:i+len(A)] for i in range(5)).astype(np.float32)
+
+    rig=P['rig']; names=[g.name for g in t.vertex_groups]; use=[i for i,nm in enumerate(names) if nm in rig.pose.bones and rig.data.bones[nm].use_deform]; col={g:i for i,g in enumerate(use)}
+    nv=len(t.data.vertices); Wt=np.zeros((nv,len(use)),np.float32)
+    for v in t.data.vertices:
+        for g in v.groups:
+            if g.group in col: Wt[v.index,col[g.group]]=g.weight
+    sm=Wt.sum(1,keepdims=True); print('SKIN bones',len(use),'min weight',sm.min()); Wt/=np.maximum(sm,1e-6)
+    ed=np.zeros(len(t.data.edges)*2,np.int64); t.data.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); deg=np.bincount(ed.ravel(),minlength=nv).astype(float); cnt=np.zeros(nv)
+    def lap(A,it,lam=.5):
+        A=A.copy()
+        for _ in range(it):
+            S=np.zeros_like(A); np.add.at(S,ed[:,0],A[ed[:,1]]); np.add.at(S,ed[:,1],A[ed[:,0]]); A+=lam*(S/deg[:,None]-A)
+        return A
+    Wt=lap(Wt,6); Wt/=Wt.sum(1,keepdims=True)
+    mw=np.array(t.matrix_world); iw=np.linalg.inv(mw); rw=np.array(rig.matrix_world); ri=np.linalg.inv(rw); rest=[np.linalg.inv(np.array(rig.data.bones[names[i]].matrix_local)) for i in use]
+    def B(f):
+        sc.frame_set(f); M=np.stack([iw@rw@np.array(rig.pose.bones[names[i]].matrix)@r_@ri@mw for i,r_ in zip(use,rest)]); return np.einsum('vb,bij->vij',Wt,M)
+    H=lambda v: np.concatenate([v,np.ones((len(v),1))],1); Bv=B(1); SI=int(os.environ.get('SMOOTH','4'))
+    can=lambda x,M: np.einsum('vij,vj->vi',np.linalg.inv(M),H(x))[:,:3]
+    cA=can(lap(REF[1],SI),B(1)); cB=can(lap(REF[end],SI),B(n)) if mix else cA; out=[]
+    for f in range(1,n+1):
+        w=mix(f) if mix else 0; out.append(np.einsum('vij,vj->vi',B(f),H(cA*(1-w)+cB*w))[:,:3])
+    return np.stack(out).astype(np.float32)
 def follow(P,names=('hair','stubble')):
     """hair rides on the head bone. make hair while the rig is in rest pose"""
     rig=P['rig']

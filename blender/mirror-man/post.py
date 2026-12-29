@@ -17,8 +17,8 @@ C=[];i=0
 for g in G:
     ws=g.split(' '); C.append([w[i][1]-.05,0,[(x.lstrip('*'),x[0]=='*') for x in ws]]); assert [x.lstrip('*') for x in ws]==[q[0] for q in w[i:i+len(ws)]],(g,w[i:i+len(ws)]); i+=len(ws)
 for a,b in zip(C,C[1:]): a[1]=b[0]
-C[-1][1]=15.1
-CY={'mopen':1330,'pz':1660,'nose':1490,'pf':1660,'even':1500,'mend':1380}
+C[-1][1]=15.1; C[0][0]=-1
+CY={'mopen':1330,'pz':1660,'nose':1690,'pf':1660,'even':1700,'mend':1380}
 def caption(im,t,shot):
     for a,b,ws in C:
         if a<=t<b:
@@ -74,7 +74,7 @@ def push(im,f,n,N,ctr,rot,S=2.0):
     """last N frames of a phone shot dive into the screen"""
     u=(f-(n-N)+1)/N
     if u<=0: return im
-    e=u*u*(1.6*u-.6) if u>.4 else u*u*.1; e=max(0,min(1,e)); prev=max(0,(u-1/N)); e0=prev*prev*(1.6*prev-.6) if prev>.4 else prev*prev*.1; acc=None; M=6
+    e=u*u*(1.6*u-.6) if u>.4 else u*u*.1; e=max(0,min(1,e)); prev=max(0,(u-1/N)); e0=prev*prev*(1.6*prev-.6) if prev>.4 else prev*prev*.1; acc=None; M=20
     for j in range(M):
         q=e0+(e-e0)*(j+1)/M; s=1+(S-1)*q; cx,cy=OW/2+(ctr[0]*k-OW/2)*1,OH/2+(ctr[1]*k-OH/2)*1; tx,ty=OW/2*q+cx*(1-q),OH*.47*q+cy*(1-q); a=math.radians(rot*q); co,si=math.cos(a)/s,math.sin(a)/s
         g=np.asarray(im.transform(im.size,Image.AFFINE,(co,si,cx-co*tx-si*ty,-si,co,cy+si*tx-co*ty),Image.BICUBIC),np.uint16); acc=g.copy() if acc is None else acc+g
@@ -95,6 +95,7 @@ if __name__=='__main__':
             q=r.stdout.read(OW*OH*3); assert len(q)==OW*OH*3,(s,f); im=Image.frombytes('RGB',(OW,OH),q)
             if s=='pz': im=push(im,f,n,8,(590,770),-7)
             if s=='pf': im=push(im,f,n,6,(590,770),-7)
+            if s in('mopen','mend'): z=1.2; cw,ch=OW/z,OH/z; x0,y0=(OW-cw)*.35,(OH-ch)*.7; im=im.resize((OW,OH),Image.LANCZOS,box=(x0,y0,x0+cw,y0+ch))
             overlay(im,s,f); caption(im,(a+f)/30,s); p.stdin.write(im.tobytes())
         r.kill()
     p.stdin.close(); p.wait()

@@ -15,13 +15,44 @@ for b in fr_: rig.pose.bones[b].matrix_basis=Matrix()
 upd(); base={b:rig.pose.bones[b].matrix_basis.copy() for b in fr_}
 for o in bpy.data.objects:
     if o.type in('MESH','CURVE','CURVES'): o.hide_viewport=True
-rest=(-.034,-.030,.0165); tap=(-.017,-.0455,.0122); up=(-.018,-.044,.021)
-def mixp(a,b,t): return tuple(x*(1-t)+y*t for x,y in zip(a,b))
-prev={}
-for f in range(1,N_+1):
-    t=(f-1)/30; q=mixp(rest,up,ease(t,TAP-.42,TAP-.10)); q=mixp(q,tap,ease(t,TAP-.10,TAP)); q=mixp(q,up,ease(t,TAP+.05,TAP+.16)); q=mixp(q,rest,ease(t,TAP+.14,TAP+.55)); q=(q[0]+.0006*noise(t,3),q[1]+.0008*noise(t,4),q[2])
+
+# --- thumb solver: base joint swings freely, the two outer joints only bend like real ones, pad faces the glass
+L_=lambda q:np.array([q.dot(a) for a in(X,U,N)]); W_=lambda a: X*float(a[0])+U*float(a[1])+N*float(a[2])
+J=[L_(head(rig,b)-C) for b in fr_]+[L_(tail(rig,fr_[2])-C)]; Dv=[J[i+1]-J[i] for i in range(3)]; un=lambda v:v/np.linalg.norm(v)
+hx=un(np.cross(Dv[1],Dv[2])); ax1=un(Dv[0])
+def Rm(v):
+    a=np.linalg.norm(v)
+    if a<1e-9: return np.eye(3)
+    k=v/a; K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
+def chain(q):
+    R1=Rm(q[:3]); R2=R1@Rm(hx*q[3]); R3=R2@Rm(hx*q[4]); a=J[0]+R1@Dv[0]; b=a+R2@Dv[1]; c=b+R3@Dv[2]; return R1,R2,R3,a,b,c
+def solve(T,q0,pad,seed):
+    rg=np.random.default_rng(seed); T=np.array(T)
+    def cost(q):
+        R1,R2,R3,a,b,c=chain(q); pd=un(np.cross(R3@hx,R3@Dv[2])); pen=0
+        for A,B,r in((a,b,.0095),(b,c,.0085)):
+            for k in(0,.2,.4,.6,.8,1):
+                z=A+(B-A)*k; e=np.array([.0372+r-abs(z[0]),.079+r-abs(z[1]),.0041+r-abs(z[2])]); e[2]=.0041+r-z[2] if z[2]>-.004 else e[2]
+                if (e>0).all() and not(k==1 and B is c): pen+=e.min()**2
+        tw=float(np.dot(q[:3],ax1)); sw=np.linalg.norm(q[:3]-tw*ax1); lim=lambda v,lo,hi: max(0,lo-v,v-hi)**2
+        return ((c-T)**2).sum()*4e5+pen*3e5+lim(q[3],-.05,.75)*60+lim(q[4],-.12,.55)*60+.35*q[3]**2+.5*q[4]**2+.9*sw**2+.5*tw**2+pad*(1-np.dot(pd,[0,0,-1]))+.0
+    best=(cost(q0),np.array(q0,float))
+    for it in range(14000):
+        s_=.5*(1-it/14000)**2+.004; q=best[1]+rg.normal(0,s_,5)*(rg.random(5)<.6); c_=cost(q)
+        if c_<best[0]: best=(c_,q)
+    q=best[1]; R1,R2,R3,a,b,c=chain(q); print('THUMB',T*1000,'tip err mm',round(np.linalg.norm(c-T)*1000,2),'bend',np.round(np.degrees(q[3:])),'swing',np.round(np.degrees(q[:3])),'cost',round(best[0],2)); return q
+K_=dict(rest=(-.031,-.004,.0145),up=(.0,-.034,.0215),tap=(.001,-.040,.0125))
+Qr=solve(K_['rest'],[0]*5,.3,1); Qu=solve(K_['up'],Qr,.6,2); Qt=solve(K_['tap'],Qu,.6,3)
+prev={}; Mw=Matrix((X,U,N)).transposed()
+def app(q):
+    R1,R2,R3,*_=chain(q)
     for b in fr_: rig.pose.bones[b].matrix_basis=base[b]
-    upd(); thumb(p(*q))
+    upd(); m=lambda R:Mw@Matrix(R.tolist())@Mw.inverted(); done=Matrix.Identity(3)
+    for b,R in zip(fr_,(R1,R2,R3)): r=m(R); rotw(rig,b,r@done.inverted()); done=r
+for f in range(1,N_+1):
+    t=(f-1)/30; mx=lambda a,b,e:a*(1-e)+b*e
+    q=mx(Qr,Qu,ease(t,TAP-.42,TAP-.10)); q=mx(q,Qt,ease(t,TAP-.10,TAP)); q=mx(q,Qu,ease(t,TAP+.05,TAP+.16)); q=mx(q,Qr,ease(t,TAP+.12,TAP+.55)); q=q+np.array([.010*noise(t,3),.010*noise(t,4),0,.012*noise(t,6),0])
+    app(q)
     for b in fr_:
         pb=rig.pose.bones[b]; r=pb.rotation_quaternion.copy()
         if b in prev and prev[b].dot(r)<0: r.negate(); pb.rotation_quaternion=r

@@ -1,7 +1,7 @@
 """python3 post.py <size suffix e.g. 45> <outW> <out.mp4> : joins shots, zoom links, badges, captions, sound"""
 import sys,subprocess,json,math,os,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-SFX_,OW,OUT=sys.argv[1],int(sys.argv[2]),sys.argv[3]; OH=OW*16//9; k=OW/1080; IN='/home/user/reel-maker-3d/blender/mirror-man/out/'
+SFX_,OW,OUT=sys.argv[1],int(sys.argv[2]),sys.argv[3]; OH=OW*16//9; k=OW/1080; IN=os.environ.get('INDIR','/home/user/reel-maker-3d/blender/mirror-man/out/')
 SH=[('mopen',0,69),('pz',69,147),('nose',147,266),('pf',266,305),('even',305,369),('mend',369,453)]
 w=json.load(open('/tmp/work/words.json')); w=[[a,float(b),float(c)] for a,b,c in w]
 ft=lambda s,W='Bold': ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{W}.otf',max(4,int(round(s*k))))

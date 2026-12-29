@@ -121,7 +121,13 @@ def join(A,B,ga,gb,u0,u1,M=9):
 def grade(im):
     a=np.asarray(im,np.float32)/255; q=im.resize((OW//4,OH//4),Image.BOX); h=np.asarray(q,np.float32)/255; h=np.clip((h.max(2,keepdims=True)-.72)/.28,0,1)*h
     b=Image.fromarray((h*255).astype(np.uint8)); g=(np.asarray(b.filter(ImageFilter.GaussianBlur(5*k+1)).resize((OW,OH),Image.BILINEAR),np.float32)*.5+np.asarray(b.filter(ImageFilter.GaussianBlur(26*k+1)).resize((OW,OH),Image.BILINEAR),np.float32)*.8)/255*np.array([1,.84,.60]); 
-    a=1-(1-a)*(1-.26*g); return Image.fromarray((np.clip(a*VIG,0,1)*255+.5).astype(np.uint8))
+    a=1-(1-a)*(1-.17*g); return Image.fromarray((np.clip(a*VIG,0,1)*255+.5).astype(np.uint8))
+WM=os.environ.get('WM','')      # watermark for a client preview
+def wmask():
+    L=Image.new('L',(OW*2,OH*2),0); d=ImageDraw.Draw(L); F=ft(46,'Bold')
+    for r,y in enumerate(range(0,OH*2,int(330*k))):
+        for x in range(-int(300*k)*(r%2),OW*2,int(760*k)): d.text((x,y),WM,font=F,fill=62)
+    L=L.rotate(24,Image.BICUBIC); return L.crop((OW//2,OH//2,OW//2+OW,OH//2+OH))
 def shot_at(i): return next(q for q in SH if q[1]<=i<q[2] or (q is SH[-1] and i>=q[1]))
 def get(s,f):
     n=len(RAW[s]); im=Image.fromarray(np.array(RAW[s][min(max(f+OFF,0),n-1)])); 
@@ -133,7 +139,9 @@ def frame(i):
         k_=next(n for n,q in enumerate(SH) if q[1]==c); A,B=SH[k_-1],SH[k_]; fa,fb=i-A[1],i-B[1]; cl=lambda T,f:T[min(max(f+OFF,0),len(T)-1)]; u0=(i-(c-HW))/(2*HW)
         im=join(get(A[0],fa),get(B[0],fb),cl(TR[A[0]],fa),cl(TR[B[0]],fb),max(0,u0),min(1,u0+.55/(2*HW)))
     else: im=get(s,i-a)
-    im=grade(im); overlay(im,s,i-a); caption(im,i/30,s); return im.tobytes()
+    im=grade(im); overlay(im,s,i-a); caption(im,i/30,s)
+    if WM: im.paste((255,255,255),(0,0),WMK)
+    return im.tobytes()
 def audio():
     sr=48000; n=int(15.1*sr); v=np.fromfile('/tmp/work/vo48.f32',np.float32); mix=np.zeros(n); mix[:min(n,len(v))]+=v[:n]
     S='/mnt/project-files/app/vendor/sfx/'
@@ -146,7 +154,7 @@ def load(s):
     p=f'/tmp/work/raw_{s}_{OW}.rgb'; subprocess.run(['ffmpeg','-v','error','-y','-i',f'{IN}{s}_{SFX_}.mp4','-vf',f'scale={OW}:{OH}:flags=lanczos:in_color_matrix=bt601','-f','rawvideo','-pix_fmt','rgb24',p],check=True); return np.memmap(p,np.uint8,'r').reshape(-1,OH,OW,3)
 if __name__=='__main__':
     from multiprocessing import Pool; from concurrent.futures import ThreadPoolExecutor
-    subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/work/vo.wav','-ac','1','-ar','48000','-f','f32le','/tmp/work/vo48.f32']); audio(); TR=tracks(); FE=feather()
+    subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/work/vo.wav','-ac','1','-ar','48000','-f','f32le','/tmp/work/vo48.f32']); audio(); TR=tracks(); FE=feather(); WMK=wmask()
     y,x=np.mgrid[0:OH,0:OW]; VIG=(1-.16*np.clip(np.hypot((x/OW-.5)*1.0,(y/OH-.5)*1.15)-.28,0,1)**1.4*2.2)[...,None].astype(np.float32)
     with ThreadPoolExecutor(6) as ex: RAW=dict(zip([q[0] for q in SH],ex.map(load,[q[0] for q in SH])))
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{OW}x{OH}','-r','30','-i','-','-f','f32le','-ar','48000','-ac','1','-i','/tmp/work/mix.f32','-c:v','libx264','-preset','medium','-crf',os.environ.get('CRF','18'),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709','-c:a','aac','-b:a','192k','-af','alimiter=limit=0.89','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)

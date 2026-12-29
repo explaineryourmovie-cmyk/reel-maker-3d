@@ -31,7 +31,7 @@ def poser(r,t):
 def poser_end(r,t):
     # hand drops, chest opens, chin up, he likes what he sees
     a=ease(t,.10,1.0); b=ease(t,.75,1.45); nod=math.sin(math.pi*min(1,max(0,(t-1.55)/.5)))
-    c_=ease(t,1.70,2.05)*(1-.5*ease(t,2.3,2.8)); yaw=-24*(1-ease(t,-.1,.75))+15*math.sin(math.pi*min(1,max(0,(t-.75)/.9)))**2+3*b-7*c_+noise(t,1)*.6; tilt=5-6*a-2*b+7*c_+noise(t,2)*.5; pit=4*(1-a)-3.2*b+3.2*nod+noise(t,3)*.4; br=math.sin(2*math.pi*t/3.2)
+    c_=ease(t,1.70,2.05)*(1-.5*ease(t,2.3,2.8)); yaw=2-20*math.sin(math.pi*min(1,max(0,(t-.18)/.85)))**2+15*math.sin(math.pi*min(1,max(0,(t-.85)/.85)))**2+3*b-7*c_+noise(t,1)*.6; tilt=5-6*a-2*b+7*c_+noise(t,2)*.5; pit=4*(1-a)-3.2*b+3.2*nod+noise(t,3)*.4; br=math.sin(2*math.pi*t/3.2)
     rota(r,'spine03',(1,0,0),-3-2.0*b+.5*br); rota(r,'spine01',(1,0,0),-1.6*b-.5*br)
     rota(r,'neck01',(1,0,0),-4+1.5*b); rota(r,'neck01',(0,0,1),yaw*.35); rota(r,'head',(0,0,1),yaw*.65); rota(r,'head',(0,1,0),tilt); rota(r,'head',(1,0,0),2+pit)
     gaze(r,max(-30,min(30,10-yaw)),-1-pit*.9)
@@ -87,7 +87,7 @@ cam((.4,.74,1.67),V,52,2,4); c=bpy.data.objects['cam']; LM=[]; import json; from
 for f in range(1,N_+1):
     t=(f-1-OFF)/30
     if MODE=='open': u=ease(t,-.8,D_+.5); L=Vector((.405-.012*u,.80-.15*u,1.675)); A=V+Vector((-.105+.03*u,0,-.115+.035*u)); lens=70+8*u
-    else: u=ease(t,-.3,D_+.3); L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.10+.075*u,0,-.11+.035*u)); lens=66+34*u
+    else: u=ease(t,-.3,D_+.3); L=Vector((.40-.10*u,.70-.62*u,1.675+.0*u)); A=V+Vector((-.035+.010*u,0,-.095+.02*u)); lens=74+26*u
     L=L+Vector((0,0,.004*noise(t,4,.4))); A=A+Vector((.003*noise(t,5,.35),0,.003*noise(t,6,.4)))
     c.location=L; c.rotation_mode='QUATERNION'; c.rotation_quaternion=(A-L).to_track_quat('-Z','Y'); c.data.lens=lens; c.data.dof.focus_distance=(V-L).length
     for p in('location','rotation_quaternion'): c.keyframe_insert(p,frame=f)

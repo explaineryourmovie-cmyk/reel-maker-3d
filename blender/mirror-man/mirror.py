@@ -7,7 +7,7 @@ t=tee(P,mat=m,mat2=pm); rework_tee(t,rig)
 MY=-.82
 
 MODE=sys.argv[3] if len(sys.argv)>3 else 'open'; N_=int(sys.argv[1]); OUT=sys.argv[2]
-expr(P)
+expr(P); from lid import lidfix; lidfix(P)
 for o in P.values():
     if o.type=='MESH': pass
 quiff(P); stubble(P); follow(P)
@@ -41,12 +41,12 @@ def poser_end(r,t):
     rota(r,'clavicle.L',(0,1,0),-4)
     M=pbm(r,'head').to_3x3()@r.data.bones['head'].matrix_local.to_3x3().inverted(); J=tail(r,'jaw')
     a=ease(t,.66,1.15); p=ease(t,1.22,1.62); bob=.012*math.sin(math.pi*min(1,max(0,(t-1.62)/.35)))
-    A0=Vector((.215,-.30,1.50+.012*math.sin(5*t))); A1=Vector((.20,-.27,1.30)); A2=Vector((.135,-.47-bob,1.415)); w=(A0*(1-a)+A1*a)*(1-p)+A2*p
+    A0=Vector((.215,-.30,1.50+.012*math.sin(5*t))); A1=Vector((.22,-.30,1.33)); A2=Vector((.18,-.36-bob,1.425+bob)); w=(A0*(1-a)+A1*a)*(1-p)+A2*p
     m3=lambda u,v,z:(Vector(u)*(1-a)+Vector(v)*a)*(1-p)+Vector(z)*p
-    arm(r,'L',w,m3((.35,.3,-1),(.45,.35,-1),(.55,.30,-1)),m3((-.10,.02,1),(-.35,-.55,.62),(.10,-1,.10)),m3((-.12,-1,0),(-.75,-.20,-.55),(-1,.02,-.12)),quiet=True)
-    q3=lambda u,v:[x*(1-a)+y*a for x,y in zip(u,v)]
-    for f,g,h_ in((2,(-4,4,3),(4,6,4)),(3,(-2,5,4),(80,100,66)),(4,(74,96,62),(82,100,66)),(5,(78,96,62),(84,100,66))): curl(r,'L',f,[x-(y_*p if f==2 else 0) for x,y_ in zip(q3(g,h_),(14,8,4))],spread=(-7 if f==2 else 6 if f==3 else 0)*(1-a))
-    curl(r,'L',1,(38-40*a,42-38*a,50-46*a))
+    arm(r,'L',w,m3((.35,.3,-1),(.45,.35,-1),(.55,.30,-1)),m3((-.10,.02,1),(-.35,-.50,.70),(-.92,-.45,.38)),m3((-.12,-1,0),(-1,-.10,-.10),(.35,1,0)),quiet=True)
+    q3=lambda u,v:[x*(1-a)+y*a for x,y in zip(u,v)]     # two fingers close to a fist, then the thumb comes up
+    for f,g,h_ in((2,(-4,4,3),(80,98,66)),(3,(-2,5,4),(80,100,66)),(4,(74,96,62),(82,100,66)),(5,(78,96,62),(84,100,66))): curl(r,'L',f,q3(g,h_),spread=(-7 if f==2 else 6 if f==3 else 0)*(1-a))
+    u=ease(t,.72,1.35); curl(r,'L',1,[x*(1-u)+y*u for x,y in zip((38,42,50),(-10,-8,-6))])
     arm(r,'R',Vector((-.31,-.30,1.03)),(-.6,.6,-.1),(.15,-.85,-.45),(.2,-.3,-1),quiet=True)
     for f in(2,3,4,5): curl(r,'R',f,(14,18,10))
 if MODE=='end': poser=poser_end

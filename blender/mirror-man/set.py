@@ -181,7 +181,10 @@ if LOC=='terrace':    # just after sunset: pink and violet sky, string lights do
                 if n_.type=='MATH': n_.inputs[1].default_value=.75
     bpy.data.objects['S_skyback'].data.color=(.95,.40,.62); bpy.data.objects['S_hair'].data.color=(.70,.50,1); bpy.data.objects['S_cool'].data.color=(.50,.52,1); bpy.data.objects['S_cool'].data.energy=26
 if LOC=='beach':      # sun low behind him, big soft bounce in front
-    d.energy=9; so.rotation_euler=Vector((-.80,-.52,-.26)).to_track_quat('-Z','Y').to_euler(); bpy.data.objects.remove(bpy.data.objects['S_side']); light('S_refl',(-.7,-2.0,1.5),(0,0,1.5),1.6,20,(1,.76,.52))
+    d.energy=8; d.angle=math.radians(14); so.rotation_euler=Vector((-.80,-.52,-.26)).to_track_quat('-Z','Y').to_euler(); bpy.data.objects.remove(bpy.data.objects['S_side']); light('S_refl',(-.7,-2.0,1.5),(0,0,1.5),1.8,32,(1,.76,.52))
+if KIND in('face','direct'):   # spark in the eyes, does not light the face
+    CM=emi('catch',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.92,.82,1)),e.inputs[1].__setattr__('default_value',float(os.environ.get('CATCH','24'))),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
+    bpy.ops.mesh.primitive_plane_add(size=.20,location=(-.24,Y(-.74 if KIND=='mirror' else -1.0),float(os.environ.get('CZ','1.90')))); q_=bpy.context.object; q_.name='S_catch'; q_.rotation_euler=(Vector((0,Y(-.1),1.68))-q_.location).to_track_quat('-Z','Y').to_euler(); setmat(q_,CM); q_.visible_camera=False; q_.visible_diffuse=False; q_.visible_transmission=False; q_.visible_shadow=False
 # dust in the sun
 DU=emi('dust',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.72,.42,1)),e.inputs[1].__setattr__('default_value',5.0),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.0016,location=(0,0,-9)); d0=bpy.context.object; setmat(d0,DU); d0.name='S_dust'

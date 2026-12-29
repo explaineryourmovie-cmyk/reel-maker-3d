@@ -44,6 +44,24 @@ def flipframe(i):
     d.line((cx,cy-40,cx,cy+40),fill=tx,width=6); d.polygon([(cx-14,cy-28),(cx-14,cy+28),(cx-46,cy+28)],outline=tx,width=6); d.polygon([(cx+14,cy-28),(cx+14,cy+28),(cx+46,cy+28)],fill=tx)
     d.text((570,1860),'Flipped' if t>.62 else 'Flip selfie',font=ft('Bold',68),fill=tx,anchor='mm')
     return f
-for n,fn,N in(('pz',zoomframe,98),('pf',flipframe,59)):
+import json
+LM=json.load(open('/tmp/work/plate2.json')); FX=(LM['eyeL'][89][0]+LM['eyeR'][89][0])/2*W-60    # nose line inside the photo
+def mirrorframe(i,T0=float(os.environ.get('MT','.42'))):
+    """mirror test: the half of the face on the left folds over onto the other half"""
+    t=(i-10)/30; f=Image.new('RGB',(W,H),(14,18,18)); d=ImageDraw.Draw(f,'RGBA'); status(d); d.text((W/2,215),'Mirror test',font=ft('Bold',60),fill='white',anchor='mm'); d.line((100,190,75,215),fill='white',width=8); d.line((75,215,100,240),fill='white',width=8)
+    w,h=960,1350; ph=Image.fromarray(P2[0]).crop((60,310,1020,1660)); c=int(FX); hw=min(c,w-c); ph=ph.crop((c-hw,0,c+hw,h)).resize((w,h),Image.LANCZOS) if abs(2*hw-w)>4 else ph; c=w//2
+    m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w,h),56,fill=255); half=ph.crop((0,0,c,h)); hm=m.crop((0,0,c,h)); g=ez(t,T0,T0+.62); a=math.pi*g; x0,y0=60,300; f.paste(ph,(x0,y0),m)
+    if g>0:
+        sh=int(110*math.sin(a)); f.paste((0,0,0),(x0+c,y0),m.crop((c,0,w,h)).point(lambda v:v*sh//255)) if g<1 else None
+        cw=max(2,int(c*abs(math.cos(a)))); gr=1+.10*math.sin(a); p=half if g<.5 else ImageOps.mirror(half); q=hm if g<.5 else ImageOps.mirror(hm); p=p.point(lambda v:int(v*(1-.30*math.sin(a))))
+        bh=int(h*gr)+2; o=(bh-h)/2; quad=[(0,0),(0,bh),(cw,h+o),(cw,o)] if g<.5 else [(0,o),(0,h+o),(cw,bh),(cw,0)]; src=[(0,0),(0,h),(c,h),(c,0)]; A=[];B=[]
+        for (X,Y_),(u,v) in zip(quad,src): A+=[[X,Y_,1,0,0,0,-u*X,-u*Y_],[0,0,0,X,Y_,1,-v*X,-v*Y_]]; B+=[u,v]
+        co=np.linalg.solve(np.array(A,float),np.array(B,float)); f.paste(p.transform((cw,bh),Image.PERSPECTIVE,co,Image.BICUBIC),(int(x0+c-(cw if g<.5 else 0)),int(y0-o)),q.transform((cw,bh),Image.PERSPECTIVE,co,Image.BICUBIC))
+    d=ImageDraw.Draw(f,'RGBA'); u=ez(t,.0,.30)
+    for y in range(int(y0),int(y0+h*u),46): d.line((x0+c,y,x0+c,min(y+28,y0+h*u)),fill=(*Y,255),width=8)
+    on=ez(t,T0-.02,T0+.10); pr=max(0,1-abs(t-T0-.01)/.12); tx=pill(d,'',on,pr); cx,cy=275,1860
+    d.line((cx,cy-40,cx,cy+40),fill=tx,width=6); d.polygon([(cx-14,cy-28),(cx-14,cy+28),(cx-46,cy+28)],outline=tx,width=6); d.polygon([(cx+14,cy-28),(cx+14,cy+28),(cx+46,cy+28)],fill=tx)
+    d.text((570,1860),'Mirrored' if t>T0+.2 else 'Mirror face',font=ft('Bold',68),fill=tx,anchor='mm'); return f
+for n,fn,N in(('pz',zoomframe,98),('pf',(flipframe if not os.environ.get("MIRRORTEST") else mirrorframe),59)):
     os.makedirs(f'{R}/{n}',exist_ok=True)
     for i in range(N): fn(i).resize((810,1755),Image.LANCZOS).save(f'{R}/{n}/f{i+1:05d}.jpg',quality=88)

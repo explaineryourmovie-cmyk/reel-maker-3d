@@ -6,7 +6,7 @@ mode=sys.argv[1]; LOOK=mode; mode='plate' if mode=='plate2' else mode; OUT=sys.a
 N_={'plate':98,'nose':139,'even':84}[mode]
 start(); P=human(FACE,dict(muscle=.51,weight=.45),brow='eyebrow009'); dress(P); rig=P['rig']
 m=cloth('tee',(.045,.075,.125) if LOOK in('even','plate2') else (.36,.37,.38),bump=.35); collar_mat(m); t=tee(P,mat=m,mat2=cloth('pants',(.035,.038,.045))); rework_tee(t,rig)
-expr(P); quiff(P); stubble(P); follow(P); FPS=30
+expr(P); from lid import lidfix; lidfix(P); quiff(P); stubble(P); follow(P); FPS=30
 def head_(t):
     if mode=='nose':
         # curious lean to the lens, small pull back when the lens corrects

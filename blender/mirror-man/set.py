@@ -3,7 +3,7 @@ import sys; sys.path.insert(0,'/tmp/work'); IN,OUT_,KIND=sys.argv[1:4]
 from act import *
 import re
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(IN+'.blend')); sc=bpy.context.scene
-KILL={'mirror':r'(wf|wb|wl|wr|fl|ce|splash|door|panel|knob|rail|towel|shelf|bot|lf|win|fill|back|rim)(\.\d+)?$','face':r'(wb|shelf|a|b2|pot|lf|art|art2|sun|win|fill|bk|rim)(\.\d+)?$','phone':r'(w|fl|shelf|v1|art|art2|pot|lf|win|fill|bg|rim)(\.\d+)?$'}[KIND]
+KILL={'mirror':r'(wf|wb|wl|wr|fl|ce|splash|door|panel|knob|rail|towel|shelf|bot|lf|win|fill|back|rim)(\.\d+)?$','direct':r'(wf|wb|wl|wr|fl|ce|splash|door|panel|knob|rail|towel|shelf|bot|lf|win|fill|back|rim|mirror|fr|counter|basin|tap)(\.\d+)?$','face':r'(wb|shelf|a|b2|pot|lf|art|art2|sun|win|fill|bk|rim)(\.\d+)?$','phone':r'(w|fl|shelf|v1|art|art2|pot|lf|win|fill|bg|rim)(\.\d+)?$'}[KIND]
 for o in list(bpy.data.objects):
     if re.match(KILL,o.name) and o.type in('MESH','CURVE','LIGHT'): bpy.data.objects.remove(o)
 print('KEPT',[o.name for o in bpy.data.objects])
@@ -91,15 +91,29 @@ tb('S_lampp',[(-2.15,2.7,.02),(-2.15,2.7,.8),(-2.15,2.7,1.5)],.012,BR); cy_('S_s
 LIN=cloth('linen2',(.66,.55,.42),bump=.4); bx('S_bed',(-.6,3.6,.30),(1.7,1.9,.42),LIN,.08); bx('S_head',(-.6,4.62,.62),(1.8,.08,.9),WD,.02); bx('S_pil',(-1.0,4.3,.62),(.62,.42,.18),plain('pil',(.78,.70,.58),.9),.08); bx('S_pil',(-.2,4.3,.62),(.62,.42,.18),plain('pil2',(.62,.30,.13),.9),.08)
 for y in(1.2,2.6,4.0): bx('S_beam',(-.6,y,2.68),(6,.14,.12),WD,.006)
 LOC=os.environ.get('LOC','loft')
-if LOC=='terrace':     # sign two happens outside: open terrace, sea and string lights at sunset
+OPEN=LOC in('terrace','beach')
+if OPEN:     # sign two happens outside: open terrace, sea and string lights at sunset
     for o in list(bpy.data.objects):
         if re.match(r'S_(ceil|right|front|l1|l2|l3|l4|lm|lh|b1|b2|b3|b4|bm|bh|sill|curt|rod|sh|sv|bk|vase|af|ap|as|lampp|shade|bed|head|pil|beam)(\.\d+)?$',o.name): bpy.data.objects.remove(o)
     SEA,n,l,p=nt('sea'); p.inputs['Base Color'].default_value=(.10,.13,.15,1); p.inputs['Roughness'].default_value=.16; no=n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=3.2; no.inputs['Detail'].default_value=8; co=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs[3].default_value=(.6,3,1); l.new(co.outputs['Object'],mp.inputs[0]); l.new(mp.outputs[0],no.inputs[0]); bu=n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.8; bu.inputs['Distance'].default_value=.25; l.new(no.outputs[0],bu.inputs['Height']); l.new(bu.outputs[0],p.inputs['Normal'])
     bx('S_sea',(-.6,10.3,-.4),(30,7.4,.1),SEA,0)
-    for x in np.arange(-4,4,.13): bx('S_rb',(x,4.6,.55),(.018,.018,1.0),DK,.002)
-    bx('S_rail',(0,4.6,1.07),(8.4,.07,.045),WD,.006)
+    if LOC=='beach':
+        for o in list(bpy.data.objects):
+            if re.match(r'S_(floor|pot|stem|leaf)(\.\d+)?$',o.name): bpy.data.objects.remove(o)
+        SA=wall('sand',(.62,.42,.25),.8); SA.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.95; bx('S_sand',(-.6,2.6,-.08),(30,11,.1),SA,0)
+        WT_=plain('hut',(.62,.50,.38),.7); HR=plain('hutr',(.55,.14,.06),.6)
+        hx,hy=1.75,7.2
+        for dx in(-.55,.55):
+            for dy in(-.4,.4): bx('S_hleg',(hx+dx,hy+dy,.6),(.07,.07,1.3),WD,.004)
+        bx('S_hdeck',(hx,hy,1.25),(1.7,1.3,.07),WD,.004); bx('S_hbox',(hx,hy+.1,1.75),(1.05,.85,.95),WT_,.01); bx('S_hwin',(hx-.1,hy-.34,1.85),(.55,.03,.36),DK,.004); bx('S_hroof',(hx,hy,2.28),(1.6,1.35,.08),HR,.01,(.10,0,0)); bx('S_hramp',(hx-1.5,hy,.62),(1.9,.5,.05),WD,.004,(0,-.66,0))
+        for k_ in range(9): bx('S_hrl',(hx-.85+k_*.21,hy-.62,1.45),(.03,.03,.36),WT_,.002)
+        bx('S_hrt',(hx,hy-.62,1.64),(1.75,.04,.04),WT_,.002)
+        palm(-1.5,5.4,2.9,1.15); palm(-2.3,6.6,3.3,1.2)
+    else: LEAF=LEAF
+    for x in (np.arange(-4,4,.13) if LOC=='terrace' else []): bx('S_rb',(x,4.6,.55),(.018,.018,1.0),DK,.002)
+    if LOC=='terrace': bx('S_rail',(0,4.6,1.07),(8.4,.07,.045),WD,.006)
     BU=emi('bulb',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.66,.30,1)),e.inputs[1].__setattr__('default_value',26.0),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
-    for y,z,ph in((3.3,2.42,0),(4.3,2.30,.4),(2.4,2.62,.2)):
+    for y,z,ph in(((3.3,2.42,0),(4.3,2.30,.4),(2.4,2.62,.2)) if LOC=='terrace' else ()):
         pts=[]
         for i in range(23):
             x=-4+i*.36+ph; q=((x+4)/1.8)%1; zz=z-.22*4*q*(1-q); pts.append((x,y,zz)); bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=.020,location=(x,Y(y),zz-.04)); b_=bpy.context.object; b_.name='S_bulb'; setmat(b_,BU); b_.visible_shadow=False
@@ -126,15 +140,16 @@ HZ=float(os.environ.get('HAZE','.017'))
 for i,y in enumerate((1.0,1.9,2.9,4.1)): quad('S_veil%d'%i,((X0,y,0),(X1,y,0),(X1,y,2.75),(X0,y,2.75)),emi('veil%d'%i,veil(HZ)))
 for i,(y,z,w) in enumerate(((.75,2.35,.42),(1.5,2.2,.5),(2.3,2.4,.4),(1.15,1.45,.34),(3.2,2.1,.6))):
     L=4.4; quad('S_shaft%d'%i,((X1,y,z-w),(X1-L,y+.3,z-w-L*.30),(X1-L,y+.3,z-L*.30),(X1,y,z)),emi('shaft%d'%i,veil(HZ*11,True)))
-if LOC=='terrace':
+if OPEN:
     for m_ in bpy.data.materials:
-        if m_.name.startswith('tee') and m_.node_tree:
+        if m_.name.startswith('tee') and m_.node_tree and LOC=='terrace':
             for n_ in m_.node_tree.nodes:
                 if n_.type=='MIX': n_.inputs[6].default_value=(.016,.032,.060,1); n_.inputs[7].default_value=(.024,.044,.080,1)
         if m_.name.startswith('skycard'):
             for n_ in m_.node_tree.nodes:
                 if n_.type=='MATH': n_.inputs[1].default_value=1.25
-                if n_.type=='VALTORGB': n_.color_ramp.elements[-1].color=(.80,.50,.42,1)
+                if n_.type=='VALTORGB':
+                    for e_,c_ in zip(n_.color_ramp.elements,((1,.26,.08,1),(1,.34,.17,1),(.88,.34,.34,1),(.30,.24,.48,1)) if LOC=='terrace' else ((1,.40,.05,1),(1,.56,.14,1),(1,.70,.36,1),(.42,.58,.78,1))): e_.color=c_
     for o in list(bpy.data.objects):
         if o.name.startswith('S_shaft') or o.name=='S_back': bpy.data.objects.remove(o)
     light('S_skyback',(-.9,Y(4.0),2.5),(0,Y(0),1.55),2.4,120,(1,.62,.34))
@@ -146,6 +161,20 @@ if KIND=='phone':      # calmer skin on the hand
                 if n_.type=='HUE_SAT': n_.inputs['Saturation'].default_value=.78
                 if n_.type=='BSDF_PRINCIPLED': n_.inputs['Subsurface Weight'].default_value=.10
     d.energy*=.55; d.color=(1,.78,.55)
+if LOC=='terrace':    # just after sunset: pink and violet sky, string lights do the work
+    d.energy=4.2; d.color=(1,.50,.34); world((.36,.32,.72),.85)
+    for m_ in bpy.data.materials:
+        if m_.name.startswith('veil'):
+            for n_ in m_.node_tree.nodes:
+                if n_.type=='EMISSION': n_.inputs[0].default_value=(.62,.34,.62,1)
+        if m_.name.startswith('skycard'):
+            for n_ in m_.node_tree.nodes:
+                if n_.type=='VALTORGB':
+                    for e_,c_ in zip(n_.color_ramp.elements,((1,.20,.07,1),(.95,.22,.20,1),(.52,.18,.42,1),(.12,.12,.40,1))): e_.color=c_
+                if n_.type=='MATH': n_.inputs[1].default_value=.75
+    bpy.data.objects['S_skyback'].data.color=(.95,.40,.62); bpy.data.objects['S_hair'].data.color=(.70,.50,1); bpy.data.objects['S_cool'].data.color=(.50,.52,1); bpy.data.objects['S_cool'].data.energy=26
+if LOC=='beach':      # sun low behind him, big soft bounce in front
+    d.energy=9; so.rotation_euler=Vector((-.80,-.52,-.26)).to_track_quat('-Z','Y').to_euler(); bpy.data.objects.remove(bpy.data.objects['S_side']); light('S_refl',(-.7,-2.0,1.5),(0,0,1.5),1.6,20,(1,.76,.52))
 # dust in the sun
 DU=emi('dust',lambda n,l,o:(lambda e:(e.inputs[0].default_value.__setitem__(slice(0,4),(1,.72,.42,1)),e.inputs[1].__setattr__('default_value',5.0),l.new(e.outputs[0],o.inputs[0])))(n.new('ShaderNodeEmission')))
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.0016,location=(0,0,-9)); d0=bpy.context.object; setmat(d0,DU); d0.name='S_dust'

@@ -4,7 +4,7 @@ from act import *
 from bpy_extras.object_utils import world_to_camera_view as W2C
 mode=sys.argv[1]; LOOK=mode; mode='plate' if mode=='plate2' else mode; OUT=sys.argv[2]; T0=time.time()
 N_={'plate':98,'nose':139,'even':84}[mode]
-start(); P=human(FACE,dict(muscle=.56,weight=.46),brow='eyebrow009'); dress(P); rig=P['rig']
+start(); P=human(FACE,dict(muscle=.51,weight=.45),brow='eyebrow009'); dress(P); rig=P['rig']
 m=cloth('tee',(.045,.075,.125) if LOOK in('even','plate2') else (.36,.37,.38),bump=.35); collar_mat(m); t=tee(P,mat=m,mat2=cloth('pants',(.035,.038,.045))); rework_tee(t,rig)
 expr(P); quiff(P); stubble(P); follow(P); FPS=30
 def head_(t):

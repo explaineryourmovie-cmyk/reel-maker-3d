@@ -77,7 +77,7 @@ slab('phone',PW,PH,.0125,-PT/2,PT/2,fr,.0016); slab('glass',PW-.0022,PH-.0022,.0
 sm,n,l,pr=nt('screen'); 
 if os.path.exists('/tmp/work/ui.png'):
     te=n.new('ShaderNodeTexImage'); te.image=img('/tmp/work/ui.png'); l.new(te.outputs[0],pr.inputs['Emission Color']); 
-pr.inputs['Emission Strength'].default_value=.95; pr.inputs['Base Color'].default_value=(.01,.01,.01,1); pr.inputs['Roughness'].default_value=.08; pr.inputs['Specular IOR Level'].default_value=.4
+pr.inputs['Emission Strength'].default_value=1.55; pr.inputs['Base Color'].default_value=(.01,.01,.01,1); pr.inputs['Roughness'].default_value=.08; pr.inputs['Specular IOR Level'].default_value=.4
 slab('screen',PW-.0052,PH-.0052,.0100,PT/2+.00021,PT/2+.0003,sm,uv=True)
 cyl('btn',p(PW/2+.0006,.028,0),.0016,.016,fr,U.to_track_quat('Z','Y').to_euler())
 # room he is standing in: seen past the phone, out of focus

@@ -1,12 +1,12 @@
 # Mirror teaser, 1080 pictures on 18 GitHub machines. Write into blender/reels/mirror-year/final_request.txt and push:
 #   all <samples>            every picture of the teaser
 #   <f1,f2,f3,...> <samples> only these video frames (24 a second)
-# Result: artifact "mirror-frames" (f0000.png ...)
+# Result: out/frames_*.mp4 (nearly lossless, one picture per listed frame) + out/frames.txt on this branch: Claude cannot download artifacts
 name: Mirror teaser frames
 on:
   push:
     paths: ['blender/reels/mirror-year/final_request.txt']
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -24,3 +24,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'mirror-${{ matrix.chunk }}', path: 'new/f????.png', retention-days: 5, compression-level: 0, if-no-files-found: ignore}
+  collect:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mirror-*', merge-multiple: true, path: new}
+      - run: |
+          which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          ls new | grep -E '^f[0-9]{4}.png$' | sort > list.txt; wc -l list.txt; mkdir -p /tmp/o; sed 's/[^0-9]//g; s/png//' list.txt > /tmp/o/frames.txt
+          sed "s#.*#file '$PWD/new/&'#" list.txt > c.txt; split -l 110 -d c.txt part_
+          for p in part_*; do ffmpeg -v error -y -r 24 -f concat -safe 0 -i $p -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p -r 24 -fps_mode passthrough /tmp/o/frames_${p#part_}.mp4; done; ls -la /tmp/o
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git checkout -q --detach -f FETCH_HEAD; R=blender/reels/mirror-year/out; mkdir -p $R; rm -f $R/frames*; cp /tmp/o/* $R/; git add -A $R; git commit -qm "mirror-year pictures [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

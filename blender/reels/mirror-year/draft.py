@@ -100,7 +100,7 @@ def s_mirror(c, cam):
     return upd
 def s_out(c, cam):
     """after the scream: the glass is gone. Flash 1: the hole in the wall, nobody in it. Flash 2: two shadows on the tiles, the second one far too big. Only light from outside, never a firework in the picture"""
-    s_sink(c, cam); D_ = dict(LW.SK); h, w, SY, SZ, WY = (D_[k] for k in ('h', 'w', 'SY', 'SZ', 'WY')); MZ, MW, MH = 1.86, 1.30, 1.30; rc = random.Random(4); strength('firesky4', 0); strength('tubeL', 0)
+    bf = LW.bottle_on_floor; LW.bottle_on_floor = lambda *a, **k: None; s_sink(c, cam); LW.bottle_on_floor = bf; D_ = dict(LW.SK); h, w, SY, SZ, WY = (D_[k] for k in ('h', 'w', 'SY', 'SZ', 'WY')); MZ, MW, MH = 1.86, 1.30, 1.30; rc = random.Random(4); strength('firesky4', 0); strength('tubeL', 0)
     m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
     [setattr(o.data, 'energy', 0) for o in c.objects if o.type == 'LIGHT']; world((.05, .08, .13), .10)
     WM = [o for o in c.objects if o.type == 'MESH' and any(q and q.name.startswith('mirror') and 'dirt' not in q.name for q in o.data.materials)]; D_['dirt'].hide_render = True
@@ -112,17 +112,18 @@ def s_out(c, cam):
     me = bpy.data.meshes.new('teeth'); me.from_pydata(vs, [], fs); me.materials.append(gl); o = bpy.data.objects.new('teeth', me); o.pass_index = 950; c.objects.link(o)
     for k in range(40):   # the rest lies on the floor and in the sink
         x0, y0, sz = rc.uniform(-1.3, .9), rc.uniform(-1.6, .8), rc.uniform(.03, .10); me = bpy.data.meshes.new('fl'); me.from_pydata([(x0 + sz * math.cos(a_), y0 + sz * math.sin(a_), .012 + rc.uniform(0, .02)) for a_ in (rc.uniform(0, 1), rc.uniform(2, 3), rc.uniform(4, 5))], [], [(0, 1, 2)]); me.materials.append(gl); o = bpy.data.objects.new('fl', me); o.pass_index = 951; c.objects.link(o)
-    F1 = light('SPOT', (-1.5, -3.0, 2.5), (0, .9, 1.5), 0, (1, .72, .42), .05, c, 70, .5); F1b = light('SPOT', (-.4, WY + .4, 2.9), (.1, 2.6, 1.2), 0, (1, .72, .42), .1, c, 100, .6); F2 = light('SPOT', (1.6, -2.9, 1.5), (-1.1, .95, 1.6), 0, (1, .66, .34), .012, c, 75, .4); base = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); cover = P(lean=22, nk=18, nth=16, nkn=30, fth=2, fkn=22)
+    rbox((-.5, WY - .1, 4.1), (9, .5, 1.02), gloss('ceil', (.006, .008, .010), 1.0, coat=0), c, r=0, idx=960)
+    F1 = light('SPOT', (-1.5, -3.0, 2.5), (0, .9, 1.5), 0, (.80, .88, 1), .05, c, 70, .5); F1b = light('SPOT', (-.4, WY + .4, 2.9), (.1, 2.6, 1.2), 0, (.80, .88, 1), .1, c, 100, .6); F2 = light('SPOT', (1.6, -2.9, 1.5), (-1.1, .95, 1.6), 0, (.80, .88, 1), .012, c, 75, .4); base = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); cover = P(lean=22, nk=18, nth=16, nkn=30, fth=2, fkn=22)
     def upd(t, a):
         two = t >= 21.95; [setattr(o, 'visible_camera', False) for o in WM]; [setattr(o, 'hide_render', not two) for o in WM]
-        f1 = sum(g * math.exp(-(t - q) * d) for q, g, d in ((21.233, 1., 2.8), (21.486, .8, 3.0)) if t >= q - .01) * (not two); f2 = .25 * (t >= 22.23) + sum(g * math.exp(-(t - q) * d) for q, g, d in ((22.244, 1., 1.8), (22.75, .7, 2.0), (23.255, .9, 1.6)) if t >= q - .01); F1.data.energy = 950 * f1; F1b.data.energy = 150 * f1; F2.data.energy = 1300 * f2
+        f1 = sum(g * math.exp(-(t - q) * d) for q, g, d in ((21.233, 1., 2.8), (21.486, .8, 3.0)) if t >= q - .01) * (not two); f2 = .25 * (t >= 22.23) + sum(g * math.exp(-(t - q) * d) for q, g, d in ((22.244, 1., 1.8), (22.75, .7, 2.0), (23.255, .9, 1.6)) if t >= q - .01); F1.data.energy = 950 * f1; F1b.data.energy = 150 * f1; F2.data.energy = 1150 * f2; rd_ = e(t, 22.72, 22.78) * (1 - .55 * e(t, 23.2, 23.3)); F2.data.color = lerpp((.80, .88, 1), (1, .24, .13), rd_); rd1 = e(t, 21.46, 21.5); F1.data.color = lerpp((.80, .88, 1), (1, .34, .20), rd1)
         if not two:
             q = e(t, 21.35, 21.9); h.pose(mix(cover, base, q), (.27, .02 - .1 * (1 - q)), math.pi / 2, bulk=1.12); hd = V(h.J['head']); n_, g_ = V(h.J['nh']), V(h.J['fh'])
             h.pose(mix(cover, base, q), (.27, .02 - .1 * (1 - q)), math.pi / 2, bulk=1.12, nh=V(lerpp(tuple(hd + V((.10, .20, .02))), tuple(n_), q)), fh=V(lerpp(tuple(hd + V((-.12, .20, .04))), tuple(g_), q)))
             return dict(cam=((-1.7 + .1 * (t - 21), -3.4 + .25 * (t - 21), 1.62), (.10, 1.0, 1.60), 35), shake=.03 * math.sin(60 * t) * math.exp(-(t - 21) * 5), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h))
-        tr = e(t, 23.36, 23.76); h.pose(add(base, lean=3 * tr, nk=4 * tr), (-.40, .10), math.pi / 2 + .9 * tr, bulk=1.12); lo = e(t, 22.3, 23.25); w.sc = 1.42; w.R = R1 * w.sc; yw = 51 * D; pw = P(lean=7 + 9 * lo, nk=8 + 20 * lo, nth=8, nkn=6, fth=-8, fkn=6, nsh=10, fsh=-6, nel=22, fel=22); w.pose(pw, (-.58, -.49), yw, bulk=1.2)
-        n_ = V(w.J['nh']); w.pose(pw, (-.58, -.49), yw, bulk=1.2, nh=V(lerpp(tuple(n_), (-.30, .02, 1.42), e(t, 22.75, 23.3))))
-        return dict(cam=((-2.35, -3.4, 1.55), (-.98 + .04 * lo, .95, 1.52), 47 - 3 * lo), shake=.02 * math.sin(60 * t) * math.exp(-(t - 22.24) * 5), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h))
+        tr = e(t, 23.36, 23.76); h.pose(add(base, lean=3 * tr, nk=4 * tr), (-.40, .10), math.pi / 2 + .9 * tr, bulk=1.12); lo = e(t, 22.3, 23.25); w.sc = 1.42; w.R = R1 * w.sc; yw = 51 * D; pw = P(lean=16 + 9 * lo, nk=16 + 15 * lo, nth=10, nkn=8, fth=-12, fkn=8); w.pose(pw, (-.62, -.50), yw, bulk=1.05); hip = V(w.J['hip'])
+        w.pose(pw, (-.62, -.50), yw, bulk=1.05, nh=V(lerpp((-.66, -.46, 1.45), (-.42, -.20, 1.37), e(t, 22.75, 23.3))), fh=hip + V((-.05, -.05, .12)))   # one hand comes down on his shoulder, the other stays inside the outline
+        return dict(cam=((-2.05, -3.75, 1.50), (-.80 + .03 * lo, .95, 1.50), 48 - 2 * lo), shake=.02 * math.sin(60 * t) * math.exp(-(t - 22.24) * 5), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h))
     R1 = w.R / 1.42; bpy.context.view_layer.update()
     for o in c.objects:   # the lamp of the second flash stands outside the right wall
         if o.type == 'MESH' and min((o.matrix_world @ V(q)).x for q in o.bound_box) > 1.5: o.visible_shadow = False

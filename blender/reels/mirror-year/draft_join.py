@@ -13,7 +13,7 @@ F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', i
 VO = os.environ.get('MY_VOICE', '4')   # 1 disgusted whisper -> raw scream, 2 demon + 'He knows', 3 hurt, close to tears, 4 = 3 with 'You have to fucking win' (Anisagi's pick)
 WORDS = [(12.55, 14.5, 'YOU TOLD\nYOUR FATHER', 62, .78), (14.72, 16.0, "YOU'RE WINNING.", 66, .80), (18.2, 18.66, 'THEN', 170, .80), (18.7, 19.17, 'F**KING', 135, .80), (19.2, 19.71, 'WIN!', 225, .80)] + [(DROP - k * B_, DROP - k * B_ + .42, str(k), 230, .17) for k in (3, 2, 1)]
 if VO == '2': WORDS[0] = (12.6, 14.0, 'HE KNOWS', 78, .80); WORDS[1] = (14.72, 16.0, "YOU'RE NOT\nWINNING.", 66, .78)
-if VO == '4': WORDS[2] = (18.0, 18.66, 'YOU HAVE TO', 100, .80); WORDS[-1] = (DROP - B_, 17.93, '1', 230, .17)
+if VO == '4': WORDS[2] = (18.0, 18.66, 'YOU HAVE TO', 84, .80); WORDS[-1] = (DROP - B_, 17.93, '1', 230, .17)
 def words(im, t):
     for a, b, s, z, y in WORDS:
         if a <= t < b:
@@ -53,6 +53,11 @@ def audio():
     for k in range(16):   # time stands still: single pieces ringing in the dark
         t = 19.98 + .045 * k + rg.uniform(0, .03); n = int(.5 * SR); q = np.arange(n) / SR; fr = rg.uniform(2300, 6200); p_ = rg.uniform(.2, .8); x = (np.sin(2 * np.pi * fr * q) + .5 * np.sin(2 * np.pi * fr * 2.76 * q)) * np.exp(-q * rg.uniform(9, 18)) * .035; o[int(t * SR):int(t * SR) + n] += np.stack([x * (1 - p_), x * p_], 1) * 2
     n = min(len(gb), int(.62 * SR)); y = gb[:n][::-1] * (np.linspace(0, 1, n) ** 2.2)[:, None] * .75; i = int(21.225 * SR) - n; o[i:i + n] += y   # the glass rushes back
+    for t, g in ((20.42, .5), (20.60, .32)): n = int(.22 * SR); q = np.arange(n) / SR; o[int(t * SR):int(t * SR) + n] += (np.sin(2 * np.pi * (48 + 40 * np.exp(-q * 40)) * q) * np.exp(-q * 16) * g)[:, None]   # one heartbeat while time stands still
+    for t_, m, c_ in ((21.233, 20, 5200), (21.738, 9, 6400), (22.244, 7, 7200)):   # every piece locks with its own tick
+        for k in range(m):
+            t = t_ - .17 * (1 - (k / m) ** .7); n = int(.09 * SR); q = np.arange(n) / SR; fr = rg.uniform(.6, 1.2) * c_; p_ = rg.uniform(.15, .85); x = (np.sin(2 * np.pi * fr * q) + rg.normal(0, .5, n) * np.exp(-q * 200)) * np.exp(-q * 55) * (.05 + .10 * k / m); o[int(t * SR):int(t * SR) + n] += np.stack([x * (1 - p_), x * p_], 1) * 2
+    t = 21.233 + 6 * B_; put(M + '032-glass-break.wav', t, 1.1); put(M + '031-glass-break.wav', t + .02, .8); put(im + 'impactPunch_heavy_003.mp3', t, 1.1); put(G + 'sci-fi-sounds/lowFrequency_explosion_000.mp3', t, 1., L=.6); put(M + '001-whoosh-fast.wav', t, .7)   # the date blows into the lens
     q = np.arange(int(.50 * SR)) / SR; x = np.sin(2 * np.pi * (60 + 500 * q * q) * q) * (q / .5) ** 2.5 * .4; i = int(21.225 * SR) - len(q); o[i:i + len(q)] += x[:, None]
     H_ = [21.233 + k * B_ for k in range(6)]
     for k, t in enumerate(H_[:3]): put(im + 'impactPunch_heavy_00%d.mp3' % k, t, (1.1, 1., .7)[k]); put(G + 'sci-fi-sounds/lowFrequency_explosion_000.mp3', t, (1., .8, .5)[k], L=.9); put(im + 'impactGlass_heavy_00%d.mp3' % k, t, .6); put(im + 'impactPlate_heavy_00%d.mp3' % (k + 1), t, .5)
@@ -92,8 +97,9 @@ def audio():
     o[z:] = 0
     for d, g in ((.0, .22), (.11, .14), (.23, .09), (.36, .05)): i = z + int(d * SR); w_ = (y[::-1] * np.linspace(1, 0, len(y))[:, None] ** 2 * g)[:N - i]; o[i:i + len(w_)] += w_
     o = np.tanh(o * .95) * .66; k = int(.03 * SR); o[-k:] *= np.linspace(1, 0, k)[:, None]; return o
-wav = OUT + '.f32'; audio().astype(np.float32).tofile(wav)
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-c:v', 'libx264', '-crf', '17' if FINAL else '24', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', OUT], stdin=subprocess.PIPE)
+I0, I1 = [int(q) for q in os.environ.get('MY_PART', '0,99999').split(',')]   # only these frames, no sound: parts run side by side, then concat
+wav = OUT + '.f32'; (audio() if I1 > 9999 else np.zeros((SR, 2))).astype(np.float32).tofile(wav)
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav, '-c:v', 'libx264', '-crf', '17' if FINAL else '24', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', *(['-shortest'] if I1 > 9999 else ['-an']), OUT], stdin=subprocess.PIPE)
 def pic(n): return Image.open(D + '/f%04d.png' % max([q for q in have if q <= n] or have[:1])).convert('RGB')
 def zoom(im, z, cx=.5, cy=.5, rot=0):
     """point (cx, cy) of the picture moves to the middle and grows z times"""
@@ -102,7 +108,7 @@ R = 24 if FINAL else 12; DP = 2000 if FINAL else 900
 dadpic = lambda a: pic(DP + int(min(max(a, 0), DADL - .01) * R + 1e-6))
 fpic = lambda t: pic(int(t * R + 1e-6) if FINAL else int(OLD(t) * 12 + 1e-6))
 SM = lambda x: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, x)))
-for i in range(int(DUR * FPS)):
+for i in range(I0, min(I1, int(DUR * FPS))):
     v = i / FPS; kind, t = at(v)
     if kind == 'dad':
         im = dadpic(t); u = max(0, (t - 3.28) / (DADL - 3.28)); im = zoom(im, 1 + 1.5 * u ** 2.2, .72, .35)   # into the dark glass, out in the son's dark room
@@ -111,7 +117,8 @@ for i in range(int(DUR * FPS)):
         if t < .13: im = Image.blend(prev, im, min(1, (t + 1 / FPS) / .167))
         p.stdin.write(im.tobytes()); continue
     if BURST <= t:
-        a = t - BURST; im = pic(3000 + int(a * 24 + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .7), (2.028, .35), (2.533, .3), (4.05, .45)) if a >= h - .01)
+        a = t - BURST; im = pic(3000 + int(a * 24 + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .7), (2.028, .35), (2.533, .3), (4.05, .45), (4.557, .7)) if a >= h - .01)
+        if FINAL and a < .4: im = Image.eval(im, lambda q, g=.84 + .16 * a / .4: int(255 * (q / 255) ** g))
         if f > .02 and not black(t): im = Image.eval(im, lambda q, f=f: int(q + (255 - q) * f))
         p.stdin.write(im.tobytes()); continue
     im = fpic(t)
@@ -121,6 +128,7 @@ for i in range(int(DUR * FPS)):
         k = np.interp(t, [14.72, 15.2, 16.6, 17.6], [0, .06, .15, 0]); w, h = im.size; z = 1 + k; cw, ch = w / z, h / z; x, y = (w - cw) * .25, (h - ch) * .30; im = im.crop((x, y, x + cw, y + ch))
     if DROP <= t < 20.7:   # the scream shakes the camera, never still
         u = min(t - q for q in (18.2, 18.705, 19.21, 19.71) if t >= q - 1e-6); w, h = im.size; z = 1.05 + .07 * math.exp(-u * 9); a = (2.0 * (t < 19.7) + .6 + 7 * math.exp(-u * 7)) * w / 360; cw, ch = w / z, h / z; x = min(max(0, (w - cw) / 2 + a * math.sin(91 * t)), w - cw); y = min(max(0, (h - ch) / 2 + a * math.cos(73 * t)), h - ch); im = im.crop((x, y, x + cw, y + ch))
+    if FINAL and 10.45 < t < 19.71: im = Image.eval(im, lambda q: int(255 * (q / 255) ** .84))   # phones are dim: open the shadows of the bathroom a little
     im = im.resize((W, H), Image.LANCZOS)
     if t < CUT: im = CH.paint(im, t)
     if 5.42 < t < CUT: u = (t - 5.42) / (CUT - 5.42); im = zoom(im, 2.2 ** (u ** 2.0), .5 + (.622 - .5) * SM(u * 1.6), .5 + (.456 - .5) * SM(u * 1.6), -2.2 * SM(u)).resize((W, H), Image.LANCZOS); prev = im   # through the glass, faster and faster

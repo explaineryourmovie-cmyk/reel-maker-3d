@@ -29,7 +29,7 @@ def audio():
         x = rd(f, 2, a); x = x if L is None else x[:int(L * SR)]; x = np.tanh(x / max(1e-3, abs(x).max()) * 3.2) * g; q = min(len(x), int(.05 * SR)); x[-q:] *= np.linspace(1, 0, q)[:, None]; i = int(t * SR); x = x[:N - i]; o[i:i + len(x)] += x
     M = PK + '/media-cut-workbench-sounds-sfx-0.1.0/package/audio/'; G = PK + '/game-sound-effects-0.2.6/package/public/sounds/'; SD = '/mnt/project-files/reels/did-you-eat/sound/'; im = G + 'impact-sounds/'
     put(G + 'interface-sounds/click_001.mp3', 0, .8); put(M + '001-whoosh-fast.wav', .0, .4); put(M + '001-whoosh-fast.wav', .62, .3); put(M + '001-whoosh-fast.wav', 8.55, .3); put(M + '032-glass-break.wav', 8.95, .8); put(M + '031-glass-break.wav', 8.98, .4)
-    [put(im + 'footstep_%s_00%d.mp3' % ('wood' if os.path.exists(im + 'footstep_wood_000.mp3') else 'grass', k % 4), 9.45 + .17 * k, .5) for k in range(9)]; put(SD + 'door.wav', 9.98, .8); put(im + 'impactPunch_heavy_000.mp3', 11.03, .9); put(im + 'impactPlate_heavy_001.mp3', 11.03, .4); put(SD + 'splash.wav', 11.3, .35, L=.7); put(SD + 'splash.wav', 11.85, .25, L=.5)
+    [put(im + 'footstep_%s_00%d.mp3' % ('wood' if os.path.exists(im + 'footstep_wood_000.mp3') else 'grass', k % 4), t_, .6) for k, t_ in enumerate((9.49, 9.79, 10.08, 10.37, 10.57, 10.82))]; put(im + 'impactPunch_heavy_001.mp3', 9.96, .8); put(SD + 'door.wav', 9.98, .8); put(im + 'impactPunch_heavy_000.mp3', 11.03, .9); put(im + 'impactPlate_heavy_001.mp3', 11.03, .4); put(SD + 'splash.wav', 11.3, .35, L=.7); put(SD + 'splash.wav', 11.85, .25, L=.5)
     r = np.random.default_rng(1)
     for t in (12.2, 13.55, 14.1, 15.9): n = int(.12 * SR); q = np.arange(n) / SR; o[int(t * SR):int(t * SR) + n] += (np.sin(2 * np.pi * (900 + 2600 * q) * q) * np.exp(-q * 45) * .16)[:, None]   # tap drips
     RAW = '/mnt/project-files/reels/mirror-year/audio/raw/'
@@ -61,8 +61,8 @@ def audio():
     q = np.arange(int(.50 * SR)) / SR; x = np.sin(2 * np.pi * (60 + 500 * q * q) * q) * (q / .5) ** 2.5 * .4; i = int(21.225 * SR) - len(q); o[i:i + len(q)] += x[:, None]
     H_ = [21.233 + k * B_ for k in range(6)]
     for k, t in enumerate(H_[:3]): put(im + 'impactPunch_heavy_00%d.mp3' % k, t, (1.1, 1., .7)[k]); put(G + 'sci-fi-sounds/lowFrequency_explosion_000.mp3', t, (1., .8, .5)[k], L=.9); put(im + 'impactGlass_heavy_00%d.mp3' % k, t, .6); put(im + 'impactPlate_heavy_00%d.mp3' % (k + 1), t, .5)
-    fwk = rd(M + '185-fireworks.wav', 2); fwk = fwk / abs(fwk).max()
-    for t, g in zip(H_[2:], (.7, .5, .55, .9)): put(G + 'sci-fi-sounds/lowFrequency_explosion_001.mp3', t, g, L=1.); i = int(t * SR); y = fwk[:int(.9 * SR)] * g * .5; y = y * np.linspace(1, 0, len(y))[:, None]; y = y[:N - i]; o[i:i + len(y)] += y
+    for t, g in zip(H_[2:], (.6, .45, .5, .95)):   # no fireworks any more: a deep hit in a big empty hall, like a film trailer
+        put(G + 'sci-fi-sounds/lowFrequency_explosion_001.mp3', t, g, L=1.); n = int(1.1 * SR); q = np.arange(n) / SR; x = (np.sin(2 * np.pi * 41 * q) + .35 * np.sin(2 * np.pi * 61.5 * q) + .12 * np.sin(2 * np.pi * 123 * q)) * np.exp(-q * 3.2) * np.minimum(1, q / .006) * .55 * g; i = int(t * SR); x = x[:N - i]; o[i:i + len(x)] += x[:, None]
     if VO != '0':   # main take in the middle, second take wide and a little late, a lower twin under both; laid on last so nothing covers it
         f, q1, q2, g1, main, wide, low = {'1': ('v1_volatile.mp3', (.20, 1.95, 12.6), (3.18, 4.35, 14.62), 1.0, ((5.74, 6.22), (6.57, 7.27), (7.47, 8.15)), ((9.28, 9.62), (9.78, 10.40), (10.47, 11.15)), .45),
             '2': ('v2_demon.mp3', (.20, 1.45, 12.6), (2.45, 4.0, 14.62), .95, ((5.08, 5.72), (6.17, 6.86), (10.0, 11.0)), ((8.88, 9.30), (9.44, 9.76), (7.08, 7.9)), .55),
@@ -117,7 +117,7 @@ for i in range(I0, min(I1, int(DUR * FPS))):
         if t < .13: im = Image.blend(prev, im, min(1, (t + 1 / FPS) / .167))
         p.stdin.write(im.tobytes()); continue
     if BURST <= t:
-        a = t - BURST; im = pic(3000 + int(a * 24 + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .7), (2.028, .35), (2.533, .3), (4.05, .45), (4.557, .7)) if a >= h - .01)
+        a = t - BURST; im = pic(3000 + int(a * 24 + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .5), (2.028, .12), (2.533, .08), (4.05, .22), (4.557, .5)) if a >= h - .01)
         if FINAL and a < .4: im = Image.eval(im, lambda q, g=.84 + .16 * a / .4: int(255 * (q / 255) ** g))
         if f > .02 and not black(t): im = Image.eval(im, lambda q, f=f: int(q + (255 - q) * f))
         p.stdin.write(im.tobytes()); continue
@@ -135,4 +135,4 @@ for i in range(I0, min(I1, int(DUR * FPS))):
     if black(t): im = Image.new('RGB', (W, H))
     elif 16.17 < t < 16.30: im = Image.eval(im, lambda v: v // 5)
     im = words(im, t); p.stdin.write(im.tobytes())
-p.stdin.close(); p.wait(); os.remove(wav)
+p.stdin.close(); p.wait(); (os.rename(wav, os.environ['MY_SOUND']) if os.environ.get('MY_SOUND') else os.remove(wav))   # MY_SOUND=file keeps the whole raw sound (48 kHz stereo f32) for joining parts

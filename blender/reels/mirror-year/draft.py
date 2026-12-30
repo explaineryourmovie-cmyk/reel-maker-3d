@@ -57,9 +57,18 @@ def s_move(c, cam):
     return upd
 def s_mirror(c, cam):
     """he hangs over the sink, the big one in the mirror stands up and talks. On 3, 2, 1 he wipes his mouth and gets up BY HIMSELF, the big one shrinks to a normal reflection, the two match, fireworks behind him"""
-    from fireworks import make
     s_sink(c, cam); D_ = dict(LW.SK); h, w, HD, SY, SZ, WY, C0, W0, YB = (D_[k] for k in ('h', 'w', 'HD', 'SY', 'SZ', 'WY', 'C0', 'W0', 'YB')); Ls = [o for o in c.objects if o.type == 'LIGHT']; fw = [(o, o.data.energy) for o in Ls if o.data.color[0] > .95 and o.data.color[2] < .3]; m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0
-    SK_ = make([(190, 150, 200, (1, .62, .22), 300, 18.12), (70, 95, 110, (1, .22, .14), 190, 18.42), (300, 230, 130, (.35, .55, 1), 190, 18.62), (290, 70, 120, (.45, 1, .5), 170, 18.85), (110, 250, 140, (1, .75, .4), 200, 19.05)], 360, 360); I = bpy.data.images.new('skymove', 360, 360); next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE').image = I
+    MZ, MW, MH = 1.86, 1.30, 1.30; HIT = (18.2, 18.705, 19.21); rc = random.Random(11); ck, ck2 = MATS['ckl'], MATS['ckd']; CR = []   # new cracks, one star per slam
+    for O, n_, Lm in (((-.33, 2.02), 13, .62), ((.30, 1.72), 13, .62), ((-.02, 1.98), 22, 1.1)):
+        q = Batch(c, 999)
+        for k in range(n_):
+            a_ = k / n_ * 6.283 + rc.uniform(-.2, .2); p0 = V((O[0], WY - .008, O[1])); L = rc.uniform(.35, 1) * Lm
+            for j in range(6):
+                p1 = p0 + V((math.cos(a_) * L / 6, 0, math.sin(a_) * L / 6)); a_ += rc.uniform(-.3, .3)
+                if abs(p1.x) > MW / 2 - .02 or abs(p1.z - MZ) > MH / 2 - .02: break
+                q.tube(p0, p1, .0032, ck, 4); q.tube(p0 + V((.005, 0, -.004)), p1 + V((.005, 0, -.004)), .0032, ck2, 4); p0 = p1
+        CR.append(q.done())
+    b.inputs['Emission Strength'].default_value = 0
     under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]; R0 = w.R / 1.42
     bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); half = P(lean=40, nk=22, nth=14, nkn=30, fth=-6, fkn=18); proud = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); L3 = lambda a, b, k: V(lerpp(tuple(a), tuple(b), k))
     def upd(t, a):
@@ -69,14 +78,18 @@ def s_mirror(c, cam):
         else:
             J = h.pose(p, (0, y_), math.pi / 2, bulk=1.12); fr = {s: V(J[s + 'h']) for s in 'nf'}; hd = V(J['head']); wipe = e(t, 16.05, 16.4) * (1 - e(t, 16.95, 17.35)); down = e(t, 17.0, 17.6); G0 = {'n': V((.265, SY - .06 + sk, SZ + .05)), 'f': V((-.265, SY - .06 - sk, SZ + .05))}
             nh = L3(G0['n'], fr['n'], down); fh = L3(L3(G0['f'], hd + V((-.10 + .10 * e(t, 16.45, 16.8), .15, -.07)), wipe), fr['f'], down); h.pose(p, (0, y_), math.pi / 2, bulk=1.12, nh=nh, fh=fh)
-        r = e(t, 12.35, 13.35); sm = e(t, 16.75, 17.75); w.sc = mix(1.42, 1., sm); w.R = R0 * w.sc; pw = mix(mix(wb, loom, r), proud, sm); HT = L3((.05, WY + .55, 1.02), HD + V((0, -.12, -.02)) * e(t, 14.2, 15.0), r); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); d = HT - w.J['head']
+        r = e(t, 12.35, 13.35); sm = e(t, 16.75, 17.75); w.sc = mix(1.42, 1., sm); w.R = R0 * w.sc; pw = mix(mix(wb, loom, r), proud, sm); HT = L3((.05, WY + .55, 1.02), HD + V((0, -.12, -.02)) * e(t, 14.2, 15.0), r); sp_ = sum(math.exp(-((t - q) / .13) ** 2) for q in (12.95, 13.45, 14.85, 15.35)); HT = HT + V((.045 * math.sin(2.3 * (t - 12.4)), -.07 * sp_, -.05 * sp_)) * r * (1 - sm); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); d = HT - w.J['head']
         x_, yy, z_ = d.x * (1 - sm), mix(2 + d.y, 2 * WY - y_, sm), 1.0 + d.z; J = w.pose(pw, (x_, yy), -math.pi / 2, rz=z_ if sm < .001 else None, bulk=mix(1.25, 1.12, sm), breath=0); zz = mix(z_, J['hip'].z, sm); J = w.pose(pw, (x_, yy), -math.pi / 2, rz=zz, bulk=mix(1.25, 1.12, sm), breath=0); n_, f_ = V(J['nh']), V(J['fh']); k = e(t, 16.75, 17.4)
         w.pose(pw, (x_, yy), -math.pi / 2, rz=zz, bulk=mix(1.25, 1.12, sm), breath=0, nh=L3((-.44, WY + .26, 1.10), n_, k), fh=L3((.48, WY + .26, 1.10), f_, k))
-        on = t >= 18.12; I.pixels.foreach_set(np.concatenate([(SK_(t)[::-1] / 255.) ** 1.7 if on else np.zeros((360, 360, 3)) + .004, np.ones((360, 360, 1))], -1).astype(np.float32).ravel()); I.update(); b.inputs['Emission Strength'].default_value = 2.3 if on else .5
-        fk = max([0] + [math.exp(-(t - s) * 3.2) for s in (18.12, 18.42, 18.62, 18.85, 19.05) if t >= s]) * 1.5 + .7 * on; [setattr(o.data, 'energy', x * (.02 + 1.5 * fk)) for o, x in fw]
-        fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm)) for o, x in under]
-        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (19.5, (-2.15, -3.0, 1.60))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (19.5, (.03, .95, 1.60))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (19.5, 25.))
-        return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .03 * math.sin(55 * t) * (18.12 < t < 18.4), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
+        [setattr(o.data, 'energy', x * (.02 + .5 * max([0] + [math.exp(-(t - q) * 7) for q in HIT if t >= q - .04]))) for o, x in fw]; [setattr(o, 'hide_render', t < q - .02) for o, q in zip(CR, HIT)]; yell = t >= 18.12
+        if yell:   # he breaks out of the match: three slams with both hands on the glass, the head in front, bigger every time
+            n = sum(t >= q - .05 for q in HIT); u_ = min((abs(t - q) for q in HIT)); wind = min(1, max(0, u_ - .06) / .12) if n < 3 else 0; g_ = min(1, (t - 18.10) / .10); w.sc = 1. + g_ * (.42 + .14 * (n > 1) + .22 * (n > 2)); w.R = R0 * w.sc
+            jx, jz = .022 * math.sin(83 * t), .018 * math.cos(97 * t); HT = L3((.0, WY + 1.0, 1.95), (.02 + jx, WY + .30 + .22 * wind, 1.98 + .10 * wind - .05 * (n > 2) + jz), g_); pw = P(lean=30 - 16 * wind, nk=6 - 26 * wind, nth=10, nkn=20)
+            w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=(-.42 + jx, WY + .07 + .40 * wind, 2.02 + .16 * wind), fh=(.42 + jx, WY + .07 + .40 * wind, 1.96 + .16 * wind))
+            f_ = e(t, 18.18, 18.34); h.pose(add(proud, lean=-13 * f_, nk=-8 * f_, nth=10 * f_, nkn=14 * f_, nsh=26 * f_, fsh=26 * f_, nel=50 * f_, fel=50 * f_), (0, .20 - .16 * f_ - .05 * e(t, 19.2, 19.35)), math.pi / 2, bulk=1.12)
+        fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm) + x * 3.2 * yell) for o, x in under]
+        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.8, (-1.35, -2.0, 1.68))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.8, (-.02, 1.0, 1.82))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.8, 24.))
+        return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .07 * math.sin(55 * t) * max([0] + [math.exp(-(t - q) * 6) for q in HIT if t >= q - .04]), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
 SETS = ((0, 10.5, s_move), (10.5, 99, s_mirror))
 if __name__ == '__main__':

@@ -73,7 +73,7 @@ def mirrordirt(w, h, seed=5, k=1.0):
     from PIL import Image, ImageDraw, ImageFilter
     import numpy as np
     W_ = 420; H_ = int(W_ * h / w); q = np.random.default_rng(seed); n = sum(np.asarray(Image.fromarray((q.random((int(k * h / w) + 1, k)) * 255).astype('uint8')).resize((W_, H_), 3), float) / 255 * a for k, a in ((5, .45), (14, .3), (45, .25)))
-    yy, xx = np.mgrid[0:H_, 0:W_]; e = np.maximum(abs(xx / W_ * 2 - 1), abs(yy / H_ * 2 - 1.0)); al = np.clip(.13 + .35 * (n - .4) + np.clip((e - .52 + (n - .5) * .7) / .42, 0, 1) * .75, 0, .93) * k; im = Image.fromarray((al * 255).astype('uint8')); d = ImageDraw.Draw(im); rn = random.Random(seed)
+    yy, xx = np.mgrid[0:H_, 0:W_]; e = np.maximum(abs(xx / W_ * 2 - 1), abs(yy / H_ * 2 - 1.0)); al = np.clip(.13 + .35 * (n - .4) + np.clip((e - .52 + (n - .5) * .7) / .42, 0, 1) * .75, 0, .93) * k; al = al if k == 1 else al * (1 - .75 * np.clip((yy / H_ - .35) / .2, 0, 1)); im = Image.fromarray((al * 255).astype('uint8')); d = ImageDraw.Draw(im); rn = random.Random(seed)
     for _ in range(26): x = rn.uniform(0, W_); y = rn.uniform(0, H_ * .5); d.line((x, y, x + rn.uniform(-3, 3), y + rn.uniform(.1, .4) * H_), fill=rn.randint(70, 130), width=rn.randint(1, 3))
     for _ in range(150):
         x, y = rn.uniform(0, W_), rn.uniform(0, H_); f = max(abs(x / W_ * 2 - 1), abs(y / H_ * 2 - 1))

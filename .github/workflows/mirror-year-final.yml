@@ -1,7 +1,7 @@
 # Mirror teaser, 1080 pictures on 18 GitHub machines. Write into blender/reels/mirror-year/final_request.txt and push:
 #   all <samples>            every picture of the teaser
 #   <f1,f2,f3,...> <samples> only these video frames (24 a second)
-# Result: out_fix/frames_*.mp4 (nearly lossless, one picture per listed frame) + out_fix/frames.txt on this branch: Claude cannot download artifacts
+# Result: out_fix2/frames_*.mp4 (nearly lossless, one picture per listed frame) + out_fix2/frames.txt on this branch: Claude cannot download artifacts
 name: Mirror teaser frames
 on:
   push:
@@ -37,4 +37,4 @@ jobs:
           sed "s#.*#file '$PWD/new/&'#" list.txt > c.txt; split -l 110 -d c.txt part_
           for p in part_*; do ffmpeg -v error -y -r 24 -f concat -safe 0 -i $p -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p /tmp/o/frames_${p#part_}.mp4; done; ls -la /tmp/o
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
-          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git checkout -q --detach -f FETCH_HEAD; R=blender/reels/mirror-year/out_fix; mkdir -p $R; rm -f $R/frames*; cp /tmp/o/* $R/; git add -A $R; git commit -qm "mirror-year pictures [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
+          for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git checkout -q --detach -f FETCH_HEAD; R=blender/reels/mirror-year/out_fix2; mkdir -p $R; rm -f $R/frames*; cp /tmp/o/* $R/; git add -A $R; git commit -qm "mirror-year pictures [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

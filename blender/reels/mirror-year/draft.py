@@ -2,7 +2,7 @@
 Times in seconds: drop = 18.2"""
 import low
 from low import *
-import low as LW, reelkit, stick_stage, stickfig
+import numpy as np, low as LW, reelkit, stick_stage, stickfig
 FP = 12; W_, H_ = 360, 640; GOOD = reelkit.gait
 PENV = ['ELECTRICITY', 'BANK', 'LANDLORD']
 def envelope(i):
@@ -56,26 +56,29 @@ def s_move(c, cam):
         return dict(cam=cm, roll=roll, shake=.03 * math.sin(60 * t) * (8.95 < t < 9.2) + .03 * math.sin(30 * t) * (t > 9.45), air=dict(halos=[(fp.location, .04, (1, .45, .14), .30)] if on else [], sat=.9, top=.75, gain=1.2, blur=.3, focus=30), figs=dict(hero=h))
     return upd
 def s_mirror(c, cam):
-    s_sink(c, cam); D_ = dict(LW.SK); h, w, HD, SY, SZ, WY, C0, W0, YB = (D_[k] for k in ('h', 'w', 'HD', 'SY', 'SZ', 'WY', 'C0', 'W0', 'YB')); Ls = [o for o in c.objects if o.type == 'LIGHT']; fw = [(o, o.data.energy) for o in Ls if o.data.color[0] > .95 and o.data.color[2] < .3]; m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
-    under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]
-    bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); look_ = P(lean=16, nk=-16, nth=4, nkn=10, fth=-6, fkn=6); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); fly = P(lean=80, nk=-30, nth=-20, nkn=30, fth=-40, fkn=50, nsh=150, nel=8, fsh=140, fel=8)
+    """he hangs over the sink, the big one in the mirror stands up and talks. On 3, 2, 1 he wipes his mouth and gets up BY HIMSELF, the big one shrinks to a normal reflection, the two match, fireworks behind him"""
+    from fireworks import make
+    s_sink(c, cam); D_ = dict(LW.SK); h, w, HD, SY, SZ, WY, C0, W0, YB = (D_[k] for k in ('h', 'w', 'HD', 'SY', 'SZ', 'WY', 'C0', 'W0', 'YB')); Ls = [o for o in c.objects if o.type == 'LIGHT']; fw = [(o, o.data.energy) for o in Ls if o.data.color[0] > .95 and o.data.color[2] < .3]; m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0
+    SK_ = make([(190, 150, 200, (1, .62, .22), 300, 18.12), (70, 95, 110, (1, .22, .14), 190, 18.42), (300, 230, 130, (.35, .55, 1), 190, 18.62), (290, 70, 120, (.45, 1, .5), 170, 18.85), (110, 250, 140, (1, .75, .4), 200, 19.05)], 360, 360); I = bpy.data.images.new('skymove', 360, 360); next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE').image = I
+    under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]; R0 = w.R / 1.42
+    bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); half = P(lean=40, nk=22, nth=14, nkn=30, fth=-6, fkn=18); proud = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); L3 = lambda a, b, k: V(lerpp(tuple(a), tuple(b), k))
     def upd(t, a):
-        q = e(t, 10.5, 10.98); sk = .010 * math.sin(41 * t) * (t < 14); hv = (.5 - .5 * math.cos(2 * math.pi * (t - 11.05) / .55)) * (11.05 < t < 12.15); u = e(t, 13.75, 14.6); p = mix(add(bend, lean=9 * hv, nk=8 * hv), look_, u); up_ = mix(.06, .22, u); g = e(t, 17.62, 17.70); fl_ = ((max(0, t - 17.72)) / .48) ** 1.7
+        q = e(t, 10.5, 10.98); sk = .010 * math.sin(41 * t) * (t < 16.6); hv = (.5 - .5 * math.cos(2 * math.pi * (t - 11.05) / .55)) * (11.05 < t < 12.15); br = .5 - .5 * math.cos(2 * math.pi * (t - 12.2) / 1.25); br *= 12.2 < t < 15.9
+        u = .45 * e(t, 15.75, 16.3) + .55 * e(t, 16.75, 17.75); p = mix(add(bend, lean=9 * hv - 5 * br, nk=8 * hv - 3 * br), half, min(1, u / .45)) if u <= .45 else mix(half, proud, (u - .45) / .55); y_ = mix(.06, .20, u)
         if t < 10.95: gp, _, _ = GOOD((t - 10.5) / .17); h.pose(add(gp, lean=18), (.15 * (1 - q), mix(-1.7, .06, q)), math.pi / 2, bulk=1.12)
-        elif fl_ <= 0: h.pose(add(p, lean=6 * g), (0, up_ + .05 * g), math.pi / 2, bulk=1.12, nh=(-.265, SY - .06 + sk, SZ + .05), fh=(.265, SY - .06 - sk, SZ + .05))
-        else: h.pose(mix(look_, fly, min(1, fl_ * 2.2)), (0, up_ + .05 + 2.6 * fl_), math.pi / 2, rz=.86 + .85 * min(1, fl_ * 2.0), bulk=1.12)
-        r = e(t, 12.35, 13.35); pw = mix(wb, loom, r); HT = V(mix((.05, WY + .55, 1.02), tuple(HD + V((0, -.10, 0)) * e(t, 15.4, 16.6)), r)); ot = e(t, 16.9, 17.6); HT = HT + V((-.10 * ot, -.42 * ot + 1.7 * fl_, .15 * min(1, fl_))); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); d = HT - w.J['head']; ch = h.J['neck'] + V((-.17, -.02, -.03)); rest = V((-.44, WY + .26, 1.10)); rc = e(t, 16.7, 17.6); rh = V(lerpp(tuple(rest), tuple(ch), rc)) + V((-.12, -.05, .30)) * math.sin(math.pi * rc); w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.25, breath=0, nh=rh, fh=(.48, WY + .26 + 1.7 * fl_, 1.10))
-        D_['dirt'].hide_render = t > 16.7; fk = e(t, 17.9, 18.1); b.inputs['Emission Strength'].default_value = .02 + 2.2 * fk; [setattr(o.data, 'energy', x * (.10 + 1.6 * fk) if x > 100 else x * (.25 + 1.2 * fk)) for o, x in fw]
-        fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 17.2 < t < 17.27 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .9 * e(t, 15.4, 16.6))) for o, x in under]
-        T1 = V((.12, .8, 1.50)); cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.0, -3.6, 1.64)), (17.6, (-1.35, -3.1, 1.70)), (17.85, (-.8, -1.9, 1.80)), (18.2, (.06, 1.9, 2.0))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, tuple(T1)), (16.2, (.10, .9, 1.60)), (17.6, (.08, 1.0, 1.64)), (17.85, (.08, 1.4, 1.85)), (18.2, (W0.x * .4, 4.0, 2.05))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (17.6, 27.), (17.85, 34.), (18.2, 44.))
-        return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .04 * math.sin(55 * t) * (17.62 < t < 17.9), air=dict(halos=[], sat=.95, top=.7, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
+        else:
+            J = h.pose(p, (0, y_), math.pi / 2, bulk=1.12); fr = {s: V(J[s + 'h']) for s in 'nf'}; hd = V(J['head']); wipe = e(t, 16.05, 16.4) * (1 - e(t, 16.95, 17.35)); down = e(t, 17.0, 17.6); G0 = {'n': V((.265, SY - .06 + sk, SZ + .05)), 'f': V((-.265, SY - .06 - sk, SZ + .05))}
+            nh = L3(G0['n'], fr['n'], down); fh = L3(L3(G0['f'], hd + V((-.10 + .10 * e(t, 16.45, 16.8), .15, -.07)), wipe), fr['f'], down); h.pose(p, (0, y_), math.pi / 2, bulk=1.12, nh=nh, fh=fh)
+        r = e(t, 12.35, 13.35); sm = e(t, 16.75, 17.75); w.sc = mix(1.42, 1., sm); w.R = R0 * w.sc; pw = mix(mix(wb, loom, r), proud, sm); HT = L3((.05, WY + .55, 1.02), HD + V((0, -.12, -.02)) * e(t, 14.2, 15.0), r); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); d = HT - w.J['head']
+        x_, yy, z_ = d.x * (1 - sm), mix(2 + d.y, 2 * WY - y_, sm), 1.0 + d.z; J = w.pose(pw, (x_, yy), -math.pi / 2, rz=z_ if sm < .001 else None, bulk=mix(1.25, 1.12, sm), breath=0); zz = mix(z_, J['hip'].z, sm); J = w.pose(pw, (x_, yy), -math.pi / 2, rz=zz, bulk=mix(1.25, 1.12, sm), breath=0); n_, f_ = V(J['nh']), V(J['fh']); k = e(t, 16.75, 17.4)
+        w.pose(pw, (x_, yy), -math.pi / 2, rz=zz, bulk=mix(1.25, 1.12, sm), breath=0, nh=L3((-.44, WY + .26, 1.10), n_, k), fh=L3((.48, WY + .26, 1.10), f_, k))
+        on = t >= 18.12; I.pixels.foreach_set(np.concatenate([(SK_(t)[::-1] / 255.) ** 1.7 if on else np.zeros((360, 360, 3)) + .004, np.ones((360, 360, 1))], -1).astype(np.float32).ravel()); I.update(); b.inputs['Emission Strength'].default_value = 2.3 if on else .5
+        fk = max([0] + [math.exp(-(t - s) * 3.2) for s in (18.12, 18.42, 18.62, 18.85, 19.05) if t >= s]) * 1.5 + .7 * on; [setattr(o.data, 'energy', x * (.02 + 1.5 * fk)) for o, x in fw]
+        fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm)) for o, x in under]
+        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (19.5, (-2.15, -3.0, 1.60))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (19.5, (.03, .95, 1.60))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (19.5, 25.))
+        return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .03 * math.sin(55 * t) * (18.12 < t < 18.4), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
-def s_sky(c, cam):
-    world((.10, .12, .22), .6); ruined('hero'); h = Actor('hero', c, **{**HERO, 'emit': 0}); hunch(h, .02); L = light('AREA', (1.5, 3, 2.5), (0, 0, 1), 260, (1, .62, .3), 1.5, c); light('AREA', (-2, 1, -1.5), (0, 0, 1), 60, (.5, .6, 1), 2, c)
-    def upd(t, a):
-        q = t - 18.2; h.pose(P(lean=30 - 16 * q, nk=-24, nth=-6, nkn=46, fth=30, fkn=60, nsh=100 + 8 * math.sin(7 * t), nel=14, fsh=-100, fel=14), (.1, 1.2 + 2.6 * q), math.pi / 2 - .5, rz=1.0 + .5 * q, bulk=1.1); return dict(cam=((0, -5.0, .6), (0, 0, 1.45), 30), air=dict(halos=[], sat=1, top=1, blur=0, focus=30), figs=dict(hero=h))
-    return upd
-SETS = ((0, 10.5, s_move), (10.5, 18.2, s_mirror), (18.2, 99, s_sky))
+SETS = ((0, 10.5, s_move), (10.5, 99, s_mirror))
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',')] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
@@ -86,5 +89,4 @@ if __name__ == '__main__':
             for q in (stickfig._me, MATS): q.clear()
             stickfig._id[0], stickfig._fid[0] = 100, 1000; cm = setup(W_, H_, 1, 4); fn = SETS[i][2](coll('b'), cm); cur = i
         NOW['t'] = t; r = fn(t, t); loc, tgt, fov = r['cam']; s = r.get('shake', 0); d = V((s * .5, 0, s)); look(cm, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0)); tmp = dst + '.w.png'; shoot(tmp, ink=3, inkz=9, thin=3)
-        if i == 2: import numpy as np; z = np.load(tmp + '.z.npy'); np.save(dst[:-4] + '_z.npy', (z < 60))
         air(tmp, **r['air']); os.replace(tmp, dst); print(n, '%.1f' % (time.time() - T0), flush=True)

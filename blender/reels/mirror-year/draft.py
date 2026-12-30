@@ -181,12 +181,12 @@ def s_dad(c, cam):
         go = lambda x, y, k, ka=None, arc=V((0, 0, 0)): (x[0].lerp(y[0], k) + arc * math.sin(math.pi * k), x[1].lerp(y[1], k if ka is None else ka), mix(x[2], y[2], k)); mv = go(S_, D_, e(a, 0, .5)); mv = go(mv, M_, e(a, .22, 1.12) ** 1.3, e(a, .22, .95), V((.10, -.10, .12))); mv = go(mv, B, e(a, .95, 1.95)); k2 = e(a, 1.85, 2.62); mv = go(mv, C_, k2, min(1, k2 * 1.25), V((0, -.16, 0))); mv = go(mv, D_, e(a, 2.4, 3.1))
         return dict(cam=(tuple(mv[0]), tuple(mv[1]), mv[2]), shake=0, air=dict(halos=[], sat=1.05, top=.7, blur=0, focus=30, gain=1.25), figs=dict(hero=d_))
     return upd
-SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad))
+SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad), (99, 120, lambda c, cam: __import__('date31').s_date(c, cam)))
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = 100 + (n - 3000) / 24 if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()

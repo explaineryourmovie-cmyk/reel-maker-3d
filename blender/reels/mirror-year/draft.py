@@ -62,7 +62,7 @@ def s_move(c, cam):
         elif 8.64 <= t < 8.96: q = (t - 8.64) / .32; HB(V(lerpp(tuple(G_), tuple(LA), q)) + up * .22 * math.sin(math.pi * q), (0, 14 * q, 0))
         else: HB(AWAY)
         for g, v in SH: q = t - 8.96; pz = LA.z + v.z * q - 4.9 * q * q; g((LA.x + v.x * min(q, .6), LA.y + v.y * min(q, .6), max(.01, pz)) if q > 0 else AWAY, (9 * min(q, .6), 7 * min(q, .6), 0))
-        op = -.8 * e(t, 9.96, 10.12); D_['door'](op); D_['panel'].hide_render = op < -.01; hall.data.energy = -105 * op; strength('strip', 1.6 + 2.5 * e(t, 9.0, 9.2))
+        op = -.8 * e(t, 9.96, 10.12); D_['door'](op); D_['panel'].hide_render = op < -.01; hl = e(t, 10.10, 10.36); hall.location = (.5 - .42 * hl, 2.5 - .25 * hl, 1.5 + .62 * hl); hall.data.energy = -105 * op; strength('strip', 1.6 + 2.5 * e(t, 9.0, 9.2))
         A = ((.12, -2.9, 1.10), (-.53, 0, .90), 17.5)
         if t < 2.4:
             h_ = V(hd); q = e(t, 1.15, 2.4); A = ((.12, -2.9, 1.10), (tip.x - .09, 0, tip.z + .03), 17.5); cm = tuple(mix(x, y, q) for x, y in zip(A, ((-.52, Y, 1.40), (-.52, 0, 1.20), 25.0)))

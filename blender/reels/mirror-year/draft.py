@@ -2,8 +2,8 @@
 Times in seconds: drop = 18.2"""
 import low
 from low import *
-import numpy as np, low as LW, reelkit, stick_stage, stickfig
-FP = 12; W_, H_ = 360, 640; GOOD = reelkit.gait
+import numpy as np, times, low as LW, reelkit, stick_stage, stickfig
+FP = int(os.environ.get('MY_FPS', 12)); W_, H_, SPP = [int(q) for q in os.environ.get('MY_SIZE', '360,640,4').split(',')]; FINAL = FP == 24; GOOD = reelkit.gait
 PENV = ['ELECTRICITY', 'BANK', 'LANDLORD']
 def envelope(i):
     from PIL import ImageDraw
@@ -69,6 +69,10 @@ def s_mirror(c, cam):
                 q.tube(p0, p1, .0032, ck, 4); q.tube(p0 + V((.005, 0, -.004)), p1 + V((.005, 0, -.004)), .0032, ck2, 4); p0 = p1
         CR.append(q.done())
     b.inputs['Emission Strength'].default_value = 0
+    gl = gloss('burst', (.30, .40, .40), .05, .35); BU = []
+    for k in range(46):
+        x0, z0, sz = rc.uniform(-.6, .6), MZ + rc.uniform(-.6, .6), rc.uniform(.05, .17); me = bpy.data.meshes.new('bu'); me.from_pydata([V((sz * math.cos(a_), 0, sz * rc.uniform(.5, 1.3) * math.sin(a_))) for a_ in (rc.uniform(0, 1), rc.uniform(2, 3), rc.uniform(4, 5))], [], [(0, 1, 2)]); me.materials.append(gl); o = bpy.data.objects.new('bu', me); o.pass_index = 900 + k; c.objects.link(o); BU.append((o, V((x0, WY, z0)), V((x0 * 2.2 + rc.uniform(-1, 1) - .8, rc.uniform(-9, -3.5), (z0 - MZ) * 2.5 + rc.uniform(-.5, 1.5))), [rc.uniform(-14, 14) for _ in range(3)]))
+    BT = 19.71
     under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]; R0 = w.R / 1.42
     bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); half = P(lean=40, nk=22, nth=14, nkn=30, fth=-6, fkn=18); proud = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); L3 = lambda a, b, k: V(lerpp(tuple(a), tuple(b), k))
     def upd(t, a):
@@ -86,20 +90,52 @@ def s_mirror(c, cam):
             n = sum(t >= q - .05 for q in HIT); u_ = min((abs(t - q) for q in HIT)); wind = min(1, max(0, u_ - .06) / .12) if n < 3 else 0; g_ = min(1, (t - 18.10) / .10); w.sc = 1. + g_ * (.42 + .14 * (n > 1) + .22 * (n > 2)); w.R = R0 * w.sc
             jx, jz = .022 * math.sin(83 * t), .018 * math.cos(97 * t); HT = L3((.0, WY + 1.0, 1.95), (.02 + jx, WY + .30 + .22 * wind, 1.98 + .10 * wind - .05 * (n > 2) + jz), g_); pw = P(lean=30 - 16 * wind, nk=6 - 26 * wind, nth=10, nkn=20)
             w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=(-.42 + jx, WY + .07 + .40 * wind, 2.02 + .16 * wind), fh=(.42 + jx, WY + .07 + .40 * wind, 1.96 + .16 * wind))
+            if t >= BT:
+                q = (t - BT); HT = V((jx - .05, WY + .10 - 2.6 * q, 1.95 + jz)); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=(-.50, WY - .35 - 3 * q, 1.95), fh=(.40, WY - .35 - 3 * q, 1.80))
             f_ = e(t, 18.18, 18.34); h.pose(add(proud, lean=-13 * f_, nk=-8 * f_, nth=10 * f_, nkn=14 * f_, nsh=26 * f_, fsh=26 * f_, nel=50 * f_, fel=50 * f_), (0, .20 - .16 * f_ - .05 * e(t, 19.2, 19.35)), math.pi / 2, bulk=1.12)
+        [(setattr(o, 'hide_render', t < BT), setattr(o, 'location', p0 + v0 * max(0, t - BT + .02) - V((0, 0, 4.9)) * max(0, t - BT) ** 2), setattr(o, 'rotation_euler', [q * (t - BT) for q in r0])) for o, p0, v0, r0 in BU]; [setattr(o, 'hide_render', t >= BT) for o in [D_['dirt']] + [o for o in c.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('ckl', 'ckd')] if t >= BT]
         fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm) + x * 3.2 * yell) for o, x in under]
         cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.8, (-1.35, -2.0, 1.68))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.8, (-.02, 1.0, 1.82))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.8, 24.))
         return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .07 * math.sin(55 * t) * max([0] + [math.exp(-(t - q) * 6) for q in HIT if t >= q - .04]), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
-SETS = ((0, 10.5, s_move), (10.5, 99, s_mirror))
+def s_out(c, cam):
+    """after the scream: the glass is gone. Flash 1: the hole in the wall, nobody in it. Flash 2: two shadows on the tiles, the second one far too big. Only light from outside, never a firework in the picture"""
+    s_sink(c, cam); D_ = dict(LW.SK); h, w, SY, SZ, WY = (D_[k] for k in ('h', 'w', 'SY', 'SZ', 'WY')); MZ, MW, MH = 1.86, 1.30, 1.30; rc = random.Random(4); strength('firesky4', 0); strength('tubeL', 0)
+    m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    [setattr(o.data, 'energy', 0) for o in c.objects if o.type == 'LIGHT']; world((.05, .08, .13), .10)
+    WM = [o for o in c.objects if o.type == 'MESH' and any(q and q.name.startswith('mirror') and 'dirt' not in q.name for q in o.data.materials)]; D_['dirt'].hide_render = True
+    for o in c.objects:
+        if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('ckl', 'ckd'): o.hide_render = True
+    gl = gloss('rim', (.30, .42, .42), .06, .10); vs, fs = [], []
+    for k in range(34):   # teeth of glass left in the frame
+        a = k / 34 * 6.283; u, v_ = math.cos(a), math.sin(a); q = max(abs(u), abs(v_)); u, v_ = u / q * MW / 2, v_ / q * MH / 2; L = rc.uniform(.05, .26); T_ = V((-v_, 0, u)).normalized() * rc.uniform(.05, .10); p = V((u, WY - .01, MZ + v_)); i = len(vs); vs += [p + T_, p - T_, p + V((-u, 0, -v_)).normalized() * L + T_ * rc.uniform(-.9, .9)]; fs.append((i, i + 1, i + 2))
+    me = bpy.data.meshes.new('teeth'); me.from_pydata(vs, [], fs); me.materials.append(gl); o = bpy.data.objects.new('teeth', me); o.pass_index = 950; c.objects.link(o)
+    for k in range(40):   # the rest lies on the floor and in the sink
+        x0, y0, sz = rc.uniform(-1.3, .9), rc.uniform(-1.6, .8), rc.uniform(.03, .10); me = bpy.data.meshes.new('fl'); me.from_pydata([(x0 + sz * math.cos(a_), y0 + sz * math.sin(a_), .012 + rc.uniform(0, .02)) for a_ in (rc.uniform(0, 1), rc.uniform(2, 3), rc.uniform(4, 5))], [], [(0, 1, 2)]); me.materials.append(gl); o = bpy.data.objects.new('fl', me); o.pass_index = 951; c.objects.link(o)
+    F1 = light('SPOT', (-1.5, -3.0, 2.5), (0, .9, 1.5), 0, (1, .72, .42), .05, c, 70, .5); F1b = light('SPOT', (-.4, WY + .4, 2.9), (.1, 2.6, 1.2), 0, (1, .72, .42), .1, c, 100, .6); F2 = light('SPOT', (1.6, -2.9, 1.5), (-1.1, .95, 1.6), 0, (1, .66, .34), .012, c, 75, .4); base = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); cover = P(lean=22, nk=18, nth=16, nkn=30, fth=2, fkn=22)
+    def upd(t, a):
+        two = t >= 21.95; [setattr(o, 'visible_camera', False) for o in WM]; [setattr(o, 'hide_render', not two) for o in WM]
+        f1 = sum(g * math.exp(-(t - q) * d) for q, g, d in ((21.233, 1., 2.8), (21.486, .8, 3.0)) if t >= q - .01) * (not two); f2 = .25 * (t >= 22.23) + sum(g * math.exp(-(t - q) * d) for q, g, d in ((22.244, 1., 1.8), (22.75, .7, 2.0), (23.255, .9, 1.6)) if t >= q - .01); F1.data.energy = 950 * f1; F1b.data.energy = 150 * f1; F2.data.energy = 1300 * f2
+        if not two:
+            q = e(t, 21.35, 21.9); h.pose(mix(cover, base, q), (.27, .02 - .1 * (1 - q)), math.pi / 2, bulk=1.12); hd = V(h.J['head']); n_, g_ = V(h.J['nh']), V(h.J['fh'])
+            h.pose(mix(cover, base, q), (.27, .02 - .1 * (1 - q)), math.pi / 2, bulk=1.12, nh=V(lerpp(tuple(hd + V((.10, .20, .02))), tuple(n_), q)), fh=V(lerpp(tuple(hd + V((-.12, .20, .04))), tuple(g_), q)))
+            return dict(cam=((-1.7 + .1 * (t - 21), -3.4 + .25 * (t - 21), 1.62), (.10, 1.0, 1.60), 35), shake=.03 * math.sin(60 * t) * math.exp(-(t - 21) * 5), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h))
+        tr = e(t, 23.36, 23.76); h.pose(add(base, lean=3 * tr, nk=4 * tr), (-.40, .10), math.pi / 2 + .9 * tr, bulk=1.12); lo = e(t, 22.3, 23.25); w.sc = 1.42; w.R = R1 * w.sc; yw = 51 * D; pw = P(lean=7 + 9 * lo, nk=8 + 20 * lo, nth=8, nkn=6, fth=-8, fkn=6, nsh=10, fsh=-6, nel=22, fel=22); w.pose(pw, (-.58, -.49), yw, bulk=1.2)
+        n_ = V(w.J['nh']); w.pose(pw, (-.58, -.49), yw, bulk=1.2, nh=V(lerpp(tuple(n_), (-.30, .02, 1.42), e(t, 22.75, 23.3))))
+        return dict(cam=((-2.35, -3.4, 1.55), (-.98 + .04 * lo, .95, 1.52), 47 - 3 * lo), shake=.02 * math.sin(60 * t) * math.exp(-(t - 22.24) * 5), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h))
+    R1 = w.R / 1.42; bpy.context.view_layer.update()
+    for o in c.objects:   # the lamp of the second flash stands outside the right wall
+        if o.type == 'MESH' and min((o.matrix_world @ V(q)).x for q in o.bound_box) > 1.5: o.visible_shadow = False
+    return upd
+SETS = ((0, 10.5, s_move), (10.5, 20.5, s_mirror), (20.5, 99, s_out))
 if __name__ == '__main__':
-    out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',')] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
+    out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = times.OLD(n / FP) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()
-            stickfig._id[0], stickfig._fid[0] = 100, 1000; cm = setup(W_, H_, 1, 4); fn = SETS[i][2](coll('b'), cm); cur = i
-        NOW['t'] = t; r = fn(t, t); loc, tgt, fov = r['cam']; s = r.get('shake', 0); d = V((s * .5, 0, s)); look(cm, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0)); tmp = dst + '.w.png'; shoot(tmp, ink=3, inkz=9, thin=3)
+            stickfig._id[0], stickfig._fid[0] = 100, 1000; cm = setup(W_, H_, 1, SPP); fn = SETS[i][2](coll('b'), cm); cur = i
+        NOW['t'] = t; r = fn(t, t); loc, tgt, fov = r['cam']; s = r.get('shake', 0); d = V((s * .5, 0, s)); look(cm, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0)); tmp = dst + '.w.png'; shoot(tmp, **(dict(ink=9, inkz=11, thin=3) if FINAL else dict(ink=3, inkz=9, thin=3)))
         air(tmp, **r['air']); os.replace(tmp, dst); print(n, '%.1f' % (time.time() - T0), flush=True)

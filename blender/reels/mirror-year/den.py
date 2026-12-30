@@ -68,16 +68,16 @@ def filthy(name, col=(.40, .39, .32)):
     """old ceramic: rust runs from the tap, black mould from below, yellow glaze"""
     g = G(name, col, .3, .4); v = g.pos(True); X, Y_, Z = g.sep(v)[:3]; c = g.mix(g.noise(v, 3.0, 4), mul(col, .6), mul(col, 1.2)); run = g.noise(g.vec(g.mul(X, 13.0), 0.0, g.mul(Z, 1.2)), 1.0, 4, .6); c = g.mix(g.mul(g.ramp(run, .46, .60), .9), c, g.mix(g.noise(v, 26.0, 3), (.10, .035, .012), (.30, .11, .03)))
     mo = g.mul(g.ramp(g.noise(v, 5.0, 4, .6), .44, .58), g.ramp(g.noise(v, 34.0, 5, .72), .42, .56)); c = g.mix(mo, c, g.mix(g.noise(v, 70.0, 2), (.015, .022, .010), (.10, .14, .06))); g.set('Base Color', c); g.set('Roughness', g.add(.3, g.mul(mo, .6))); g.bump(g.add(g.noise(v, 30.0, 4), mo), .4, .006); return g.m
-def mirrordirt(w, h, seed=5):
+def mirrordirt(w, h, seed=5, k=1.0):
     """see-through dirt for the mirror: thick at the edges, thin in the middle, black silver spots, runs, one wiped smear"""
     from PIL import Image, ImageDraw, ImageFilter
     import numpy as np
     W_ = 420; H_ = int(W_ * h / w); q = np.random.default_rng(seed); n = sum(np.asarray(Image.fromarray((q.random((int(k * h / w) + 1, k)) * 255).astype('uint8')).resize((W_, H_), 3), float) / 255 * a for k, a in ((5, .45), (14, .3), (45, .25)))
-    yy, xx = np.mgrid[0:H_, 0:W_]; e = np.maximum(abs(xx / W_ * 2 - 1), abs(yy / H_ * 2 - 1.0)); al = np.clip(.13 + .35 * (n - .4) + np.clip((e - .52 + (n - .5) * .7) / .42, 0, 1) * .75, 0, .93); im = Image.fromarray((al * 255).astype('uint8')); d = ImageDraw.Draw(im); rn = random.Random(seed)
+    yy, xx = np.mgrid[0:H_, 0:W_]; e = np.maximum(abs(xx / W_ * 2 - 1), abs(yy / H_ * 2 - 1.0)); al = np.clip(.13 + .35 * (n - .4) + np.clip((e - .52 + (n - .5) * .7) / .42, 0, 1) * .75, 0, .93) * k; im = Image.fromarray((al * 255).astype('uint8')); d = ImageDraw.Draw(im); rn = random.Random(seed)
     for _ in range(26): x = rn.uniform(0, W_); y = rn.uniform(0, H_ * .5); d.line((x, y, x + rn.uniform(-3, 3), y + rn.uniform(.1, .4) * H_), fill=rn.randint(70, 130), width=rn.randint(1, 3))
     for _ in range(150):
         x, y = rn.uniform(0, W_), rn.uniform(0, H_); f = max(abs(x / W_ * 2 - 1), abs(y / H_ * 2 - 1))
-        if rn.random() < f ** 2: z = rn.uniform(1, 6) * f; d.ellipse((x - z, y - z, x + z, y + z), fill=rn.randint(150, 245))
+        if rn.random() < f ** 2 and (k == 1 or y < H_ * .55): z = rn.uniform(1, 6) * f; d.ellipse((x - z, y - z, x + z, y + z), fill=int(rn.randint(150, 245) * k))
     im = im.filter(ImageFilter.GaussianBlur(1.1)); t = np.clip((n - .35) * 2.4, 0, 1)[..., None]; rgb = Image.fromarray((np.array((34, 26, 16)) * (1 - t) + np.array((92, 84, 62)) * t).astype('uint8')); rgb.putalpha(im); m = picture('mdirt', rgb, .8, .06); T = m.node_tree; b = T.nodes['Principled BSDF']; t = next(k for k in T.nodes if k.type == 'TEX_IMAGE'); T.links.new(t.outputs['Alpha'], b.inputs['Alpha']); return m
 def s_bath(c, cam):
     """small, cold, one tube over the mirror. The mirror is a real opening into the same room built the other way round, so the man in it can do something else than he does"""

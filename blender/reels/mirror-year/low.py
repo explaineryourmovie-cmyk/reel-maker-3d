@@ -5,7 +5,7 @@ from den import *
 import den as DN
 from handkit import Grip
 from mathutils import Matrix
-LAMPC = (1, .66, .34); YAW = -.62
+LAMPC = (1, .66, .34); YAW = -.62; SK = {}   # SK = the parts of a set, for the moving version (draft.py)
 def wallpaper(name, a=(.115, .125, .098), b=(.070, .082, .068), under=(.17, .145, .115)):
     """old striped paper: torn off in big flakes down to grey plaster, mould clouds, tide lines, grease, brown runs"""
     g = G(name, a, .92, .12); v = g.pos(True); X, Y_, Z = g.sep(v)[:3]; st = g.m_('GREATER_THAN', g.m_('SINE', g.mul(X, 62.0)), .1); th = g.m_('GREATER_THAN', g.m_('SINE', g.mul(X, 62.0)), .985)
@@ -77,17 +77,18 @@ def fallenlamp(c, k=1.0, B=V((.06, -.42, .38))):
     S1 = light('SPOT', A + V((-.03, .03, 0)), V((-.86, .72, 1.12)), 42 * k, LAMPC, .014, c, 120, .35); S2 = light('POINT', A + V((0, -.06, -.02)), None, 3.2 * k, LAMPC, .03, c); return S1, S2
 def low(c):
     wallpaper('wall'); wood('floor', (.052, .036, .026), 1, True, .75, 1.6, .3, 0); wood('trim', (.075, .06, .046), 2, rough=.7, worn=1.5); wood('door', (.075, .047, .032), 2, rough=.65, worn=1.6); gloss('gap', (.004, .003, .003), .9); world((.05, .08, .15), .30)
-    room(c, (.1,) * 3, (.1,) * 3, (.1,) * 3, door=0, window=None, hall=(.5, .7, 1), hall_e=0, detail=0); dd = wood('doord', (.06, .038, .026), 2, rough=.65, worn=1.6); b = Batch(c); [b.box((.5 + x, 1.60, 1.08 + z), (.33, .012, h), dd, r=.006) for x in (-.21, .21) for z, h in ((-.55, .72), (.42, .94))]; b.done()
+    SK['door'] = room(c, (.1,) * 3, (.1,) * 3, (.1,) * 3, door=0, window=None, hall=(.5, .7, 1), hall_e=0, detail=0); dd = wood('doord', (.06, .038, .026), 2, rough=.65, worn=1.6); b = Batch(c); [b.box((.5 + x, 1.60, 1.08 + z), (.33, .012, h), dd, r=.006) for x in (-.21, .21) for z, h in ((-.55, .72), (.42, .94))]; SK['panel'] = b.done()
     m = rusty('pipew', (.13, .125, .11)); b = Batch(c); b.tube((-3, 1.5, 2.66), (3, 1.5, 2.66), .042, m, 14); [b.tube((x - .035, 1.5, 2.66), (x + .035, 1.5, 2.66), .057, m, 14) for x in (-1.3, .1)]; b.tube((-.18, 1.5, 2.66), (-.18, 1.5, 5), .028, m, 12); b.done(); [card(c, (x, 1.591, z), w, h, stain('sl%d' % i, w, h, i + 9, (30, 17, 7))) for i, (x, z, w, h) in enumerate(((.1, 2.30, .26, .7), (-1.3, 2.25, .3, .8), (-.55, 2.42, .2, .46)))]
     [peel(c, *q) for q in ((-1.06, 2.56, .30, .55, .17, 1), (-.10, 1.36, .20, .42, .11, 4), (-1.62, 1.9, .22, .6, .15, 3))]
     frame(c, (-.17, 1.6, 2.02), .22, .275, pic_dad(), .17, (.10, .06, .035)); wallclock(c, -.50, 2.18, y=1.57, r=.135, hour=11.917, col=(.10, .035, .02)); pinned(c, (-.21, 1.585, 1.58), .20, .25, pic_date(), -.05); pinned(c, (.30, 1.57, 1.62), .30, .39, pic_bill(0), .06)
     card(c, (.06, -.665, .20), .25, .325, pic_bill(2), rot=(-.16, .10, 0), curl=.2)
     st = gloss('strip', (.40, .58, .75), .9, 1.6); rbox((.50, 1.60, .010), (.93, .02, .014), st, c, r=0, idx=999); light('AREA', (.5, 1.45, .06), (.5, .4, 0), .25, (.45, .66, 1), .5, c)
 def s_den(c, cam, mode='wide'):
-    near = mode == 'light'; low(c); oldsofa(c, -.90, .84, 1.62, (.085, .10, .078)); rubbish(c); ph, pe, L = crate(c, .02, -.38); fallenlamp(c, .20 if near else 1)   # close: the lamp is flickering out, only the flame lights him
+    near = mode == 'light'; low(c); oldsofa(c, -.90, .84, 1.62, (.085, .10, .078)); rubbish(c); ph, pe, L = crate(c, .02, -.38); SK['lamp'] = fallenlamp(c, .20 if near else 1)   # close: the lamp is flickering out, only the flame lights him
     ruined('hero'); h = Actor('hero', c, **{**HERO, 'emit': 0}); hunch(h, .11); fl, zi, cg = flameobj(c), lighterobj(c), grp(c, lambda: cigarette(c)); fp = light('POINT', (0, 0, 0), None, 2.6 if near else .5, (1, .50, .16), .010, c); pass
     light('AREA', (-2.2, -5, 3.4), (-.6, 0, .9), 16 if near else 62, (.36, .46, .72), 2.5, c)
     G2 = Grip('lf', c, MATS['heroB'], .0185); G1 = Grip('ln', c, MATS['heroB'], .0200); [(q.fine(near), [setattr(o, 'hide_render', not near) for o in q.objs]) for q in (G1, G2)]; h.hand['f'].hide_render = h.hand['n'].hide_render = near; bottle_on_floor(c, -.34, -.30, 1.9, 'amber', 40)
+    SK.update(locals())
     def upd(t, a):
         f = V((math.cos(YAW), math.sin(YAW), 0)); sd = V((f.y, -f.x, 0)); up = V((0, 0, 1)); H0 = V((-.98, .66, .55)); p = P(lean=44, nk=42, nth=84, nkn=80, fth=78, fkn=68); h.pose(p, (H0.x, H0.y), YAW, rz=H0.z, bulk=1.1); hd = h.J['head']; g_ = (f * .70 - up * .68).normalized(); mo = hd + g_ * .150 - up * .035
         cd = (f * .95 - up * .30).normalized(); cg(mo, (0, math.asin(-cd.z), YAW)); tip = mo + cd * .15; F = tip + V((0, 0, -.035)) + f * .012; zi(F - up * .012, (0, 0, YAW)); fl(F, (0, .10 * math.sin(9 * t), 0)); fp.location = F + up * .035 + sd * .02 + f * .01
@@ -123,7 +124,7 @@ def s_sink(c, cam):
     for k in range(26):
         a = k / 26 * 6.283; u, v_ = math.cos(a), math.sin(a); q = max(abs(u), abs(v_)); u, v_ = u / q * ww / 2, v_ / q * wh / 2; L = rn.uniform(.10, .34); T_ = V((-v_, 0, u)).normalized() * rn.uniform(.06, .13); p = V((W0.x + u, YB - .05, W0.z + v_)); i = len(vs); vs += [p + T_, p - T_, p + V((-u, 0, -v_)).normalized() * L + T_ * rn.uniform(-.9, .9)]; fs.append((i, i + 1, i + 2))
     me = bpy.data.meshes.new('shards'); me.from_pydata(vs, [], fs); me.materials.append(gs); o = bpy.data.objects.new('shards', me); o.pass_index = nid(); c.objects.link(o)
-    fr = rusty('mfrm', (.16, .15, .14)); b = Batch(c); [b.box((s * MW / 2, WY - .02, MZ), (.04, .05, MH + .04), fr, r=.006) for s in (-1, 1)]; [b.box((0, WY - .02, MZ + s * MH / 2), (MW + .04, .05, .04), fr, r=.006) for s in (-1, 1)]; b.done(); card(c, (0, WY - .002, MZ), MW, MH, mirrordirt(MW, MH, 9, .30)); [setattr(vl, 'pass_alpha_threshold', .97) for sc in bpy.data.scenes for vl in sc.view_layers]
+    fr = rusty('mfrm', (.16, .15, .14)); b = Batch(c); [b.box((s * MW / 2, WY - .02, MZ), (.04, .05, MH + .04), fr, r=.006) for s in (-1, 1)]; [b.box((0, WY - .02, MZ + s * MH / 2), (MW + .04, .05, .04), fr, r=.006) for s in (-1, 1)]; b.done(); SK['dirt'] = card(c, (0, WY - .002, MZ), MW, MH, mirrordirt(MW, MH, 9, .30)); [setattr(vl, 'pass_alpha_threshold', .97) for sc in bpy.data.scenes for vl in sc.view_layers]
     ck = gloss('ckl', (.42, .5, .5), .3, .10); ck2 = gloss('ckd', (.01, .012, .012), .8); b = Batch(c, 999); O = V((.47, WY - .006, 2.34))   # one old punch
     for k in range(11):
         a = k / 11 * 6.283 + rn.uniform(-.2, .2); p0 = O; L = rn.uniform(.18, .75)
@@ -143,6 +144,7 @@ def s_sink(c, cam):
     ruined('hero'); ruined('mirror', k=.55); h = Actor('hero', c, **{**HERO, 'emit': 0}); w = Actor('mirror', c, sc=1.42, **{**HERO, 'emit': 0}); hunch(h, .13); hunch(w, .05)
     light('SPOT', (0, WY - .10, 2.62), (0, .25, .8), 62, (.70, .92, .74), .05, c, 125, .5); light('SPOT', (.7, -3.2, 2.5), (.05, .3, 1.0), 150, (1, .50, .22), .08, c, 40, .4); light('AREA', (-2.6, -4, 3), (0, .4, 1), 40, (.34, .46, .78), 2, c)
     light('SPOT', (.10, WY + .06, 1.18), HD + V((0, .05, -.05)), 17, (.72, .95, .80), .03, c, 120, .6).visible_glossy = False; light('SPOT', (W0.x, YB - .15, W0.z + .3), HD, 90, (1, .55, .25), .15, c, 70, .5)
+    SK.update(locals())
     def upd(t, a):
         sk = .006 * math.sin(41 * t); h.pose(P(lean=63 + osc(t, .7, 1.5), nk=58, nth=22, nkn=44, fth=-4, fkn=26), (0, .06), math.pi / 2, bulk=1.12, nh=(-.265, SY - .06 + sk, SZ + .05), fh=(.265, SY - .06 - sk, SZ + .05))
         p = P(lean=27, nk=30); w.pose(p, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); q = HD - w.J['head']; w.pose(p, (q.x, 2 + q.y), -math.pi / 2, rz=1.0 + q.z, bulk=1.25, breath=0, nh=(-.44, WY + .26, 1.10), fh=(.48, WY + .26, 1.10))

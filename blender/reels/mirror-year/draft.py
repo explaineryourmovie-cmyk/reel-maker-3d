@@ -1,0 +1,90 @@
+"""MIRROR YEAR, cheapest moving draft of the 18 s teaser (30 Dec). python3 draft.py OUTDIR first last  -> small pictures at 12 a second; draft_join.py adds phone, words, sky, sound.
+Times in seconds: drop = 18.2"""
+import low
+from low import *
+import low as LW, reelkit, stick_stage, stickfig
+FP = 12; W_, H_ = 360, 640; GOOD = reelkit.gait
+PENV = ['ELECTRICITY', 'BANK', 'LANDLORD']
+def envelope(i):
+    from PIL import ImageDraw
+    im = rich._im(440, 340, (208, 200, 178), 20 + i, .8); d = ImageDraw.Draw(im); d.rectangle((60, 150, 270, 250), fill=(232, 230, 222), outline=(120, 112, 100), width=4); [d.line((78, y, 230, y), fill=(110, 104, 100), width=6) for y in (178, 200, 222)]; d.line((0, 0, 220, 120, 440, 0), fill=(150, 140, 118), width=5); d.rectangle((300, 40, 410, 90), outline=(180, 30, 22), width=7); return picture('env%d' % i, im, .85)
+LW.pic_bill = lambda i: envelope(i % 3)
+def wallnotice(c, p, w, h, m, *a, **k):   # nobody pins his own bills inside: only the calendar stays on the wall
+    if m.name.startswith('env'): return
+    PIN(c, p, w, h, m, *a, **k)
+PIN = LW.pinned; LW.pinned = wallnotice; WC = LW.wallclock; LW.wallclock = lambda c, x, z, **k: WC(c, x, z, **{**k, 'hour': 11.985})
+def strength(name, v):
+    for m in bpy.data.materials:
+        if m.name.split('.')[0] == name: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = v
+def lerpp(a, b, k): return mix(a, b, max(0, min(1, k)))
+def e(t, a, b): return ss((t - a) / (b - a))
+AWAY = (0, 0, -9)
+def s_move(c, cam):
+    s_den(c, cam, 'wide'); D_ = dict(LW.SK); h, fl, zi, cg, fp, ph = (D_[k] for k in ('h', 'fl', 'zi', 'cg', 'fp', 'ph')); S1, S2 = D_['lamp']; E1, E2 = S1.data.energy, S2.data.energy; [setattr(o, 'hide_render', True) for q in (D_['G1'], D_['G2']) for o in q.objs]; [setattr(h.hand[k], 'hide_render', False) for k in 'nf']; [setattr(o, 'scale', o.scale * 1.0) for o in []]
+    fill = [o for o in c.objects if o.type == 'LIGHT' and o.data.type == 'AREA' and o.data.energy > 50][0]; HB = grp(c, lambda: beer(c, (0, 0, 0), 1.25, 'green', .3, seed=40)); spark = light('POINT', AWAY, None, 0, (1, .72, .4), .01, c); hall = light('AREA', (.5, 2.5, 1.5), (.3, .3, .9), 0, (.70, .92, .78), .8, c); LA = V((.06, -.42, .62))
+    rn = random.Random(3); envs = [card(c, (.30 + rn.uniform(-.16, .16), -.86 + rn.uniform(-.13, .10), .02 + .012 * i), .22, .17, envelope(i % 3), rot=(-1.35 + rn.uniform(-.1, .25), 0, rn.uniform(-.9, .9)), curl=.05) for i in range(15)]
+    cr = gloss('glassb', (.03, .30, .08), .1, .3); SH = [(grp(c, lambda: rbox((0, 0, 0), (rn.uniform(.02, .05), .008, rn.uniform(.02, .05)), cr, c)), V((rn.uniform(-1.4, 1.8), rn.uniform(-1.5, .6), rn.uniform(.3, 2.4)))) for _ in range(16)]
+    f = V((math.cos(YAW), math.sin(YAW), 0)); up = V((0, 0, 1)); H0 = V((-.98, .66, .55)); sit = P(lean=44, nk=42, nth=84, nkn=80, fth=78, fkn=68); drink = P(lean=4, nk=-28, nth=84, nkn=80, fth=78, fkn=68); thr = P(lean=30, nk=-10, nth=80, nkn=82, fth=70, fkn=70); gag = P(lean=52, nk=40, nth=30, nkn=50, fth=6, fkn=34)
+    def upd(t, a):
+        lampk = 0 if t < 1.05 else (.25 + .75 * e(t, 1.3, 2.0)) * (.35 if 1.12 < t < 1.2 or 1.42 < t < 1.5 else 1); lampk *= 3.2 if 8.95 <= t < 9.03 else (0 if t >= 9.03 else 1); S1.data.energy = E1 * lampk; S2.data.energy = E2 * lampk; strength('bulbk', 9 * lampk); strength('shade3', .95 * lampk); fill.data.energy = 8 + 54 * e(t, 1.0, 2.2) + 25 * e(t, 9.0, 9.1)
+        # body: sits, drinks, throws, gags, runs
+        kd = e(t, 7.0, 7.5) * (1 - e(t, 8.15, 8.45)); kt = e(t, 8.2, 8.5) * (1 - e(t, 9.0, 9.3)); p = mix(sit, drink, kd); p = mix(p, thr, kt); sh = .012 * math.sin(47 * t) + .008 * math.sin(31 * t); root = (H0.x, H0.y); yaw = YAW; rz = H0.z; nh = fh = None
+        if t < 9.45:
+            if t > 9.1: q = e(t, 9.1, 9.4); p = mix(sit, gag, q); root = lerpp((H0.x, H0.y), (-.45, .05), q); rz = mix(H0.z, .74, q)
+            h.pose(p, root, yaw, rz=rz, bulk=1.1); hd = h.J['head']; g_ = (f * .70 - up * .68).normalized(); mo = hd + g_ * .150 - up * .035; cd = (f * .95 - up * .30).normalized(); tip = mo + cd * .15; F = tip + V((sh * .5, 0, -.035 + sh)) + f * .012; C = F - up * .115 + f * .012
+            rest = h.J['nk'] + V((.13, -.02, -.10)); hold = h.J['nk'] + V((.10, -.06, .20)); nh = V(lerpp(tuple(rest), tuple(hold), e(t, 2.2, 2.7) * (1 - e(t, 6.95, 7.2)))); fh = V(lerpp(tuple(C), tuple(h.J['fk'] + V((.10, 0, .10))), e(t, 1.75, 2.3)))
+            m_ = hd + V((.10, -.10, .05)); dr_ = m_ + V((.24, -.03, .14)); fh = V(lerpp(tuple(fh), tuple(dr_), kd)); fh = V(lerpp(tuple(fh), tuple(hd + V((-.22, -.1, .28))), e(t, 8.2, 8.5) * (1 - e(t, 8.58, 8.7)))); fh = V(lerpp(tuple(fh), tuple(hd + V((.42, -.25, .0))), e(t, 8.58, 8.70) * (1 - e(t, 9.05, 9.25))))
+            if t > 9.05: nh = V(lerpp(tuple(nh), tuple(hd + g_ * .19), e(t, 9.05, 9.25)))
+            h.pose(p, root, yaw, rz=rz, bulk=1.1, nh=nh, fh=fh)
+        else:
+            u = (t - 9.45) / .17; gp, x, z = GOOD(u); d = V((.95, 1.15, 0)); yr = math.atan2(d.y, d.x); k = min(1.15, (t - 9.45) / .95); pos = V((-.45, .05, 0)) + d * k; gp = add(gp, lean=20 + 6 * math.sin(9 * t), nk=14); h.pose(gp, (pos.x + .05 * math.sin(11 * t), pos.y), yr, bulk=1.1); hd = h.J['head']; h.pose(gp, (pos.x + .05 * math.sin(11 * t), pos.y), yr, bulk=1.1, nh=hd + d.normalized() * .17 - up * .05); mo = hd; cd = f; F = C = hd; tip = mo
+        N, G_ = h.J['nh'], h.J['fh']; lit = t >= .95; on = lit and t < 1.75
+        cg(mo if t < 7.0 else AWAY, (0, math.asin(-cd.z), YAW)); zi((C + up * .085) if t < 2.0 else AWAY, (0, 0, YAW)); fl((C + up * .098) if on else AWAY, (0, .25 * math.sin(19 * t), 0)); fp.location = C + up * .135 - V((0, .03, 0)); fp.data.energy = (2.6 * (.8 + .2 * math.sin(33 * t)) * (1 - .7 * e(t, 1.2, 2))) if on else 0
+        sp = max(0, 1 - abs(t - .27) / .06) + max(0, 1 - abs(t - .60) / .06); spark.location = C + up * .14 - V((0, .03, 0)); spark.data.energy = 4 * min(1, sp); strength('tip', 9 if t > 1.2 else 0)
+        ph((N + V((.03, -.07, .05))) if 2.35 < t < 7.05 else V((.20, -.36, .385)), (0, 20 * D, .1) if 2.35 < t < 7.05 else (0, 75 * D, .2)); strength('scr', 1)
+        if 7.1 < t < 8.64: th = K(t, (7.45, -118 * D), (8.2, -124 * D), (8.4, 20 * D)); HB(G_ - Euler((0, th, 0)).to_matrix() @ V((0, 0, .14)), (0, th, 0))
+        elif 8.64 <= t < 8.96: q = (t - 8.64) / .32; HB(V(lerpp(tuple(G_), tuple(LA), q)) + up * .22 * math.sin(math.pi * q), (0, 14 * q, 0))
+        else: HB(AWAY)
+        for g, v in SH: q = t - 8.96; pz = LA.z + v.z * q - 4.9 * q * q; g((LA.x + v.x * min(q, .6), LA.y + v.y * min(q, .6), max(.01, pz)) if q > 0 else AWAY, (9 * min(q, .6), 7 * min(q, .6), 0))
+        op = .75 * e(t, 10.12, 10.32); D_['door'](op); D_['panel'].hide_render = op > .01; hall.data.energy = 170 * op; strength('strip', 1.6 + 2.5 * e(t, 9.0, 9.2))
+        A = ((.12, -2.9, 1.10), (-.53, 0, .90), 17.5)
+        if t < 2.4:
+            h_ = V(hd); q = e(t, 1.15, 2.4); A = ((.12, -2.9, 1.10), (tip.x - .09, 0, tip.z + .03), 17.5); cm = tuple(mix(x, y, q) for x, y in zip(A, ((-.52, Y, 1.40), (-.52, 0, 1.20), 25.0)))
+        else:
+            cm = Sp(t, (2.4, (-.52, Y, 1.40)), (7.0, (-.56, -7.6, 1.30)), (8.4, (-.45, -6.7, 1.15)), (9.1, (-.35, -6.5, 1.15)), (9.8, (-.42, -3.4, 1.30)), (10.2, (-.40, -1.3, 1.36)), (10.6, (.38, .1, 1.36))), Sp(t, (2.4, (-.52, 0, 1.20)), (7.0, (-.56, 0, 1.12)), (8.4, (-.42, 0, 1.02)), (9.1, (-.35, 0, 1.00)), (9.8, (.05, 1.0, 1.10)), (10.2, (.35, 1.6, 1.20)), (10.6, (.5, 2.4, 1.30))), Sp(t, (2.4, 25.0), (7.0, 23.0), (8.4, 24), (9.1, 25.), (9.8, 34.), (10.2, 42.), (10.6, 46.))
+        roll = 3.2 * math.sin(2.4 * t) * e(t, 7.3, 7.9) * (1 - e(t, 9.0, 9.3)) + 4 * math.sin(16 * t) * e(t, 9.45, 9.7)
+        return dict(cam=cm, roll=roll, shake=.03 * math.sin(60 * t) * (8.95 < t < 9.2) + .03 * math.sin(30 * t) * (t > 9.45), air=dict(halos=[(fp.location, .04, (1, .45, .14), .30)] if on else [], sat=.9, top=.75, gain=1.2, blur=.3, focus=30), figs=dict(hero=h))
+    return upd
+def s_mirror(c, cam):
+    s_sink(c, cam); D_ = dict(LW.SK); h, w, HD, SY, SZ, WY, C0, W0, YB = (D_[k] for k in ('h', 'w', 'HD', 'SY', 'SZ', 'WY', 'C0', 'W0', 'YB')); Ls = [o for o in c.objects if o.type == 'LIGHT']; fw = [(o, o.data.energy) for o in Ls if o.data.color[0] > .95 and o.data.color[2] < .3]; m = MATS['firesky4']; b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]
+    bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); look_ = P(lean=16, nk=-16, nth=4, nkn=10, fth=-6, fkn=6); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); fly = P(lean=80, nk=-30, nth=-20, nkn=30, fth=-40, fkn=50, nsh=150, nel=8, fsh=140, fel=8)
+    def upd(t, a):
+        q = e(t, 10.5, 10.98); sk = .010 * math.sin(41 * t) * (t < 14); hv = (.5 - .5 * math.cos(2 * math.pi * (t - 11.05) / .55)) * (11.05 < t < 12.15); u = e(t, 13.75, 14.6); p = mix(add(bend, lean=9 * hv, nk=8 * hv), look_, u); up_ = mix(.06, .22, u); g = e(t, 17.62, 17.70); fl_ = ((max(0, t - 17.72)) / .48) ** 1.7
+        if t < 10.95: gp, _, _ = GOOD((t - 10.5) / .17); h.pose(add(gp, lean=18), (.15 * (1 - q), mix(-1.7, .06, q)), math.pi / 2, bulk=1.12)
+        elif fl_ <= 0: h.pose(add(p, lean=6 * g), (0, up_ + .05 * g), math.pi / 2, bulk=1.12, nh=(-.265, SY - .06 + sk, SZ + .05), fh=(.265, SY - .06 - sk, SZ + .05))
+        else: h.pose(mix(look_, fly, min(1, fl_ * 2.2)), (0, up_ + .05 + 2.6 * fl_), math.pi / 2, rz=.86 + .85 * min(1, fl_ * 2.0), bulk=1.12)
+        r = e(t, 12.35, 13.35); pw = mix(wb, loom, r); HT = V(mix((.05, WY + .55, 1.02), tuple(HD + V((0, -.10, 0)) * e(t, 15.4, 16.6)), r)); ot = e(t, 16.9, 17.6); HT = HT + V((-.10 * ot, -.42 * ot + 1.7 * fl_, .15 * min(1, fl_))); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.25, breath=0); d = HT - w.J['head']; ch = h.J['neck'] + V((-.17, -.02, -.03)); rest = V((-.44, WY + .26, 1.10)); rc = e(t, 16.7, 17.6); rh = V(lerpp(tuple(rest), tuple(ch), rc)) + V((-.12, -.05, .30)) * math.sin(math.pi * rc); w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.25, breath=0, nh=rh, fh=(.48, WY + .26 + 1.7 * fl_, 1.10))
+        D_['dirt'].hide_render = t > 16.7; fk = e(t, 17.9, 18.1); b.inputs['Emission Strength'].default_value = .02 + 2.2 * fk; [setattr(o.data, 'energy', x * (.10 + 1.6 * fk) if x > 100 else x * (.25 + 1.2 * fk)) for o, x in fw]
+        fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 17.2 < t < 17.27 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .9 * e(t, 15.4, 16.6))) for o, x in under]
+        T1 = V((.12, .8, 1.50)); cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.0, -3.6, 1.64)), (17.6, (-1.35, -3.1, 1.70)), (17.85, (-.8, -1.9, 1.80)), (18.2, (.06, 1.9, 2.0))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, tuple(T1)), (16.2, (.10, .9, 1.60)), (17.6, (.08, 1.0, 1.64)), (17.85, (.08, 1.4, 1.85)), (18.2, (W0.x * .4, 4.0, 2.05))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (17.6, 27.), (17.85, 34.), (18.2, 44.))
+        return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .04 * math.sin(55 * t) * (17.62 < t < 17.9), air=dict(halos=[], sat=.95, top=.7, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
+    return upd
+def s_sky(c, cam):
+    world((.10, .12, .22), .6); ruined('hero'); h = Actor('hero', c, **{**HERO, 'emit': 0}); hunch(h, .02); L = light('AREA', (1.5, 3, 2.5), (0, 0, 1), 260, (1, .62, .3), 1.5, c); light('AREA', (-2, 1, -1.5), (0, 0, 1), 60, (.5, .6, 1), 2, c)
+    def upd(t, a):
+        q = t - 18.2; h.pose(P(lean=30 - 16 * q, nk=-24, nth=-6, nkn=46, fth=30, fkn=60, nsh=100 + 8 * math.sin(7 * t), nel=14, fsh=-100, fel=14), (.1, 1.2 + 2.6 * q), math.pi / 2 - .5, rz=1.0 + .5 * q, bulk=1.1); return dict(cam=((0, -5.0, .6), (0, 0, 1.45), 30), air=dict(halos=[], sat=1, top=1, blur=0, focus=30), figs=dict(hero=h))
+    return upd
+SETS = ((0, 10.5, s_move), (10.5, 18.2, s_mirror), (18.2, 99, s_sky))
+if __name__ == '__main__':
+    out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',')] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
+    os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
+    for n in NS:
+        t = n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        if os.path.exists(dst): continue
+        if i != cur:
+            for q in (stickfig._me, MATS): q.clear()
+            stickfig._id[0], stickfig._fid[0] = 100, 1000; cm = setup(W_, H_, 1, 4); fn = SETS[i][2](coll('b'), cm); cur = i
+        NOW['t'] = t; r = fn(t, t); loc, tgt, fov = r['cam']; s = r.get('shake', 0); d = V((s * .5, 0, s)); look(cm, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0)); tmp = dst + '.w.png'; shoot(tmp, ink=3, inkz=9, thin=3)
+        if i == 2: import numpy as np; z = np.load(tmp + '.z.npy'); np.save(dst[:-4] + '_z.npy', (z < 60))
+        air(tmp, **r['air']); os.replace(tmp, dst); print(n, '%.1f' % (time.time() - T0), flush=True)

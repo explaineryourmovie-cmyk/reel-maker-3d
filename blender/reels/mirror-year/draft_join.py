@@ -10,9 +10,10 @@ from times import OLD, at, vid, black, CUT, BACK, L as DADL, DX, END, DUR, BURST
 FINAL = os.environ.get('MY_FINAL') == '1'   # 1080 pictures, one per video frame
 if FINAL: W, H = 1080, 1920
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
-VO = os.environ.get('MY_VOICE', '0')   # 1 disgusted whisper -> raw scream, 2 demon + 'He knows', 3 hurt, close to tears
+VO = os.environ.get('MY_VOICE', '4')   # 1 disgusted whisper -> raw scream, 2 demon + 'He knows', 3 hurt, close to tears, 4 = 3 with 'You have to fucking win' (Anisagi's pick)
 WORDS = [(12.55, 14.5, 'YOU TOLD\nYOUR FATHER', 62, .78), (14.72, 16.0, "YOU'RE WINNING.", 66, .80), (18.2, 18.66, 'THEN', 170, .80), (18.7, 19.17, 'F**KING', 135, .80), (19.2, 19.71, 'WIN!', 225, .80)] + [(DROP - k * B_, DROP - k * B_ + .42, str(k), 230, .17) for k in (3, 2, 1)]
 if VO == '2': WORDS[0] = (12.6, 14.0, 'HE KNOWS', 78, .80); WORDS[1] = (14.72, 16.0, "YOU'RE NOT\nWINNING.", 66, .78)
+if VO == '4': WORDS[2] = (18.0, 18.66, 'YOU HAVE TO', 100, .80); WORDS[-1] = (DROP - B_, 17.93, '1', 230, .17)
 def words(im, t):
     for a, b, s, z, y in WORDS:
         if a <= t < b:
@@ -45,13 +46,13 @@ def audio():
             for d, g in ((0, 1), (.09, .4), (.19, .22)): h = i + int(d * SR); y = x[:N - h]; o[h:h + len(y)] += np.stack([y * (1 - pan), y * pan], 1) * 2 * g
     for k, g in ((3, .6), (2, .75), (1, .9)):
         n = int(1.0 * SR); t = np.arange(n) / SR; f = 52 + 70 * np.exp(-t * 28); x = np.tanh(1.8 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5)) * g; i = int((DROP - k * B_) * SR); x = x[:N - i]; o[i:i + len(x)] += x[:, None] * .8
-    if VO != '0': o[int(17.93 * SR):int(18.185 * SR)] *= 0   # the room stops breathing before the scream
+    if VO != '0': o[int((17.93 if VO != '4' else 17.86) * SR):int(18.185 * SR)] *= 0   # the room stops breathing before the scream
     for k, t in enumerate((18.2, 18.705, 19.21)): put(im + 'impactPunch_heavy_00%d.mp3' % k, t, .9); put(im + 'impactGlass_heavy_00%d.mp3' % k, t, .5 + .15 * k); put(G + 'sci-fi-sounds/lowFrequency_explosion_000.mp3', t, .35, L=.5)
     put(M + '032-glass-break.wav', 19.71, 1.); put(M + '031-glass-break.wav', 19.73, .7); put(im + 'impactGlass_heavy_004.mp3', 19.71, .8); put(im + 'impactPunch_heavy_003.mp3', 19.71, 1.)
     gb = rd(M + '031-glass-break.wav', 2); gb = gb / abs(gb).max(); rg = np.random.default_rng(8)
     for k in range(16):   # time stands still: single pieces ringing in the dark
         t = 19.98 + .045 * k + rg.uniform(0, .03); n = int(.5 * SR); q = np.arange(n) / SR; fr = rg.uniform(2300, 6200); p_ = rg.uniform(.2, .8); x = (np.sin(2 * np.pi * fr * q) + .5 * np.sin(2 * np.pi * fr * 2.76 * q)) * np.exp(-q * rg.uniform(9, 18)) * .035; o[int(t * SR):int(t * SR) + n] += np.stack([x * (1 - p_), x * p_], 1) * 2
-    n = int(.62 * SR); y = gb[:n][::-1] * (np.linspace(0, 1, n) ** 2.2)[:, None] * .75; i = int(21.225 * SR) - n; o[i:i + n] += y   # the glass rushes back
+    n = min(len(gb), int(.62 * SR)); y = gb[:n][::-1] * (np.linspace(0, 1, n) ** 2.2)[:, None] * .75; i = int(21.225 * SR) - n; o[i:i + n] += y   # the glass rushes back
     q = np.arange(int(.50 * SR)) / SR; x = np.sin(2 * np.pi * (60 + 500 * q * q) * q) * (q / .5) ** 2.5 * .4; i = int(21.225 * SR) - len(q); o[i:i + len(q)] += x[:, None]
     H_ = [21.233 + k * B_ for k in range(6)]
     for k, t in enumerate(H_[:3]): put(im + 'impactPunch_heavy_00%d.mp3' % k, t, (1.1, 1., .7)[k]); put(G + 'sci-fi-sounds/lowFrequency_explosion_000.mp3', t, (1., .8, .5)[k], L=.9); put(im + 'impactGlass_heavy_00%d.mp3' % k, t, .6); put(im + 'impactPlate_heavy_00%d.mp3' % (k + 1), t, .5)
@@ -60,18 +61,23 @@ def audio():
     if VO != '0':   # main take in the middle, second take wide and a little late, a lower twin under both; laid on last so nothing covers it
         f, q1, q2, g1, main, wide, low = {'1': ('v1_volatile.mp3', (.20, 1.95, 12.6), (3.18, 4.35, 14.62), 1.0, ((5.74, 6.22), (6.57, 7.27), (7.47, 8.15)), ((9.28, 9.62), (9.78, 10.40), (10.47, 11.15)), .45),
             '2': ('v2_demon.mp3', (.20, 1.45, 12.6), (2.45, 4.0, 14.62), .95, ((5.08, 5.72), (6.17, 6.86), (10.0, 11.0)), ((8.88, 9.30), (9.44, 9.76), (7.08, 7.9)), .55),
-            '3': ('v3_hurt.mp3', (.20, 2.05, 12.55), (2.40, 3.45, 14.62), .85, ((4.93, 5.38), (5.98, 6.62), (6.88, 7.62)), ((8.88, 9.22), (9.38, 10.0), (10.05, 10.95)), .30)}[VO]
-        for (s_, e_, t) in (q1, q2): voice(f, s_, e_, t, g1, 1.6, .55)
-        if VO == '3': voice(f, 4.36, 4.92, 17.42, .40, 1.5, .4)   # the sob he swallows right before it breaks out
+            '3': ('v3_hurt.mp3', (.20, 2.05, 12.55), (2.40, 3.45, 14.62), .85, ((4.93, 5.38), (5.98, 6.62), (6.88, 7.62)), ((8.88, 9.22), (9.38, 10.0), (10.05, 10.95)), .30),
+            '4': ('v3_haveto_b.mp3', None, None, .85, ((4.89, 5.84), (6.165, 6.77), (10.52, 11.38)), ((8.84, 9.72), (9.95, 10.52), (6.83, 7.46)), .30)}[VO]
+        for (s_, e_, t) in ((q1, q2) if q1 else ((.20, 2.05, 12.55), (2.40, 3.45, 14.62))): voice(f if q1 else 'v3_hurt.mp3', s_, e_, t, g1, 1.6, .55)
+        if VO in '34': voice('v3_hurt.mp3', 4.36, 4.92, 17.42, .40, 1.5, .4)   # the sob he swallows right before it breaks out
         X_ = rd(RAW + f, 1)[:, 0]
         def cut(s_, e_, dr): x = X_[int(s_ * SR):int(e_ * SR)].copy(); q = int(.008 * SR); x[:q] *= np.linspace(0, 1, q); q = int(.06 * SR); x[-q:] *= np.linspace(1, 0, q); return np.tanh(x / np.percentile(abs(x), 99) * dr)
+        def fast(x, k): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'atempo=%.3f' % k, '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).copy()
         def lay(x, t, gl, gr):
             y = np.pad(x, (0, int(.9 * SR))); z = y.copy()
             for d, k in ((.023, .22), (.041, .18), (.083, .13), (.17, .11), (.31, .07), (.47, .04)): q = int(d * SR); z[q:] += k * y[:-q]
             i = int(t * SR); o[i:i + len(z)] += np.stack([z * gl, z * gr], 1)
         for k, t in enumerate((18.2, 18.705, 19.21)):
             i = int(t * SR); n = int(.42 * SR); o[i + int(.05 * SR):i + n] *= .45   # the hit opens, then makes room
-            m_ = cut(*main[k], 2.6); w_ = cut(*wide[k], 2.0); a_ = 1.0 + .12 * k; lay(m_, t - .02, a_, a_); lay(w_, t - .005, .40 * a_, .12 * a_); lay(np.interp(np.arange(0, len(w_) - 1, .97), np.arange(len(w_)), w_), t + .006, .12 * a_, .40 * a_); lay(np.interp(np.arange(0, len(m_) - 1, .62), np.arange(len(m_)), m_)[:int(.62 * SR)], t - .015, low * a_, low * a_)
+            m_ = cut(*main[k], 2.6); w_ = cut(*wide[k], 2.0); t0 = t
+            if VO == '4' and k == 0: m_, w_ = fast(m_, 1.30), fast(w_, 1.30); t -= .18   # 'you' runs in, HAVE lands on the drop
+            if VO == '4' and k == 2: t -= .06
+            a_ = 1.0 + .12 * k; lay(m_, t - .02, a_, a_); lay(w_, t - .005, .40 * a_, .12 * a_); lay(np.interp(np.arange(0, len(w_) - 1, .97), np.arange(len(w_)), w_), t + .006, .12 * a_, .40 * a_); lay(np.interp(np.arange(0, len(m_) - 1, .62), np.arange(len(m_)), m_)[:int(.62 * SR)], t - .015, low * a_, low * a_)
     n = int(.13 * SR); q = np.arange(n) / SR; o[int(16.18 * SR):int(16.18 * SR) + n] += (np.sign(np.sin(2 * np.pi * 100 * q)) * .10 * np.random.default_rng(2).uniform(.3, 1, n))[:, None]
     c = chat_sound(CH, DUR, SR); c = c[:N] if c.ndim > 1 else c[:N, None]; c = c[:int(CUT * SR)]; o[:len(c)] += c * 1.3
     dd = np.zeros((int((DADL + 1.2) * SR), 2), np.float32); keep = o; o = dd; N = len(dd)   # dad: thumb, breath, the drop on the glass
@@ -81,7 +87,7 @@ def audio():
     n = int(.22 * SR); q = np.arange(n) / SR; o[int(2.57 * SR):int(2.57 * SR) + n] += (np.sin(2 * np.pi * (700 + 1900 * q) * q) * np.exp(-q * 26) * .42)[:, None]; put(im + 'impactGlass_light_000.mp3' if os.path.exists(im + 'impactGlass_light_000.mp3') else G + 'interface-sounds/click_001.mp3', 2.57, .25)
     o = keep; NV = int((END + DX) * SR); v = np.zeros((NV, 2), np.float32); a_ = int(CUT * SR); v[:a_] = o[:a_]; i = a_; v[i:i + len(dd)] += dd; j = int(BACK * SR); i = int((CUT + DADL) * SR); y = o[j:j + NV - i]; v[i:i + len(y)] += y; o = v; N = NV; T = np.arange(N) / SR
     song = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3'); s0 = int((35.13 - DROP - DX) * SR); m = song[s0:s0 + N].copy(); k_ = int((21.233 + DX) * SR); m[k_:] = song[int(35.13 * SR):][:N - k_]
-    SIL = .07 * (VO == '0'); X = [0, 1, 5.6, CUT + .2, CUT + 2.4, CUT + 2.62, CUT + 3.3, CUT + DADL + .1] + [q + DX for q in (9, 9.1, 10.9, 11.05, 12.2, 16.0, 16.5, 17.92, 17.94, 18.19, 18.2, 19.70, 19.72, 21.22, 21.23, 24.64, 24.67, 25.4)]; Y = [.40, .34, .30, .42, .42, .18, .22, .40, .38, .22, .42, .10, .13, .13, .07, .07, SIL, SIL, .5 - .1 * (VO != '0'), .55 - .1 * (VO != '0'), .0, .0, .72, .72, .0, .0]; o += m * np.interp(T, X, Y)[:, None]
+    SIL = .07 * (VO == '0'); X = [0, 1, 5.6, CUT + .2, CUT + 2.4, CUT + 2.62, CUT + 3.3, CUT + DADL + .1] + [q + DX for q in (9, 9.1, 10.9, 11.05, 12.2, 16.0, 16.5, 17.84, 17.87, 18.19, 18.2, 19.70, 19.72, 21.22, 21.23, 24.64, 24.67, 25.4)]; Y = [.40, .34, .30, .42, .42, .18, .22, .40, .38, .22, .42, .10, .13, .13, .07, .07, SIL, SIL, .5 - .1 * (VO != '0'), .55 - .1 * (VO != '0'), .0, .0, .72, .72, .0, .0]; o += m * np.interp(T, X, Y)[:, None]
     z = int((24.66 + DX) * SR); y = o[:z][-int(.35 * SR):].copy()   # cut dead: only the echo of the room is left
     o[z:] = 0
     for d, g in ((.0, .22), (.11, .14), (.23, .09), (.36, .05)): i = z + int(d * SR); w_ = (y[::-1] * np.linspace(1, 0, len(y))[:, None] ** 2 * g)[:N - i]; o[i:i + len(w_)] += w_

@@ -3,6 +3,7 @@ Times in seconds: drop = 18.2"""
 import low
 from low import *
 import numpy as np, times, low as LW, reelkit, stick_stage, stickfig
+from mathutils import Matrix
 FP = int(os.environ.get('MY_FPS', 12)); W_, H_, SPP = [int(q) for q in os.environ.get('MY_SIZE', '360,640,4').split(',')]; FINAL = FP == 24; GOOD = reelkit.gait
 PENV = ['ELECTRICITY', 'BANK', 'LANDLORD']
 def envelope(i):
@@ -72,7 +73,7 @@ def s_mirror(c, cam):
     gl = gloss('burst', (.30, .40, .40), .05, .35); BU = []
     for k in range(46):
         x0, z0, sz = rc.uniform(-.6, .6), MZ + rc.uniform(-.6, .6), rc.uniform(.05, .17); me = bpy.data.meshes.new('bu'); me.from_pydata([V((sz * math.cos(a_), 0, sz * rc.uniform(.5, 1.3) * math.sin(a_))) for a_ in (rc.uniform(0, 1), rc.uniform(2, 3), rc.uniform(4, 5))], [], [(0, 1, 2)]); me.materials.append(gl); o = bpy.data.objects.new('bu', me); o.pass_index = 900 + k; c.objects.link(o); BU.append((o, V((x0, WY, z0)), V((x0 * 2.2 + rc.uniform(-1, 1) - .8, rc.uniform(-9, -3.5), (z0 - MZ) * 2.5 + rc.uniform(-.5, 1.5))), [rc.uniform(-14, 14) for _ in range(3)]))
-    BT = 19.71
+    BT = 19.71; DV = lambda t: float(np.interp(t, [BT, 19.83, 20.45, 20.73], [0, .22, .72, 1.62])); burstL = light('SPOT', (-2.4, -1.6, 3.0), (0, .7, 1.8), 0, (.80, .88, 1), .04, c, 60, .5); burstR = light('SPOT', (1.3, 1.6, 2.7), (-.2, 0, 1.9), 0, (1, .25, .12), .04, c, 80, .5)
     under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]; R0 = w.R / 1.42
     bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); half = P(lean=40, nk=22, nth=14, nkn=30, fth=-6, fkn=18); proud = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); L3 = lambda a, b, k: V(lerpp(tuple(a), tuple(b), k))
     def upd(t, a):
@@ -90,12 +91,13 @@ def s_mirror(c, cam):
             n = sum(t >= q - .05 for q in HIT); u_ = min((abs(t - q) for q in HIT)); wind = min(1, max(0, u_ - .06) / .12) if n < 3 else 0; g_ = min(1, (t - 18.10) / .10); w.sc = 1. + g_ * (.42 + .14 * (n > 1) + .22 * (n > 2)); w.R = R0 * w.sc
             jx, jz = .022 * math.sin(83 * t), .018 * math.cos(97 * t); HT = L3((.0, WY + 1.0, 1.95), (.02 + jx, WY + .30 + .22 * wind, 1.98 + .10 * wind - .05 * (n > 2) + jz), g_); pw = P(lean=30 - 16 * wind, nk=6 - 26 * wind, nth=10, nkn=20)
             w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=(-.42 + jx, WY + .07 + .40 * wind, 2.02 + .16 * wind), fh=(.42 + jx, WY + .07 + .40 * wind, 1.96 + .16 * wind))
-            if t >= BT:
-                q = (t - BT); HT = V((jx - .05, WY + .10 - 2.6 * q, 1.95 + jz)); w.pose(pw, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; w.pose(pw, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=(-.50, WY - .35 - 3 * q, 1.95), fh=(.40, WY - .35 - 3 * q, 1.80))
+            if t >= BT:   # fast out of the wall, slow motion in front of us, then right into the lens
+                q = DV(t); g = e(t, BT, BT + .25); w.sc = 1.78; w.R = R0 * w.sc; dv = P(lean=30 + 48 * g, nk=6 - 40 * g, nth=10 + 10 * g, nkn=20, fth=-10, fkn=40); HT = V((-.05 - .55 * q, WY + .10 - 2.35 * q, 1.98 - .16 * q)); w.pose(dv, (0, 2), -math.pi / 2, rz=1.0, bulk=1.4, breath=0); d = HT - w.J['head']; hx = HT + V((-.72, -.40 - .30 * g, -.10 + .30 * g)); fx = HT + V((.62, -.35 - .45 * g, -.12)); w.pose(dv, (d.x, 2 + d.y), -math.pi / 2, rz=1.0 + d.z, bulk=1.4, breath=0, nh=hx, fh=fx)
             f_ = e(t, 18.18, 18.34); h.pose(add(proud, lean=-13 * f_, nk=-8 * f_, nth=10 * f_, nkn=14 * f_, nsh=26 * f_, fsh=26 * f_, nel=50 * f_, fel=50 * f_), (0, .20 - .16 * f_ - .05 * e(t, 19.2, 19.35)), math.pi / 2, bulk=1.12)
-        [(setattr(o, 'hide_render', t < BT), setattr(o, 'location', p0 + v0 * max(0, t - BT + .02) - V((0, 0, 4.9)) * max(0, t - BT) ** 2), setattr(o, 'rotation_euler', [q * (t - BT) for q in r0])) for o, p0, v0, r0 in BU]; [setattr(o, 'hide_render', t >= BT) for o in [D_['dirt']] + [o for o in c.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('ckl', 'ckd')] if t >= BT]
+        [(setattr(o, 'hide_render', t < BT), setattr(o, 'location', p0 + v0 * .55 * max(0, DV(t) + .02) - V((0, 0, 1.6)) * max(0, DV(t)) ** 2), setattr(o, 'rotation_euler', [q * DV(t) * .8 for q in r0])) for o, p0, v0, r0 in BU]; [setattr(o, 'hide_render', t >= BT) for o in [D_['dirt']] + [o for o in c.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('ckl', 'ckd')] if t >= BT]
+        fb = (t >= BT) * (1 + 1.2 * math.exp(-max(0, t - BT) * 9)); burstL.data.energy = 330 * fb; burstR.data.energy = 420 * fb
         fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm) + x * 3.2 * yell) for o, x in under]
-        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.8, (-1.35, -2.0, 1.68))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.8, (-.02, 1.0, 1.82))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.8, 24.))
+        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.71, (-1.35, -2.05, 1.68)), (20.0, (-1.3, -2.9, 1.62)), (20.45, (-1.25, -3.3, 1.60)), (20.73, (-1.2, -3.35, 1.58))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.71, (-.02, 1.0, 1.82)), (20.73, (-.10, 1.0, 1.84))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.71, 24.), (20.0, 34.), (20.45, 40.), (20.73, 42.))
         return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .07 * math.sin(55 * t) * max([0] + [math.exp(-(t - q) * 6) for q in HIT if t >= q - .04]), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
 def s_out(c, cam):
@@ -128,12 +130,63 @@ def s_out(c, cam):
     for o in c.objects:   # the lamp of the second flash stands outside the right wall
         if o.type == 'MESH' and min((o.matrix_world @ V(q)).x for q in o.bound_box) > 1.5: o.visible_shadow = False
     return upd
-SETS = ((0, 10.5, s_move), (10.5, 20.5, s_mirror), (20.5, 99, s_out))
+FL = (21.232, 21.737, 22.243, 22.495, 22.748)   # flashes on the beat, the last one stays
+def s_strobe(c, cam):
+    """seen from the broken mirror: our guy faces us. Every flash the big one stands closer behind him, the last one is the hand slamming on his shoulder"""
+    bf = LW.bottle_on_floor; LW.bottle_on_floor = lambda *a, **k: None; s_sink(c, cam); LW.bottle_on_floor = bf; D_ = dict(LW.SK); h, w, WY, m = (D_[k] for k in ('h', 'w', 'WY', 'm')); keep = set(id(o) for f_ in (h, w) for o in c.objects if o.type == 'MESH' and any(q and q.name.startswith(f_.name) and 'dirt' not in q.name for q in o.data.materials)); strobe_hide = [o for o in c.objects if id(o) not in keep]; [setattr(o, 'hide_render', True) for o in strobe_hide]; world((.03, .05, .09), .05)
+    rbox((0, -3.0, 1.8), (7, .1, 3.8), m, c, r=0, idx=1); rbox((1.75, -1, 1.8), (.1, 5, 3.8), m, c, r=0, idx=3); rbox((-1.75, -1, 1.8), (.1, 5, 3.8), m, c, r=0, idx=4); rbox((0, -1, -.03), (5, 6, .06), MATS['ftile'], c, r=0, idx=2); dk = gloss('doork', (.012, .010, .010), 1., coat=0); rbox((.0, -2.93, 1.05), (.95, .06, 2.1), dk, c, r=0, idx=7); ir = MATS['pipeb']; b = Batch(c); [b.box((s_ * .52, -2.92, 1.08), (.09, .08, 2.2), ir) for s_ in (-1, 1)]; b.box((0, -2.92, 2.2), (1.13, .08, .09), ir); b.tube((-1.75, -2.9, 2.75), (1.75, -2.9, 2.75), .03, ir, 12); b.done()
+    rbox((0, -1, 3.75), (7, 6, .1), gloss('ceil', (.006, .008, .010), 1., coat=0), c, r=0, idx=960)
+    gl = gloss('rim2', (.30, .42, .42), .06, .16); rc = random.Random(9); SH = []
+    for k in range(26):   # splinters still falling between us and him
+        sz = rc.uniform(.012, .040); me = bpy.data.meshes.new('sp'); me.from_pydata([V((sz * math.cos(a_), 0, sz * math.sin(a_))) for a_ in (rc.uniform(0, 1), rc.uniform(2, 3), rc.uniform(4, 5))], [], [(0, 1, 2)]); me.materials.append(gl); o = bpy.data.objects.new('sp', me); o.pass_index = 900 + k; c.objects.link(o); SH.append((o, V((rc.uniform(-.7, .7), rc.uniform(-.1, .7), rc.uniform(1.4, 3.4))), rc.uniform(.5, 1.0), [rc.uniform(-9, 9) for _ in range(3)]))
+    KY = light('SPOT', (-1.5, .9, 2.7), (0, -.5, 1.3), 0, (.80, .88, 1), .03, c, 70, .5); RM = light('SPOT', (1.5, -2.6, 2.9), (0, -.4, 1.6), 0, (1, .22, .10), .03, c, 75, .5); BG = light('SPOT', (-1.2, -1.3, 3.2), (.1, -3, 1.2), 0, (.45, .60, 1), .1, c, 90, .7); R1 = w.R / 1.42; base = P(lean=6, nk=4, nth=6, nkn=8, fth=-6, fkn=8, nsh=-4, fsh=-4, nel=12, fel=12)
+    # where he stands at each flash: y, side, size of the lean, arms
+    ST = ((None,), (-2.45, .30, 2), (-1.60, -.42, 10), (-1.05, .38, 18), (-.66, .30, 26))
+    def upd(t, a):
+        k = max([0] + [i for i, q in enumerate(FL) if t >= q - .01]); T0 = FL[k]; u = t - T0; last = k == 4; f_ = math.exp(-u * (9 if not last else 2.6)); en = f_ if not last else .42 + .85 * f_ + .5 * math.exp(-max(0, t - 23.254) * 6) * (t >= 23.245); red = k in (2,)
+        KY.data.energy = 230 * en; KY.data.color = (1, .30, .18) if red else (.80, .88, 1); RM.data.energy = 520 * en; RM.data.color = (.80, .88, 1) if red else (1, .22, .10); BG.data.energy = 130 * en
+        hit = math.exp(-u * 7) if last else 0; br = math.sin(2 * math.pi * 2.1 * t); jolt = -.10 * hit; tw = e(t, 23.25, 23.5)
+        p = add(base, lean=4 * br + 16 * hit, nk=3 * br + 14 * hit - 6 * tw, nkn=18 * hit, fkn=18 * hit, nsh=10 * hit, fsh=10 * hit); h.pose(p, (.02 * math.sin(50 * t) * hit, -.12 + .10 * hit), math.pi / 2 + .30 * tw, bulk=1.12); hd, sh_ = V(h.J['head']), V(h.J['nk'])
+        [setattr(o, 'hide_render', k == 0) for o in WM]
+        if k:
+            y, x, ln = ST[k]; w.sc = 1.42; w.R = R1 * w.sc; step = .16 * u if not last else 0; lo = e(t, 22.75, 23.1) if last else 0; pw = P(lean=ln + 20 * lo + 2 * br, nk=ln * .8 + 22 * lo, nth=16, nkn=14, fth=-12, fkn=12, nsh=12, fsh=12, nel=30, fel=30); rt = (x + .05 * lo, y + step - .10 * lo); w.pose(pw, rt, math.pi / 2, bulk=1.3)
+            if last: n_ = V(lerpp((-.20, -.10, 2.25), tuple(sh_ + V((-.17, .12, .00))), min(1, (u + .02) / .07))); w.pose(pw, rt, math.pi / 2, bulk=1.3, nh=n_, fh=V((.62, -.35, 1.05 + .03 * br)))
+            elif k == 3: w.pose(pw, rt, math.pi / 2, bulk=1.3, nh=V((.55, -.45, 2.35)), fh=V((-.62, -.70, 1.05)))
+        q = t - 21.1; [(setattr(o, 'location', p0 - V((0, 0, vz * q))), setattr(o, 'rotation_euler', [x_ * q for x_ in r0])) for o, p0, vz, r0 in SH]
+        z = (0, .06, .14, .24, .50)[k] + (.30 * u if last else .5 * u); cy = mix(3.2, 1.75, min(1, z)); tz = (1.30, 1.42, 1.52, 1.62, 1.62)[k]
+        return dict(cam=((-.10 + .04 * math.sin(3 * t), cy, 1.42), (.10 * (k > 0), -.5, tz), 40), roll=(0, 2.5, -4, 5, -3)[k] + 3 * hit, shake=.05 * math.sin(60 * t) * math.exp(-u * 8) * (1.6 if last else .6), air=dict(halos=[], sat=1.08, top=.75, blur=0, focus=30, gain=1.2), figs=dict(hero=h))
+    WM = [o for o in c.objects if o.type == 'MESH' and any(q and q.name.startswith('mirror') and 'dirt' not in q.name for q in o.data.materials)]
+    return upd
+def pic_dadphone(txt):
+    """what stands on dad's phone: he knows"""
+    from PIL import ImageDraw, ImageFont, Image as PI
+    F = lambda z: ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools/fonts/Inter560.ttf'), z); W, H = 740, 1520; im = PI.new('RGB', (W, H), (8, 16, 20)); d = ImageDraw.Draw(im); d.rectangle((0, 0, W, 170), fill=(26, 38, 45)); d.ellipse((40, 45, 130, 135), fill=(120, 135, 142)); d.text((165, 90), 'Son', font=F(62), fill=(240, 245, 246), anchor='lm')
+    d.rounded_rectangle((110, 470, 705, 610), 34, fill=(0, 92, 75)); d.text((407, 540), 'Are you winning, son?', font=F(52), fill=(240, 245, 246), anchor='mm'); d.rounded_rectangle((35, 650, 345, 790), 34, fill=(38, 52, 60)); d.text((190, 720), 'Yes dad.', font=F(62), fill=(240, 245, 246), anchor='mm')
+    d.rounded_rectangle((25, 850, 715, 990), 60, fill=(38, 52, 60), outline=(90, 110, 118), width=4); d.text((60, 920), txt, font=F(64), fill=(255, 255, 255), anchor='lm'); d.rectangle((0, 1040, W, H), fill=(20, 28, 33))
+    for y, n in ((1075, 10), (1185, 9), (1295, 7)): [d.rounded_rectangle((W / 2 - n * 36 + k * 72 + 5, y, W / 2 - n * 36 + k * 72 + 67, y + 92), 12, fill=(62, 76, 84)) for k in range(n)]
+    d.rounded_rectangle((190, 1405, 550, 1490), 12, fill=(62, 76, 84)); return picture('dadphone' + txt, im, .25, 1.0)
+def s_dad(c, cam):
+    """dad at the table he laid for two, only the phone lights him. a = 0-3 s: thumb types, stops, a tear runs down and drops on the glass"""
+    import importlib.util as iu; sp = iu.spec_from_file_location('dcend', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../dad-calling-end/common.py')); cm_ = iu.module_from_spec(sp); sp.loader.exec_module(cm_)
+    world((.10, .07, .05), .10); wp = wallpaper('dadwall', (.20, .15, .10), (.12, .085, .055)); rbox((0, 1.75, 1.6), (7, .1, 3.4), wp, c, r=0, idx=1); rbox((0, .5, -.03), (6, 6, .06), wood('dadfl', (.12, .07, .04)), c, r=0, idx=2)
+    rich.frame(c, (.50, 1.68, 1.86), .42, .34, rich.pic_family(), 3); WC(c, -.22, 2.05, y=1.69, hour=11.985); table2(c, .72, .42, w=.86, d=.80); [rich.plate2(c, (x, y, .765), .25, False) for x, y in ((.94, .42), (.52, .16))]; rich.chair2(c, 1.38, .46, -1); rich.chair2(c, -.02, .42, 1); beer(c, (.80, .68, .76), 1.0, 'green', .6, seed=8)
+    ruined('dad', tee=(.05, .13, .14), k=.25); d_ = Actor('dad', c, sc=1.06, tee=(.05, .13, .14), shorts=(.06, .055, .06), pants=True, shoes=(.16, .09, .05), cap=(.22, .14, .08), emit=0); hunch(d_, .10); TE = cm_.Tears(c, .1530 * 1.06); body = gloss('phb', (.02, .02, .025), .2); scr = gloss('phs', (.55, .75, .85), .2, 3.0); PS = {k: pic_dadphone(k) for k in ('', '|', 'No|', "No you're|", "No you're not, son|")}; PH = grp(c, lambda: (rbox((0, 0, 0), (.082, .010, .165), body, c), card(c, (0, -.0066, 0), .074, .152, PS[''], idx=970))); PC = [o_ for o_ in c.all_objects if o_.pass_index == 970][0]; DR = new(ball(), gloss('dropg', (.60, .81, 1.), .05, .25), c, 999)
+    GL = light('SPOT', AWAY, None, 0, (.62, .82, 1), .05, c, 120, .8); WR = light('SPOT', (-1.3, 1.3, 2.4), (.0, .4, 1.1), 190, (1, .58, .26), .05, c, 60, .6); light('SPOT', (1.9, -.8, 2.8), (1.1, .9, .9), 130, (1, .6, .3), .1, c, 70, .8); sit = P(lean=14, nk=20, nth=86, nkn=84, fth=82, fkn=82); yw = -.22
+    def upd(t, a):
+        a = t - 75; sob = max(0, math.sin(2 * math.pi * 1.9 * a)) * e(a, 1.0, 1.7); PC.data.materials[0] = PS['' if a < .9 else "No you're not, son|" if a < 3.12 else "No you're|" if a < 3.2 else 'No|' if a < 3.29 else '|']; p = add(sit, lean=3.5 * sob + 5 * e(a, 1.2, 2.6), nk=3 * sob + 5 * e(a, 1.2, 2.6)); d_.pose(p, (.0, .42), yw, rz=.52, bulk=1.08); hd = V(d_.J['head']); f = V((math.cos(yw), math.sin(yw), 0)); sd = V((-f.y, f.x, 0)); q = hd + f * .43 - V((0, 0, .31)); q0 = V((q.x, q.y, 1.0 if False else q.z))
+        pup = f * math.sin(.75) + V((0, 0, math.cos(.75))); tap = .012 * max(0, math.sin(2 * math.pi * 5 * a)) * (a < .9 or a > 3.05); d_.pose(p, (.0, .42), yw, rz=.52, bulk=1.08, nh=q + sd * (.128 - tap * 2) - pup * .075 - V((0, 0, .03)), fh=q - sd * .128 - pup * .075 - V((0, 0, .03))); PH(q, (-.75, 0, yw - math.pi / 2)); GL.location = q + V((0, 0, .03)) + f * .02; GL.rotation_euler = (V(hd) - GL.location).to_track_quat('-Z', 'Y').to_euler(); GL.data.energy = 17 * (1 + .06 * math.sin(37 * a))
+        TE(hd, yw, (a - .80) / .45, .75 < a < 2.6, tip=-.12); up = V((0, 0, 1)); n = -f * math.cos(.75) + up * math.sin(.75); q_ = q - sd * .021 + pup * .0215; st = hd + f * .135 - up * .125 - sd * .03; pt = q_ + n * .012 + V((0, 0, -.004)) - (-f * math.sin(.75) * -1 + up * math.cos(.75)) * .012; k = max(0, min(1, (a - 2.02) / .56)); dp = st.lerp(pt, k ** 1.7); DR.matrix_world = Matrix.Translation(dp if a > 1.98 else V((0, 0, -9))) @ Matrix.Diagonal((.0062, .0062, .0062 * (1.7 if k < 1 else .45), 1))
+        A = (V((.66, -3.1, 1.24)), V((.62, .42, 1.12)), 40.); B = (V((.40, -1.02, 1.10)), V((.20, .38, 1.12)), 33.); C_ = (q + n * .25 + up * .02 - sd * .06, q, 46.); D_ = (q + n * .215, q, 44.)
+        bp = q + sd * .018 + pup * .004; S_ = (bp + n * .215, bp, 21.); M_ = (V((.64, -2.35, 1.20)), V((.52, .42, 1.10)), 40.)   # his son's words, back out to the table for two, in on the tear, down with it
+        go = lambda x, y, k, ka=None, arc=V((0, 0, 0)): (x[0].lerp(y[0], k) + arc * math.sin(math.pi * k), x[1].lerp(y[1], k if ka is None else ka), mix(x[2], y[2], k)); mv = go(S_, D_, e(a, 0, .5)); mv = go(mv, M_, e(a, .22, 1.12) ** 1.3, e(a, .22, .95), V((.10, -.10, .12))); mv = go(mv, B, e(a, .95, 1.95)); k2 = e(a, 1.85, 2.62); mv = go(mv, C_, k2, min(1, k2 * 1.25), V((0, -.16, 0))); mv = go(mv, D_, e(a, 2.4, 3.1))
+        return dict(cam=(tuple(mv[0]), tuple(mv[1]), mv[2]), shake=0, air=dict(halos=[], sat=1.05, top=.7, blur=0, focus=30, gain=1.25), figs=dict(hero=d_))
+    return upd
+SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad))
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = times.OLD(n / FP) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()

@@ -35,6 +35,6 @@ jobs:
           which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
           ls new | grep -E '^f[0-9]{4}.png$' | sort > list.txt; wc -l list.txt; mkdir -p /tmp/o; sed 's/[^0-9]//g; s/png//' list.txt > /tmp/o/frames.txt
           sed "s#.*#file '$PWD/new/&'#" list.txt > c.txt; split -l 110 -d c.txt part_
-          for p in part_*; do ffmpeg -v error -y -r 24 -f concat -safe 0 -i $p -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p -r 24 -fps_mode passthrough /tmp/o/frames_${p#part_}.mp4; done; ls -la /tmp/o
+          for p in part_*; do ffmpeg -v error -y -r 24 -f concat -safe 0 -i $p -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p /tmp/o/frames_${p#part_}.mp4; done; ls -la /tmp/o
           git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
           for i in 1 2 3; do git fetch -q origin ${GITHUB_REF_NAME}; git checkout -q --detach -f FETCH_HEAD; R=blender/reels/mirror-year/out; mkdir -p $R; rm -f $R/frames*; cp /tmp/o/* $R/; git add -A $R; git commit -qm "mirror-year pictures [skip ci]"; git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

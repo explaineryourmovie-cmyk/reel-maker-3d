@@ -64,6 +64,21 @@ def grime(name, col, w=.17, h=.17):
     cr = g.mul(g.m_('LESS_THAN', g.edge(v, 5.0), .012), g.m_('GREATER_THAN', r, .84)); c = g.mix(g.mul(cr, .85), c, (.02, .02, .018)); g.set('Base Color', c); g.set('Roughness', g.add(.16, g.mul(mo, .5))); g.bump(g.add(g.mul(jo, -1.0), g.mul(cr, -.5)), .5, .008); return g.m
 def tiled(c, m, y0, y1, hx=1.02):   # side walls + floor + ceiling of a small room between y0 and y1
     [rbox((s * (hx + .03), (y0 + y1) / 2, 1.6), (.06, y1 - y0, 3.3), m, c, r=0, idx=3) for s in (-1, 1)]
+def filthy(name, col=(.40, .39, .32)):
+    """old ceramic: rust runs from the tap, black mould from below, yellow glaze"""
+    g = G(name, col, .3, .4); v = g.pos(True); X, Y_, Z = g.sep(v)[:3]; c = g.mix(g.noise(v, 3.0, 4), mul(col, .6), mul(col, 1.2)); run = g.noise(g.vec(g.mul(X, 13.0), 0.0, g.mul(Z, 1.2)), 1.0, 4, .6); c = g.mix(g.mul(g.ramp(run, .46, .60), .9), c, g.mix(g.noise(v, 26.0, 3), (.10, .035, .012), (.30, .11, .03)))
+    mo = g.mul(g.ramp(g.noise(v, 5.0, 4, .6), .44, .58), g.ramp(g.noise(v, 34.0, 5, .72), .42, .56)); c = g.mix(mo, c, g.mix(g.noise(v, 70.0, 2), (.015, .022, .010), (.10, .14, .06))); g.set('Base Color', c); g.set('Roughness', g.add(.3, g.mul(mo, .6))); g.bump(g.add(g.noise(v, 30.0, 4), mo), .4, .006); return g.m
+def mirrordirt(w, h, seed=5):
+    """see-through dirt for the mirror: thick at the edges, thin in the middle, black silver spots, runs, one wiped smear"""
+    from PIL import Image, ImageDraw, ImageFilter
+    import numpy as np
+    W_ = 420; H_ = int(W_ * h / w); q = np.random.default_rng(seed); n = sum(np.asarray(Image.fromarray((q.random((int(k * h / w) + 1, k)) * 255).astype('uint8')).resize((W_, H_), 3), float) / 255 * a for k, a in ((5, .45), (14, .3), (45, .25)))
+    yy, xx = np.mgrid[0:H_, 0:W_]; e = np.maximum(abs(xx / W_ * 2 - 1), abs(yy / H_ * 2 - 1.0)); al = np.clip(.13 + .35 * (n - .4) + np.clip((e - .52 + (n - .5) * .7) / .42, 0, 1) * .75, 0, .93); im = Image.fromarray((al * 255).astype('uint8')); d = ImageDraw.Draw(im); rn = random.Random(seed)
+    for _ in range(26): x = rn.uniform(0, W_); y = rn.uniform(0, H_ * .5); d.line((x, y, x + rn.uniform(-3, 3), y + rn.uniform(.1, .4) * H_), fill=rn.randint(70, 130), width=rn.randint(1, 3))
+    for _ in range(150):
+        x, y = rn.uniform(0, W_), rn.uniform(0, H_); f = max(abs(x / W_ * 2 - 1), abs(y / H_ * 2 - 1))
+        if rn.random() < f ** 2: z = rn.uniform(1, 6) * f; d.ellipse((x - z, y - z, x + z, y + z), fill=rn.randint(150, 245))
+    im = im.filter(ImageFilter.GaussianBlur(1.1)); t = np.clip((n - .35) * 2.4, 0, 1)[..., None]; rgb = Image.fromarray((np.array((34, 26, 16)) * (1 - t) + np.array((92, 84, 62)) * t).astype('uint8')); rgb.putalpha(im); m = picture('mdirt', rgb, .8, .06); T = m.node_tree; b = T.nodes['Principled BSDF']; t = next(k for k in T.nodes if k.type == 'TEX_IMAGE'); T.links.new(t.outputs['Alpha'], b.inputs['Alpha']); return m
 def s_bath(c, cam):
     """small, cold, one tube over the mirror. The mirror is a real opening into the same room built the other way round, so the man in it can do something else than he does"""
     m = grime('tile', (.20, .27, .27)); fl = grime('ftile', (.10, .12, .125), .24, .24); world((.05, .08, .12), .25); WY = 1.0; MZ, MW, MH = 1.72, 1.04, 1.02
@@ -72,18 +87,18 @@ def s_bath(c, cam):
     fr = rusty('mfrm', (.2, .2, .19)); b = Batch(c); [b.box((s * MW / 2, WY - .02, MZ), (.035, .05, MH + .035), fr, r=.006) for s in (-1, 1)]; [b.box((0, WY - .02, MZ + s * MH / 2), (MW + .035, .05, .035), fr, r=.006) for s in (-1, 1)]; b.done()
     # the room behind the glass
     m2 = grime('tile2', (.15, .22, .23)); tiled(c, m2, WY + .06, 4.6); rbox((0, 4.6, 1.6), (2.2, .06, 3.4), m2, c, r=0, idx=5); dw = wood('bdoor', (.10, .07, .05), 2, rough=.6, worn=1.2); rbox((.30, 4.55, 1.05), (.86, .04, 2.1), dw, c, idx=6)
-    ce, ir = gloss('cera', (.50, .52, .48), .15, bumps=.05), rusty('pipeb', (.3, .3, .28)); SZ, SYY = .90, WY - .25; b = Batch(c); b.box((0, SYY, SZ - .07), (.86, .48, .15), ce, r=.05); b.box((0, WY - .03, SZ + .07), (.86, .05, .16), ce, r=.02); b.box((0, SYY + .05, .40), (.2, .2, .8), ce, r=.05); b.done(); b = Batch(c, 999); b.turn((0, SYY, SZ + .006), [(0, .19), (.002, .185), (-.001, .0005)], gloss('bowl', (.05, .055, .05), .3), 30); b.done()
+    card(c, (0, WY - .004, MZ), MW, MH, mirrordirt(MW, MH)); [setattr(vl, 'pass_alpha_threshold', .97) for sc in __import__('bpy').data.scenes for vl in sc.view_layers]; ce, ir = filthy('cera'), rusty('pipeb', (.3, .3, .28)); SZ, SYY = .90, WY - .25; b = Batch(c); b.box((0, SYY, SZ - .07), (.86, .48, .15), ce, r=.05); b.box((0, WY - .03, SZ + .07), (.86, .05, .16), ce, r=.02); b.box((0, SYY + .05, .40), (.2, .2, .8), ce, r=.05); b.done(); b = Batch(c, 999); b.turn((0, SYY, SZ + .006), [(0, .19), (.002, .185), (-.001, .0005)], gloss('bowl', (.05, .055, .05), .3), 30); b.done()
     b = Batch(c); b.path([(0, WY - .08, SZ), (0, WY - .08, SZ + .19), (0, WY - .16, SZ + .21), (0, WY - .21, SZ + .16)], .016, ir); [b.tube((s * .16, WY - .08, SZ), (s * .16, WY - .08, SZ + .07), .013, ir) for s in (-1, 1)]; [b.box((s * .16, WY - .08, SZ + .075), (.08, .018, .014), ir, r=.005) for s in (-1, 1)]
     b.tube((.86, WY - .05, 0), (.86, WY - .05, 3.4), .032, ir, 12); b.tube((-1.1, WY - .05, 2.78), (1.1, WY - .05, 2.78), .026, ir, 12); b.done(); [card(c, (x, WY - .006, z), w, h, stain('bs%d' % i, w, h, i + 30, (52, 38, 14))) for i, (x, z, w, h) in enumerate(((-.36, 1.0, .2, .5), (.30, .98, .16, .4), (-.75, 2.4, .26, .7)))]
-    tl = gloss('tubeL', (.80, .93, 1), .3, 5.5); b = Batch(c, 999); b.tube((-.38, WY - .09, 2.42), (.38, WY - .09, 2.42), .022, tl); b.done().visible_shadow = False; b = Batch(c); b.box((0, WY - .045, 2.42), (.9, .05, .07), ir); b.done()
+    tl = gloss('tubeL', (.80, .93, .86), .3, 2.6); b = Batch(c, 999); b.tube((-.38, WY - .09, 2.42), (.38, WY - .09, 2.42), .022, tl); b.done().visible_shadow = False; b = Batch(c); b.box((0, WY - .045, 2.42), (.9, .05, .07), ir); b.done()
     cu = oldcloth('scurt', (.17, .19, .16), 1.0, .1); sheet(c, -1.04, -.70, .16, 2.36, .30, cu, 4, .035, .0, 6); b = Batch(c); b.tube((-1.04, .3, 2.38), (-.62, .3, 2.38), .013, ir); b.tube((.70, WY - .06, 1.42), (.98, WY - .06, 1.42), .011, ir); b.done(); sheet(c, .72, .95, .88, 1.42, WY - .09, cloth('btwl', (.20, .085, .06)), 3, .02, .0, 3)
     h = Actor('hero', c, **{**HERO, 'tee': (.42, .125, .03), 'emit': .04}); w = Actor('mirror', c, **{**HERO, 'tee': (.42, .125, .03), 'emit': .16}); W2 = b_shadow = None
-    light('AREA', (0, WY - .22, 2.40), (0, .1, 1.0), 26, (.66, .86, 1), .55, c); light('SPOT', (0, -2.6, 2.6), (0, .6, 1.0), 26, (.42, .58, .95), .3, c, 46); warm = light('SPOT', (.35, -3.4, 1.7), (.1, .5, .9), 30, (1, .60, .28), .1, c, 30)
+    light('AREA', (0, WY - .22, 2.40), (0, .1, 1.0), 15, (.66, .86, .84), .55, c); light('SPOT', (0, -2.6, 2.6), (0, .6, 1.0), 20, (.42, .58, .95), .3, c, 46); warm = light('SPOT', (.35, -3.4, 1.7), (.1, .5, .9), 30, (1, .60, .28), .1, c, 30)
     for q in (light('AREA', (0, WY + .10, 2.6), (0, WY + .6, 1.4), 30, (.78, .92, 1), .5, c), light('SPOT', (.55, WY + .10, 2.3), (0, WY + .45, 1.6), 20, (.85, .95, 1), .1, c, 70)): q.visible_glossy = False; light('AREA', (0, 4.2, 2.9), (0, 3, .8), 5, (.4, .6, .9), .8, c)
     def upd(t, a):
         dy = SYY - .42; h.pose(P(lean=60 + osc(t, .7, 1.2), nk=50, nth=6, nkn=16, fth=-12, fkn=8), (-.05, dy - .20), math.pi / 2, bulk=1.12, nh=(-.33, SYY - .20, SZ + .03), fh=(.33, SYY - .20, SZ + .03))
         w.pose(P(lean=3, nk=13), (.0, WY + .40), -math.pi / 2, bulk=1.12, nh=(-.27, WY + .36, .86), fh=(.27, WY + .36, .86))
-        return dict(cam=((0, Y, 1.52), (0, 0, 1.36), 20.2), caps=[], air=dict(halos=[((0, WY - .1, 2.42), .34, (.72, .9, 1), .42)], sat=.95, top=.35, blur=.0, focus=30), figs=dict(hero=h, mirror=w))
+        return dict(cam=((0, Y, 1.52), (0, 0, 1.36), 20.2), caps=[], air=dict(halos=[((0, WY - .1, 2.42), .34, (.72, .9, .85), .24)], sat=.95, top=.35, blur=.0, focus=30), figs=dict(hero=h, mirror=w))
     return upd
 if __name__ == '__main__':
     a = sys.argv; w = a[2] if len(a) > 2 else 'sofa'; R = Reel(__file__, dict(room=dict(sofa=s_sofa, bath=globals().get('s_bath'))[w])); R.frame(.5, int(a[3]) if len(a) > 3 else 1, int(a[4]) if len(a) > 4 else 8, a[1])

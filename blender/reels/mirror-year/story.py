@@ -14,6 +14,8 @@ def shift(f, new, old, slope=1.):
             b = SX(t); o = float(np.interp(b, [k[0] for k in kn], [k[1] for k in kn])) if len(kn) > 1 else old + (b - new) * slope; NOW['t'] = T(o); return u(T(o), T(o))
         return upd
     return g
+def paint(img, a):
+    h_, w_ = a.shape[:2]; img.pixels.foreach_set(np.concatenate([a[::-1], np.ones((h_, w_, 1))], 2).astype(np.float32).ravel()); img.update()
 def pieces(c, back=False):
     """black board + bright edge + the glass itself for every piece. returns put(b)"""
     blk = gloss('gboard', (.006, .007, .009), .9, coat=0); ed = gloss('gedge', (.55, .74, .80), .08, .35); ed2 = gloss('gedge2', (.02, .03, .035), .3); fc = gloss('gface', (.045, .06, .07), .12, .06); O = []; rn = random.Random(8)
@@ -39,11 +41,11 @@ def ghost(D_): return [o for o in D_['c'].all_objects if o.type == 'MESH' and an
 # ---------- 1.5-4 : from inside the wall: he looks for himself, nobody is there
 def s_empty(c, cam):
     D_ = bath2(c, cam); h, w, SY, SZ = (D_[k] for k in ('h', 'w', 'SY', 'SZ')); put = pieces(c, True); D_['dirt'].hide_render = True; WM = [o for o in list(c.objects) if o.type == 'MESH' and any(q and q.name.startswith('mirror') and 'dirt' not in q.name for q in o.data.materials)]; [setattr(o, 'hide_render', True) for o in WM]; [setattr(o.data, 'energy', o.data.energy * .8) for o in D_['Ls']]
-    KY = light('SPOT', (.8, 2.4, 2.5), (0, .1, 1.4), 120, (.62, .78, 1), .06, c, 50, .5); light('SPOT', (-1.2, -2.6, 2.6), (0, .1, 1.5), 260, (1, .56, .30), .1, c, 50); wk = grime('tile3', (.13, .17, .16)); YW = -3.0; wx, wz, ww, wh = .50, 2.02, 1.35, 1.25
+    KY = light('SPOT', (.8, 2.4, 2.5), (0, .1, 1.4), 75, (.62, .78, 1), .06, c, 50, .5); light('SPOT', (-1.2, -2.6, 2.6), (0, .1, 1.5), 260, (1, .56, .30), .1, c, 50); wk = grime('tile3', (.13, .17, .16)); YW = -3.0; wx, wz, ww, wh = .42, 2.06, 1.95, 1.62
     for x0, x1, z0, z1 in ((-3.5, wx - ww / 2, 0, 3.8), (wx + ww / 2, 3.5, 0, 3.8), (wx - ww / 2, wx + ww / 2, 0, wz - wh / 2), (wx - ww / 2, wx + ww / 2, wz + wh / 2, 3.8)): rbox(((x0 + x1) / 2, YW, (z0 + z1) / 2), (x1 - x0, .08, z1 - z0), wk, c, r=0, idx=5)
-    import fireworks as FW; PW = (330, 300); sky = FW.make([(70, 95, 62, (1.0, .92, .78), 150, 1.62), (205, 70, 78, (.80, .90, 1.0), 190, 1.95), (140, 140, 50, (1.0, .86, .62), 130, 2.32), (270, 130, 60, (.86, .93, 1.0), 150, 2.62)], *PW, glow=.22); sm_ = rich.picture('fwsky', Image.new('RGB', PW), .4, .75); SI = [n for n in sm_.node_tree.nodes if n.type == 'TEX_IMAGE'][0].image; cd_ = card(c, (wx, YW - .25, wz), ww * 1.25, wh * 1.25, sm_, rot=(0, 0, math.pi), idx=6); wf = wood('winf2', (.10, .08, .06), 1, rough=.8, worn=1.5); b_ = Batch(c); [b_.box((wx + q * ww / 2, YW + .05, wz), (.06, .06, wh + .06), wf) for q in (-1, 0, 1)]; [b_.box((wx, YW + .05, wz + q * wh / 2), (ww + .06, .06, .06), wf) for q in (-1, 0, 1)]; b_.done(); FL_ = light('SPOT', (wx, YW + .2, wz + .1), (0, .1, 1.4), 0, (.90, .93, 1), .25, c, 60, .6)
+    import firesky as FS; PW = (640, 560); sm_ = rich.picture('fwsky', Image.new('RGB', PW), .4, 1.0); SI = [n for n in sm_.node_tree.nodes if n.type == 'TEX_IMAGE'][0].image; cd_ = card(c, (wx, YW - .25, wz), ww * 1.25, wh * 1.25, sm_, rot=(0, 0, math.pi), idx=6); wf = wood('winf2', (.10, .08, .06), 1, rough=.8, worn=1.5); b_ = Batch(c); [b_.box((wx + q * ww / 2, YW + .05, wz), (.06, .06, wh + .06), wf) for q in (-1, 0, 1)]; [b_.box((wx, YW + .05, wz + q * wh / 2), (ww + .06, .06, .06), wf) for q in (-1, 0, 1)]; b_.done(); FL_ = light('SPOT', (wx, YW + .2, wz + .1), (0, .1, 1.4), 0, (.90, .93, 1), .25, c, 60, .6)
     def upd(t, a):
-        b = SX(t); br = math.sin(2 * math.pi * 1.3 * t); up = e(b, 1.7, 3.0); tn = e(b, 3.5, 4.5); p = add(mix(HALF, PROUD, .7 * up), lean=2.2 * br - 4, nk=2 * br - 12); k = e(b, 1.9, 2.7) * (1 - e(b, 2.9, 3.6)); J = reach(h, p, (0, .10), math.pi / 2 - 1.15 * tn, r=V((.10, 1.02, 1.80)), l=V((-.27, SY - .08, SZ + .06)), kr=k, kl=1 - tn, bulk=1.12); put(b); s = (b - 1.5) / 3.5; SI.pixels.foreach_set((np.concatenate([sky((b - 1.5) * BT + 1.72)[::-1], np.full((PW[1], PW[0], 1), 255, np.uint8)], 2).astype(np.float32) / 255).ravel()); SI.update(); FL_.data.energy = 60 + 340 * sum(math.exp(-((b - 1.5) * BT + 1.72 - q) * 4) for q in (1.62, 1.95, 2.32, 2.62, 3.0) if (b - 1.5) * BT + 1.72 >= q)
+        b = SX(t); br = math.sin(2 * math.pi * 1.3 * t); up = e(b, 1.7, 3.0); tn = e(b, 3.5, 4.5); p = add(mix(HALF, PROUD, .7 * up), lean=2.2 * br - 4, nk=2 * br - 12); k = e(b, 1.9, 2.7) * (1 - e(b, 2.9, 3.6)); J = reach(h, p, (0, .10), math.pi / 2 - 1.15 * tn, r=V((.10, 1.02, 1.80)), l=V((-.27, SY - .08, SZ + .06)), kr=k, kl=1 - tn, bulk=1.12); put(b); s = (b - 1.5) / 3.5; ts = (b - 1.5) * BT; paint(SI, FS.sky(FS.WIN_, ts, *PW)); lc = FS.light(FS.WIN_, ts); m_ = max(1e-3, max(lc)); FL_.data.energy = 30 + 420 * m_; FL_.data.color = tuple(lc / m_)
         return dict(cam=((-.20 + .12 * s, 2.52 + .34 * s, 1.74), (.03, .2, 1.60), 42.), shake=.05 * math.sin(60 * t) * math.exp(-(b - 1.5) * 3), air=dict(halos=[], sat=.95, top=.6, blur=.4, focus=30, gain=1.25), figs=dict(hero=h))
     return upd
 # ---------- 4-6 : the phone from the opening, hours later
@@ -140,7 +142,30 @@ def s_whole(c, cam):
         b = SX(t); up = Sp(b, (36.9, .55), (38, .62), (39, 1.), (41, 1.)); on = 1 - e(b, 39.3, 40.0); ch = e(b, 38.4, 39) * (1 - e(b, 39.4, 40.2)); nod = e(b, 40.0, 40.4) - e(b, 40.45, 40.9); p = add(PROUD, nk=-9 * ch + 16 * nod, lean=-1.5 * ch); root = (.08, .12); yaw = math.pi / 2; J = body(h, p, root, yaw, bulk=BIG); nk = V(J['neck']); kn = nk - V((0, 0, .075 + .20 * (1 - up))) + V((0, .16, 0)); R_, L_ = V(J['rh']), V(J['lh']); r = V(lerpp(tuple(R_), tuple(kn + V((.035, 0, .01))), on)); l = V(lerpp(tuple(L_), tuple(kn - V((.02, 0, .16))), on)); J = body(h, p, root, yaw, r=r, l=l, bulk=BIG); tieon(T1, h, yaw, p['lean'], up, BIG); refl(D_, p, J, root, yaw, bulk=BIG); tieon(T2, w, -yaw, p['lean'], up, BIG); put(98, heal=e(b, 37.05, 38.4))
         c0 = GL.cam(b); z = e(b, 37.6, 40.8); c_ = (lerpp(c0[0], (-.62, -.62, 1.62), z), lerpp(c0[1], (-.04, 1.4, 1.50), z), mix(c0[2], 36., z)); return dict(cam=c_, shake=.0, air=dict(halos=[], sat=1.08, top=.6, blur=0, focus=30, gain=1.05), figs=dict(hero=h, mirror=w))
     return upd
-SETS = [(1.5, 5, s_empty), (5, 7, s_missed), (7, 9, None), (9, 13.02, s_rain(9, 13, 0)), (13.4, 17, s_floor(False)), (18, 25, s_sofa), (25, 29.02, s_rain(25, 29, 1)), (29.4, 33.02, s_floor(True)), (33.4, 36.02, s_rain(33.5, 36, 2)), (37, 41, s_whole), (41, 54.2, shift(s_hug, (41, 45.2, 48.7, 54.2), (60.9, 65.2, 68.7, 74.2)))]
+# ---------- 51-57 : a year later, midnight again: outside, dark, the sky opens over them
+def s_end(c, cam):
+    import firesky as FS
+    own = set(); A0, tie0 = FU.Actor, FU.tie
+    def rec(fn):
+        def g(*a, **k): n0 = {o.name for o in bpy.data.objects}; r = fn(*a, **k); own.update({o.name for o in bpy.data.objects} - n0); return r
+        return g
+    FU.Actor, FU.tie = rec(A0), rec(tie0); u = FU.s_hug(c, cam); FU.Actor, FU.tie = A0, tie0; keep = []
+    for o in list(bpy.data.objects):
+        if o.type == 'LIGHT': keep.append(o)
+        elif o.type == 'MESH' and o.name not in own: o.hide_render = True
+    world((.02, .02, .05), .25); fl = wood('deck', (.05, .032, .022), 2, rough=.35); rbox((.5, -1, -.03), (12, 8, .06), fl, c, r=0, idx=2); ir = gloss('rail', (.012, .012, .016), .4); b_ = Batch(c); [b_.box((.5, 2.35, z), (12, .06, .06), ir) for z in (1.02, .16)]; [b_.box((-5.3 + k * .24, 2.35, .59), (.03, .03, .84), ir) for k in range(49)]; [b_.box((-5.3 + k * 2.4, 2.35, .55), (.10, .10, 1.10), ir) for k in range(6)]; b_.done()
+    rn = random.Random(5); hs = gloss('houses', (.008, .009, .014), .9, coat=0); wl = gloss('hwin', (1, .66, .30), .5, 1.1); b_ = Batch(c); b2 = Batch(c, 999); x = -7.
+    while x < 8:
+        w_, h_ = rn.uniform(.8, 1.6), rn.uniform(.5, 1.9); b_.box((x + w_ / 2, 11, h_ / 2 - .4), (w_, .5, h_ + .8), hs); [b2.box((x + rn.uniform(.15, w_ - .15), 10.7, rn.uniform(-.2, h_ - .15)), (.07, .02, .10), wl) for _ in range(rn.randrange(1, 5))]; x += w_
+    b_.done(); b2.done(); SW_, SH_ = 1080, 1920; sk = rich.picture('endsky', Image.new('RGB', (SW_, SH_)), 1., 1.0); SI = [n for n in sk.node_tree.nodes if n.type == 'TEX_IMAGE'][0].image; card(c, (.55, 14, 5.6), 8.55, 15.2, sk, idx=4)
+    BK = light('AREA', (.55, 3.6, 3.4), (.55, 1.2, 1.2), 0, (1, .7, .4), 2.4, c); BK.visible_glossy = False; SL, SR = light('SPOT', (-2.2, 3.0, 2.6), (.5, 1.2, 1.2), 0, (1, .5, .3), .3, c, 50, .5), light('SPOT', (3.2, 3.0, 2.6), (.5, 1.2, 1.2), 0, (1, .5, .3), .3, c, 50, .5); FR = light('AREA', (.5, -4, 2.2), (.5, 1.2, 1.1), 0, (1, .7, .5), 3, c)
+    def upd(t, a):
+        b = SX(t); s = (b - 51) * BT; r = u(T(71.5 + (b - 51) * .5), 0); [setattr(o.data, 'energy', 0) for o in keep]; paint(SI, FS.sky(FS.END, s + 1 / 60, SW_, SH_)); lc = FS.light(FS.END, s + 1 / 60); m_ = max(1e-3, max(lc)); col = tuple(lc / m_); m_ = min(m_, 2.2)
+        for L, k in ((BK, 330), (SL, 900), (SR, 900), (FR, 10)): L.data.energy = k * (.10 + m_); L.data.color = col
+        z = e(b, 51.0, 55.2); loc, tgt, fov = r['cam']; c0 = (V(loc), V(tgt), fov); c1 = (V((.55, -4.3, 1.05)), V((.55, 1.2, 2.22)), 41.); loc = c0[0].lerp(c1[0], z); tgt = c0[1].lerp(c1[1], z)
+        return dict(cam=(tuple(loc), tuple(tgt), mix(c0[2], c1[2], z)), shake=0, air=dict(halos=[], sat=1.08, top=0, blur=0, focus=30, gain=1.1), figs=r['figs'])
+    return upd
+SETS = [(1.5, 5, s_empty), (5, 7, s_missed), (7, 9, None), (9, 13.02, s_rain(9, 13, 0)), (13.4, 17, s_floor(False)), (18, 25, s_sofa), (25, 29.02, s_rain(25, 29, 1)), (29.4, 33.02, s_floor(True)), (33.4, 36.02, s_rain(33.5, 36, 2)), (36.9, 41, s_whole), (41, 51, shift(s_hug, (41, 45.2, 48.7, 51), (60.9, 65.2, 68.7, 71.5))), (50.95, 57.2, s_end)]
 def s_pour2(c, cam):
     """the same pouring, but the frame is empty"""
     K0 = FU.bath; FU.bath = bath2; u = FU.s_pour(c, cam); FU.bath = K0; put = pieces(c)
@@ -149,7 +174,4 @@ def s_pour2(c, cam):
     return upd
 SETS = [(a, b, s_pour2 if f is None else f) for a, b, f in SETS]
 SETS = tuple((T(a) - 1e-6, T(b) - 1e-6, f) for a, b, f in SETS) + tuple((GL.TM(a) - 1e-6, GL.TM(b) - 1e-6, s_mirror2(k)) for a, b, k in ((12.4, 14.05, 0), (17, 18.05, 0), (28.4, 30.05, 1), (32.4, 34.05, 2), (35.4, 37.05, 2))) + ((420, 424, s_ghost),)
-def num(b, mir=False, fps=30): return int(5000 + (GL.TM(b) - 300) * fps + .5) if mir else int(4000 + b * BT * fps + .5)
-def need(fps=30):
-    o = set(); f = lambda a, b, m: o.update(range(num(a, m, fps), num(b, m, fps)))
-    [f(a, b, False) for a, b in ((1.5, 13), (13.5, 17), (18, 29), (29.5, 33), (33.5, 36), (37, 54))]; [f(a, b, True) for a, b in ((12.5, 14), (17, 18), (28.5, 30), (32.5, 34), (35.5, 37))]; return sorted(o)
+from story_need import num, need

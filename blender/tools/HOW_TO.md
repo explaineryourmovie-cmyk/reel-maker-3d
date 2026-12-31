@@ -11,6 +11,8 @@ what the new reel does better than it in the hook, the drop, the middle and the 
    Answer the "human" questions in plan.json honestly: they are the things no program can judge.
 3. `python3 blender/tools/run_gates.py blender/reels/<name> --stills /tmp/s` = all checks + one small still per place. Pair the stills with the ref, show the person.
 4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt). plan.json "accept" works for that check too ("FLASHES 2": reason); a red run still saves the video in out/.
+5. Smooth (31 Dec): always 30 pictures a second, also behind a phone; captions ease in and move in sub-pixels (`words()` in mirror-year/draft_join.py). Walks: `tools/realmove.py`, real recorded steps, instead of hand-made ones.
+6. Fire: `flame()` in mirror-year/hook.py paints a real-looking flame on the finished picture; the ember is `embr`, smoke is `wisp()`.
 Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
 
 **New fix from the person?** Code it in the kit or as a check, add a line to `fixes.json`, add its case to `test_gates.py`, run `fix_audit.py --md FIXES.md`.

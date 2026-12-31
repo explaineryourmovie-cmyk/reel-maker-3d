@@ -200,11 +200,13 @@ def s_dad(c, cam):
         return dict(cam=(tuple(mv[0]), tuple(mv[1]), mv[2]), shake=0, air=dict(halos=[], sat=1.05, top=.7, blur=0, focus=30, gain=1.25), figs=dict(hero=d_))
     return upd
 SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad), (99, 120, lambda c, cam: __import__('date31').s_date(c, cam)))
+if __name__ == '__main__' and any(int(q) >= 4000 for q in sys.argv[2].split(',') if q):
+    sys.modules['draft'] = sys.modules['__main__']; import full; SETS = SETS + full.SETS
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = 100 + (n - 3000) / 24 if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = 200 + (n - 4000) / 24 if n >= 4000 else 100 + (n - 3000) / 24 if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()

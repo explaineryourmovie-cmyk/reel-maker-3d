@@ -10,7 +10,7 @@ permissions: {contents: write}
 jobs:
   render:
     runs-on: ubuntu-latest
-    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}}
+    strategy: {fail-fast: false, matrix: {chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,7 +18,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1 OpenEXR numpy pillow scipy shapely
       - run: |
           cd blender/reels/mirror-year; read F S FPS_ DIR_ < final_request.txt
-          if [ "$F" = all ]; then L=$(python3 times.py ${{ matrix.chunk }} 20); else L=$(echo $F | tr ',' '\n' | awk 'NR%20==${{ matrix.chunk }}' | paste -sd,); fi
+          if [ "$F" = all ]; then L=$(python3 times.py ${{ matrix.chunk }} 19); else L=$(echo $F | tr ',' '\n' | awk 'NR%19==${{ matrix.chunk }}' | paste -sd,); fi
           [ -n "$L" ] || exit 0
           MY_FPS=${FPS_:-24} MY_SIZE=1080,1920,$S python3 draft.py $GITHUB_WORKSPACE/new "$L," | grep -E '^[0-9]+ [0-9.]+$'
       - uses: actions/upload-artifact@v4

@@ -6,8 +6,10 @@ from live_chat import Chat, chat_sound
 import cutclock as CC, tricks as TK
 from cutclock import *
 D, OUT = sys.argv[1:3]; PK = '/tmp/packs'; SR = 48000; W = int(os.environ.get('MY_W', 1080)); H = W * 16 // 9; SHORT = float(os.environ.get('MY_END', CC.END))
-CH = Chat(name='Dad', heart=False, status='online', clock='20:04', batt=.04, show=(CHAT, 8.45), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Happy New Year in advance ❤', '19:31'), ('them', 'Are you winning, son?', '20:04')],
-          ev=[('type', 5.35, 6.50, 'no dad, im not okay'), ('del', 7.00, 7.40), ('type', 7.50, 7.78, 'Yes dad.'), ('send', 7.88, '20:04'), ('ticks', 7.97, 2), ('ticks', 8.06, 3), ('dots', 8.16, 8.6)], cam=[(CHAT, 1., 'card'), (8.1, 1.05, 'card')])
+EXT = 6 * B   # the chat got 6 beats more (Anisagi 31 Dec: dad asks if he comes home and made his favourite food). Everything below from the end of the chat on is in the OLDER second u, the reel shows it at u + EXT
+bt_ = lambda n: DROP - (34 - n) * B   # beat n after dad's text (n = 0), all messages land on beats
+CH = Chat(name='Dad', heart=False, status='online', clock='20:04', batt=.04, show=(CHAT, DAD + EXT), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Are you winning, son?', '20:04')],
+          ev=[('type', 5.05, 5.36, 'Yes dad.'), ('send', 5.48, '20:04'), ('ticks', 5.56, 2), ('ticks', 5.64, 3), ('dots', 5.74, bt_(5)), ('in', bt_(5), 'are you coming home this year, son?', '20:04'), ('dots', 6.68, bt_(7)), ('in', bt_(7), 'i made your favourite food today ❤', '20:04'), ('type', 8.40, 8.62, 'yes'), ('del', 8.95, 9.10), ('type', 9.22, 10.18, 'cant make it. sorry dad'), ('send', bt_(13), '20:05'), ('ticks', bt_(13) + .12, 2), ('ticks', bt_(13) + .24, 3)], cam=[(CHAT, 1., 'card'), (5.9, 1.03, 'card'), (6.5, 1.12, 'last'), (8.2, 1.15, 'last'), (8.6, 1.13, 'write'), (10.2, 1.16, 'write'), (10.6, 1.15, 'last'), (11.10, 1.05, 'card')])
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
 WORDS = [(15.02 + SH, 16.86 + SH, 'YOU TOLD\nYOUR FATHER', 62, .78), (16.92 + SH, 17.92 + SH, "YOU'RE WINNING.", 66, .80), (DROP - .20, DROP + .46, 'YOU HAVE TO', 84, .80), (DROP + .50, DROP + .97, 'F**KING', 135, .80), (DROP + 1.0, WIN, 'WIN!', 225, .80), (DROP - 3 * B, DROP - 3 * B + .42, '3', 230, .17), (DROP - 2 * B, DROP - 2 * B + .42, '2', 230, .17), (DROP - B, DROP - .22, '1', 230, .17)]
 SMALL = [(1.20, 2.27, 'just this\nonce.', 54, .165, .27)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes
@@ -41,25 +43,29 @@ def ashgrey(im):
 def load(n):
     im = Image.open(D + '/f%04d.png' % (n if n in HV else min(have, key=lambda q: (abs(q - n), q)))).convert('RGB')
     return ashgrey(im) if 7066 <= n <= 7112 else im
-HV = set(have)
+HV = set(have); isin = lambda n: n in HV
 REF = Image.open(HERE + '/ref_flame.png')
 def shoutlight(v):
     """the bathroom lamp dies on his words: a dip before each, black right before WIN!"""
     d = v - DROP; return float(np.interp(d, [-.24, -.16, -.04, 0, .20, .30, .38, .44, .49, .505, .72, .80, .86, .93, .995, 1.01, 1.22, 1.29, 1.36, 1.43, 1.505], [1, .45, .35, 1.0, .92, .55, .70, .22, .22, 1.0, .9, .5, .62, .03, .03, 1.0, .95, .60, .85, .72, 1.0])) if -.24 < d < 1.505 else 1.
 KICKS = [(12.64, .07, 1), (13.62, .05, 1), (14.42, .07, 1)]   # bottle bursts, door, basin
 def frame(v):
+    """v = second of the reel"""
+    return frame_(v) if v < CHAT else chat_(v) if v < DAD + EXT - 1e-6 else frame_(v - EXT)
+def frame_(v):
     n_ = pic(v); im = load(n_)
     if 7000 <= n_ <= 7048: im = TK.flame_him(im, n_, REF)
     if im.width > 1.5 * W: im = im.resize((W, H), Image.LANCZOS)
     if v < DAD:
+        w_ = getattr(frame_, 'w', v); ve = w_ - EXT   # w_ = second of the reel inside the chat, ve = the older clock its exit runs on
         if v > CHAT - .25: u = SM((v - CHAT + .25) / .60); im = pan(im, 1 + .55 * u + .03 * (v - CHAT), .5, .47); im = Image.eval(im.filter(ImageFilter.GaussianBlur(W / 60 * SM((v - CHAT) / .3))), lambda q, k=1 - .80 * SM((v - CHAT) / .45): int(q * k)) if v > CHAT else im
         im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
-        if v >= CHAT: im = CH.paint(im, v)
-        if v > 8.0: u = (v - 8.0) / (DAD - 8.0); im = pan(im, 2.2 ** (u ** 2.0), .5 + (.622 - .5) * SM(u * 1.6), .5 + (.456 - .5) * SM(u * 1.6), -2.2 * SM(u)); frame.prev = im
+        if v >= CHAT: im = CH.paint(im, w_)
+        if v >= CHAT and ve > 8.0: u = (ve - 8.0) / (DAD - 8.0); im = pan(im, 2.2 ** (u ** 2.0), .5 + (.622 - .5) * SM(u * 1.6), .5 + (.456 - .5) * SM(u * 1.6), -2.2 * SM(u)); frame_.prev = im
     elif v < THROW:
         a = v - DAD + DADA; u = max(0, (a - 3.28) / .32); im = pan(im, 1 + 1.5 * u ** 2.2, .5 + .22 * min(1, u * 2), .5 - .15 * min(1, u * 2)); q = v - DAD
         if u > 0: im = Image.eval(im, lambda q_, k=1 - .75 * u ** 2: int(q_ * k))
-        if q < .14: im = Image.blend(frame.prev if getattr(frame, 'prev', None) else frame(DAD - 1 / FPS), im, min(1, (q + 1 / FPS) / .167))
+        if q < .14: im = Image.blend(frame_.prev if getattr(frame_, 'prev', None) else chat_(DAD + EXT - 1 / FPS), im, min(1, (q + 1 / FPS) / .167))
     elif v < DASH: im = im.resize((W, H), Image.LANCZOS); q = v - THROW; im = Image.eval(im, lambda x, k=min(1, .35 + q / .16): int(x * k)) if q < .12 else im
     elif v < BATH: im = im.resize((W, H), Image.LANCZOS)
     elif v < WIN:
@@ -75,6 +81,10 @@ def frame(v):
     k_ = shoutlight(v)
     if k_ < .995: im = TK.powercut(im, k_)
     return words(im, v)
+def chat_(v):
+    frame_.w = v
+    try: return frame_(min(CHAT + (v - CHAT) * .6, DAD - .001))   # the room behind the phone keeps creeping
+    finally: del frame_.w
 def audio():
     N = int(CC.END * SR); o = np.zeros((N, 2)); T = np.arange(N) / SR; rg = np.random.default_rng(5); M = PK + '/media-cut-workbench-sounds-sfx-0.1.0/package/audio/'; G = PK + '/game-sound-effects-0.2.6/package/public/sounds/'; im = G + 'impact-sounds/'; SD = '/mnt/project-files/reels/did-you-eat/sound/'; RAW = '/mnt/project-files/reels/mirror-year/audio/raw/'
     def rd(p, ch=2): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).astype(float)
@@ -92,9 +102,9 @@ def audio():
     put(im + 'impactGeneric_light_001.mp3', 2.98, .22); o += (band(120, 900, -.4) * E((3.28, 0), (3.70, 1), (3.735, 0)) ** 1.5 * .16)[:, None]; put(im + 'impactGlass_light_000.mp3', 3.735, .34); put(im + 'footstep_snow_002.mp3', 3.735, .30, L=.25)
     z = np.sin(2 * np.pi * 160 * T) + .5 * np.sin(2 * np.pi * 320 * T) + .25 * np.sin(2 * np.pi * 480 * T); o += (z * E((0, 0), (3.785, 0), (3.80, 1), (4.33, 1), (4.37, 0)) * .19)[:, None]; add(boom(34, 50, 4, 1.4), 3.797, .55); q = np.arange(int(1.1 * SR)) / SR; [add((np.sin(2 * np.pi * f * q) + .3 * np.sin(4 * np.pi * f * q)) * np.exp(-q * 6), t, .20) for f, t in ((1318.5, 3.815), (1760., 3.925))]
     # ---- chat, then dad
-    c = chat_sound(CH, CC.END, SR); c = c if c.ndim > 1 else c[:, None]; i = int(DAD * SR); o[:i] += c[:i] * 1.3; put(M + '001-whoosh-fast.wav', 8.10, .32)
+    put(M + '001-whoosh-fast.wav', 8.10, .32)
     da = lambda a: DAD + a - DADA
-    [put(G + 'interface-sounds/click_00%d.mp3' % (1 + k % 3), da(t), .16, L=.06) for k, t in enumerate(list(np.arange(.95, 1.75, .085)) + [3.12, 3.20, 3.29])]; put(M + '001-whoosh-fast.wav', da(1.95), .14)
+    [put(G + 'interface-sounds/click_00%d.mp3' % (1 + k % 3), da(t), .16, L=.06) for k, t in enumerate(list(np.arange(1.0, 1.75, .085)))]; put(M + '001-whoosh-fast.wav', da(1.95), .14)
     for t, g, up in ((1.18, .10, 1), (1.40, .13, 1), (1.66, .10, -1), (2.75, .09, 1)):
         n = int((.17 if up > 0 else .30) * SR); z = np.random.default_rng(int(t * 99)).normal(0, 1, n); z = z - np.convolve(z, np.ones(14) / 14, 'same') if up > 0 else np.convolve(z, np.ones(24) / 24, 'same') * 3; q = np.arange(n) / n; add(z * (q ** .8 * (1 - q) ** .35 if up > 0 else np.sin(math.pi * q) * (.6 + .4 * np.sin(2 * math.pi * 5 * q))), da(t), g)
     q = np.arange(int(.22 * SR)) / SR; add(np.sin(2 * np.pi * (700 + 1900 * q) * q) * np.exp(-q * 26), da(2.57), .42); put(im + 'impactGlass_light_000.mp3', da(2.57), .25)
@@ -148,10 +158,12 @@ def audio():
         n = int((b_ - a_) * SR); q = np.arange(n) / SR; z = np.sign(np.sin(2 * np.pi * 100 * q)) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 23 * q + 3 * np.sin(31 * q)))) + .5 * rg.standard_normal(n) * (np.sin(2 * np.pi * 100 * q) > .6); add(z * np.minimum(1, q * 90) * np.minimum(1, (q[-1] - q) * 90), DROP + a_, g_)
     for a_ in (0, .505, .93, 1.01): put(G + 'interface-sounds/click_003.mp3', DROP + a_ - .01, .34, L=.08)
     # ---- song: muffled in his head, opens when the camera shows the room, on dad's text, and on the drop
-    s = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3')[int((35.13 - DROP) * SR):][:N].copy(); f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(s, axis=0) / (1 + (f / 420) ** 4)[:, None], N, axis=0)
+    cu, ex = int(5.0 * SR), int(EXT * SR); q = int(.3 * SR); tail = o[cu:cu + q] * np.linspace(1, 0, q)[:, None]; head = o[cu:].copy(); head[:q] *= np.linspace(0, 1, q)[:, None]; o = np.concatenate([o[:cu], np.zeros((ex, 2)), head]); o[cu:cu + q] += tail; N += ex; TR = np.arange(N) / SR; T = np.where(TR < 5, TR, np.where(TR < 5 + EXT, 5, TR - EXT)); E = lambda *k: np.interp(T, [q[0] for q in k], [q[1] for q in k])   # T = the older second for every sample of the reel
+    c = chat_sound(CH, DAD + EXT, SR); c = c if c.ndim > 1 else c[:, None]; i = min(len(c), int((DAD + EXT) * SR)); o[:i] += c[:i] * 1.3
+    s = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3')[int((35.13 - DROP - EXT) * SR):][:N].copy(); f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(s, axis=0) / (1 + (f / 420) ** 4)[:, None], N, axis=0)
     op = E((0, 0), (.6, 0), (1.27, 1), (2.90, 1), (3.02, .1), (3.73, .1), (3.80, 1), (th(1.36), 1), (th(1.40), 0), (DASH, 0), (da2(.70), 0), (da2(.76), 1), (CC.END, 1))[:, None]; s = lo * (1 - op) + s * op
     X2 = [0, .6, 1.27, 2.90, 3.02, 3.73, 3.80, 8.2, DAD + .1, th(.7), th(1.36), th(1.40), DASH, da2(.69), da2(.76), 14.45, 14.75, 16.0, 15.02 + SH, 17.9 + SH, X(17.84), X(17.87), X(18.19), X(18.2), X(19.70), X(19.72), CC.END]; Y2 = [.34, .36, .46, .42, .26, .26, .46, .36, .38, .42, .50, .10, .20, .30, .48, .40, .20, .20, .15, .14, .10, 0, 0, .40, .45, 0, 0]
-    o += s * np.interp(T, X2, Y2)[:, None]; o *= E((0, 1.5), (8, 1.4), (11, 1.2), (12.9, 1.1), (CC.END, 1.0))[:, None]; o = np.tanh(o * .95) * .70; k = int(.12 * SR); n = int(SHORT * SR); o = o[:n]; o[-k:] *= np.linspace(1, 0, k)[:, None]; return o
+    o += s * np.interp(T, X2, Y2)[:, None]; o *= E((0, 1.5), (8, 1.4), (11, 1.2), (12.9, 1.1), (CC.END, 1.0))[:, None]; o = np.tanh(o * .95) * .70; k = int(.12 * SR); n = int((SHORT + EXT) * SR); o = o[:n]; o[-k:] *= np.linspace(1, 0, k)[:, None]; return o
 if __name__ == '__main__':
     if os.environ.get('MY_SND'): a = audio(); a.astype(np.float32).tofile(OUT + '.f32'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', OUT + '.f32', OUT]); os.remove(OUT + '.f32'); print('per second', [round(20 * math.log10(np.sqrt((a[i:i + SR] ** 2).mean()) + 1e-6)) for i in range(0, len(a), SR)], 'peak', round(float(abs(a).max()), 2)); sys.exit()
     I0, I1 = [int(q) for q in sys.argv[3].split(',')]; I1 = min(I1, int(SHORT * FPS)); p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)

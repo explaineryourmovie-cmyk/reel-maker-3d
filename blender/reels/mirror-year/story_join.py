@@ -6,12 +6,16 @@ from cut_join import *
 import glass as GL, story_need as SN
 from glass import BT
 import tricks as TK
-W, H, FPS = CJ.W, CJ.H, CJ.FPS; S0 = WIN + 1.5 * BT; END = WIN + 63.95 * BT; BV = lambda v: (v - WIN) / BT
+W, H, FPS = CJ.W, CJ.H, CJ.FPS; WIN = CJ.WIN + CJ.EXT; S0 = WIN + 1.5 * BT; END = WIN + 63.95 * BT; BV = lambda v: (v - WIN) / BT
 def grab(n):
     im = CJ.load(n); return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
 CUTS = (1.5, 5, 7, 9, 10, 11, 12, 13.5, 18, 25, 26, 27, 28, 29.5, 31, 32, 33.5, 37, 41, 51)
 def scene(b): c = max([q for q in CUTS if q <= b + 1e-6] or [1.5]); return grab(max(SN.num(b), 4000 + math.ceil(c * BT * 30 - 1e-3)))   # never the last picture of the shot before
-mirror = lambda b: grab(SN.num(b, True)); DADPIC = 2035
+def mirror(b):
+    """between two pictures when it runs slower than drawn, so nothing stands still or steps"""
+    x = 5000 + (GL.TM(b) - 300) * 30; n = int(x + 1e-6); f = x - n; cut = [5000 + math.ceil((GL.TM(q) - 300) * 30 - 1e-3) for q in (13, 13.98, 17, 17.05, 17.12, 17.25, 29, 29.98, 33, 33.98, 36, 37)]
+    return grab(n) if f < .06 or n + 1 in cut or not CJ.isin(n + 1) else grab(n + 1) if f > .94 else Image.blend(grab(n), grab(n + 1), f)
+DADPIC = 2035
 # from 25 on the reel has its own clock (B): fewer, longer shots. MB: B -> beat of the mirror pictures
 MB = lambda B: float(np.interp(B, [0, 14.05, 17, 18, 30.38, 31, 32.95, 35.38, 36, 37, 37.98, 38, 41], [0, 14.05, 17, 18, 28.38, 29, 30.04, 32.38, 33, 34, 34.04, 36.0, 36.96]))
 run2 = lambda B: grab(6750 + min(90, max(0, math.ceil((26 if B >= 26 else 25) * BT * 30 - 25 * BT * 30 - 1e-3), int((B - 25) * BT * 30 + .5)))); push2 = lambda B: scene(min(32.97, max(29.5, B - 3)))

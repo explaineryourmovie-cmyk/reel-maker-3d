@@ -3,7 +3,7 @@ import sys, os, subprocess, math, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/../../tools'); sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 from live_chat import Chat, chat_sound
-import cutclock as CC
+import cutclock as CC, tricks as TK
 from cutclock import *
 D, OUT = sys.argv[1:3]; PK = '/tmp/packs'; SR = 48000; W = int(os.environ.get('MY_W', 1080)); H = W * 16 // 9; SHORT = float(os.environ.get('MY_END', CC.END))
 CH = Chat(name='Dad', heart=False, status='online', clock='20:04', batt=.04, show=(CHAT, 8.45), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Happy New Year in advance ❤', '19:31'), ('them', 'Are you winning, son?', '20:04')],
@@ -42,8 +42,14 @@ def load(n):
     im = Image.open(D + '/f%04d.png' % (n if n in HV else min(have, key=lambda q: (abs(q - n), q)))).convert('RGB')
     return ashgrey(im) if 7066 <= n <= 7112 else im
 HV = set(have)
+REF = Image.open(HERE + '/ref_flame.png')
+def shoutlight(v):
+    """the bathroom lamp dies on his words: a dip before each, black right before WIN!"""
+    d = v - DROP; return float(np.interp(d, [-.24, -.16, -.04, 0, .20, .30, .38, .44, .49, .505, .72, .80, .86, .93, .995, 1.01, 1.22, 1.29, 1.36, 1.43, 1.505], [1, .45, .35, 1.0, .92, .55, .70, .22, .22, 1.0, .9, .5, .62, .03, .03, 1.0, .95, .60, .85, .72, 1.0])) if -.24 < d < 1.505 else 1.
+KICKS = [(12.64, .07, 1), (13.62, .05, 1), (14.42, .07, 1)]   # bottle bursts, door, basin
 def frame(v):
-    im = load(pic(v))
+    n_ = pic(v); im = load(n_)
+    if 7000 <= n_ <= 7048: im = TK.flame_him(im, n_, REF)
     if im.width > 1.5 * W: im = im.resize((W, H), Image.LANCZOS)
     if v < DAD:
         if v > CHAT - .25: u = SM((v - CHAT + .25) / .60); im = pan(im, 1 + .55 * u + .03 * (v - CHAT), .5, .47); im = Image.eval(im.filter(ImageFilter.GaussianBlur(W / 60 * SM((v - CHAT) / .3))), lambda q, k=1 - .80 * SM((v - CHAT) / .45): int(q * k)) if v > CHAT else im
@@ -63,6 +69,11 @@ def frame(v):
     else:
         a = v - WIN; im = im.resize((W, H), Image.LANCZOS); f = .45 * math.exp(-a * 22); im = Image.eval(im, lambda q: int(q + (255 - q) * f)) if f > .02 else im; k = 1 - SM((a - .45) / .28); im = Image.eval(im, lambda q: int(q * k))
     if v >= BATH and v < WIN: k = 1 - .15 * SM((v - BATH - 1.9) / .7); im = Image.eval(im, lambda q: int(255 * (q / 255) ** (1 + (1 - k)) * k)) if k < .999 else im   # back to the teaser's darker mood
+    for t_, z_, s_ in KICKS:
+        u = v - t_
+        if -1e-6 <= u < .5: im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS); im = TK.split(TK.zoom(im, 1.012 + z_ * math.exp(-u * 9), dx=.008 * math.sin(90 * u) * math.exp(-u * 10), dy=.005 * math.cos(80 * u) * math.exp(-u * 10)), .010 * math.exp(-u * 14))
+    k_ = shoutlight(v)
+    if k_ < .995: im = TK.powercut(im, k_)
     return words(im, v)
 def audio():
     N = int(CC.END * SR); o = np.zeros((N, 2)); T = np.arange(N) / SR; rg = np.random.default_rng(5); M = PK + '/media-cut-workbench-sounds-sfx-0.1.0/package/audio/'; G = PK + '/game-sound-effects-0.2.6/package/public/sounds/'; im = G + 'impact-sounds/'; SD = '/mnt/project-files/reels/did-you-eat/sound/'; RAW = '/mnt/project-files/reels/mirror-year/audio/raw/'
@@ -132,6 +143,10 @@ def audio():
         if k == 0: m_, w_ = fast(m_, 1.30), fast(w_, 1.30); t -= .18
         if k == 2: t -= .06
         a_ = 1.0 + .12 * k; lay(m_, X(t) - .02, a_, a_); lay(w_, X(t) - .005, .40 * a_, .12 * a_); lay(np.interp(np.arange(0, len(w_) - 1, .97), np.arange(len(w_)), w_), X(t) + .006, .12 * a_, .40 * a_); lay(np.interp(np.arange(0, len(m_) - 1, .62), np.arange(len(m_)), m_)[:int(.62 * SR)], X(t) - .015, .30 * a_, .30 * a_)
+    # ---- the lamp dies on his words
+    for a_, b_, g_ in ((-.24, -.02, .10), (.28, .49, .10), (.78, .92, .11), (1.24, 1.44, .08)):
+        n = int((b_ - a_) * SR); q = np.arange(n) / SR; z = np.sign(np.sin(2 * np.pi * 100 * q)) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 23 * q + 3 * np.sin(31 * q)))) + .5 * rg.standard_normal(n) * (np.sin(2 * np.pi * 100 * q) > .6); add(z * np.minimum(1, q * 90) * np.minimum(1, (q[-1] - q) * 90), DROP + a_, g_)
+    for a_ in (0, .505, .93, 1.01): put(G + 'interface-sounds/click_003.mp3', DROP + a_ - .01, .34, L=.08)
     # ---- song: muffled in his head, opens when the camera shows the room, on dad's text, and on the drop
     s = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3')[int((35.13 - DROP) * SR):][:N].copy(); f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(s, axis=0) / (1 + (f / 420) ** 4)[:, None], N, axis=0)
     op = E((0, 0), (.6, 0), (1.27, 1), (2.90, 1), (3.02, .1), (3.73, .1), (3.80, 1), (th(1.36), 1), (th(1.40), 0), (DASH, 0), (da2(.70), 0), (da2(.76), 1), (CC.END, 1))[:, None]; s = lo * (1 - op) + s * op

@@ -124,6 +124,13 @@ def s_mirror(c, cam):
         cm = Sp(t, (10.5, (-1.9, -5.6, 1.60)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.71, (-1.35, -2.05, 1.68)), (20.0, (-1.3, -2.9, 1.62)), (20.45, (-1.25, -3.3, 1.60)), (20.73, (-1.2, -3.35, 1.58))), Sp(t, (10.5, (.22, .4, 1.15)), (11.0, (.10, .8, 1.34)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.71, (-.02, 1.0, 1.82)), (20.73, (-.10, 1.0, 1.84))), Sp(t, (10.5, 36.), (11.0, 30.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.71, 24.), (20.0, 34.), (20.45, 40.), (20.73, 42.))
         return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .07 * math.sin(55 * t) * max([0] + [math.exp(-(t - q) * 6) for q in HIT if t >= q - .04]), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
+def s_bath(c, cam):
+    """the same bathroom on the clock of the cut-down reel. 31 Dec: he left the door open, so hard cold light falls in behind him and throws his shadow on the tiles; the tube burns stronger"""
+    import cutclock as CC; U = s_mirror(c, cam); LW.SK['dirt'].pass_index = 999; door_ = light('SPOT', (1.40, -2.3, 1.42), (-.28, .95, 1.22), 0, (.72, .93, .88), .02, c, 50, .16); rim = light('AREA', (-1.5, .75, 2.5), (.1, .1, 1.2), 0, (.55, .72, 1.), .4, c); TB = [o for o in c.objects if o.type == 'LIGHT' and abs(o.data.energy - 62) < .1]
+    def upd(t, a):
+        v = CC.BATH + t - 710; i = CC.inner(v); r = U(i, i); k = 1 - .55 * e(v, 14.9, 16.0) - .25 * e(v, 17.9, 19.3); door_.data.energy = 300 * k; rim.data.energy = 26; [setattr(o.data, 'energy', o.data.energy * 1.5) for o in TB]
+        w = 1 - e(v, 13.94, 14.5); L, T_, F_ = r['cam']; r['cam'] = (L, tuple(V(T_) + V((.62 * w, 0, 0))), F_ + 3 * w); r['air'] = {**r['air'], 'gain': 1.24, 'halos': [((0, .9, 2.66), .30, (.55, .80, .72), .30)]}; return r
+    return upd
 def s_out(c, cam):
     """after the scream: the glass is gone. Flash 1: the hole in the wall, nobody in it. Flash 2: two shadows on the tiles, the second one far too big. Only light from outside, never a firework in the picture"""
     bf = LW.bottle_on_floor; LW.bottle_on_floor = lambda *a, **k: None; s_sink(c, cam); LW.bottle_on_floor = bf; D_ = dict(LW.SK); h, w, SY, SZ, WY = (D_[k] for k in ('h', 'w', 'SY', 'SZ', 'WY')); MZ, MW, MH = 1.86, 1.30, 1.30; rc = random.Random(4); strength('firesky4', 0); strength('tubeL', 0)
@@ -207,12 +214,12 @@ def s_dad(c, cam):
     return upd
 SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad), (99, 120, lambda c, cam: __import__('date31').s_date(c, cam)))
 if __name__ == '__main__' and any(int(q) >= 4000 for q in sys.argv[2].split(',') if q):
-    sys.modules['draft'] = sys.modules['__main__']; import full, hook, opening, throw; SETS = SETS + full.SETS + ((300, 320, hook.s_hook), (400, 420, hook.s_hook2), (500, 520, opening.s_open), (600, 620, throw.s_throw))
+    sys.modules['draft'] = sys.modules['__main__']; import full, hook, opening, throw, dash; SETS = SETS + full.SETS + ((300, 320, hook.s_hook), (400, 420, hook.s_hook2), (500, 520, opening.s_open), (600, 620, throw.s_throw), (700, 710, dash.s_dash), (710, 730, s_bath))
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = 600 + (n - 8000) / FP if n >= 8000 else 500 + (n - 7000) / FP if n >= 7000 else 400 + (n - 6000) / FP if n >= 6000 else 300 + (n - 5000) / FP if n >= 5000 else 200 + (n - 4000) / FP if n >= 4000 else 100 + (n - 3000) / FP if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = 710 + (n - 9100) / FP if n >= 9100 else 700 + (n - 9000) / FP if n >= 9000 else 600 + (n - 8000) / FP if n >= 8000 else 500 + (n - 7000) / FP if n >= 7000 else 400 + (n - 6000) / FP if n >= 6000 else 300 + (n - 5000) / FP if n >= 5000 else 200 + (n - 4000) / FP if n >= 4000 else 100 + (n - 3000) / FP if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()

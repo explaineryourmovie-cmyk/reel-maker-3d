@@ -9,7 +9,9 @@ import tricks as TK
 W, H, FPS = CJ.W, CJ.H, CJ.FPS; S0 = WIN + 1.5 * BT; END = WIN + 57.95 * BT; BV = lambda v: (v - WIN) / BT
 def grab(n):
     im = CJ.load(n); return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
-scene = lambda b: grab(SN.num(b)); mirror = lambda b: grab(SN.num(b, True)); DADPIC = 2035
+CUTS = (1.5, 5, 7, 9, 10, 11, 12, 13.5, 18, 25, 26, 27, 28, 29.5, 31, 32, 33.5, 37, 41, 51)
+def scene(b): c = max([q for q in CUTS if q <= b + 1e-6] or [1.5]); return grab(max(SN.num(b), 4000 + math.ceil(c * BT * 30 - 1e-3)))   # never the last picture of the shot before
+mirror = lambda b: grab(SN.num(b, True)); DADPIC = 2035
 FLY = {13: (.62, lambda b: scene(min(b, 12.97))), 29: (.62, lambda b: scene(min(b, 28.97))), 33: (.62, lambda b: scene(min(b, 32.97))), 36: (.62, lambda b: scene(min(b, 35.97))), 37: (.86, lambda b: grab(DADPIC + int((b - 36.1) * BT * 30)))}   # the last piece shows who he does it for
 def easeio(x): return CJ.SM(x)
 def piece(base, foot, ids, b, k, al=1., spin=0.):

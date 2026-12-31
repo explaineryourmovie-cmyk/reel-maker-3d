@@ -15,19 +15,16 @@
 | 17 | pieces fall | none | glass |
 | 18-23.8 | the voice | none | voice alone |
 | 23.9 | everything he forgot | REWIND: dad's tear, 7 missed calls, he comes back up off the floor | tape backwards, riser, gap |
-| 25 | comeback | lightning + ink frame | THE BIGGER DROP, thunder |
-| 26 | face | colour split punch | kick |
-| 27 | sprint | SPEED RAMP: slow motion snaps to sprint, whip, light trails behind him | whoosh, steps twice as fast |
-| 28 | chase | from behind, punch | kick |
-| 29 | piece | folds into glass | glass |
-| 30 | arms lock | punch | body + breath |
-| 31 | three at once | TRIPTYCH: push-up, run, sweat slam in on 31, 31.25, 31.5 | three hits |
-| 32 | full again | panels crash together | hit |
-| 33 | piece | folds into glass | glass |
-| 34.5-35 | sprint | SHARDS: the picture breaks into times that snap together on 35 | glass ticks, hit |
-| 36 | silence | everything stops | heart |
-| 37 | last piece, whole | INK FRAME + the long flash | full song, boom |
-| 39 | tie tight | small punch | cloth, hit |
-| 41-49 | dad | none: only looking | soft song, voice |
-| 49 | hug | slow push, warm bloom | drop |
-| 51-57 | sky | every burst on a beat kicks the picture | boom for each |
+| 25 | foot in the rain | lightning + ink frame | THE BIGGER DROP, thunder |
+| 26-31 | ONE long run: he starts slow, then breaks into a sprint, camera swings round him | slow motion snaps to sprint on 28, light trails | whoosh, a step on every beat |
+| 31 | piece slams in | the run folds into glass | glass, boom |
+| 32.4-36 | push-ups, one long shot | punch on every push | body + breath |
+| 36, 37, 38 | three pieces | each on its beat | glass |
+| 38-41 | silence, one hole left, dad's piece flies in slowly | everything stops | heart |
+| 41 | whole again | INK FRAME + the long flash | full song, boom |
+| 43 | ties his tie | slow move | cloth, hit |
+| 45-53 | dad | none: only looking | soft song, voice |
+| 53-57 | hug | slow push, warm bloom, stays long | drop |
+| 57-64 | sky | every burst on a beat kicks the picture | boom for each |
+
+Rule (Anisagi, 31 Dec): a cut on every beat feels rushed. The beat lives INSIDE long shots: steps, hits, light.

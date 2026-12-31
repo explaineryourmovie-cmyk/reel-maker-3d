@@ -78,14 +78,14 @@ def s_mirror2(k):
 def s_rain(b0, b1, look_):
     def f(c, cam):
         from rich import city, lamp, wires, street_things, Rain
-        hard = look_ > 0; world((.08, .11, .2), .42); X0, X1 = -11, 14; city(c, X0, X1, seed=3 + look_, skyk=dict(lo=(.24, .24, .40), mid=(.09, .11, .22), hi=(.03, .035, .08), e=.5, name='skyl')); wires(c, x0=X0, x1=X1); [street_things(c, k, X=(X0 + 3.4 + k * 5.2, X0 + 7 + k * 5.2)) for k in range(4)]; HL = [lamp(c, x, e=330)[1] for x in (-6.4, -1.9, 2.6, 7.0)]
+        hard = look_ > 0; world((.08, .11, .2), .42); X0, X1 = -11, 14; city(c, X0, X1, seed=3 + look_, skyk=dict(lo=(.24, .24, .40), mid=(.09, .11, .22), hi=(.03, .035, .08), e=.5, name='skyl')); [setattr(rbox((q_, 0, 7), (.02, 44, 30), MATS['skyl'], c, idx=2, r=0), 'visible_shadow', False) for q_ in (X0 - 9, X1 + 9)]; wires(c, x0=X0, x1=X1); [street_things(c, k, X=(X0 + 3.4 + k * 5.2, X0 + 7 + k * 5.2)) for k in range(4)]; HL = [lamp(c, x, e=330)[1] for x in (-6.4, -1.9, 2.6, 7.0)]
         if look_ == 2: h = Actor('hero', c, **{**HERO, 'tee': (.10, .15, .22), 'shorts': (.02, .025, .04), 'emit': 0})
         else: ruined('hero', **(dict(tee=(.17, .12, .10), k=.6) if hard else {})); h = Actor('hero', c, **{**HERO, 'emit': 0}); hunch(h, .09 if not hard else .02)
-        bulk = (1.12, 1.17, 1.24)[look_]; kl = light('AREA', (0, -4, 4), (0, 0, 1), 85, (.66, .76, 1), 2, c); kl.visible_glossy = False; rim = light('SPOT', (0, 3.2, 3.2), (0, -.4, 1), 1500 if hard else 1000, (.5, .66, 1), .15, c, 50); warm = light('SPOT', (0, -3, 1.0), (0, 0, 1), 260 if hard else 90, (1, .62, .30), .1, c, 40); rn_ = Rain(c, 620)
-        FAST = {0: 99, 1: 27, 2: 0}[look_]   # beat from which he sprints: 2 steps a beat, before that 1 (slow motion: quick landing on the beat, long flight)
+        bulk = (1.12, 1.17, 1.24)[look_]; kl = light('AREA', (0, -4, 4), (0, 0, 1), 85, (.66, .76, 1), 2, c); kl.visible_glossy = False; rim = light('SPOT', (0, 3.2, 3.2), (0, -.4, 1), 1500 if hard else 1000, (.5, .66, 1), .15, c, 50); warm = light('SPOT', (0, -3, 1.0), (0, 0, 1), 260 if hard else 90, (1, .62, .30), .1, c, 40); rn_ = Rain(c, 620); rn_.fine = True; rn_.y = (-1.05, 3.4)   # no huge drop right in front of the lens
+        FAST = {0: 99, 1: 28, 2: 0}[look_]   # beat from which he sprints: 2 steps a beat, before that 1 (slow motion: quick landing on the beat, long flight)
         def US(t): b = SX(t); q = b - b0; sl = lambda z: z + .55 * math.sin(2 * math.pi * z) / (2 * math.pi); return 6 + (sl(q) if b < FAST else (max(0, FAST - b0) if FAST else 0) + 2 * (b - max(b0, FAST)))
         RT = lambda t: (lambda b: T(b0) + BT * (.45 * (min(b, FAST) - b0) + max(0, b - FAST)) if FAST else t)(SX(t))   # the rain slows down with him
-        LAND_ = [(6 + k, b0 + k) for k in range(-1, 5) if b0 + k <= FAST and FAST] + ([(6 + max(0, FAST - b0) + k, max(b0, FAST) + k / 2) for k in range(1, 7)] if FAST < 90 else []); BX = gait_run(6)[1] + (2.6 if hard else 2.0); X = lambda u: gait_run(u)[1] - BX; YR = -.4; steps = [(X(k) + reelkit.leg(0, True)[0], RT(T(bb))) for k, bb in LAND_]; [rn_.burst((x + .02, YR - .05 * (-1) ** k, 0), ts, 64 if hard else 50, 3.1 if hard else 2.7, .017, 1.05, 20 + k) for k, (x, ts) in enumerate(steps)]
+        LAND_ = [(6 + k, b0 + k) for k in range(-1, 5) if b0 + k <= FAST and FAST] + ([(6 + max(0, FAST - b0) + k, max(b0, FAST) + k / 2) for k in range(1, 7)] if FAST < 90 else []); BX = gait_run(6)[1] + (2.6 if hard else 2.0); X = lambda u: gait_run(u)[1] - BX; YR = -.4; steps = [(X(k) + reelkit.leg(0, True)[0], RT(T(bb))) for k, bb in LAND_]; [rn_.burst((x + .02, YR - .05 * (-1) ** k, 0), ts, 130 if hard else 110, 3.1 if hard else 2.7, .017, 1.05, 20 + k) for k, (x, ts) in enumerate(steps)]
         xe = X(US(T(b1)))
         def upd(t, a):
             b = SX(t); u = US(t); p, _, z = gait_run(u); x = X(u); tired = (1 - .0) * e(b, b0 + 1.5, b1) if not hard else 0; p = add(p, lean=(6 + 7 * tired) if not hard else 9, nk=-6 + 10 * tired); h.pose(p, (x, YR), 0, rz=z, bulk=bulk); J = h.J; hd = V(J['head']); s = (b - b0) / (b1 - b0); kl.location.x = x; rim.location.x = x - .8; warm.location.x = x + 1.6; warm.rotation_euler = (V((x, YR, 1.2)) - V(warm.location)).to_track_quat('-Z', 'Y').to_euler(); cx = x + .4; rn_.put(RT(t), cx, [(hd, .165), (J['ns'], .08)], on=1.0)
@@ -93,7 +93,8 @@ def s_rain(b0, b1, look_):
             # a new angle on every beat, he always fills the picture: wide | the foot slams in and splashes at us | his face | low and wide
             ft = lambda k: X(k) + reelkit.leg(0, True)[0]; near = lambda lx, z=.15, f_=40.: ((lx + .42, YR - 1.30, z), (lx + .02, YR, .27), f_); face = lambda f_=24.: ((x + 1.55, YR - 1.75, 1.46), (x + .06, YR, 1.44), f_); q_ = b - b0; fr = q_ % 1
             if look_ == 0: cm = ((x + 2.3 - .3 * s, -4.4 + .5 * s, .62), (x + .22, YR, 1.0), 31.) if q_ < 1 else near(ft(7)) if q_ < 2 else face() if q_ < 3 else ((x + 1.75 - .15 * fr, -3.2, .30), (x + .10, YR, .98), 38.)
-            elif look_ == 1: an = mix(-.55, -1.15, ss((q_ - 2) / 1.2)); R_ = mix(3.4, 3.0, fr); cm = near(ft(6), .13) if q_ < 1 else face(23.) if q_ < 2 else ((x + .15 + R_ * math.cos(an), YR + R_ * math.sin(an), mix(.45, .8, (q_ - 2) / 1.5)), (x + .12, YR, 1.02), 36.) if q_ < 3.0 else ((x - 1.9 + .5 * fr, YR - 2.1, .42), (x + .42, YR, .98), 40.)
+            elif look_ == 1:   # the comeback (Anisagi: 'very rushed' with a cut on every beat): the foot, then ONE shot of five beats, from in front of him round to his side
+                v_ = ss((q_ - 1) / 4.6); an = mix(-.42, -1.32, v_); R_ = mix(3.7, 2.75, v_); cm = near(ft(6), .13) if q_ < 1 else ((x + .12 + R_ * math.cos(an), YR + R_ * math.sin(an), mix(.42, 1.05, v_)), (x + .10, YR, mix(.98, 1.16, v_)), 36.)
             else: an = -.30; R_ = mix(3.1, 2.1, s); cm = near(ft(8), .13) if .95 <= q_ < 1.45 else ((x + R_ * math.cos(an), YR + R_ * math.sin(an), .95), (x + .05, YR, 1.22), 34.)
             return dict(cam=cm, shake=bob, roll=0, air=dict(shafts=[], halos=[(q, .20, (1, .75, .45), .5) for q in HL] + puff, focus=9.0 if look_ == 0 else 30, blur=.9 if look_ == 0 else .3, top=.6, sat=1.0, gain=1.2), figs=dict(hero=h))
         return upd
@@ -115,8 +116,7 @@ def s_floor(win):
                 for k, (o_, v_, r_) in enumerate(GR): o_.matrix_world = Matrix.Translation(IMP + V((v_.x * q, v_.y * q, max(.004, .01 + v_.z * q - 4.9 * q * q)))) @ Matrix.Diagonal((r_, r_, r_ * .7, 1)) if q > 0 else Matrix.Translation(V((0, 0, -9)))
             hd = V(J['head'])
             for k, d in enumerate(dps): q = (t * 1.7 + k * .137) % 1; zz = hd.z - .13 - 2.2 * q * q; d.matrix_world = Matrix.Translation(V((hd.x + .05 + .05 * math.sin(k * 2.2), hd.y - .10 + .06 * math.cos(k * 1.7), max(.008, zz)))) @ Matrix.Diagonal((.0065, .0065, .011 if zz > .01 else .002, 1))
-            if win and 31 <= b < 32: cm = ((.62, -2.05, .16), (-.18, -1.02, .36), 38.)   # one beat right under his face
-            elif win: s = (b - 29.4) / 3.6; cm = ((1.55 - .25 * s, -2.75 - .1 * s, .20), (-.16, -1.02, .44), 34.)   # from the floor, in front of him: he comes down to us and goes up on the beat
+            if win: s = (b - 29.4) / 3.6; cm = ((1.55 - .25 * s, -2.75 - .1 * s, .20), (-.16, -1.02, .44), 34.)   # from the floor, in front of him: he comes down to us and goes up on the beat
             else: s = (b - 13.4) / 3.6; k_ = e(b, 14.6, 15.9); dr = .07 * e(b, 15.98, 16.06); cm = ((1.62 - .22 * k_, -3.35 + .35 * k_, .40 - .5 * dr), (-.44 + .14 * k_, -1.0, .44 - .12 * k_ - dr), 29.)
             q = max(0, (b - 16) * BT); IM = V((-.52, -1.06, 0)); du = [] if win or q <= 0 or q > 1.4 else [(IM + V((.95 * math.cos(k * .9) * (1 - math.exp(-q * 5)) * (.7 + .3 * (k % 3)), -.25 + .35 * math.sin(k * .9) * (1 - math.exp(-q * 5)), .05 + .10 * q + .03 * (k % 4))), .09 + .26 * (1 - math.exp(-q * 4)), (.70, .58, .46), .62 * math.exp(-q * 2.6)) for k in range(9)]
             return dict(cam=cm, shake=.05 * math.sin(75 * t) * math.exp(-q * 11) * (q > 0) * (not win) + .012 * hit * win * math.sin(60 * t), air=dict(halos=du, sat=.98, top=.6, gain=1.25, blur=.3, focus=30), figs=dict(hero=h))
@@ -186,5 +186,12 @@ def s_pour2(c, cam):
         b = SX(t); o = 1.9 + (b - 7) * 1.55; NOW['t'] = T(o); r = u(T(o), T(o)); put(b); r['shake'] = 0; s = (b - 7) / 2; r['cam'] = ((-1.62 + .16 * s, -.30 + .06 * s, 1.62), (.06, .52, 1.22), 40.); return r
     return upd
 SETS = [(a, b, s_pour2 if f is None else f) for a, b, f in SETS]
-SETS = tuple((T(a) - 1e-6, T(b) - 1e-6, f) for a, b, f in SETS) + tuple((GL.TM(a) - 1e-6, GL.TM(b) - 1e-6, s_mirror2(k)) for a, b, k in ((12.4, 14.05, 0), (17, 18.05, 0), (28.4, 30.05, 1), (32.4, 34.05, 2), (35.4, 37.05, 2))) + ((420, 424, s_ghost),)
+def late(t0, b0, f):
+    """a scene on its own pictures: t0 + seconds since beat b0 (425 = pictures 6750+: the long comeback run; 430 = 6900+: the hug goes on)"""
+    def g(c, cam):
+        u = f(c, cam)
+        def upd(t, a): q = T(b0) + t - t0; NOW['t'] = q; return u(q, q)
+        return upd
+    return g
+SETS = tuple((T(a) - 1e-6, T(b) - 1e-6, f) for a, b, f in SETS) + tuple((GL.TM(a) - 1e-6, GL.TM(b) - 1e-6, s_mirror2(k)) for a, b, k in ((12.4, 14.05, 0), (17, 18.05, 0), (28.4, 30.05, 1), (32.4, 34.05, 2), (35.4, 37.05, 2))) + ((420, 424, s_ghost), (425 - 1e-6, 425 + 6.1 * BT, late(425, 25, s_rain(25, 31, 1))), (430 - 1e-6, 430 + 2.2 * BT, late(430, 51, shift(s_hug, (41, 45.2, 48.7, 51, 54), (60.9, 65.2, 68.7, 71.5, 74.5)))))
 from story_need import num, need

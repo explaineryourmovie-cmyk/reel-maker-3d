@@ -128,7 +128,7 @@ def s_bath(c, cam):
     """the same bathroom on the clock of the cut-down reel. 31 Dec: he left the door open, so hard cold light falls in behind him and throws his shadow on the tiles; the tube burns stronger"""
     import cutclock as CC; U = s_mirror(c, cam); LW.SK['dirt'].pass_index = 999; door_ = light('SPOT', (1.40, -2.3, 1.42), (-.28, .95, 1.22), 0, (.72, .93, .88), .02, c, 50, .16); rim = light('AREA', (-1.5, .75, 2.5), (.1, .1, 1.2), 0, (.55, .72, 1.), .4, c); TB = [o for o in c.objects if o.type == 'LIGHT' and abs(o.data.energy - 62) < .1]
     def upd(t, a):
-        v = CC.BATH + t - 710; i = CC.inner(v); r = U(i, i); k = 1 - .55 * e(v, 14.9, 16.0) - .25 * e(v, 17.9, 19.3); door_.data.energy = 300 * k; rim.data.energy = 26; [setattr(o.data, 'energy', o.data.energy * 1.5) for o in TB]
+        v = CC.BATH + t - 710; i = CC.inner(v); r = U(i, i); k = 1 - .55 * e(v, 14.9, 16.0) - .25 * e(v, 17.9, 19.3); door_.data.energy = 0; rim.data.energy = 5; [setattr(o.data, 'energy', o.data.energy * 2.3) for o in TB]   # Anisagi 31 Dec: ONE light only, the tube above the mirror
         w = 1 - e(v, 13.94, 14.5); L, T_, F_ = r['cam']; r['cam'] = (L, tuple(V(T_) + V((.62 * w, 0, 0))), F_ + 3 * w); r['air'] = {**r['air'], 'gain': 1.24, 'halos': [((0, .9, 2.66), .30, (.55, .80, .72), .30)]}; return r
     return upd
 def s_out(c, cam):

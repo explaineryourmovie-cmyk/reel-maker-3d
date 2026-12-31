@@ -211,6 +211,14 @@ class Rain:
         n = 26; r0, r1 = k * (.014 + .034 * u), k * (.02 + .058 * u); h = k * .05 * math.sin(math.pi * min(1, u * 1.3)) * (u < .77); o = len(vs); j = [.62 + .38 * math.sin(i * 2 * math.pi * 7 / n + rn.random()) * rn.uniform(.5, 1) for i in range(n)]
         if h > .002: vs += [p + V((r0 * math.cos(2 * math.pi * i / n), r0 * math.sin(2 * math.pi * i / n), 0)) for i in range(n)] + [p + V((r1 * math.cos(2 * math.pi * i / n), r1 * math.sin(2 * math.pi * i / n), h * j[i])) for i in range(n)]; fs += [(o + i, o + (i + 1) % n, o + n + (i + 1) % n, o + n + i) for i in range(n)]
         for i in range(7): a = 2 * math.pi * (i + rn.random()) / 7; q = rn.uniform(.6, 1.25); s._ball(vs, fs, p + V((math.cos(a) * k * .15 * u * q, math.sin(a) * k * .15 * u * q, k * (.30 * q * u - .30 * u * u) + .004)), k * .0085 * rn.uniform(.6, 1.2) * (1 - .4 * u))
+    fine = False   # True: close to the camera, water sheet with a thin curled lip and many small round drops instead of the cheap crown
+    def _sheet(s, vs, fs, p, u, k, rn):
+        n, R = 96, 7; o = len(vs); ph = [rn.uniform(0, 6.283) for _ in range(5)]; H = k * .062 * math.sin(math.pi * min(1, u ** .75)); g_ = lambda a: .60 + .13 * math.sin(5 * a + ph[0]) + .12 * math.sin(9 * a + ph[1]) + .10 * math.sin(16 * a + ph[2]) + .07 * math.sin(27 * a + ph[3])
+        for j in range(R):
+            q = j / (R - 1)
+            for i in range(n): a = 2 * math.pi * i / n; e_ = g_(a); r = k * (.014 + .030 * u + (.012 + .030 * u) * q ** 1.8 * (.8 + .4 * e_)); vs.append(p + V((r * math.cos(a), r * math.sin(a) * .8, H * e_ * math.sin(q * 1.75) / .98)))
+        fs += [(o + j * n + i, o + j * n + (i + 1) % n, o + (j + 1) * n + (i + 1) % n, o + (j + 1) * n + i) for j in range(R - 1) for i in range(n)]
+        for i in range(46): a = rn.uniform(0, 6.283); q = rn.uniform(.7, 1.7); e_ = rn.uniform(.5, 1.5); t_ = u * .3; r = k * (.03 + .11 * u * q); z = H * .7 * g_(a) * (1 - u) + k * (.20 * e_ * u - .20 * u * u); s._tear(vs, fs, p + V((r * math.cos(a), r * math.sin(a) * .8, max(.003, z))), (r2 := k * .0026 * rn.uniform(.4, 1.5)), r2 * 1.5, V((math.cos(a) * q, math.sin(a) * q, e_ - 2 * u)), 14)
     def put(s, a, cx=0.0, hits=(), on=1.0):
         A, Af, B, Bf = [], [], [], []; vel = 7.2; T0 = s.h / vel; fd = V((-s.sl, 0, -1))
         for i in range(int(s.n * on)):
@@ -230,9 +238,9 @@ class Rain:
             if 0 <= t < 1.1:
                 for i in range(n):
                     an = rn.uniform(0, 6.283); vx = rn.uniform(.25, 1) * sp * v * .55; vz = rn.uniform(.45, 1.1) * v; q = p + V((math.cos(an) * vx * t, math.sin(an) * vx * t * .7, vz * t - 4.9 * t * t)); d = V((math.cos(an) * vx, math.sin(an) * vx * .7, vz - 9.8 * t)); rr = r * rn.uniform(.35, 1.1)
-                    if q.z > p.z + .003: s._tear(B, Bf, q, rr * .72, rr * 1.1 + min(.05, d.length * .012), d)
+                    if q.z > p.z + .003: s._tear(B, Bf, q, rr * (.40 if s.fine else .72), rr * (.7 if s.fine else 1.1) + min(.05, d.length * .012), d)
                 for q in (0, .1, .2): (t > q) and s._ring(B, Bf, V((p.x, p.y, p.z + .006)), (.05 + (t - q) * 1.1 * sp) * min(1, v / 2), .016 * min(1, v / 2) * max(0, 1 - (t - q) / 1.0), 44)
-                if t < .3: s._crown(B, Bf, V((p.x, p.y, p.z + .004)), t / .3, 3.4 * sp * v / 2.4, rn)
+                if t < (.42 if s.fine else .3): (s._sheet(B, Bf, V((p.x, p.y, p.z + .004)), t / .42, 3.9 * sp * v / 2.4, rn) if s.fine else s._crown(B, Bf, V((p.x, p.y, p.z + .004)), t / .3, 3.4 * sp * v / 2.4, rn))
         for o, vs, fs in ((s.o[0], A, Af), (s.o[1], B, Bf)):
             m = o.data.materials[0]; old = o.data; me = bpy.data.meshes.new('rain'); me.from_pydata(vs, [], fs); me.materials.append(m); me.shade_smooth(); o.data = me; bpy.data.meshes.remove(old)
 # ---------- places ----------

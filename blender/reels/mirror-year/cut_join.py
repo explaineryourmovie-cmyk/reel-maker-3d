@@ -27,7 +27,18 @@ def pan(im, z, cx=.5, cy=.5, rot=0):
     if rot: im = im.rotate(rot, Image.BICUBIC, center=(cx * w, cy * h))
     return im.transform((W, H), Image.AFFINE, (g * w / W, 0, x, 0, g * h / H, y), Image.BICUBIC)
 have = sorted(int(f[1:5]) for f in os.listdir(D) if len(f) == 9 and f[0] == 'f')
-def load(n): return Image.open(D + '/f%04d.png' % (n if n in HV else min(have, key=lambda q: (abs(q - n), q)))).convert('RGB')
+def ashgrey(im):
+    """the warm light made the ash pink like meat: pale reddish parts go to a slightly warm grey, glowing cracks stay"""
+    import scipy.ndimage as N
+    a = np.asarray(im).astype(np.float32) / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]; mx = a.max(2); c = mx - a.min(2); sat = c / (mx + 1e-4)
+    hue = np.where(mx == r, (g - b) / (c + 1e-4), 9) * 60; s = lambda x, p, q: np.clip((x - p) / (q - p), 0, 1)
+    k = (1 - s(hue, 27, 36)) * (1 - s(sat, .52, .74)) * s(mx, .10, .2)
+    glow = N.gaussian_filter(((r > .55) & (sat > .62) & (hue < 38)).astype(np.float32), 26); k = N.gaussian_filter(k * s(glow, .012, .05), .8)[..., None] * .82
+    l = (a @ np.array([.35, .5, .15], np.float32))[..., None] * np.array([1.03, 1., .95], np.float32)
+    return Image.fromarray((np.clip(a * (1 - k) + l * k, 0, 1) * 255 + .5).astype(np.uint8))
+def load(n):
+    im = Image.open(D + '/f%04d.png' % (n if n in HV else min(have, key=lambda q: (abs(q - n), q)))).convert('RGB')
+    return ashgrey(im) if 7066 <= n <= 7112 else im
 HV = set(have)
 def frame(v):
     im = load(pic(v))

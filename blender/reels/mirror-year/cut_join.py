@@ -6,8 +6,8 @@ from live_chat import Chat, chat_sound
 import cutclock as CC
 from cutclock import *
 D, OUT = sys.argv[1:3]; PK = '/tmp/packs'; SR = 48000; W = int(os.environ.get('MY_W', 1080)); H = W * 16 // 9; SHORT = float(os.environ.get('MY_END', CC.END))
-CH = Chat(name='Dad', heart=False, status='online', clock='23:59', batt=.04, show=(CHAT, 8.45), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Happy New Year in advance ❤', '21:05'), ('them', 'Are you winning, son?', '23:59')],
-          ev=[('type', 5.35, 6.50, 'no dad, im not okay'), ('del', 7.00, 7.40), ('type', 7.50, 7.78, 'Yes dad.'), ('send', 7.88, '23:59'), ('ticks', 7.97, 2), ('ticks', 8.06, 3), ('dots', 8.16, 8.6)], cam=[(CHAT, 1., 'card'), (8.1, 1.05, 'card')])
+CH = Chat(name='Dad', heart=False, status='online', clock='20:04', batt=.04, show=(CHAT, 8.45), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Happy New Year in advance ❤', '19:31'), ('them', 'Are you winning, son?', '20:04')],
+          ev=[('type', 5.35, 6.50, 'no dad, im not okay'), ('del', 7.00, 7.40), ('type', 7.50, 7.78, 'Yes dad.'), ('send', 7.88, '20:04'), ('ticks', 7.97, 2), ('ticks', 8.06, 3), ('dots', 8.16, 8.6)], cam=[(CHAT, 1., 'card'), (8.1, 1.05, 'card')])
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
 WORDS = [(15.02 + SH, 16.86 + SH, 'YOU TOLD\nYOUR FATHER', 62, .78), (16.92 + SH, 17.92 + SH, "YOU'RE WINNING.", 66, .80), (DROP - .20, DROP + .46, 'YOU HAVE TO', 84, .80), (DROP + .50, DROP + .97, 'F**KING', 135, .80), (DROP + 1.0, WIN, 'WIN!', 225, .80), (DROP - 3 * B, DROP - 3 * B + .42, '3', 230, .17), (DROP - 2 * B, DROP - 2 * B + .42, '2', 230, .17), (DROP - B, DROP - .22, '1', 230, .17)]
 SMALL = [(1.20, 2.27, 'just this\nonce.', 54, .165, .27)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes

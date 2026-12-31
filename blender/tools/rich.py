@@ -119,7 +119,7 @@ def picture(name, im, rough=.7, emit=0.0, coat=0.0):
     """Pillow image -> material (use with card or any mesh with uv)"""
     import numpy as np
     if name in MATS: return MATS[name]
-    im = im.convert('RGBA').transpose(1); I = bpy.data.images.get(name) or bpy.data.images.new(name, *im.size); I.pixels.foreach_set((np.asarray(im, np.float32) / 255).ravel()); I.pack()
+    im = im.convert('RGBA').transpose(1); I = bpy.data.images.get(name); I = I if I and tuple(I.size) == im.size else bpy.data.images.new(name, *im.size); I.pixels.foreach_set((np.asarray(im, np.float32) / 255).ravel()); I.pack()
     g = G(name, (1, 1, 1), rough, .3, emit); t = g.n('TexImage', image=I); g.set('Base Color', t.outputs[0]); g.set('Emission Color', t.outputs[0]); g.set('Coat Weight', coat); return g.m
 def card(c, p, w, h, m, rot=(0, 0, 0), idx=None, curl=0.0):
     """picture facing the camera (-y). curl bends the free lower corner like real paper"""

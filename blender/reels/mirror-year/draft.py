@@ -14,7 +14,7 @@ LW.pic_bill = lambda i: envelope(i % 3)
 def wallnotice(c, p, w, h, m, *a, **k):   # nobody pins his own bills inside: only the calendar stays on the wall
     if m.name.startswith('env'): return
     PIN(c, p, w, h, m, *a, **k)
-PIN = LW.pinned; LW.pinned = wallnotice; WC = LW.wallclock; LW.wallclock = lambda c, x, z, **k: WC(c, x, z, **{**k, 'hour': 11.985})
+PIN = LW.pinned; LW.pinned = wallnotice; WC = LW.wallclock; LW.wallclock = lambda c, x, z, **k: WC(c, x, z, **{**k, 'hour': 8.07})
 def strength(name, v):
     for m in bpy.data.materials:
         if m.name.split('.')[0] == name: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = v
@@ -200,7 +200,7 @@ def s_dad(c, cam):
     """dad at the table he laid for two, only the phone lights him. a = 0-3 s: thumb types, stops, a tear runs down and drops on the glass"""
     import importlib.util as iu; sp = iu.spec_from_file_location('dcend', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../dad-calling-end/common.py')); cm_ = iu.module_from_spec(sp); sp.loader.exec_module(cm_)
     world((.10, .07, .05), .10); wp = wallpaper('dadwall', (.20, .15, .10), (.12, .085, .055)); rbox((0, 1.75, 1.6), (7, .1, 3.4), wp, c, r=0, idx=1); rbox((0, .5, -.03), (6, 6, .06), wood('dadfl', (.12, .07, .04)), c, r=0, idx=2)
-    rich.frame(c, (.50, 1.68, 1.86), .42, .34, rich.pic_family(), 3); WC(c, -.22, 2.05, y=1.69, hour=11.985); table2(c, .72, .42, w=.86, d=.80); [rich.plate2(c, (x, y, .765), .25, False) for x, y in ((.94, .42), (.52, .16))]; rich.chair2(c, 1.38, .46, -1); rich.chair2(c, -.02, .42, 1); beer(c, (.80, .68, .76), 1.0, 'green', .6, seed=8)
+    rich.frame(c, (.50, 1.68, 1.86), .42, .34, rich.pic_family(), 3); WC(c, -.22, 2.05, y=1.69, hour=8.07); table2(c, .72, .42, w=.86, d=.80); [rich.plate2(c, (x, y, .765), .25, False) for x, y in ((.94, .42), (.52, .16))]; rich.chair2(c, 1.38, .46, -1); rich.chair2(c, -.02, .42, 1); beer(c, (.80, .68, .76), 1.0, 'green', .6, seed=8)
     ruined('dad', tee=(.05, .13, .14), k=.25); d_ = Actor('dad', c, sc=1.06, tee=(.05, .13, .14), shorts=(.06, .055, .06), pants=True, shoes=(.16, .09, .05), cap=(.22, .14, .08), emit=0); hunch(d_, .10); TE = cm_.Tears(c, .1530 * 1.06); body = gloss('phb', (.02, .02, .025), .2); scr = gloss('phs', (.55, .75, .85), .2, 3.0); PS = {k: pic_dadphone(k) for k in ('', '|', 'No|', "No you're|", "No you're not, son|")}; PH = grp(c, lambda: (rbox((0, 0, 0), (.082, .010, .165), body, c), card(c, (0, -.0066, 0), .074, .152, PS[''], idx=970))); PC = [o_ for o_ in c.all_objects if o_.pass_index == 970][0]; DR = new(ball(), gloss('dropg', (.60, .81, 1.), .05, .25), c, 999)
     GL = light('SPOT', AWAY, None, 0, (.62, .82, 1), .05, c, 120, .8); WR = light('SPOT', (-1.3, 1.3, 2.4), (.0, .4, 1.1), 190, (1, .58, .26), .05, c, 60, .6); light('SPOT', (1.9, -.8, 2.8), (1.1, .9, .9), 130, (1, .6, .3), .1, c, 70, .8); sit = P(lean=14, nk=20, nth=86, nkn=84, fth=82, fkn=82); yw = -.22
     def upd(t, a):
@@ -214,7 +214,7 @@ def s_dad(c, cam):
     return upd
 SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad), (99, 120, lambda c, cam: __import__('date31').s_date(c, cam)))
 if __name__ == '__main__' and any(int(q) >= 4000 for q in sys.argv[2].split(',') if q):
-    sys.modules['draft'] = sys.modules['__main__']; import full, hook, opening, throw, dash, vomit; SETS = SETS + full.SETS + ((300, 320, hook.s_hook), (400, 420, hook.s_hook2), (500, 520, opening.s_open), (600, 620, throw.s_throw), (700, 710, dash.s_dash), (710, 730, s_bath), (730, 740, vomit.s_vomit))
+    sys.modules['draft'] = sys.modules['__main__']; import full, story, hook, opening, throw, dash, vomit; SETS = SETS + story.SETS + ((300, 320, hook.s_hook), (400, 420, hook.s_hook2), (500, 520, opening.s_open), (600, 620, throw.s_throw), (700, 710, dash.s_dash), (710, 730, s_bath), (730, 740, vomit.s_vomit))
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time

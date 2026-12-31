@@ -1,24 +1,29 @@
 """phone, words, firework sky and rough sound on the pictures of draft.py. python3 draft_join.py PICDIR OUT.mp4 PACKDIR"""
 import sys, os, subprocess, math, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/../../tools')
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 from live_chat import Chat, chat_sound
-D, OUT, PK = sys.argv[1:4]; FPS, W, H, SR = 24, 720, 1280, 48000; DROP = 18.2; B_ = 60 / 118.69
+D, OUT, PK = sys.argv[1:4]; FPS, W, H, SR = int(os.environ.get('MY_FPS', 24)), 720, 1280, 48000; DROP = 18.2; B_ = 60 / 118.69
 CH = Chat(name='Dad', heart=False, status='online', clock='23:59', batt=.04, show=(1.32, 6.4), size=.98, old=[('them', 'Call me when you can.', '18:20'), ('them', 'Happy New Year in advance ❤', '21:05')],
-          ev=[('in', 1.55, 'Are you winning, son?', '23:59'), ('type', 2.2, 3.35, 'no dad, im not okay'), ('del', 4.05, 4.5), ('type', 4.65, 4.95, 'Yes dad.'), ('send', 5.1, '23:59'), ('ticks', 5.2, 2), ('ticks', 5.3, 3), ('dots', 5.42, 6.1)], cam=[(1.32, 1., 'card')])
+          ev=[('in', 1.55, 'Are you winning, son?', '23:59'), ('type', 2.2, 3.35, 'no dad, im not okay'), ('del', 4.05, 4.5), ('type', 4.65, 4.95, 'Yes dad.'), ('send', 5.1, '23:59'), ('ticks', 5.2, 2), ('ticks', 5.3, 3), ('dots', 5.42, 6.1)], cam=[(1.32, 1., 'card'), (5.42, 1.045, 'card')])
 from times import OLD, at, vid, black, CUT, BACK, L as DADL, DX, END, DUR, BURST
-FINAL = os.environ.get('MY_FINAL') == '1'   # 1080 pictures, one per video frame
-if FINAL: W, H = 1080, 1920
+FINAL = os.environ.get('MY_FINAL', '0') != '0'   # 1080 pictures, one per video frame
+if FINAL: W, H = (540, 960) if os.environ['MY_FINAL'] == '540' else (1080, 1920)
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
 VO = os.environ.get('MY_VOICE', '4')   # 1 disgusted whisper -> raw scream, 2 demon + 'He knows', 3 hurt, close to tears, 4 = 3 with 'You have to fucking win' (Anisagi's pick)
 WORDS = [(12.55, 14.5, 'YOU TOLD\nYOUR FATHER', 62, .78), (14.72, 16.0, "YOU'RE WINNING.", 66, .80), (18.2, 18.66, 'THEN', 170, .80), (18.7, 19.17, 'F**KING', 135, .80), (19.2, 19.71, 'WIN!', 225, .80)] + [(DROP - k * B_, DROP - k * B_ + .42, str(k), 230, .17) for k in (3, 2, 1)]
 if VO == '2': WORDS[0] = (12.6, 14.0, 'HE KNOWS', 78, .80); WORDS[1] = (14.72, 16.0, "YOU'RE NOT\nWINNING.", 66, .78)
 if VO == '4': WORDS[2] = (18.0, 18.66, 'YOU HAVE TO', 84, .80); WORDS[-1] = (DROP - B_, 17.93, '1', 230, .17)
+LAY = {}
 def words(im, t):
+    """every word is drawn once, big, and then moved in parts of a pixel: comes up in .2 s with a small overshoot, keeps growing slowly, goes out in .08 s. Nothing jumps, nothing stands still"""
     for a, b, s, z, y in WORDS:
         if a <= t < b:
-            k = 1.18 - .18 * min(1, (t - a) / .10); f = F(int(z * k)); d = ImageDraw.Draw(im); L = s.split('\n')
-            for i, q in enumerate(L): d.text((W / 2, H * y + i * z * 1.1 * W / 720), q, font=f, fill=(255, 255, 255), stroke_width=int(max(5, z // 12) * W / 720), stroke_fill=(8, 8, 12), anchor='mm')
+            if s not in LAY:
+                f = F(z * 1.25); L = s.split('\n'); q = Image.new('RGBA', (int(W * 1.25), int((len(L) + .8) * z * 1.1 * 1.25 * W / 720)), (8, 8, 12, 0)); d = ImageDraw.Draw(q); [d.text((q.width / 2, (i + .9) * z * 1.1 * 1.25 * W / 720), l, font=f, fill=(255, 255, 255), stroke_width=int(max(5, z // 12) * 1.25 * W / 720), stroke_fill=(8, 8, 12), anchor='mm') for i, l in enumerate(L)]; LAY[s] = q.convert('RGBa')
+            q = LAY[s]; u = min(1, (t - a + .012) / .20); k = 1 - (1 - u) ** 3 * .34 + .035 * math.sin(math.pi * u) + .05 * (t - a); al = min(1, (t - a + .034) / .067) * min(1, (b - t) / .08); g = 1.25 / k; cy = H * y; p = q.transform((W, H), Image.AFFINE, (g, 0, q.width / 2 - g * W / 2, 0, g, .9 * z * 1.1 * 1.25 * W / 720 - g * cy), Image.BICUBIC)
+            if al < 1: p = Image.blend(Image.new('RGBa', p.size), p, al)
+            im = ImageChops.add(ImageChops.multiply(im, Image.merge('RGB', [p.split()[3].point(lambda v: 255 - v)] * 3)), Image.merge('RGB', p.split()[:3]))
     return im
 have = sorted(int(f[1:5]) for f in os.listdir(D) if len(f) == 9)
 def audio():
@@ -104,7 +109,7 @@ def pic(n): return Image.open(D + '/f%04d.png' % max([q for q in have if q <= n]
 def zoom(im, z, cx=.5, cy=.5, rot=0):
     """point (cx, cy) of the picture moves to the middle and grows z times"""
     w, h = im.size; im = im.rotate(rot, Image.BICUBIC, center=(cx * w, cy * h)) if rot else im; cw, ch = w / z, h / z; k = 1 if z < 1.02 else min(1, (z - 1) / .5); x = min(max(0, (w - cw) / 2 + k * (cx * w - w / 2)), w - cw); y = min(max(0, (h - ch) / 2 + k * (cy * h - h / 2)), h - ch); return im.crop((x, y, x + cw, y + ch))
-R = 24 if FINAL else 12; DP = 2000 if FINAL else 900
+R = FPS if FINAL else 12; DP = 2000 if FINAL else 900
 dadpic = lambda a: pic(DP + int(min(max(a, 0), DADL - .01) * R + 1e-6))
 fpic = lambda t: pic(int(t * R + 1e-6) if FINAL else int(OLD(t) * 12 + 1e-6))
 SM = lambda x: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, x)))
@@ -117,7 +122,7 @@ for i in range(I0, min(I1, int(DUR * FPS))):
         if t < .13: im = Image.blend(prev, im, min(1, (t + 1 / FPS) / .167))
         p.stdin.write(im.tobytes()); continue
     if BURST <= t:
-        a = t - BURST; im = pic(3000 + int(a * 24 + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .5), (2.028, .12), (2.533, .08), (4.05, .22), (4.557, .5)) if a >= h - .01)
+        a = t - BURST; im = pic(3000 + int(a * R + .5)).resize((W, H), Image.LANCZOS) if not black(t) else Image.new('RGB', (W, H)); f = max(math.exp(-(a - h) * 22) * g for h, g in ((0, .45), (1.523, .5), (2.028, .12), (2.533, .08), (4.05, .22), (4.557, .5)) if a >= h - .01)
         if FINAL and a < .4: im = Image.eval(im, lambda q, g=.84 + .16 * a / .4: int(255 * (q / 255) ** g))
         if f > .02 and not black(t): im = Image.eval(im, lambda q, f=f: int(q + (255 - q) * f))
         p.stdin.write(im.tobytes()); continue

@@ -12,9 +12,9 @@ def need(fps=24):
         k, t = at(i / fps)
         if k == 'dad': out.append(2000 + int(round(t * fps))); continue
         if black(t): continue
-        if t >= BURST: out.append(3000 + int((t - BURST) * 24 + .5)); continue
+        if t >= BURST: out.append(3000 + int((t - BURST) * fps + .5)); continue
         n = int(round(t * fps))
-        if 1.75 < t < 5.9 and n % 12: continue
+        if fps == 24 and 1.75 < t < 5.9 and n % 12: continue
         out.append(n)
     return sorted(set(out))
 if __name__ == '__main__':

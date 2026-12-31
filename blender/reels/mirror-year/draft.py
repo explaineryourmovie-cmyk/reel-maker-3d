@@ -4,7 +4,8 @@ import low
 from low import *
 import numpy as np, times, low as LW, reelkit, stick_stage, stickfig
 from mathutils import Matrix
-FP = int(os.environ.get('MY_FPS', 12)); W_, H_, SPP = [int(q) for q in os.environ.get('MY_SIZE', '360,640,4').split(',')]; FINAL = FP == 24; GOOD = reelkit.gait
+FP = int(os.environ.get('MY_FPS', 12)); W_, H_, SPP = [int(q) for q in os.environ.get('MY_SIZE', '360,640,4').split(',')]; FINAL = FP >= 24; GOOD = reelkit.gait
+import realmove as RM
 PENV = ['ELECTRICITY', 'BANK', 'LANDLORD']
 def envelope(i):
     from PIL import ImageDraw
@@ -38,22 +39,25 @@ def s_move(c, cam):
     rn = random.Random(3); envs = [card(c, (.30 + rn.uniform(-.16, .16), -.86 + rn.uniform(-.13, .10), .02 + .012 * i), .22, .17, envelope(i % 3), rot=(-1.35 + rn.uniform(-.1, .25), 0, rn.uniform(-.9, .9)), curl=.05) for i in range(15)]
     cr = gloss('glassb', (.03, .30, .08), .1, .3); SH = [(grp(c, lambda: rbox((0, 0, 0), (rn.uniform(.02, .05), .008, rn.uniform(.02, .05)), cr, c)), V((rn.uniform(-1.4, 1.8), rn.uniform(-1.5, .6), rn.uniform(.3, 2.4)))) for _ in range(16)]
     f = V((math.cos(YAW), math.sin(YAW), 0)); up = V((0, 0, 1)); H0 = V((-.98, .66, .55)); sit = P(lean=44, nk=42, nth=84, nkn=80, fth=78, fkn=68); drink = P(lean=4, nk=-28, nth=84, nkn=80, fth=78, fkn=68); thr = P(lean=30, nk=-10, nth=80, nkn=82, fth=70, fkn=70); gag = P(lean=52, nk=40, nth=30, nkn=50, fth=6, fkn=34)
-    US = lambda t: .55 + 3.4 * max(0, t - 9.36)
-    def flee(t): kt = e(t, 8.2, 8.5) * (1 - e(t, 9.0, 9.3)); return mix(mix(mix(sit, thr, kt), gag, e(t, 9.08, 9.36)), staggering(US(t)), e(t, 9.30, 9.56))
-    Y1 = 1.25; GO = planted(flee, lambda t, s_: mix(YAW, Y1, ss((s_ - .5) / .6)), 9.05, 10.60, (H0.x, H0.y))
+    # 31 Dec: a real person who stumbles, gets up and goes (tools/realmove.py). He falls forward off the sofa on one knee, comes up, hits the door
+    TU, Y1 = 9.05, .74; MV = RM.Move('stumble', .10, 2.30, 1.42, turn=lambda q: (Y1 - YAW) * float(ss((q - .10) / .75)), soft=1.6); MU = lambda t: max(0., t - TU - .10); gag = P(lean=40, nk=34, nth=60, nkn=74, fth=34, fkn=66)
+    def lr(J, yaw): return {k: np.array(J[k if len(k) > 2 else (('n' if k[0] == 'r' else 'f') + k[1])]) for k in ('hip', 'neck', 'head') + tuple(q + w for q in 'lr' for w in 'pkftseh')}
+    def flee(t): kt = e(t, 8.2, 8.5) * (1 - e(t, 9.0, 9.3)); return mix(mix(sit, thr, kt), gag, e(t, 9.06, 9.34))
+    def upj(t, w=None):   # sitting pose melts into the recording, then only the recording
+        Jr, yw = MV.at(MU(t), (-.86, .56), YAW); Jr = RM.drunk(Jr, yw, lean=11 + 5 * math.sin(4.1 * t), roll=5 * math.sin(5.3 * t + .6), head=16 + 6 * math.sin(4.1 * t - .9)); k = e(t, 9.10, 9.42)
+        if k < 1: Jr = RM.blend(lr(h.pose(flee(t), (H0.x + .10 * e(t, 9.05, 9.3), H0.y - .06 * e(t, 9.05, 9.3)), YAW, rz=mix(H0.z, .50, e(t, 9.05, 9.35)), bulk=1.1), YAW), Jr, k)
+        f_ = np.array([math.cos(yw), math.sin(yw), 0]); hd = Jr['head']; Jr = RM.arm(Jr, 'r', hd + f_ * .16 + np.array([0, 0, -.10]), e(t, 9.05, 9.3)); Jr = RM.arm(Jr, 'l', (.10, 1.50, 1.22), e(t, 9.78, 10.0) * (1 - e(t, 10.14, 10.34))); return Jr, yw   # one hand on his mouth, the other catches the door frame
     def upd(t, a):
         lampk = 0 if t < 1.05 else (.25 + .75 * e(t, 1.3, 2.0)) * (.35 if 1.12 < t < 1.2 or 1.42 < t < 1.5 else 1); lampk *= 3.2 if 8.95 <= t < 9.03 else (0 if t >= 9.03 else 1); S1.data.energy = E1 * lampk; S2.data.energy = E2 * lampk; strength('bulbk', 9 * lampk); strength('shade3', .95 * lampk); fill.data.energy = 8 + 54 * e(t, 1.0, 2.2) + 25 * e(t, 9.0, 9.1)
         # body: sits, drinks, throws, gags, runs
         kd = e(t, 7.0, 7.5) * (1 - e(t, 8.15, 8.45)); kt = e(t, 8.2, 8.5) * (1 - e(t, 9.0, 9.3)); p = mix(sit, drink, kd); p = mix(p, thr, kt); sh = .012 * math.sin(47 * t) + .008 * math.sin(31 * t); root = (H0.x, H0.y); yaw = YAW; rz = H0.z; nh = fh = None
-        if t < 9.45:
-            if t > 9.05: p = flee(t); *root, yaw = GO(t); h.pose(p, root, yaw, bulk=1.1); rz = mix(H0.z, h.J['hip'].z, e(t, 9.08, 9.34))
+        if t < 9.05:
             h.pose(p, root, yaw, rz=rz, bulk=1.1); hd = h.J['head']; g_ = (f * .70 - up * .68).normalized(); mo = hd + g_ * .150 - up * .035; cd = (f * .95 - up * .30).normalized(); tip = mo + cd * .15; F = tip + V((sh * .5, 0, -.035 + sh)) + f * .012; C = F - up * .115 + f * .012
             rest = h.J['nk'] + V((.13, -.02, -.10)); hold = h.J['nk'] + V((.10, -.06, .20)); nh = V(lerpp(tuple(rest), tuple(hold), e(t, 2.2, 2.7) * (1 - e(t, 6.95, 7.2)))); fh = V(lerpp(tuple(C), tuple(h.J['fk'] + V((.10, 0, .10))), e(t, 1.75, 2.3)))
             m_ = hd + V((.10, -.10, .05)); dr_ = m_ + V((.24, -.03, .14)); fh = V(lerpp(tuple(fh), tuple(dr_), kd)); fh = V(lerpp(tuple(fh), tuple(hd + V((-.22, -.1, .28))), e(t, 8.2, 8.5) * (1 - e(t, 8.58, 8.7)))); fh = V(lerpp(tuple(fh), tuple(hd + V((.42, -.25, .0))), e(t, 8.58, 8.70) * (1 - e(t, 9.05, 9.25))))
-            if t > 9.05: nh = V(lerpp(tuple(nh), tuple(hd + g_ * .19), e(t, 9.05, 9.25)))
             h.pose(p, root, yaw, rz=rz, bulk=1.1, nh=nh, fh=fh)
         else:
-            gp = flee(t); x, y, yr = GO(t); d = V((math.cos(yr), math.sin(yr), 0)); h.pose(gp, (x, y), yr, bulk=1.1); hd = h.J['head']; g_ = (d * .70 - up * .68).normalized(); h.pose(gp, (x, y), yr, bulk=1.1, nh=hd + g_ * .19); mo = hd; cd = f; F = C = hd; tip = mo
+            Jr, yr = upj(t); h.pose(sit, None, yr, bulk=1.1, joints=RM.fig(Jr, yr)); hd = h.J['head']; mo = hd; cd = f; F = C = hd; tip = mo
         N, G_ = h.J['nh'], h.J['fh']; lit = t >= .95; on = lit and t < 1.75
         cg(mo if t < 7.0 else AWAY, (0, math.asin(-cd.z), YAW)); zi((C + up * .085) if t < 2.0 else AWAY, (0, 0, YAW)); fl((C + up * .098) if on else AWAY, (0, .25 * math.sin(19 * t), 0)); fp.location = C + up * .135 - V((0, .03, 0)); fp.data.energy = (2.6 * (.8 + .2 * math.sin(33 * t)) * (1 - .7 * e(t, 1.2, 2))) if on else 0
         sp = max(0, 1 - abs(t - .27) / .06) + max(0, 1 - abs(t - .60) / .06); spark.location = C + up * .14 - V((0, .03, 0)); spark.data.energy = 4 * min(1, sp); strength('tip', 9 if t > 1.2 else 0)
@@ -67,7 +71,7 @@ def s_move(c, cam):
         if t < 2.4:
             h_ = V(hd); q = e(t, 1.15, 2.4); A = ((.12, -2.9, 1.10), (tip.x - .09, 0, tip.z + .03), 17.5); cm = tuple(mix(x, y, q) for x, y in zip(A, ((-.52, Y, 1.40), (-.52, 0, 1.20), 25.0)))
         else:
-            cm = Sp(t, (2.4, (-.52, Y, 1.40)), (7.0, (-.56, -7.6, 1.30)), (8.4, (-.45, -6.7, 1.15)), (9.1, (-.35, -6.5, 1.15)), (9.8, (-.42, -3.4, 1.30)), (10.2, (-.40, -1.3, 1.36)), (10.6, (.38, .1, 1.36))), Sp(t, (2.4, (-.52, 0, 1.20)), (7.0, (-.56, 0, 1.12)), (8.4, (-.42, 0, 1.02)), (9.1, (-.35, 0, 1.00)), (9.8, (.05, 1.0, 1.10)), (10.2, (.35, 1.6, 1.20)), (10.6, (.5, 2.4, 1.30))), Sp(t, (2.4, 25.0), (7.0, 23.0), (8.4, 24), (9.1, 25.), (9.8, 34.), (10.2, 42.), (10.6, 46.))
+            cm = Sp(t, (2.4, (-.52, Y, 1.40)), (7.0, (-.56, -7.6, 1.30)), (8.4, (-.45, -6.7, 1.15)), (9.1, (-.35, -6.5, 1.15)), (9.8, (-.20, -5.0, 1.22)), (10.2, (-.02, -2.9, 1.34)), (10.6, (.40, -.6, 1.40))), Sp(t, (2.4, (-.52, 0, 1.20)), (7.0, (-.56, 0, 1.12)), (8.4, (-.42, 0, 1.02)), (9.1, (-.35, 0, 1.00)), (9.8, (-.02, .8, 1.06)), (10.2, (.30, 1.6, 1.18)), (10.6, (.5, 2.4, 1.30))), Sp(t, (2.4, 25.0), (7.0, 23.0), (8.4, 24), (9.1, 25.), (9.8, 30.), (10.2, 37.), (10.6, 44.))
         roll = 3.2 * math.sin(2.4 * t) * e(t, 7.3, 7.9) * (1 - e(t, 9.0, 9.3)) + 4 * math.sin(16 * t) * e(t, 9.45, 9.7)
         return dict(cam=cm, roll=roll, shake=.03 * math.sin(60 * t) * (8.95 < t < 9.2) + .03 * math.sin(30 * t) * (t > 9.45), air=dict(halos=[(fp.location, .04, (1, .45, .14), .30)] if on else [], sat=.9, top=.75, gain=1.2, blur=.3, focus=30), figs=dict(hero=h))
     return upd
@@ -91,13 +95,15 @@ def s_mirror(c, cam):
     BT = 19.71; DV = lambda t: float(np.interp(t, [BT, 19.83, 20.45, 20.73], [0, .22, .72, 1.62])); burstL = light('SPOT', (-2.4, -1.6, 3.0), (0, .7, 1.8), 0, (.80, .88, 1), .04, c, 60, .5); burstR = light('SPOT', (1.3, 1.6, 2.7), (-.2, 0, 1.9), 0, (1, .25, .12), .04, c, 80, .5)
     under = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 17) < .1]; tube_ = [(o, o.data.energy) for o in Ls if abs(o.data.energy - 62) < .1]; R0 = w.R / 1.42
     bend = P(lean=60, nk=38, nth=22, nkn=44, fth=-4, fkn=26); half = P(lean=40, nk=22, nth=14, nkn=30, fth=-6, fkn=18); proud = P(lean=-3, nk=0, nth=3, nkn=2, fth=-3, fkn=2, nsh=6, fsh=6, nel=14, fel=14); loom = P(lean=27, nk=30); wb = P(lean=66, nk=40); L3 = lambda a, b, k: V(lerpp(tuple(a), tuple(b), k))
-    US = lambda t: .35 + 3.9 * (t - 10.4); entr = lambda t: mix(add(staggering(US(t), 1.2), lean=6), bend, e(t, 10.80, 11.04)); EN = planted(entr, lambda t, s_: math.pi / 2, 10.4, 11.05, (0, 0)); EY = .06 - EN(11.05)[1]
+    RUN = RM.Move('run2stop', .02, 1.1, 1.05, soft=1.6); q_ = RUN.at(11.04 - 10.38, (0, 0), math.pi / 2)[0]['hip']; RP = (-q_[0], .02 - q_[1]); LRJ = lambda J: {k: np.array(J[k if len(k) > 2 else (('n' if k[0] == 'r' else 'f') + k[1])]) for k in ('hip', 'neck', 'head') + tuple(q + w for q in 'lr' for w in 'pkftseh')}
+    def entj(t):
+        Jr = RUN.at(t - 10.38, RP, math.pi / 2)[0]; k = e(t, 10.86, 11.06); Jr = RM.drunk(Jr, math.pi / 2, lean=20 + 18 * e(t, 10.8, 11.04), roll=6 * math.sin(7 * t), head=14); Jb = LRJ(h.pose(bend, (0, .06), math.pi / 2, bulk=1.12)); Jr = RM.blend(Jr, Jb, k); hd = Jr['head']
+        Jr = RM.arm(Jr, 'r', mix(np.array(hd) + np.array([.02, .15, -.10]), np.array([.265, SY - .06, SZ + .05]), e(t, 10.74, 10.98)), 1); return RM.arm(Jr, 'l', (-.265, SY - .06, SZ + .05), e(t, 10.66, 10.94))
     def upd(t, a):
         q = e(t, 10.5, 10.98); sk = .010 * math.sin(41 * t) * (t < 16.6); hv = (.5 - .5 * math.cos(2 * math.pi * (t - 11.05) / .55)) * (11.05 < t < 12.15); br = .5 - .5 * math.cos(2 * math.pi * (t - 12.2) / 1.25); br *= 12.2 < t < 15.9
         u = .45 * e(t, 15.75, 16.3) + .55 * e(t, 16.75, 17.75); p = mix(add(bend, lean=9 * hv - 5 * br, nk=8 * hv - 3 * br), half, min(1, u / .45)) if u <= .45 else mix(half, proud, (u - .45) / .55); y_ = mix(.06, .20, u)
         if t < 11.04:
-            gp = entr(t); rt = (.10 * (1 - e(t, 10.5, 11.0)), EN(t)[1] + EY); J = h.pose(gp, rt, math.pi / 2, bulk=1.12); fr = {s: V(J[s + 'h']) for s in 'nf'}; hd = V(J['head']); rc_ = e(t, 10.72, 10.98)
-            h.pose(gp, rt, math.pi / 2, bulk=1.12, nh=L3(hd + V((0, .14, -.13)), V((.265, SY - .06, SZ + .05)), rc_), fh=L3(fr['f'], V((-.265, SY - .06, SZ + .05)), e(t, 10.66, 10.92)))
+            Jr = entj(t); h.pose(bend, None, math.pi / 2, bulk=1.12, joints=RM.fig(Jr, math.pi / 2))
         else:
             J = h.pose(p, (0, y_), math.pi / 2, bulk=1.12); fr = {s: V(J[s + 'h']) for s in 'nf'}; hd = V(J['head']); wipe = e(t, 16.05, 16.4) * (1 - e(t, 16.95, 17.35)); down = e(t, 17.0, 17.6); G0 = {'n': V((.265, SY - .06 + sk, SZ + .05)), 'f': V((-.265, SY - .06 - sk, SZ + .05))}
             nh = L3(G0['n'], fr['n'], down); fh = L3(L3(G0['f'], hd + V((-.10 + .10 * e(t, 16.45, 16.8), .15, -.07)), wipe), fr['f'], down); h.pose(p, (0, y_), math.pi / 2, bulk=1.12, nh=nh, fh=fh)
@@ -115,7 +121,7 @@ def s_mirror(c, cam):
         [(setattr(o, 'hide_render', t < BT), setattr(o, 'location', p0 + v0 * .55 * max(0, DV(t) + .02) - V((0, 0, 1.6)) * max(0, DV(t)) ** 2), setattr(o, 'rotation_euler', [q * DV(t) * .8 for q in r0])) for o, p0, v0, r0 in BU]; [setattr(o, 'hide_render', t >= BT) for o in [D_['dirt']] + [o for o in c.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('ckl', 'ckd')] if t >= BT]
         fb = (t >= BT) * (1 + 1.2 * math.exp(-max(0, t - BT) * 9)); burstL.data.energy = 330 * fb; burstR.data.energy = 420 * fb
         fli = .35 if 12.3 < t < 12.42 or 12.55 < t < 12.62 or 14.2 < t < 14.28 or 16.62 < t < 16.7 else 1; [setattr(o.data, 'energy', x * fli) for o, x in tube_]; [setattr(o.data, 'energy', x * (.1 + .9 * r + .6 * e(t, 14.2, 15.) - .9 * sm) + x * 3.2 * yell) for o, x in under]
-        cm = Sp(t, (10.5, (-1.0, -6.2, 1.55)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.71, (-1.35, -2.05, 1.68)), (20.0, (-1.3, -2.9, 1.62)), (20.45, (-1.25, -3.3, 1.60)), (20.73, (-1.2, -3.35, 1.58))), Sp(t, (10.5, (.1, .8, 1.2)), (11.0, (.10, .8, 1.36)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.71, (-.02, 1.0, 1.82)), (20.73, (-.10, 1.0, 1.84))), Sp(t, (10.5, 34.), (11.0, 29.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.71, 24.), (20.0, 34.), (20.45, 40.), (20.73, 42.))
+        cm = Sp(t, (10.5, (-1.9, -5.6, 1.60)), (11.0, tuple(C0)), (13.5, (-2.62, -3.9, 1.60)), (16.2, (-2.45, -3.6, 1.62)), (18.1, (-2.30, -3.3, 1.60)), (18.7, (-2.0, -2.9, 1.62)), (19.2, (-1.55, -2.3, 1.66)), (19.71, (-1.35, -2.05, 1.68)), (20.0, (-1.3, -2.9, 1.62)), (20.45, (-1.25, -3.3, 1.60)), (20.73, (-1.2, -3.35, 1.58))), Sp(t, (10.5, (.22, .4, 1.15)), (11.0, (.10, .8, 1.34)), (13.5, (.12, .8, 1.50)), (16.2, (.10, .85, 1.52)), (18.1, (.03, .9, 1.55)), (18.7, (.13, .95, 1.66)), (19.2, (-.02, 1.0, 1.78)), (19.71, (-.02, 1.0, 1.82)), (20.73, (-.10, 1.0, 1.84))), Sp(t, (10.5, 36.), (11.0, 30.5), (13.5, 29.), (16.2, 27.), (18.1, 26.), (18.7, 25.), (19.2, 25.), (19.71, 24.), (20.0, 34.), (20.45, 40.), (20.73, 42.))
         return dict(cam=cm, roll=3 * math.sin(16 * t) * (t < 11), shake=.05 * math.sin(60 * t) * max(0, 1 - abs(t - 11.05) / .18) + .07 * math.sin(55 * t) * max([0] + [math.exp(-(t - q) * 6) for q in HIT if t >= q - .04]), air=dict(halos=[], sat=1.0, top=.75, blur=0, focus=30, gain=1.15), figs=dict(hero=h, mirror=w))
     return upd
 def s_out(c, cam):
@@ -201,15 +207,15 @@ def s_dad(c, cam):
     return upd
 SETS = ((0, 10.5, s_move), (10.5, 20.9, s_mirror), (20.9, 70, s_strobe), (70, 99, s_dad), (99, 120, lambda c, cam: __import__('date31').s_date(c, cam)))
 if __name__ == '__main__' and any(int(q) >= 4000 for q in sys.argv[2].split(',') if q):
-    sys.modules['draft'] = sys.modules['__main__']; import full; SETS = SETS + full.SETS
+    sys.modules['draft'] = sys.modules['__main__']; import full, hook; SETS = SETS + full.SETS + ((300, 320, hook.s_hook),)
 if __name__ == '__main__':
     out = sys.argv[1]; NS = [int(q) for q in sys.argv[2].split(',') if q] if ',' in sys.argv[2] else [n for n in range(int(sys.argv[2]), int(sys.argv[3])) if not (30 < n < 82 and n % 5)];   # under the phone every 5th picture is enough
     os.makedirs(out, exist_ok=True); cur = None; reelkit.NOW['act'] = lambda t: t; import shutil, time
     for n in NS:
-        t = 200 + (n - 4000) / 24 if n >= 4000 else 100 + (n - 3000) / 24 if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
+        t = 300 + (n - 5000) / FP if n >= 5000 else 200 + (n - 4000) / FP if n >= 4000 else 100 + (n - 3000) / FP if n >= 3000 else (75 + (n - 2000) / FP if n >= 2000 else times.OLD(n / FP)) if FINAL else n / FP; i = next(k for k, s in enumerate(SETS) if s[0] <= t + 1e-6 < s[1]); T0 = time.time(); dst = os.path.join(out, 'f%04d.png' % n)
         if os.path.exists(dst): continue
         if i != cur:
             for q in (stickfig._me, MATS): q.clear()
             stickfig._id[0], stickfig._fid[0] = 100, 1000; cm = setup(W_, H_, 1, SPP); fn = SETS[i][2](coll('b'), cm); cur = i
         NOW['t'] = t; r = fn(t, t); loc, tgt, fov = r['cam']; s = r.get('shake', 0); d = V((s * .5, 0, s)); look(cm, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0)); tmp = dst + '.w.png'; shoot(tmp, **(dict(ink=9, inkz=11, thin=3) if FINAL else dict(ink=3, inkz=9, thin=3)))
-        air(tmp, **r['air']); os.replace(tmp, dst); print(n, '%.1f' % (time.time() - T0), flush=True)
+        air(tmp, **r['air']); r.get('after', lambda q: 0)(tmp); os.replace(tmp, dst); print(n, '%.1f' % (time.time() - T0), flush=True)

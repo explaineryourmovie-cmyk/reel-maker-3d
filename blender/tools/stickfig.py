@@ -95,8 +95,8 @@ class Fig:
         else: s.cap = None
         if hat: s.hat = new(lathe('cone', [(0, 1), (1, .04)]), mat(name + 'hat', hat), col, fid()); s.pom = new(ball(), mat('pom', (1, .85, .2)), col, fid())
         else: s.hat = None
-    def pose(s, p, root, yaw=0.0, rz=None, nh=None, fh=None, bulk=1.0, bend=1):
-        sc = s.sc; f = Vector((math.cos(yaw), math.sin(yaw), 0)); sd = Vector((-f.y, f.x, 0)); up = Vector((0, 0, 1))
+    def pose(s, p, root, yaw=0.0, rz=None, nh=None, fh=None, bulk=1.0, bend=1, joints=None):   # joints = finished joints from a real recording (realmove.fig)
+        sc = s.sc; root = root or (0, 0); f = Vector((math.cos(yaw), math.sin(yaw), 0)); sd = Vector((-f.y, f.x, 0)); up = Vector((0, 0, 1))
         cs = 1 if sd.y >= 0 else -1; sd = sd * cs   # near side is always the camera side (-Y)
         d = lambda a: f * math.sin(a * D) - up * math.cos(a * D)
         L = p['lean'] * D; tor = f * math.sin(L) + up * math.cos(L); hip = Vector((0, 0, 0)); neck = tor * .52 * sc; a = L + p['nk'] * D
@@ -112,6 +112,7 @@ class Fig:
         off = Vector((root[0], root[1], z)); J = {k: v + off for k, v in J.items()}
         for k, t in (('n', nh), ('f', fh)):
             if t is not None: J[k + 'e'], J[k + 'h'] = ik(J[k + 's'], t, .28 * sc, .27 * sc, f, sd, bend, -sd if k == 'n' else sd)
+        if joints: J = dict(joints)
         J['nb'], J['fb'] = J['nh'], J['fh']   # tells first_render_gates.py that this figure has hands
         s.J = J; R = s.R; at(s.head, J['head'], .155 * sc)
         if s.sm is not None and not (s.hair or s.cap or s.hat):   # smear: stretch the head along its velocity (metres per frame), 1-2 frames. Kept small: at .4 the head looked squashed (DID YOU EAT? motion test)

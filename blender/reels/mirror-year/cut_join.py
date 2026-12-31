@@ -10,7 +10,7 @@ CH = Chat(name='Dad', heart=False, status='online', clock='23:59', batt=.04, sho
           ev=[('type', 5.35, 6.50, 'no dad, im not okay'), ('del', 7.00, 7.40), ('type', 7.50, 7.78, 'Yes dad.'), ('send', 7.88, '23:59'), ('ticks', 7.97, 2), ('ticks', 8.06, 3), ('dots', 8.16, 8.6)], cam=[(CHAT, 1., 'card'), (8.1, 1.05, 'card')])
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
 WORDS = [(15.02 + SH, 16.86 + SH, 'YOU TOLD\nYOUR FATHER', 62, .78), (16.92 + SH, 17.92 + SH, "YOU'RE WINNING.", 66, .80), (DROP - .20, DROP + .46, 'YOU HAVE TO', 84, .80), (DROP + .50, DROP + .97, 'F**KING', 135, .80), (DROP + 1.0, WIN, 'WIN!', 225, .80), (DROP - 3 * B, DROP - 3 * B + .42, '3', 230, .17), (DROP - 2 * B, DROP - 2 * B + .42, '2', 230, .17), (DROP - B, DROP - .22, '1', 230, .17)]
-SMALL = [(1.20, 2.36, 'just this\nonce.', 54, .165, .335)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes
+SMALL = [(1.20, 2.36, 'just this\nonce.', 54, .165, .27)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes
 LAY = {}
 def words(im, t):
     """drawn once, big, then moved in parts of a pixel: in within .2 s with a small overshoot, slow growth, out in .08 s"""

@@ -34,7 +34,7 @@ def frame(v):
     if im.width > 1.5 * W: im = im.resize((W, H), Image.LANCZOS)
     t = inner(v)
     if v < DAD:
-        if v > CHAT - .25: u = SM((v - CHAT + .25) / .60); im = pan(im, 1 + .55 * u + .03 * (v - CHAT), .5, .47); im = im.filter(ImageFilter.GaussianBlur(W / 70 * SM((v - CHAT) / .3))) if v > CHAT else im
+        if v > CHAT - .25: u = SM((v - CHAT + .25) / .60); im = pan(im, 1 + .55 * u + .03 * (v - CHAT), .5, .47); im = Image.eval(im.filter(ImageFilter.GaussianBlur(W / 60 * SM((v - CHAT) / .3))), lambda q, k=1 - .80 * SM((v - CHAT) / .45): int(q * k)) if v > CHAT else im
         im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
         if v >= CHAT: im = CH.paint(im, v)
         if v > 8.0: u = (v - 8.0) / (DAD - 8.0); im = pan(im, 2.2 ** (u ** 2.0), .5 + (.622 - .5) * SM(u * 1.6), .5 + (.456 - .5) * SM(u * 1.6), -2.2 * SM(u)); frame.prev = im

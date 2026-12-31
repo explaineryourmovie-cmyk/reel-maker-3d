@@ -18,7 +18,7 @@ def paint(img, a):
     h_, w_ = a.shape[:2]; img.pixels.foreach_set(np.concatenate([a[::-1], np.ones((h_, w_, 1))], 2).astype(np.float32).ravel()); img.update()
 def pieces(c, back=False):
     """black board + bright edge + the glass itself for every piece. returns put(b)"""
-    blk = gloss('gboard', (.006, .007, .009), .9, coat=0); ed = gloss('gedge', (.55, .74, .80), .08, .35); ed2 = gloss('gedge2', (.02, .03, .035), .3); fc = gloss('gface', (.045, .06, .07), .12, .06); O = []; rn = random.Random(8)
+    blk = gloss('gboard', (.006, .007, .009), .9, coat=0); ed = gloss('gedge', (.55, .74, .80), .08, .35); ed2 = gloss('gedge2', (.02, .03, .035), .3); fc = gloss('gface', (.035, .05, .06), .42, .05, coat=0); O = []; rn = random.Random(8)
     import date31
     for i, p in enumerate(GL.C):
         cx, cz = p.centroid.coords[0]; mk = lambda q, th, m1, m2, y: (lambda o: (setattr(o, 'location', V((cx, GL.WY + y, GL.MZ + cz))), o)[1])(date31.slab(c, q, cx, cz, th, m1, m2, lambda u, v: (0, 0), 999))

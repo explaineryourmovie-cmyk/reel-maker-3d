@@ -5,7 +5,8 @@ from draft import *
 import low as LW, macro as MC
 from macro import *
 from hook import pic_lock
-SNAP, BRK, LAND, RING = 1.62, 2.80, 3.735, 3.797
+SNAP, BRK, LAND, RING = 1.62, 2.98, 3.735, 3.797
+CUT1, CUT2 = 2.28, 3.292   # 31 Dec, 2nd version: no more diving and swinging camera ('worse than the teaser'): calm pull back | cut: close on the ash, it breaks | cut: the phone, the ash lands
 def s_open(c, cam):
     br = LW.beer; LW.beer = lambda c_, q=(0, 0, 0), *a_, **k_: None if abs(q[0] + .30) < .02 and q[2] < .01 else br(c_, q, *a_, **k_); s_den(c, cam, 'light'); LW.beer = br; D_ = dict(LW.SK); h, fl, zi, cg, fp, ph, G1, G2 = (D_[k] for k in ('h', 'fl', 'zi', 'cg', 'fp', 'ph', 'G1', 'G2')); S1, S2 = D_['lamp']; fill = [o for o in c.objects if o.type == 'LIGHT' and o.data.type == 'AREA' and 10 < o.data.energy < 20][0]
     ph(AWAY); fl(AWAY); zi(AWAY); cg(AWAY); ZP = zippo(c, metal, gloss, Batch, grp); CG = Cig(c); FK = Flecks(c, 900); f = V((math.cos(YAW), math.sin(YAW), 0)); up = V((0, 0, 1)); sd = V((f.y, -f.x, 0)); H0 = V((-.98, .66, .55)); base = P(lean=44, nk=42, nth=84, nkn=80, fth=78, fkn=68)
@@ -45,8 +46,10 @@ def s_open(c, cam):
         # one camera
         mac = (V((F.x + .125, F.y - .62, F.z + .035)), F + up * (.040 + .012 * off), 14.6 - .8 * e(t, 0, .7)); W0 = (V((-.30, -5.0, 1.22)), V((-.50, 0, 1.02)), 35.); W2 = (V((-.26, -4.55, 1.16)), V((-.48, 0, .98)), 34.); hb = mo + cd * .135; In = (hb + V((.10, -.60, .055)), hb + V((-.004, 0, -.010)), 11.5); pa = V(tuple(cen)); fa = (pa + V((.05, -.46, .20)), pa, 17.); La = (PP + V((.0, -.10, .60)), PP + V((0, .040, 0)), 27.); Lb = (PP + V((.010, .010, .40)), PP + V((.010, .088, 0)), 25.)
         def go(x, y, k, kt=None): kt = k if kt is None else kt; return (x[0].lerp(y[0], k), x[1].lerp(y[1], kt), math.exp(mix(math.log(x[2]), math.log(y[2]), k)))
-        mv_ = go(mac, W0, e(t, .60, 1.85) ** 1.25, e(t, .60, 1.65)); mv_ = go(mv_, W2, e(t, 1.55, 2.2)); mv_ = go(mv_, In, e(t, 1.92, 2.80), e(t, 1.92, 2.66)); mv_ = go(mv_, fa, e(t, BRK - .02, BRK + .42), e(t, BRK, BRK + .24)); mv_ = go(mv_, La, e(t, BRK + .26, LAND + .02), e(t, BRK + .60, LAND)); mv_ = go(mv_, Lb, 1 - math.exp(-max(0, t - LAND - .02) * 1.1))
-        nearc = t < 1.0 or 2.45 < t < LAND - .12; ex = [(mo + f * (.10 + .45 * q_) - up * (.02 - .16 * q_) + sd * .02, .035 + .16 * q_, (.60, .62, .68), .34 * math.sin(math.pi * min(1, q_)) ** .7 * e(t, 1.8, 2.0) * (1 - e(t, 2.4, 2.75))) for j in range(6) for q_ in [min(1, max(0, (t - 1.8 - .10 * j) / 1.0))] if 0 < q_ < 1]
+        mv_ = go(mac, W0, e(t, .60, 1.85) ** 1.25, e(t, .60, 1.65)); mv_ = go(mv_, W2, e(t, 1.55, 2.6))
+        if CUT1 - 1e-3 <= t < CUT2 - 1e-3: k_ = (t - CUT1) / (CUT2 - CUT1); hb = m0 + cd0 * .118; mv_ = (hb + V((.09, -.62, .045)), hb + V((.004, 0, -.030)), 15.5 - 1.6 * k_)
+        elif t >= CUT2 - 1e-3: mv_ = go(((PP + V((.03, -.17, .60))), PP + V((0, .052, 0)), 25.), Lb, 1 - math.exp(-max(0, t - CUT2) * 1.0))
+        nearc = t < 1.0 or CUT1 - 1e-3 <= t < CUT2 - 1e-3; ex = [(mo + f * (.10 + .45 * q_) - up * (.02 - .16 * q_) + sd * .02, .035 + .16 * q_, (.60, .62, .68), .34 * math.sin(math.pi * min(1, q_)) ** .7 * e(t, 1.8, 2.0) * (1 - e(t, 2.4, 2.75))) for j in range(6) for q_ in [min(1, max(0, (t - 1.8 - .10 * j) / 1.0))] if 0 < q_ < 1]
         def after(path_):
             im = Image.open(path_).convert('RGB'); W1, H1 = im.size; bpy.context.view_layer.update(); px = lambda v: (lambda q: (q[0] * W1, q[1] * H1))(stick_stage.proj(v)); b0, b1 = px(wick), px(wick + up * .100); hp = math.hypot(b1[0] - b0[0], b1[1] - b0[1]); tp = px(hotp); s1 = px(hotp + up * .1); hs = math.hypot(s1[0] - tp[0], s1[1] - tp[1])
             if lit > .1 and u <= 0: im = smoke(im, tp, t, .95 * e(t, .5, .9) * (1 - e(t, 1.15, 1.5) * .35), hs, warm=.75 * (1 - e(t, SNAP - .1, SNAP + .1)))

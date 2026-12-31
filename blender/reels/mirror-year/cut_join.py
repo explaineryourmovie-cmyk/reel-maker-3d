@@ -10,7 +10,7 @@ CH = Chat(name='Dad', heart=False, status='online', clock='23:59', batt=.04, sho
           ev=[('type', 5.35, 6.50, 'no dad, im not okay'), ('del', 7.00, 7.40), ('type', 7.50, 7.78, 'Yes dad.'), ('send', 7.88, '23:59'), ('ticks', 7.97, 2), ('ticks', 8.06, 3), ('dots', 8.16, 8.6)], cam=[(CHAT, 1., 'card'), (8.1, 1.05, 'card')])
 F = lambda z: ImageFont.truetype(HERE + '/../../tools/fonts/MontserratXB.ttf', int(z * W / 720))
 WORDS = [(15.02 + SH, 16.86 + SH, 'YOU TOLD\nYOUR FATHER', 62, .78), (16.92 + SH, 17.92 + SH, "YOU'RE WINNING.", 66, .80), (DROP - .20, DROP + .46, 'YOU HAVE TO', 84, .80), (DROP + .50, DROP + .97, 'F**KING', 135, .80), (DROP + 1.0, WIN, 'WIN!', 225, .80), (DROP - 3 * B, DROP - 3 * B + .42, '3', 230, .17), (DROP - 2 * B, DROP - 2 * B + .42, '2', 230, .17), (DROP - B, DROP - .22, '1', 230, .17)]
-SMALL = [(1.20, 2.36, 'just this\nonce.', 54, .165, .27)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes
+SMALL = [(1.20, 2.27, 'just this\nonce.', 54, .165, .27)]   # his excuse, quiet, on the dark wall: a reason to stay before dad's text comes
 LAY = {}
 def words(im, t):
     """drawn once, big, then moved in parts of a pixel: in within .2 s with a small overshoot, slow growth, out in .08 s"""
@@ -62,6 +62,7 @@ def frame(v):
         im = pan(im, z, cx, cy)
     else:
         a = v - WIN; im = im.resize((W, H), Image.LANCZOS); f = .45 * math.exp(-a * 22); im = Image.eval(im, lambda q: int(q + (255 - q) * f)) if f > .02 else im; k = 1 - SM((a - .45) / .28); im = Image.eval(im, lambda q: int(q * k))
+    if v >= BATH and v < WIN: k = 1 - .15 * SM((v - BATH - 1.9) / .7); im = Image.eval(im, lambda q: int(255 * (q / 255) ** (1 + (1 - k)) * k)) if k < .999 else im   # back to the teaser's darker mood
     return words(im, v)
 def audio():
     N = int(CC.END * SR); o = np.zeros((N, 2)); T = np.arange(N) / SR; rg = np.random.default_rng(5); M = PK + '/media-cut-workbench-sounds-sfx-0.1.0/package/audio/'; G = PK + '/game-sound-effects-0.2.6/package/public/sounds/'; im = G + 'impact-sounds/'; SD = '/mnt/project-files/reels/did-you-eat/sound/'; RAW = '/mnt/project-files/reels/mirror-year/audio/raw/'
@@ -72,12 +73,12 @@ def audio():
     E = lambda *k: np.interp(T, [q[0] for q in k], [q[1] for q in k]); boom = lambda f0, f1, d, L: (lambda q: np.sin(2 * np.pi * np.cumsum(f0 + f1 * np.exp(-q * 12)) / SR) * np.exp(-q * d) * np.minimum(1, q * 200))(np.arange(int(L * SR)) / SR)
     # ---- opening (opening.py)
     fl = band(70, 520, -.5) * (.55 + .45 * np.clip(band(2, 9), -1, 1)); o += (fl * E((0, .30), (.09, 1), (.35, .5), (.6, .45), (1.3, .30), (1.56, .25), (1.62, 0)) * .13)[:, None] + np.stack([band(900, 5200, -.3) for _ in 'lr'], 1) * (E((0, .5), (.08, 1), (.4, .14), (1.56, .06), (1.62, 0)) * .05)[:, None]
-    add(boom(38, 60, 5, 1.), 0, .5); put(G + 'interface-sounds/click_001.mp3', 0, .7); put(im + 'impactMetal_light_000.mp3', 0, .28); put(im + 'impactMetal_light_000.mp3', 1.60, .5); put(G + 'interface-sounds/click_003.mp3', 1.60, .5); put(M + '005-whoosh-slow.wav', .55, .24); put(M + '001-whoosh-fast.wav', 1.95, .13)
+    add(boom(38, 60, 5, 1.), 0, .5); put(G + 'interface-sounds/click_001.mp3', 0, .7); put(im + 'impactMetal_light_000.mp3', 0, .28); put(im + 'impactMetal_light_000.mp3', 1.60, .5); put(G + 'interface-sounds/click_003.mp3', 1.60, .5); put(M + '005-whoosh-slow.wav', .55, .24); put(im + 'impactPunch_heavy_000.mp3', 2.28, .22); put(im + 'impactPunch_heavy_000.mp3', 3.292, .22)
     for t in np.sort(rg.uniform(.33, 2.8, 260)):
         k = np.interp(t, [.33, .5, 1.3, 1.8, 2.8], [.5, 1, .8, .2, .10])
         if rg.random() < k: n = int(rg.uniform(.001, .006) * SR); add((rg.standard_normal(n) * np.exp(-np.linspace(0, 6, n)))[:, None] * [rg.uniform(.5, 1), rg.uniform(.5, 1)], t, rg.uniform(.05, .24) * k ** .5)
     o += (band(1100, 3600) * E((.38, 0), (.6, .5), (1.3, 1), (1.45, 0)) * .022)[:, None] + (band(350, 1900, -.3) * E((1.72, 0), (1.88, 1), (2.3, .5), (2.7, 0)) * .05)[:, None]
-    put(im + 'impactGeneric_light_001.mp3', 2.80, .16); o += (band(120, 900, -.4) * E((2.8, 0), (3.70, 1), (3.735, 0)) ** 1.5 * .16)[:, None]; put(im + 'impactGlass_light_000.mp3', 3.735, .34); put(im + 'footstep_snow_002.mp3', 3.735, .30, L=.25)
+    put(im + 'impactGeneric_light_001.mp3', 2.98, .22); o += (band(120, 900, -.4) * E((3.28, 0), (3.70, 1), (3.735, 0)) ** 1.5 * .16)[:, None]; put(im + 'impactGlass_light_000.mp3', 3.735, .34); put(im + 'footstep_snow_002.mp3', 3.735, .30, L=.25)
     z = np.sin(2 * np.pi * 160 * T) + .5 * np.sin(2 * np.pi * 320 * T) + .25 * np.sin(2 * np.pi * 480 * T); o += (z * E((0, 0), (3.785, 0), (3.80, 1), (4.33, 1), (4.37, 0)) * .19)[:, None]; add(boom(34, 50, 4, 1.4), 3.797, .55); q = np.arange(int(1.1 * SR)) / SR; [add((np.sin(2 * np.pi * f * q) + .3 * np.sin(4 * np.pi * f * q)) * np.exp(-q * 6), t, .20) for f, t in ((1318.5, 3.815), (1760., 3.925))]
     # ---- chat, then dad
     c = chat_sound(CH, CC.END, SR); c = c if c.ndim > 1 else c[:, None]; i = int(DAD * SR); o[:i] += c[:i] * 1.3; put(M + '001-whoosh-fast.wav', 8.10, .32)
@@ -87,8 +88,8 @@ def audio():
         n = int((.17 if up > 0 else .30) * SR); z = np.random.default_rng(int(t * 99)).normal(0, 1, n); z = z - np.convolve(z, np.ones(14) / 14, 'same') if up > 0 else np.convolve(z, np.ones(24) / 24, 'same') * 3; q = np.arange(n) / n; add(z * (q ** .8 * (1 - q) ** .35 if up > 0 else np.sin(math.pi * q) * (.6 + .4 * np.sin(2 * math.pi * 5 * q))), da(t), g)
     q = np.arange(int(.22 * SR)) / SR; add(np.sin(2 * np.pi * (700 + 1900 * q) * q) * np.exp(-q * 26), da(2.57), .42); put(im + 'impactGlass_light_000.mp3', da(2.57), .25)
     # ---- throw (throw.py)
-    th = lambda t: THROW + t - THRA; o += (band(500, 2600, -.2) * E((th(.10), 0), (th(.50), 1), (th(.70), .2), (th(.80), 1.6), (th(.95), 0)) * .045)[:, None]; put(M + '001-whoosh-fast.wav', th(.72), .55); put(M + '005-whoosh-slow.wav', th(.86), .30, L=.5)
-    for k in range(5): put(M + '001-whoosh-fast.wav', th(.90 + .1 * k), .07 + .03 * k, L=.09)
+    th = lambda t: THROW + t - THRA; o += (band(500, 2600, -.2) * E((th(.35), 0), (th(.72), 1), (th(.90), .2), (th(1.02), 1.6), (th(1.15), 0)) * .045)[:, None]; put(M + '001-whoosh-fast.wav', th(.92), .55); put(M + '005-whoosh-slow.wav', th(1.06), .30, L=.4)
+    for k in range(5): put(M + '001-whoosh-fast.wav', th(1.09 + .06 * k), .07 + .03 * k, L=.09)
     put(M + '032-glass-break.wav', th(1.38), 1.); put(M + '031-glass-break.wav', th(1.40), .7); put(im + 'impactPunch_heavy_001.mp3', th(1.38), .7); add(boom(40, 70, 6, .9), th(1.38), .6)
     for t in (1.38, 1.44, 1.50, 1.56): n = int(.05 * SR); q = np.arange(n) / SR; add(np.sign(np.sin(2 * np.pi * 100 * q)) * rg.uniform(.2, 1, n), th(t), .13)
     # ---- dash (dash.py): steps where the feet land, the door, the cold hum
@@ -133,8 +134,8 @@ def audio():
         a_ = 1.0 + .12 * k; lay(m_, X(t) - .02, a_, a_); lay(w_, X(t) - .005, .40 * a_, .12 * a_); lay(np.interp(np.arange(0, len(w_) - 1, .97), np.arange(len(w_)), w_), X(t) + .006, .12 * a_, .40 * a_); lay(np.interp(np.arange(0, len(m_) - 1, .62), np.arange(len(m_)), m_)[:int(.62 * SR)], X(t) - .015, .30 * a_, .30 * a_)
     # ---- song: muffled in his head, opens when the camera shows the room, on dad's text, and on the drop
     s = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3')[int((35.13 - DROP) * SR):][:N].copy(); f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(s, axis=0) / (1 + (f / 420) ** 4)[:, None], N, axis=0)
-    op = E((0, 0), (.6, 0), (1.27, 1), (2.75, 1), (2.85, .1), (3.73, .1), (3.80, 1), (th(1.36), 1), (th(1.40), 0), (DASH, 0), (da2(.70), 0), (da2(.76), 1), (CC.END, 1))[:, None]; s = lo * (1 - op) + s * op
-    X2 = [0, .6, 1.27, 2.75, 2.85, 3.73, 3.80, 8.2, DAD + .1, th(.7), th(1.36), th(1.40), DASH, da2(.69), da2(.76), 14.45, 14.75, 16.0, 15.02 + SH, 17.9 + SH, X(17.84), X(17.87), X(18.19), X(18.2), X(19.70), X(19.72), CC.END]; Y2 = [.34, .36, .46, .42, .26, .26, .46, .36, .38, .42, .50, .10, .20, .30, .48, .40, .20, .20, .15, .14, .10, 0, 0, .40, .45, 0, 0]
+    op = E((0, 0), (.6, 0), (1.27, 1), (2.90, 1), (3.02, .1), (3.73, .1), (3.80, 1), (th(1.36), 1), (th(1.40), 0), (DASH, 0), (da2(.70), 0), (da2(.76), 1), (CC.END, 1))[:, None]; s = lo * (1 - op) + s * op
+    X2 = [0, .6, 1.27, 2.90, 3.02, 3.73, 3.80, 8.2, DAD + .1, th(.7), th(1.36), th(1.40), DASH, da2(.69), da2(.76), 14.45, 14.75, 16.0, 15.02 + SH, 17.9 + SH, X(17.84), X(17.87), X(18.19), X(18.2), X(19.70), X(19.72), CC.END]; Y2 = [.34, .36, .46, .42, .26, .26, .46, .36, .38, .42, .50, .10, .20, .30, .48, .40, .20, .20, .15, .14, .10, 0, 0, .40, .45, 0, 0]
     o += s * np.interp(T, X2, Y2)[:, None]; o *= E((0, 1.5), (8, 1.4), (11, 1.2), (12.9, 1.1), (CC.END, 1.0))[:, None]; o = np.tanh(o * .95) * .70; k = int(.12 * SR); n = int(SHORT * SR); o = o[:n]; o[-k:] *= np.linspace(1, 0, k)[:, None]; return o
 if __name__ == '__main__':
     if os.environ.get('MY_SND'): a = audio(); a.astype(np.float32).tofile(OUT + '.f32'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', OUT + '.f32', OUT]); os.remove(OUT + '.f32'); print('per second', [round(20 * math.log10(np.sqrt((a[i:i + SR] ** 2).mean()) + 1e-6)) for i in range(0, len(a), SR)], 'peak', round(float(abs(a).max()), 2)); sys.exit()

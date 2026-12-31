@@ -165,7 +165,7 @@ def s_end(c, cam):
         z = e(b, 51.0, 55.2); loc, tgt, fov = r['cam']; c0 = (V(loc), V(tgt), fov); c1 = (V((.55, -4.3, 1.05)), V((.55, 1.2, 2.22)), 41.); loc = c0[0].lerp(c1[0], z); tgt = c0[1].lerp(c1[1], z)
         return dict(cam=(tuple(loc), tuple(tgt), mix(c0[2], c1[2], z)), shake=0, air=dict(halos=[], sat=1.08, top=0, blur=0, focus=30, gain=1.1), figs=r['figs'])
     return upd
-SETS = [(1.5, 5, s_empty), (5, 7, s_missed), (7, 9, None), (9, 13.02, s_rain(9, 13, 0)), (13.4, 17, s_floor(False)), (18, 25, s_sofa), (25, 29.02, s_rain(25, 29, 1)), (29.4, 33.02, s_floor(True)), (33.4, 36.02, s_rain(33.5, 36, 2)), (36.9, 41, s_whole), (41, 51, shift(s_hug, (41, 45.2, 48.7, 51), (60.9, 65.2, 68.7, 71.5))), (50.95, 57.2, s_end)]
+SETS = [(1.5, 5, s_empty), (5, 7, s_missed), (7, 9, None), (9, 13.02, s_rain(9, 13, 0)), (13.4, 17, s_floor(False)), (18, 25, s_sofa), (25, 29.02, s_rain(25, 29, 1)), (29.4, 33.02, s_floor(True)), (33.4, 36.02, s_rain(33.5, 36, 2)), (36.9, 41, s_whole), (41, 51, shift(s_hug, (41, 45.2, 48.7, 51), (60.9, 65.2, 68.7, 71.5))), (50.95, 58.2, s_end)]
 def s_pour2(c, cam):
     """the same pouring, but the frame is empty"""
     K0 = FU.bath; FU.bath = bath2; u = FU.s_pour(c, cam); FU.bath = K0; put = pieces(c)

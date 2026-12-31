@@ -5,7 +5,7 @@ import cut_join as CJ
 from cut_join import *
 import glass as GL, story_need as SN
 from glass import BT
-W, H, FPS = CJ.W, CJ.H, CJ.FPS; S0 = WIN + 1.5 * BT; END = WIN + 56.95 * BT; BV = lambda v: (v - WIN) / BT
+W, H, FPS = CJ.W, CJ.H, CJ.FPS; S0 = WIN + 1.5 * BT; END = WIN + 57.95 * BT; BV = lambda v: (v - WIN) / BT
 def grab(n):
     im = CJ.load(n); return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
 scene = lambda b: grab(SN.num(b)); mirror = lambda b: grab(SN.num(b, True)); DADPIC = 2035
@@ -41,7 +41,7 @@ def frame(v):
     if z > 1.002 or cx != .5: im = CJ.pan(im, z + .012, cx, cy)
     fl = sum(a * math.exp(-(b - h) * BT * 17) for h, a in ((9, .28), (13, .22), (25, .34), (29, .22), (33, .22), (36, .18), (37, .75)) if b >= h); im = flash(im, fl)
     if b < 2.1: im = dim(im, CJ.SM((b - 1.45) / .6))
-    if b > 56.45: im = dim(im, 1 - CJ.SM((b - 56.45) / .55))
+    if b > 57.45: im = dim(im, 1 - CJ.SM((b - 57.45) / .55))
     return CJ.words(im, v)
 CJ.WORDS += [(WIN + a * BT, WIN + z * BT, s, q, y) for a, z, s, q, y in TXT]
 def audio():
@@ -92,9 +92,9 @@ def audio():
     for sh in FS.END: bb_ = 51 + sh['t0'] / BT; far = sh.get('far', 0); boom(bb_, 40, 70, 4.5, 1.1, .16 + .42 * (sh['r'] - .15) * (1 - .5 * far)); (put(M + '185-fireworks.wav', bb_, .26, L=1.6) if not far else None)
     # song: hidden splices where it is muffled or silent
     S_ = rd('/mnt/project-files/reels/did-you-eat/ref/song.mp3'); sg = np.zeros((N, 2))
-    for b0, b1, at in ((1.5, 24.98, 35.13 + 4.5 * BT), (24.98, 36, 53.33 - .02 * BT), (36.99, 41, 59.39 - .01 * BT), (41, 45, 4.80), (45, 49, 33.11), (49, 57, 35.13)):
+    for b0, b1, at in ((1.5, 24.98, 35.13 + 4.5 * BT), (24.98, 36, 53.33 - .02 * BT), (36.99, 41, 59.39 - .01 * BT), (41, 45, 4.80), (45, 49, 33.11), (49, 58, 35.13)):
         i, j = int((WIN + b0 * BT) * SR), min(N, int((WIN + b1 * BT) * SR)); x = S_[int(at * SR):][:j - i].copy(); q = int(.012 * SR); x[:q] *= np.linspace(0, 1, q)[:, None]; x[-q:] *= np.linspace(1, 0, q)[:, None]; sg[i:i + len(x)] += x
-    f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(sg, axis=0) / (1 + (f / 380) ** 4)[:, None], N, axis=0); op = E((8.95, 0), (9, 1), (16.55, 1), (16.7, 0), (24.95, 0), (25, 1), (60, 1))[:, None]; g = E((1.5, 0), (5, 0), (7, .16), (8.6, .30), (8.7, .02), (8.97, 0), (9, .47), (16.6, .47), (16.7, .30), (17.3, .15), (24.3, .16), (24.6, .03), (24.96, 0), (25, .50), (35.97, .50), (36, 0), (36.98, 0), (37, .46), (40.8, .40), (41, .62), (43.4, .50), (46, .46), (48.4, .48), (48.97, .5), (49, .48), (55.8, .48), (56.95, 0))
+    f = np.fft.rfftfreq(N, 1 / SR); lo = np.fft.irfft(np.fft.rfft(sg, axis=0) / (1 + (f / 380) ** 4)[:, None], N, axis=0); op = E((8.95, 0), (9, 1), (16.55, 1), (16.7, 0), (24.95, 0), (25, 1), (60, 1))[:, None]; g = E((1.5, 0), (5, 0), (7, .16), (8.6, .30), (8.7, .02), (8.97, 0), (9, .47), (16.6, .47), (16.7, .30), (17.3, .15), (24.3, .16), (24.6, .03), (24.96, 0), (25, .50), (35.97, .50), (36, 0), (36.98, 0), (37, .46), (40.8, .40), (41, .62), (43.4, .50), (46, .46), (48.4, .48), (48.97, .5), (49, .48), (56.8, .48), (57.95, 0))
     o += (lo * (1 - op) + sg * op) * g[:, None]; o = np.tanh(o * .98) * .70; c = int(.05 * SR); i = n0; o[:i] = a0[:i]; 
     if len(a0) > i: j = min(len(a0), i + c); w = np.linspace(1, 0, j - i)[:, None]; o[i:j] = a0[i:j] * w + o[i:j] * (1 - w)
     k = int(.15 * SR); o[-k:] *= np.linspace(1, 0, k)[:, None]; return o

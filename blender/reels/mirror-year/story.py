@@ -134,11 +134,11 @@ def s_sofa(c, cam):
 # ---------- 37-41 : whole
 def s_whole(c, cam):
     D_ = bath2(c, cam, clean=1., dress=SUITED, day=None, bottles=False); h, w, SY, SZ, WY = (D_[q] for q in ('h', 'w', 'SY', 'SZ', 'WY')); put = pieces(c); D_['dirt'].hide_render = True; T1, T2 = grp(c, lambda: tie(c, (.42, .02, .03))), grp(c, lambda: tie(c, (.42, .02, .03)))
-    for o in D_['Ls']: o.data.color = lerpp(tuple(o.data.color), (1, .84, .62), .8); o.data.energy *= .62
-    light('SPOT', (-.6, -2.4, 2.7), (.05, .3, 1.5), 40, (1, .74, .48), .1, c, 46, .5); light('SPOT', (.5, 3.6, 2.6), (0, 1.9, 1.5), 60, (1, .78, .52), .1, c, 50, .5)
+    for o in D_['Ls']: o.data.color = lerpp(tuple(o.data.color), (1, .84, .62), .8); o.data.energy *= 1.15
+    light('SPOT', (-.6, -2.4, 2.7), (.05, .3, 1.5), 105, (1, .74, .48), .1, c, 46, .5); light('SPOT', (-.5, 1.22, 2.45), (.08, 1.9, 1.45), 74, (1, .82, .58), .08, c, 75, .6); light('SPOT', (.9, 2.7, 2.8), (0, 1.8, 1.5), 120, (1, .72, .42), .1, c, 60, .5); light('AREA', (0, 1.6, 3.0), (0, 2.6, 1.2), 30, (1, .80, .56), 1.2, c)
     def upd(t, a):
         b = SX(t); up = Sp(b, (36.9, .55), (38, .62), (39, 1.), (41, 1.)); on = 1 - e(b, 39.3, 40.0); ch = e(b, 38.4, 39) * (1 - e(b, 39.4, 40.2)); nod = e(b, 40.0, 40.4) - e(b, 40.45, 40.9); p = add(PROUD, nk=-9 * ch + 16 * nod, lean=-1.5 * ch); root = (.08, .12); yaw = math.pi / 2; J = body(h, p, root, yaw, bulk=BIG); nk = V(J['neck']); kn = nk - V((0, 0, .075 + .20 * (1 - up))) + V((0, .16, 0)); R_, L_ = V(J['rh']), V(J['lh']); r = V(lerpp(tuple(R_), tuple(kn + V((.035, 0, .01))), on)); l = V(lerpp(tuple(L_), tuple(kn - V((.02, 0, .16))), on)); J = body(h, p, root, yaw, r=r, l=l, bulk=BIG); tieon(T1, h, yaw, p['lean'], up, BIG); refl(D_, p, J, root, yaw, bulk=BIG); tieon(T2, w, -yaw, p['lean'], up, BIG); put(98, heal=e(b, 37.05, 38.4))
-        return dict(cam=GL.cam(b), shake=.0, air=dict(halos=[], sat=1.08, top=.6, blur=0, focus=30, gain=1.05), figs=dict(hero=h, mirror=w))
+        c0 = GL.cam(b); z = e(b, 37.6, 40.8); c_ = (lerpp(c0[0], (-.62, -.62, 1.62), z), lerpp(c0[1], (-.04, 1.4, 1.50), z), mix(c0[2], 36., z)); return dict(cam=c_, shake=.0, air=dict(halos=[], sat=1.08, top=.6, blur=0, focus=30, gain=1.05), figs=dict(hero=h, mirror=w))
     return upd
 SETS = [(1.5, 5, s_empty), (5, 7, s_missed), (7, 9, None), (9, 13.02, s_rain(9, 13, 0)), (13.4, 17, s_floor(False)), (18, 25, s_sofa), (25, 29.02, s_rain(25, 29, 1)), (29.4, 33.02, s_floor(True)), (33.4, 36.02, s_rain(33.5, 36, 2)), (37, 41, s_whole), (41, 54.2, shift(s_hug, (41, 45.2, 48.7, 54.2), (60.9, 65.2, 68.7, 74.2)))]
 def s_pour2(c, cam):

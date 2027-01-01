@@ -1,0 +1,21 @@
+name: Clip cut
+# a film over 100 MB can't be pushed: this takes the finished pictures of a run and pushes them as shorter clips. cut_request.txt: RUN_ID REEL NAME, then lines FIRST LAST OUT
+on:
+  push:
+    paths: ['blender/tools/cut_request.txt']
+permissions: {contents: write, actions: read}
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: |
+          git init -q .; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; git sparse-checkout set --no-cone '/blender/tools/' '!*.mp4'; git fetch -q --depth 1 --filter=blob:none origin $GITHUB_SHA; git checkout -q FETCH_HEAD; echo "RUN=$(head -1 blender/tools/cut_request.txt | cut -d' ' -f1)" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: {name: clip-frames, run-id: '${{ env.RUN }}', github-token: '${{ github.token }}', path: new}
+      - run: |
+          which ffmpeg || { pip install -q imageio-ffmpeg && sudo ln -sf $(python3 -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())') /usr/local/bin/ffmpeg; }
+          cp blender/tools/cut_request.txt /tmp/q; read RUN R N < /tmp/q; mkdir -p done; ls new | head -3
+          tail -n +2 /tmp/q | while read A B O; do [ -n "$O" ] || continue; ffmpeg -nostdin -v error -y -framerate 30 -start_number $A -i "new/$N/f%05d.png" -frames:v $((B - A + 1)) -c:v libx264 -crf 14 -pix_fmt yuv420p -movflags +faststart done/$O.mp4; done; ls -la done
+          git config user.name reel-bot; git config user.email reel-bot@users.noreply.github.com
+          for i in 1 2 3 4 5 6; do timeout 100 git fetch -q --depth 1 --filter=blob:none origin ${GITHUB_REF_NAME}; git reset -q --hard FETCH_HEAD; mkdir -p $R/out; cp done/*.mp4 $R/out/; git add --sparse -f $R/out; git commit -qm "clips cut [skip ci]"; timeout 150 git push -q origin HEAD:${GITHUB_REF_NAME} && break; sleep 4; done

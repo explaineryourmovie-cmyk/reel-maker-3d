@@ -10,7 +10,7 @@ def lp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); r
 def hp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (f / np.maximum(q, 1)) ** 6)[:, None], len(x), axis=0).astype(np.float32)
 def main(song, vo, packs, out):
     G = packs + '/game-sound-effects/package/public/sounds/'; N_ = packs + '/_nice2dev_assets-audio/package/files/'; C = packs + '/media-cut-workbench-sounds-sfx/package/audio/'; mem = {}
-    A = {'og': G + 'opengameart/', 'fs': G + 'freesound/', 'fo': N_ + 'sfx/foley/', 'im': N_ + 'sfx/impact/', 'dr': N_ + 'drums/acoustic/', 'ho': N_ + 'instruments/french-horn/', 'cu': C, 'st': N_ + 'sfx/footsteps/'}
+    A = {'og': G + 'opengameart/', 'fs': G + 'freesound/', 'fo': N_ + 'sfx/foley/', 'im': N_ + 'sfx/impact/', 'dr': N_ + 'drums/acoustic/', 'ho': N_ + 'instruments/french-horn/', 'cu': C, 'st': N_ + 'sfx/footsteps/', 'el': os.path.join(vo, '../../boss-leader/audio/eleven/')}
     def raw(n):
         if n not in mem: a, b = n.split(':'); x = O.load(A[a] + b + ('.wav' if a == 'cu' else '.mp3')); mem[n] = x / max(1e-4, abs(x).max())
         return mem[n]
@@ -19,7 +19,21 @@ def main(song, vo, packs, out):
         if rate != 1: q = np.arange(0, len(x) - 1, rate); x = np.stack([np.interp(q, np.arange(len(x)), x[:, c]) for c in (0, 1)], -1).astype(np.float32)
         x = x.copy(); x = lp(x, low) if low else x; x = hp(x, high) if high else x; m = min(len(x), int(fo * SR)); x[-m:] *= np.linspace(1, 0, m)[:, None]; m = min(len(x), 96); x[:m] *= np.linspace(0, 1, m)[:, None]; return x / max(1e-4, abs(x).max())
     y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(42) - .01, B(42) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
-    v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 1.9; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
+    v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 2.5; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
+    def say(n, t, v, a=0., b=None, low=0., rate=.5):      # a line from ElevenLabs; its first loud moment lands on t; low = how much of an octave below is mixed under it
+        x = s('el:' + n, 1., a, b, high=70, fo=.06); e = abs(x).max(1); x = x[max(0, int(np.argmax(e > .25)) - int(.02 * SR)):]
+        if low: d = s_pitch(x); m = min(len(d), len(x)); x = x.copy(); x[:m] += lp(d[:m], 900) * low
+        w = np.zeros((len(x) + int(.5 * SR), 2), np.float32); w[:len(x)] = x
+        for d_, g_ in ((.031, .22), (.057, .16), (.093, .12), (.15, .08), (.24, .05)): k_ = int(d_ * SR); w[k_:k_ + len(x)] += x * g_      # the place answers
+        w = np.tanh(w / max(1e-4, abs(w).max()) * 1.6) * v; i = int(t * SR); w = w[:N - i]; voice[i:i + len(w)] += w
+    def s_pitch(x, f=.72):      # the same words, same length, lower: short overlapping grains played slower
+        L_ = int(.06 * SR); h = L_ // 2; o = np.zeros_like(x); w_ = np.hanning(L_)[:, None].astype(np.float32); pos = np.arange(L_) * f
+        for i in range(0, len(x) - L_, h): g_ = x[i:i + L_]; o[i:i + L_] += np.stack([np.interp(pos, np.arange(L_), g_[:, c]) for c in (0, 1)], -1) * w_
+        return o.astype(np.float32)
+    say('boss_go_hard_1', B(-22) - .01, 1.75, low=.9)
+    say('foe_attack_1', B(-11) + .08, 1.55, 2.45, 3.85, low=.5)
+    say('boy_nooo', B(39.25), 1.4)
+    say('boss_go_iwon_2', 38.12, .95, 2.45, 3.5, low=.35)
     low = lp(y, 1500) * np.interp(R, [0, 37.3, 39.0, 43.0, END], [0, 0, .42, .42, .25])[:, None]; song_ = song_ + low      # never silent at the end: the song goes on far away, behind the rain
     fx = np.zeros((N, 2), np.float32); dk = np.ones(N)
     def at(x, t, v=1., p=0.):
@@ -44,6 +58,7 @@ def main(song, vo, packs, out):
     at(s('fo:cloth-2', .8), .05, .3, .2); peak(s('fo:helmet-set-down-1', 1.2), .25, .35, .3); sw(B(-22) - .08, .5, 0, 'og:whoosh-3', 1.1); weight(B(-22), 1.1); hero(B(-22), .4)
     at(s('fo:cloth-3', .7), 1.61, .6, .3); at(s('fo:sword-slide-1', .8), 1.83, .35, .3)
     for q in range(3): step(2.05 + q * .36, .55 + .1 * q, .3, .8); at(s(pick('im:plate-light', 5), .8), 2.06 + q * .36, .2, .3)
+    peak(s('el:sfx_stone_slam', .8), B(-22), 1.3); peak(s('cu:033-explosion', .55, low=500), B(-22), 1.2); weight(B(-22), 1.6); at(s('ho:33', .8, b=1.3, fo=.6), B(-22), .45)      # his word falls like a stone
     # 2.8 the field
     bed('og:rain-2', 2.8, N / SR, .15, .1, .6, low=7000); bed('og:wind-4', 2.8, N / SR, .15, .2, .8); bed('og:crowd-1', 2.8, 8.1, .035, .3, .4, rate=.75, low=900); at(s('cu:146-thunder', .7), 2.9, .28)
     for q in range(6): step(B(q - 18), .75 - .05 * abs(q - 2), .15 * (-1) ** q, .68); weight(B(q - 18), .28); at(s(pick('im:plate-light', 5), .8), B(q - 18) + .02, .2)      # heavy, on the beat
@@ -110,7 +125,18 @@ def main(song, vo, packs, out):
     at(s('fo:cloth-2', .8), E0 + .25, .35, .4); at(s('og:thunder-1', .8), E0 + .2, .35)
     at(s('fo:cloth-3', .6), C0 + .10, .6); body(C0 + .80, .8); at(s('fo:cloth-1', .6), C0 + 1.25, .8); at(s('og:breath-3', .68, .1, .75, high=200), C0 + 1.9, .6)
     for q in range(16): body(C0 + 1.85 + .085 * q, .12 + .014 * q, rn.uniform(-.9, .9))
+    # the big ones, made for this film
+    at(s('el:sfx_arrow_volley', 1., .9, 3.9, fo=.4), 7.95, .55); at(s('el:sfx_army_roar', .9, .6, 2.9, fo=.5), B(-10.6), .34)
+    at(s('el:sfx_lightning', 1., 0, 2.6, fo=1.2), 12.985, .8); at(s('el:sfx_army_roar', 1.05, 1.0, 5.0, fo=.3), B(.9), .42); at(s('el:sfx_armies_crash', 1.1, .4, 8.1, fo=.2), B(4.8), .34)
+    peak(s('el:sfx_giant_arrow', .9), B(18), 1.6); peak(s('el:sfx_body_slam_mud', .8), B(20), 1.5)
+    for t, v, r_ in ((26.45, .8, 1.1), (27.20, 1.5, .8), (27.79, 1.1, 1.), (28.07, 1.5, .75)): peak(s('el:sfx_stone_slam', r_), t, v * .8)
+    at(s('el:sfx_stone_burst', 1., 0, 1.6, fo=.9), 28.86, .95); at(s('el:sfx_lightning', .9, 0, 1.6, fo=.8), 27.18, .45)
+    at(s('el:sfx_army_roar', 1., 1.0, 7.5, fo=.6), 28.95, .62); at(s('el:sfx_lightning', 1.1, 0, 2., fo=1.), 29.03, .6)
+    at(s('el:sfx_armies_crash', 1., .42, 5.2, fo=.3), B(35) - .02, .8); peak(s('el:sfx_head_cut', .9), B(42), 1.7); at(s('el:sfx_lightning', .8, 0, 2.2, fo=1.4), B(45), .5)
     for k in (5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 35, 37, 38, 40, 42): t = B(k) - .016; L_ = .22 if k in (35, 42) else .11; gp = np.interp(R, [t - L_ - .012, t - L_, t - .004, t], [1, .10, .10, 1]); dk *= gp; fx *= (.35 + .65 * gp)[:, None]      # a breath without music before every blow, so each one lands on its beat
+    for a, b in ((B(-22) - .02, 1.85), (7.15, 8.45), (B(39.2), B(40) - .05), (38.05, 39.2)): dv = np.interp(R, [a - .05, a, b, b + .25], [1, .45, .45, 1]); dk *= dv; fx *= (.45 + .55 * dv)[:, None]      # make room for a voice
+    rm = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6)
+    print('voice over the rest, dB:', ['%.1f:%.0f' % (a, rm(voice * .8, a, b) - rm(song_ * .72 * dk[:, None] + fx * .55, a, b)) for a, b in ((1.2, 1.7), (7.2, 8.2), (B(39.3), B(40)), (38.15, 39.1), (12.0, 12.9), (26.4, 28.9))])
     mix = song_ * .72 * dk[:, None] + voice * .80 + fx * .55; mix = np.tanh(mix * 1.05) * .97; mix[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
     d = lambda a, b: 20 * np.log10(np.sqrt((mix[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); print(' '.join('%d:%.0f' % (t, d(t, t + 1)) for t in range(43)))

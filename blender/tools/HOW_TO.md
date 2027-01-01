@@ -560,3 +560,6 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - A sacrifice needs 3 beats in one wide shot: all three people visible, the threat rises, the third one runs in. Under 1 s it is not understood.
 - First clear action by 1.2 s. When an opening drags, start the same shot later (`late(shot, -2*BT)`) instead of building a new one; then move words and sound by the same amount.
 - Main enemy = the full `Leader` wardrobe in dark materials (plates, fur, torn cape), never the plain soldier with a helmet.
+- Sky like ADVANCE in a fight = neutral white sun (252, 246, 236) + steel-blue clouds (106, 120, 146), sun hole at .34-.40 above the horizon, size .30, dark .26. A yellow sun over grey or blue clouds turns mustard. Change the colour only on a cut, never slowly through mustard. Low hole (.18) = hidden behind the army, the sky looks flat.
+- `BOLTS` in film.py: lightning on the blow or the shouted word, .24 s, flickering, plus quiet thunder in sound.py. Cheapest big gain of the day.
+- The kill: camera crashes in on both heads .2 s before the blade lands (fov 56 to 36), stays for the cut, opens wide for the flight of the head.

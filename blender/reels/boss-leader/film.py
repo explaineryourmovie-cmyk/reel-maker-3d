@@ -99,6 +99,7 @@ def drop2(c, cam):
 from film2 import *
 from film3 import *
 SHOTS = [(0, B(-19), late(hall1, D_)), (B(-19), B(-15), late(walk1, D_)), (B(-15), Q0, late(walk2, D_)), (Q0, Q1, foe1), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
+BOLTS = [(B(5), (.84, 0), (.74, .44), 3), (B(7), (.20, 0), (.10, .40), 8), (B(9), (.62, 0), (.80, .42), 5), (B(11), (.16, 0), (.30, .40), 9), (B(13), (.78, 0), (.60, .42), 4), (B(15), (.24, 0), (.12, .44), 7), (27.20, (.16, 0), (.06, .46), 12), (27.79, (.88, 0), (.96, .44), 13), (28.07, (.30, 0), (.12, .48), 14), (B(37), (.80, 0), (.66, .44), 6), (B(40), (.30, 0), (.16, .40), 2), (B(45), (.90, 0), (.80, .40), 11)]      # the sky strikes with him, on the blow, flickering for a fifth of a second
 def main():
     A = sys.argv; g = lambda k, d: A[A.index(k) + 1] if k in A else d; T = sorted(float(x) for x in g('--times', '0').split(',')); rs, spp = int(g('--rs', 1)), int(g('--spp', 4)); W, H_ = (int(x) for x in g('--size', '540x960').split('x')); out = g('--out', '/tmp/film'); os.makedirs(out, exist_ok=True)
     for a, b, fn in SHOTS:
@@ -111,6 +112,8 @@ def main():
             NOW['t'] = t; hasattr(N, 'tune') and N.tune(t); r = upd(t); (lx, ly, lz), tg, fov = r['cam']; q = r.get('shake', 0.); look(cam, (lx + q * .5, ly, max(.16, lz + q)), (tg[0] + q * .8, tg[1], tg[2] - q), fov, r.get('roll', 0) + q * 22); bpy.context.view_layer.update(); p = '%s/f%05d.png' % (out, round(t * 30)); shoot(p, ink=9 if rs > 1 else 5, inkz=getattr(N, 'inkz', 9))
             Z_ = np.load(p + '.zf.npy')
             if b < 3: N.post(p, t)
-            else: N.post(p, t, r.get('rain', 1.), r.get('skyflash', 0.), r.get('fire', 1))
+            else:
+                h = [q for q in BOLTS if 0 <= t - q[0] + .002 < .24 and not r.get('mid')]; e = t - h[0][0] if h else 1.; N.post(p, t, r.get('rain', 1.), max(r.get('skyflash', 0.), .9 * math.exp(-e * 8) if h else 0.), r.get('fire', 1))
+                if h and int(e * 30 + .5) % 4 != 2: r['mid'] = [lambda p: bolt(p, *h[0][1:], (226, 236, 255) if t < 19.2 else (255, 222, 196), .9)]
             r.get('mid') and (np.save(p + '.zf.npy', Z_), [f(p) for f in r['mid']]); sets.air(p, **N.air); [f(p) for f in r.get('after', [])]; film(p, t); print('OK', p, flush=True)
 if __name__ == '__main__': main()

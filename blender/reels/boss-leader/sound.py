@@ -95,6 +95,7 @@ def main(song, vo, packs, out):
     t = B(42); flesh(t, 2.6); steel(t, 1.6, 0, .8); steel(t + .01, 1.2, 0, 1.25); weight(t, 2.8); peak(s('cu:033-explosion', .7, low=700), t, 1.4); at(s('fo:sword-slide-3', .5), t + .05, .9, .3); at(s('og:wind-4', .6, b=1.1, fo=.4), t + .1, .55)      # the song dies with him
     t = B(42) + .84; peak(s('fo:hit-helmet-1', .55), t, 1.6); peak(s('fo:hit-helmet-3', .5), t + .01, 1.2); weight(t, 1.8); body(t + .10, 1.4)
     at(s('fo:cloth-2', .6), B(44), .7); sw(B(44.85), .9, 0, 'og:whoosh-1', .9); t = B(45); wood(t, 1.8); weight(t, 2.6); peak(s('cu:020-hit-low', .6, low=500), t, 1.4); body(t, 1.); at(s('ho:33', .8, b=1.5, fo=.9), t, .55); at(s('fo:cloth-4', .6), t + .1, .8); at(s('fo:cloth-1', .55), t + .4, .4); [steel(t + .08 + .03 * q, .14, rn.uniform(-.8, .8), .9) for q in range(6)]      # the flag
+    for q, v in ((5, .5), (7, .35), (9, .5), (11, .35), (13, .55), (15, .5), ((27.2 - DROP) / BT, .35), ((28.07 - DROP) / BT, .6), (37, .5), (40, .9), (45, .6)): at(s('cu:146-thunder', rn.uniform(.85, 1.15), b=1.6, fo=.8), B(q) - .01, v, rn.uniform(-.4, .4))      # the lightning of film.py, BOLTS
     # 37.8 silence
     E0 = B(46.25); C0 = E0 + 2.1
     for q in range(4): step(E0 + .15 + q * .67, .6, -.1, .7); at(s('im:plate-light-2', .75), E0 + .17 + q * .67, .18)

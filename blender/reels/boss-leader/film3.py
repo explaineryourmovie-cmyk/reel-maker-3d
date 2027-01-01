@@ -143,7 +143,7 @@ def kill(c, cam):
             elif e < .17: aft.append(zoomblur(.25 * (1 - e / .17)))
         ln = CUT + .84; aft += burst((.78, -2.2, .06), t - ln, (0, -.4, 1), 2., MUD, .4, 14)
         if B(41.35) < t < B(41.75): aft.append(lambda p: cut(p, (.9, -.1, 1.75), .9, 1.95, 180 + 150 * (1 - sw), 180, .55 * math.sin(PI * (t - B(41.35)) / (.4 * BT)), .0, (255, 190, 170)))
-        k = K(t, (G1, 0), (CUT, 1)); k2 = K(e, (0, 0), (1.05, 1)) if e > 0 else 0; return dict(cam=((mix(-.35, .95, k) + .05 * k2, mix(-5.0, -4.5, k) - .1 * k2, mix(.62, .42, k) - .06 * k2), (mix(-.35, .98, k) + .05 * k2, 0, mix(1.5, 1.66, k) - .22 * k2), mix(56, 52, k)), roll=mix(-5, 4, k) - 4 * k2, shake=hitk(t, [(CUT, 2.6), (ln, 1.6)], .05, 7, 12), rain=.8, after=aft, fire=0)
+        k = K(t, (G1, 0), (CUT, 1)); k2 = K(e, (0, 0), (1.05, 1)) if e > 0 else 0; zi = K(t, (B(41.40), 0), (B(41.80), 1, 'o'), (CUT + .05, 1), (CUT + .30, 0, 'o')); return dict(cam=((mix(-.35, .95, k) + .05 * k2, mix(-5.0, -4.5, k) - .1 * k2, mix(.62, .42, k) - .06 * k2), (mix(mix(-.35, .98, k) + .05 * k2, K(t, (B(41.4), .30), (B(41.7), .48), (CUT, .84)), zi), 0, mix(mix(1.5, 1.66, k) - .22 * k2, 1.50, zi)), mix(mix(56, 52, k), 36, zi)), roll=mix(-5, 4, k) - 4 * k2, shake=hitk(t, [(CUT, 2.6), (ln, 1.6)], .05, 7, 12), rain=.8, after=aft, fire=0)
     return upd, N
 DU0, DH1, DH2, DU1 = B(11.6), B(12), B(13), B(13.6)
 def duel(c, cam):

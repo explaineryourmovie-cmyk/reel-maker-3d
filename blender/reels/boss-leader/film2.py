@@ -151,7 +151,7 @@ def flood(c, cam):
     return upd, N
 def wedge(c, cam):
     """from the sky: our army is one blue arrow with him at the point, before it the whole red army"""
-    N = place(True, hump=0., n_men=0, host_y=300.)(c, cam); he = Hero(N, False); A = stuck(N); R = RUN(); T0 = B(32); T1 = B(34); r = random.Random(31); v = R.speed; YS = -1.5
+    N = place(True, hump=0., n_men=0, host_y=300.)(c, cam); N.skyfrom = 38; he = Hero(N, False); A = stuck(N); R = RUN(); T0 = B(32); T1 = B(34); r = random.Random(31); v = R.speed; YS = -1.5
     L = [(sd * (.62 * i + r.uniform(-.12, .12)), YS - .55 * i - .80 * j - 1.0 + r.uniform(-.12, .12)) for i in range(17) for j in range(7) for sd in (-1, 1) if i or sd > 0]; own = Mob(N, mesh10(N, False), L, UP, v, 3); foe = Mob(N, mesh10(N, True), [(.72 * i + r.uniform(-.15, .15), 14.5 + .80 * j + r.uniform(-.15, .15)) for i in range(-17, 18) for j in range(13)], DN, 4.4, 4)
     for mb in (own, foe): mb.O = [(o, x, y, f, 1.) for o, x, y, f, k in mb.O]
     lamp = light('AREA', (0, 0, 9), (0, 0, 0), 4600, (.90, .92, 1.), 5., c); red_ = light('AREA', (0, 14, 12), (0, 14, 0), 5200, (1., .62, .45), 12., c); top = light('SUN', (2, -6, 30), (0, 4, 0), 1.5, (.74, .84, 1.), .1, c)

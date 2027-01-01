@@ -89,6 +89,7 @@ def main(song, vo, packs, out):
     at(s('fo:sword-slide-2', .45), 36.75 + .3, .25); at(s('fo:cloth-2', .8), 36.75 + .7, .3, .4); at(s('og:thunder-1', .8), 36.75 + .5, .3)
     at(s('fo:cloth-3', .6), 39.40 , .5); body(40.10 , .8); at(s('fo:cloth-1', .6), 40.55 , .7); at(s('og:breath-3', .68, .1, .75, high=200), 41.25 , .5)
     for q in range(16): body(41.15  + .085 * q, .10 + .012 * q, rn.uniform(-.9, .9))
+    for k in (7, 8, 9, 11, 12, 13, 14, 15, 35, 37, 38, 39, 42): t = B(k) - .016; L_ = .22 if k == 35 else .11; gp = np.interp(R, [t - L_ - .012, t - L_, t - .004, t], [1, .10, .10, 1]); dk *= gp; fx *= (.35 + .65 * gp)[:, None]      # a breath without music before every blow, so each one lands on its beat
     mix = song_ * .72 * dk[:, None] + voice * .80 + fx * .55; mix = np.tanh(mix * 1.05) * .97; mix[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
     d = lambda a, b: 20 * np.log10(np.sqrt((mix[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); print(' '.join('%d:%.0f' % (t, d(t, t + 1)) for t in range(43)))

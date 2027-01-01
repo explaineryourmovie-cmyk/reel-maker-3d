@@ -547,3 +547,7 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Every soldier that a set makes must be put or not made (`n_men=0`), else a giant head stands at the origin.
 - A cut is only smooth if he holds the same things: the shield falls off his arm in the picture instead of being gone after the cut.
 - `battered()` cloth gets muddy by its height above the ground: a cape laid on the ground needs a plain material.
+- A run that looks weak ("their run looks weak", 1 Jan 2027): use `sprint()` in filmkit.py: longer stride, knees higher, body leaning 17 degrees, one stride per song beat so each step sits on a half beat, mud under every step, and a camera at three quarters, never straight from the front (from the front a run is only a bobbing head).
+- "Every fight must sync with the song": placing the blow on the beat is not enough, a loud song hides it. Measured before: on 5 of 13 blows something else was louder. Fix in sound.py: music down to 10 % for 0.11 s before each blow. After: all 13 blows are the loudest jump, 10 to 20 ms from the beat.
+- In a side-on fight the camera's x must follow the hero to the last blow, or that blow leaves the frame; never let him stand after the last blow, give him the pose that leads into the next shot.
+- Only one shot changed after a clip was sent to GitHub: draw that shot's pictures on this machine (64 rough ones = 6 min) and lay them over the clip, don't redraw everything.

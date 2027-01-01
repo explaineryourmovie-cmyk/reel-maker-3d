@@ -13,9 +13,20 @@ def rain(path, z, t, k=1., lean=.20, col=(214, 224, 236), seed=21):
     im = Image.open(path).convert('RGB'); W, H = im.size; z = z if z.shape == (H, W) else np.asarray(Image.fromarray(z.astype(np.float32)).resize((W, H), Image.NEAREST)); r = random.Random(seed); n = math.hypot(1, lean); dx, dy = lean / n, 1 / n; a = np.asarray(im, np.float32)
     for dist, m_, ln, w, al, bl in ((14, 620, .022, .0008, .30, 0), (7, 300, .042, .0013, .34, 0), (3.2, 90, .085, .0022, .36, .0008), (1.2, 16, .17, .0062, .22, .0026)):
         m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
-        for i in range(int(m_ * k)): x, y, q = (r.random() * 1.3 - .15) * W, ((r.random() + 2.6 * t * r.uniform(.8, 1.2)) % 1.3 - .15) * H, r.uniform(.6, 1.3); L = ln * q * H; d.line((x, y, x + dx * L, y + dy * L), fill=int(255 * al * q / 1.3), width=max(1, round(w * W)))
+        for i in range(int(m_ * k)): x, y, q = (r.random() * 1.3 - .15) * W, ((r.random() + 2.6 * t * r.uniform(.8, 1.2)) % 1.3 - .15) * H, r.uniform(.6, 1.3); L = ln * q * H; d.line((x, y, x + dx * L, y + dy * L), fill=min(255, int(255 * al * q / 1.3 * (1 if k < 1.4 else 1.55))), width=max(1, round(w * W)))
         if bl: m = m.filter(ImageFilter.GaussianBlur(bl * W))
         m = np.asarray(m, np.float32) / 255 * (z > dist); a = a * (1 - m[..., None]) + np.array(col, np.float32) * m[..., None]
+    if k >= 1.4:      # heavy rain: every drop that lands throws up a small crown, a ring runs out of it
+        from stick_stage import proj
+        m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); C = S.camera.matrix_world.translation; r = random.Random(seed + 1)
+        for i in range(int(190 * k)):
+            T = r.uniform(.45, .7); q = (t / T + r.random()); n_, u = int(q), (q % 1) * T / .20
+            if u >= 1: continue
+            r2 = random.Random(i * 977 + n_); x, y = C.x + r2.uniform(-3.4, 3.4), C.y + 1.1 + 10 * r2.random() ** 1.7; px, py = proj((x, y, .05)); px, py = px * W, py * H; ds = y - C.y; w_ = W * .050 / ds
+            if not (0 < px < W and 0 < py < H) or z[int(py), int(px)] < ds - .5: continue
+            c_ = int(235 * (1 - u)); R_ = w_ * (.5 + 2.2 * u); lw = max(1, round(W * .0016)); d.ellipse((px - R_, py - R_ * .32, px + R_, py + R_ * .32), outline=int(c_ * .55), width=lw)
+            for j in (-1, 0, 1): h_ = w_ * 3.2 * (1 - abs(j) * .35) * math.sin(PI * min(1, u * 1.1)); d.line((px + j * w_ * .4, py, px + j * w_ * (.6 + 1.2 * u), py - h_), fill=c_, width=lw)
+        m = np.asarray(m, np.float32)[..., None] / 255; a = a * (1 - m) + np.array((232, 238, 246), np.float32) * m
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path)
 # ------------------------------------------------------------------ the mud
 def tower(c, m, x, y, w, h, seed=1, broken=.0, lit=None):
@@ -43,7 +54,7 @@ HUMP = .34; PUD = ((.50, -1.75, .85, .46, .10), (-.62, -2.25, .55, .30, .09), (.
 # the sky tells the story, like ADVANCE: (time, sun colour, cloud colour, right of the middle, above the horizon, size, dark, shut, red, grey, brightness of the sun lamp)
 MOODS = [(0, (255, 156, 74), (98, 82, 102), .10, .22, .27, .36, 0., 0., .05, 1.15), (9.1, (255, 146, 66), (98, 80, 96), .10, .24, .27, .36, 0., 0., .05, 1.15), (11.8, (236, 120, 62), (70, 64, 88), .10, .24, .22, .34, .15, 0., .2, 1.),
     (12.99, (236, 120, 62), (70, 64, 88), .10, .22, .15, .36, .2, 0., .2, 1.), (13.0, (244, 246, 250), (104, 122, 146), .06, .34, .30, .26, 0., 0., .40, 1.25), (15.1, (252, 246, 236), (106, 120, 146), .10, .40, .30, .26, 0., 0., .35, 1.3), (19.2, (252, 244, 232), (106, 120, 146), .10, .40, .32, .26, 0., 0., .35, 1.3), (19.23, (255, 176, 92), (96, 84, 112), .10, .38, .33, .25, 0., .05, .1, 1.4), (21.9, (255, 146, 66), (92, 72, 104), .08, .36, .34, .26, 0., .15, .05, 1.4),
-    (22.15, (255, 96, 46), (128, 30, 26), .04, .26, .28, .36, 0., .8, 0., 1.05), (28.9, (255, 92, 44), (132, 28, 24), .04, .30, .30, .36, 0., .9, 0., 1.1), (29.06, (255, 168, 84), (146, 82, 84), .05, .22, .31, .36, 0., .1, 0., 1.3), (33.36, (255, 158, 76), (150, 80, 80), .05, .24, .32, .36, 0., .15, 0., 1.3),
+    (22.15, (255, 96, 46), (128, 30, 26), .04, .26, .28, .36, 0., .8, 0., 1.05), (27.1, (255, 92, 44), (128, 26, 24), .04, .28, .28, .36, 0., .9, 0., 1.05), (28.3, (255, 120, 52), (122, 26, 30), .04, .34, .46, .34, 0., .8, 0., 1.35), (28.9, (255, 132, 58), (118, 26, 34), .04, .36, .52, .34, 0., .75, 0., 1.4), (29.06, (255, 168, 84), (146, 82, 84), .05, .22, .31, .36, 0., .1, 0., 1.3), (33.36, (255, 158, 76), (150, 80, 80), .05, .24, .32, .36, 0., .15, 0., 1.3),
     (33.385, (255, 92, 44), (136, 26, 22), .05, .26, .30, .40, 0., .95, 0., 1.2), (36.605, (255, 92, 44), (136, 26, 22), .05, .26, .30, .40, 0., .95, 0., 1.2), (36.61, (255, 196, 112), (168, 124, 116), .04, .24, .31, .40, 0., 0., 0., 1.3), (37.7, (255, 190, 110), (166, 122, 116), .04, .24, .31, .40, 0., 0., 0., 1.3), (39.4, (255, 150, 92), (92, 78, 108), .04, .20, .26, .36, 0., 0., .15, 1.1), (60, (255, 150, 92), (92, 78, 108), .04, .20, .26, .36, 0., 0., .15, 1.1)]
 def mood(t):
     i = max(0, min(len(MOODS) - 2, sum(t >= m[0] for m in MOODS) - 1)); a, b = MOODS[i], MOODS[i + 1]; u = max(0., min(1., (t - a[0]) / (b[0] - a[0]))); m = lambda x, y: tuple(p + (q - p) * u for p, q in zip(x, y)) if isinstance(x, tuple) else x + (y - x) * u
@@ -104,7 +115,7 @@ def s_mud(c, cam, foe=False, hump=None, n_men=6, raw=False, host_y=None):
             from PIL import Image; import shutil
             zf_ = np.load(p + '.zf.npy'); shutil.copy(p, p + '.a'); ba([]); im0 = np.asarray(Image.open(p).convert('RGB'), np.float32); shutil.copy(p + '.a', p); os.remove(p + '.a'); np.save(p + '.zf.npy', zf_); ba(FI_); im1 = np.asarray(Image.open(p).convert('RGB'), np.float32); m_ = np.asarray(Image.fromarray(((z < 16) * 255).astype(np.uint8)).resize(im0.shape[1::-1], Image.BILINEAR), np.float32)[..., None] / 255; Image.fromarray((im1 * (1 - m_) + im0 * m_).astype(np.uint8)).save(p)
         else: ba([])
-        skyfx.cruelsky(p, z, t + 3, wa, co, k=1., wound=(M_.x, M_.y), size=M_.size, dark=M_.dark, close=M_.close, flash=flash); skyfx.air(p, z, t, .8, ash=tuple(int(.5 * a_ + 90) for a_ in wa), smoke=tuple(.8 * b_ + 12 for b_ in co), k=.6, embers=.3 if M_.grey > .3 else 1.)
+        skyfx.cruelsky(p, z, t + 3, wa, co, k=1., wound=(M_.x, M_.y), size=M_.size, dark=M_.dark, close=M_.close, flash=flash, wind=3.2); skyfx.air(p, z, t, .8, ash=tuple(int(.5 * a_ + 90) for a_ in wa), smoke=tuple(.8 * b_ + 12 for b_ in co), k=.6, embers=.3 if M_.grey > .3 else 1.)
         rain(p, z, t, rk)
     def tune(t):
         M_ = mood(t); lin = lambda c: tuple((v / 255) ** 1.6 for v in c); w_ = lin(M_.warm); ashen(M_.grey, red=M_.red); key.data.color = w_; key.data.energy = 8.5 * M_.sun; warm_.data.color = w_; kick.data.color = w_; kick.data.energy = 150; c_ = lin(tuple(.35 * v + 165 for v in M_.cool)); pane.data.color = tuple(.5 * a + .5 * b for a, b in zip(w_, c_)); sheen.data.color = c_; pane.data.energy = 2300 * M_.sun

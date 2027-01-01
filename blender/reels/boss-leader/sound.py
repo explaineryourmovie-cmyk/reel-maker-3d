@@ -20,6 +20,7 @@ def main(song, vo, packs, out):
         x = x.copy(); x = lp(x, low) if low else x; x = hp(x, high) if high else x; m = min(len(x), int(fo * SR)); x[-m:] *= np.linspace(1, 0, m)[:, None]; m = min(len(x), 96); x[:m] *= np.linspace(0, 1, m)[:, None]; return x / max(1e-4, abs(x).max())
     y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(42) - .01, B(42) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
     v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 1.9; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
+    low = lp(y, 1500) * np.interp(R, [0, 37.3, 39.0, 43.0, END], [0, 0, .42, .42, .25])[:, None]; song_ = song_ + low      # never silent at the end: the song goes on far away, behind the rain
     fx = np.zeros((N, 2), np.float32); dk = np.ones(N)
     def at(x, t, v=1., p=0.):
         i = int(t * SR); x = x[max(0, -i):]; i = max(0, i); x = x[:max(0, N - i)]; fx[i:i + len(x)] += x * np.array([min(1, 1 - p), min(1, 1 + p)], np.float32) * v
@@ -76,9 +77,15 @@ def main(song, vo, packs, out):
     t = B(18); sw(t - .09, 1.5, 0, 'og:whoosh-4', .7); peak(s('cu:033-explosion', .8, low=1500), t, 1.5); wood(t, 2.); flesh(t, 1.8); steel(t, 1., 0, .7); weight(t, 2.6); arrow(t, 1.6); at(s('og:wind-4', 1., b=1.0, fo=.3), t + .1, .5); at(s('fo:cloth-4', .6), t + .25, .6)      # the giant one; then only air
     at(s('og:breath-1', .8, high=250), t + .12, .8); peak(s('im:plank-medium-2', .6), t + .95, .8, .5)
     t = B(20); weight(t, 2.8); body(t, 2.2); peak(s('cu:033-explosion', .6, low=500), t, 1.1); peak(s('fo:hit-helmet-3', .6, low=1500), t + .02, .7); at(s('im:plate-light-2', .6), t + .1, .5); at(s('cu:020-hit-low', .7, low=700), t + .22, .7)
-    at(s('og:breath-3', .68, .1, .75, high=200), 24.16, 1.); at(s('fo:handle-small-leather', .6), 24.25, .6); body(B(20.75) + .62, .9); at(s('fo:sword-slide-2', .5), 24.85, .6)
-    for t, v in ((24.6, .6), (25.35, .5), (26.0, .45)): at(s('og:breath-3', .72, 1.28, 1.8, high=200), t, v)
-    at(s('fo:handle-small-leather', .55), 25.5, .7); at(s('fo:sword-slide-3', .5), 25.75, .5); at(s('fo:sword-slide-1', .55), 26.2, .5); step(26.4, .8, 0, .75); sw(27.18, .6)
+    t = B(20) + .17; steel(t, .9, .3, .7); wood(t, .8, .3); weight(t, .7)      # his sword sticks in the mud
+    at(s('og:breath-3', .68, .1, .75, high=200), 24.22, 1.); at(s('fo:handle-small-leather', .6), 24.5, .6); at(s('fo:cloth-4', .7), 24.55, .5)
+    t = 24.98; flesh(t, 1.5); peak(s('im:plank-medium-2', .8), t, 1.1); weight(t, .9); at(s('og:breath-1', .75, high=250), t + .04, 1.); wood(t + .66, .35, .5)      # he tears the big arrow out
+    at(s('fo:handle-small-leather', .55), 25.22, .7); body(25.36, 1.); at(s('im:plate-light-2', .6), 25.38, .4)
+    for t, v in ((25.55, .6), (25.9, .5)): at(s('og:breath-3', .72, 1.28, 1.8, high=200), t, v)
+    at(s('fo:sword-slide-3', .5), 25.85, .5); step(26.08, .9, 0, .7); step(26.34, .9, 0, .7); sw(27.18, .8); at(s('cu:146-thunder', .8, b=1.6, fo=.8), 26.42, .5)
+    for t, v in ((26.45, .8), (27.20, 1.5), (27.79, 1.1), (28.07, 1.5)): weight(t, 1.5 * v); peak(s('cu:033-explosion', .7, low=800), t, .8 * v); at(s('im:plank-medium-3', .5), t + .02, .35 * v)      # a word of stone slams into the sky
+    bed('og:crowd-1', 27.3, 29.05, .30, .5, .02, rate=.8, low=2600)
+    t = 28.86; peak(s('cu:033-explosion', .9, low=2400), t + .02, 1.); [wood(t + .02 * q, .3, rn.uniform(-.8, .8)) for q in range(8)]      # they burst
     for q in range(5): steel(28.02 + .05 * q, .14, rn.uniform(-.8, .8), .9)
     # 29 all of them
     t = 29.05; weight(t, 2.); at(s('ho:33', 1., b=1.5, fo=.7), t, .5); at(s('ho:43', 1., b=1.5, fo=.7), t, .35); at(s('cu:146-thunder', .85), t - .05, .8); bed('og:crowd-1', t, B(42) - .02, .48, .04, .02, rate=.85, low=3800)
@@ -98,6 +105,7 @@ def main(song, vo, packs, out):
     for q, v in ((5, .5), (7, .35), (9, .5), (11, .35), (13, .55), (15, .5), ((27.2 - DROP) / BT, .35), ((28.07 - DROP) / BT, .6), (37, .5), (40, .9), (45, .6)): at(s('cu:146-thunder', rn.uniform(.85, 1.15), b=1.6, fo=.8), B(q) - .01, v, rn.uniform(-.4, .4))      # the lightning of film.py, BOLTS
     # 37.8 silence
     E0 = B(46.25); C0 = E0 + 2.1
+    bed('og:rain-2', B(45), N / SR, .42, 1.2, .5, low=9000); at(s('cu:146-thunder', .7), 38.42, .35); at(s('cu:146-thunder', .75), 40.8, .5); at(s('cu:146-thunder', .65), 42.4, .45)
     for q in range(3): step(E0 + .60 + q * .67, .65, -.1, .66); at(s('im:plate-light-2', .75), E0 + .62 + q * .67, .18)
     at(s('fo:cloth-2', .8), E0 + .25, .35, .4); at(s('og:thunder-1', .8), E0 + .2, .35)
     at(s('fo:cloth-3', .6), C0 + .10, .6); body(C0 + .80, .8); at(s('fo:cloth-1', .6), C0 + 1.25, .8); at(s('og:breath-3', .68, .1, .75, high=200), C0 + 1.9, .6)

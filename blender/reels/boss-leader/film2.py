@@ -238,7 +238,7 @@ def ending1(c, cam):
         s = t - T0; op = K(t, (T0 + .55, 0), (T0 + 1.05, 1), (T0 + 2.1, 1), (T0 + 2.7, .55)); bx = (.60, .55); bo.put(t, bx, DN - .30, P(lean=-3, nk=-6 * op, nth=7, nkn=3, fth=-7, fkn=3), (bx[0] - mix(.22, .56, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), (bx[0] + mix(.22, .50, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), head=-.55 * K(t, (T0 + 1.6, 0), (T0 + 2.3, 1)))
         J, _ = heavy(W_.at(s * .80 + .3, (-.42, 2.55), DN), DN, (-.42, 0), wide=.085, lean=9., roll=1.4, head=14.); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.33, .06, -.03)), lh=h + V((.27, -.20, .26)), sword=(-.10, .50, -.85), wind=(.14, .30, .03), head=0.); pin(A, he.J, t, HA, DN)
         for i, m in enumerate(N.men): x, y = ((-1.5, 5.), (1.6, 5.2), (-.5, 6.), (2.6, 6.4))[i]; m.put(P(lean=10, nk=18, nth=8, nkn=6, fth=-8, fkn=6), (x, y), DN, (.2, .2, .03), t, nh=(x - .12, y - .3, .9), fh=(x + .34, y - .15, 1.), spear=(.05, 0, 1), shield=(-.2, -1, -.3))
-        k = s / 2.75; return dict(cam=((mix(.05, -.08, k), mix(-2.95, -2.7, k), .98), (mix(.20, .15, k), .6, .98 + 3.4 * math.tan(math.radians(15.5))), 42), rain=.8)
+        k = s / 2.75; return dict(cam=((mix(.05, -.08, k), mix(-2.95, -2.7, k), .98), (mix(.20, .15, k), .6, .98 + 3.4 * math.tan(math.radians(15.5))), 42), rain=1.7)
     return upd, N
 def clothover(N, m, n=64, k=40):
     """his cape as a sheet: put(z0, u) lays it over the boy, u = 0 in his hands, 1 = down"""
@@ -264,7 +264,7 @@ def ending2(c, cam):
         for me, j in G: q = ss((t - (T0 + 1.75) - .07 * j) / .55); me.vertices.foreach_set('co', (va + (vb - va) * q).ravel()); me.update()
         for i, m in enumerate(N.men): x, y = ((-1.25, 1.7), (1.3, 1.6), (-.7, 2.5), (.8, 2.6), (2.1, 2.4), (-2.1, 2.5))[i]; q = ss((t - (T0 + 1.6) - .08 * i) / .6); m.put(P(lean=8 + 12 * q, nk=16 + 14 * q, nth=8 + 76 * q, nkn=6 + 86 * q, fth=-8 + 4 * q, fkn=6 + 90 * q), (x, y), DN, (.1, .1, .0), t, nh=(x - .16, y - .34, .92 - .26 * q), fh=(x + .30, y - .18, 1. - .14 * q), spear=(.04, 0, 1), shield=(-.2, -1, -.2))
         fg = N.flags[1]; fg.put((.98, .55, -.2), (1.0, .60, 2.75), (1, .2, .05), t, droop=.20, amp=.08)
-        k = ss((t - T0) / 3.6); return dict(cam=((mix(-.55, .05, k), mix(-2.55, -4.3, k), mix(.95, 2.1, k)), (.05, mix(.1, 1.6, k), mix(.62, .62, k)), 50), rain=.7)
+        k = ss((t - T0) / 3.6); return dict(cam=((mix(-.55, .05, k), mix(-2.55, -4.3, k), mix(.95, 2.1, k)), (.05, mix(.1, 1.6, k), mix(.62, .62, k)), 50), rain=2.3)
     return upd, N
 END = 43.9
 SHOTS2 = [(B(6), B(10), fight1), (B(10), B(13.6), fight2), (B(13.6), B(17) - .034, fight3), (B(17) - .034, 25.3, fall), (25.3, 29.05, scream), (29.05, B(32), flood), (B(32), B(34), wedge), (B(34), B(36), wave), (B(36), B(40), crash), (B(40), 36.75, banner), (36.75, 39.3, ending1), (39.3, END, ending2)]

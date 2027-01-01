@@ -98,7 +98,7 @@ def drop2(c, cam):
     return upd, N
 from film2 import *
 from film3 import *
-SHOTS = [(0, B(-17), hall1), (B(-17), B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
+SHOTS = [(0, B(-19), late(hall1, D_)), (B(-19), B(-15), late(walk1, D_)), (B(-15), Q0, late(walk2, D_)), (Q0, Q1, foe1), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
 def main():
     A = sys.argv; g = lambda k, d: A[A.index(k) + 1] if k in A else d; T = sorted(float(x) for x in g('--times', '0').split(',')); rs, spp = int(g('--rs', 1)), int(g('--spp', 4)); W, H_ = (int(x) for x in g('--size', '540x960').split('x')); out = g('--out', '/tmp/film'); os.makedirs(out, exist_ok=True)
     for a, b, fn in SHOTS:
@@ -110,7 +110,7 @@ def main():
         for t in ts:
             NOW['t'] = t; hasattr(N, 'tune') and N.tune(t); r = upd(t); (lx, ly, lz), tg, fov = r['cam']; q = r.get('shake', 0.); look(cam, (lx + q * .5, ly, max(.16, lz + q)), (tg[0] + q * .8, tg[1], tg[2] - q), fov, r.get('roll', 0) + q * 22); bpy.context.view_layer.update(); p = '%s/f%05d.png' % (out, round(t * 30)); shoot(p, ink=9 if rs > 1 else 5, inkz=getattr(N, 'inkz', 9))
             Z_ = np.load(p + '.zf.npy')
-            if fn is hall1: N.post(p, t)
+            if b < 3: N.post(p, t)
             else: N.post(p, t, r.get('rain', 1.), r.get('skyflash', 0.), r.get('fire', 1))
             r.get('mid') and (np.save(p + '.zf.npy', Z_), [f(p) for f in r['mid']]); sets.air(p, **N.air); [f(p) for f in r.get('after', [])]; film(p, t); print('OK', p, flush=True)
 if __name__ == '__main__': main()

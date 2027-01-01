@@ -39,16 +39,19 @@ def main(song, vo, packs, out):
         x = s(n, **k); c = int(.4 * SR); w = np.linspace(0, 1, c)[:, None] ** .5; m = int((t1 - t0) * SR); o = np.zeros((m + len(x), 2), np.float32); i = 0
         while i < m: y = x.copy(); y[:c] *= w if i else 1; y[-c:] *= w[::-1]; o[i:i + len(y)] += y; i += len(x) - c
         o = o[:m]; q = np.arange(m) / SR; at(o * np.minimum(1, np.minimum(q / fi, (m / SR - q) / fo))[:, None], t0, v)
-    # 0 the boss
-    at(s('fo:cloth-2', .8), .9, .3, .2); peak(s('fo:helmet-set-down-1', 1.2), 1.25, .35, .3); sw(B(-20) - .08, .5, 0, 'og:whoosh-3', 1.1); weight(B(-20), 1.1); hero(B(-20), .4)
-    at(s('fo:cloth-3', .7), 2.68, .6, .3); at(s('fo:sword-slide-1', .8), 2.9, .35, .3)
-    for q in range(3): step(3.12 + q * .40, .55 + .1 * q, .3, .8); at(s(pick('im:plate-light', 5), .8), 3.13 + q * .40, .2, .3)
-    # 4 the field
-    bed('og:rain-2', 4.0, N / SR, .15, .1, .6, low=7000); bed('og:wind-4', 4.0, N / SR, .15, .2, .8); bed('og:crowd-1', 4., 8.1, .035, .3, .4, rate=.75, low=900); at(s('cu:146-thunder', .7), 4.1, .28)
-    for q in range(6): step(4.05 + q * BT, .5 + .04 * q, .15 * (-1) ** q, .78); at(s(pick('im:plate-light', 5), .85), 4.07 + q * BT, .15)
-    for q in range(5): at(s('fo:handle-small-leather', 1.1), 4.4 + .36 * q, .12, .6 * (-1) ** q)
-    for q in range(8): at(s('im:plate-light-2', 1.25), 6.2 + .11 * q, .05 * (q < 9), .3)      # the boy shakes
-    at(s('og:breath-1', 1.2, high=350), 6.3, .35, .2); at(s('og:breath-1', 1.25, high=350), 6.75, .3, .2); body(B(-11) + .1, .5); at(s('og:breath-3', .95, .1, .75, high=250), 7.5, .35)
+    # 0 the boss (two beats shorter than the first cut)
+    at(s('fo:cloth-2', .8), .05, .3, .2); peak(s('fo:helmet-set-down-1', 1.2), .25, .35, .3); sw(B(-22) - .08, .5, 0, 'og:whoosh-3', 1.1); weight(B(-22), 1.1); hero(B(-22), .4)
+    at(s('fo:cloth-3', .7), 1.61, .6, .3); at(s('fo:sword-slide-1', .8), 1.83, .35, .3)
+    for q in range(3): step(2.05 + q * .36, .55 + .1 * q, .3, .8); at(s(pick('im:plate-light', 5), .8), 2.06 + q * .36, .2, .3)
+    # 2.8 the field
+    bed('og:rain-2', 2.8, N / SR, .15, .1, .6, low=7000); bed('og:wind-4', 2.8, N / SR, .15, .2, .8); bed('og:crowd-1', 2.8, 8.1, .035, .3, .4, rate=.75, low=900); at(s('cu:146-thunder', .7), 2.9, .28)
+    for q in range(4): step(2.98 + q * BT, .5 + .04 * q, .15 * (-1) ** q, .78); at(s(pick('im:plate-light', 5), .85), 3.0 + q * BT, .15)
+    for q in range(4): at(s('fo:handle-small-leather', 1.1), 3.3 + .36 * q, .12, .6 * (-1) ** q)
+    for q in range(8): at(s('im:plate-light-2', 1.25), 5.1 + .11 * q, .05, .3)      # the boy shakes
+    at(s('og:breath-1', 1.2, high=350), 5.2, .35, .2); at(s('og:breath-1', 1.25, high=350), 5.65, .3, .2); body(B(-13) + .1, .5); at(s('og:breath-3', .95, .1, .75, high=250), 6.4, .35)
+    # 7.07 their commander lifts the blade and lets it fall
+    weight(B(-11), 1.5); at(s('ho:33', .75, b=1.3, fo=.5), B(-11), .5); at(s('cu:146-thunder', .8), B(-11) - .02, .6); bed('og:crowd-1', B(-11), B(-9), .16, .1, .1, rate=.65, low=1400); at(s('fo:sword-slide-1', .7), B(-10.7), .6, .2); weight(B(-10), .8)
+    sw(B(-9.3), 1.1, 0, 'og:whoosh-4', .8); at(s('im:plate-light-2', .7), B(-9.4), .4)
     # 8 the arrows
     for q in range(26): at(s('fo:cloth-%d' % (1 + q % 4), 1.5, high=500), 8.05 + .012 * q, .13, rn.uniform(-.8, .8))
     for q in range(20): peak(s('cu:%s' % ('001-whoosh-fast', '003-whoosh-fast', '008-swish')[q % 3], rn.uniform(.8, 1.3)), 8.35 + .045 * q, .05 + .012 * q, rn.uniform(-.8, .8))
@@ -86,7 +89,7 @@ def main(song, vo, packs, out):
     sw(B(32) + .05, .6, 0, 'og:whoosh-3', .7); at(s('ho:33', 1., b=1.5, fo=.7), B(32), .5); weight(B(32), 1.6); weight(B(33), 1.2)      # from the sky
     for k in np.arange(30, 35, .5): weight(B(k), .55)      # the whole army steps on the beat
     # 33.9 the boy
-    at(s('ho:33', .8, b=1.2, fo=.5), B(39), .5); weight(B(39), 1.1); at(s('fo:sword-slide-1', .7), B(39.1), .8, .4); [step(B(39.2) + .13 * q, .5, -.3, 1.2) for q in range(3)]; sw(B(39.9), 1.2, .2, 'og:whoosh-4', .8)
+    at(s('ho:33', .8, b=1.2, fo=.5), B(38.05), .5); [(step(B(k), 1.1, .5, .6), weight(B(k), .7), at(s('im:plate-light-2', .65), B(k) + .02, .3, .5)) for k in (38.5, 39)]; at(s('fo:sword-slide-1', .7), B(38.6), .8, .4); [step(B(39.2) + .13 * q, .5, -.3, 1.2) for q in range(3)]; sw(B(39.9), 1.2, .2, 'og:whoosh-4', .8)
     t = B(40); flesh(t, 2.2); wood(t, 1.6); steel(t, 1., 0, .8); weight(t, 2.4); hero(t, .7); at(s('og:breath-1', 1.25, high=350), t + .06, .9); body(t + .55, .8, -.4); peak(s('fo:hit-helmet-1', .9), t + .50, .6, -.5)
     sw(B(41.5), 1.3, 0, 'og:whoosh-4', .65); at(s('im:plate-light-2', .7), B(41.3), .5); [step(B(41) + .13 * q, .7, -.3, .8) for q in range(3)]; sw(B(41.93), 1.2, 0, 'og:whoosh-1', 1.2)
     t = B(42); flesh(t, 2.6); steel(t, 1.6, 0, .8); steel(t + .01, 1.2, 0, 1.25); weight(t, 2.8); peak(s('cu:033-explosion', .7, low=700), t, 1.4); at(s('fo:sword-slide-3', .5), t + .05, .9, .3); at(s('og:wind-4', .6, b=1.1, fo=.4), t + .1, .55)      # the song dies with him

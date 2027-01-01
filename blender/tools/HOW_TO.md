@@ -555,3 +555,8 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - A man on his back: thigh angles go to 84-89, or he lies with his legs in the ground. Enemies need real red and light grey, black on dark hides who gets hit.
 - Ground far behind a crowd turns into a bright block with a flat edge: `N.skyfrom = 48..60` paints sky there.
 - Only one shot changed after a clip was sent to GitHub: draw that shot's pictures on this machine (64 rough ones = 6 min) and lay them over the clip, don't redraw everything.
+- The enemy must not wear the colour of another main figure (our enemies were red like the boss: nobody knew who was who). One colour per side: black and bone against blue; red and gold only for the boss.
+- The villain is shown once BEFORE the drop, doing what starts the trouble (he lifts the blade, lets it fall, the arrows fly). Only then his head at the end pays something off.
+- A sacrifice needs 3 beats in one wide shot: all three people visible, the threat rises, the third one runs in. Under 1 s it is not understood.
+- First clear action by 1.2 s. When an opening drags, start the same shot later (`late(shot, -2*BT)`) instead of building a new one; then move words and sound by the same amount.
+- Main enemy = the full `Leader` wardrobe in dark materials (plates, fur, torn cape), never the plain soldier with a helmet.

@@ -8,7 +8,7 @@ def warpt(t, hits, A=.055):
 class Foes:
     """black men with red shields, seen from near"""
     def __init__(s, N, n, seed=0):
-        w = copy.copy(N.w); cr = N.w.crowd if N.w.foe else foecrowd(N); w.mtun = battered('ftun', (.21, .016, .014), 'cloth', True, (.8, .8, .4), dirt=.5, blood=.2); w.mcape = battered('fcape', (.10, .010, .012), rag=.6, glow=.3, dirt=.5, blood=.1); w.bskin = mat('fskin1', (.13, .12, .125), 0, .7); w.bhead = mat('fhead1', (.15, .14, .145), 0, .6); w.helm = battered('fhelm', (.20, .20, .22), 'steel', True, (.6,) * 3, dirt=.3, blood=.3); w.shcl = battered('fsh', (.24, .014, .012), 'cloth', True, (2.,) * 3, dirt=.5, blood=.2); w.mail = w.bskin
+        w = copy.copy(N.w); w.trim = mat('ftrim', (.05, .045, .045), 0, .5); cr = N.w.crowd if N.w.foe else foecrowd(N); w.mtun = battered('ftun', (.085, .078, .076), 'cloth', True, (.8, .8, .4), dirt=.5, blood=.2); w.mcape = battered('fcape', (.040, .036, .038), rag=.6, glow=.3, dirt=.5, blood=.1); w.bskin = mat('fskin1', (.13, .12, .125), 0, .7); w.bhead = mat('fhead1', (.15, .14, .145), 0, .6); w.helm = battered('fhelm', (.20, .20, .22), 'steel', True, (.6,) * 3, dirt=.3, blood=.3); w.shcl = battered('fsh', (.50, .43, .32), 'cloth', True, (2.,) * 3, dirt=.5, blood=.2); w.mail = w.bskin
         for m, k in ((w.mtun, 4.), (w.mcape, 2.), (w.bskin, 7.), (w.bhead, 8.), (w.helm, 8.), (w.shcl, 3.)): sunrim(m, N.SUN, k, G3, .42)
         s.N = N; s.m = [Soldier(N.c, w, 'fo%d' % i, sc=1.04 + .03 * (i % 3), spear=i % 2 == 0, shield=True, seed=i + seed) for i in range(n)]; s.R = RUN(); s.ax = [None if m.sp else obj(swordmesh(w.helm, w.helm, w.leath, .9), N.c, idx=fid()) for m in s.m]
     def arm_(s, i, J, r_, d):
@@ -46,13 +46,13 @@ def allof(m):
             if isinstance(q, bpy.types.Object): O.append(q)
     return [o for o in O if o not in f.strp.values()]
 def foecrowd(N):
-    if not hasattr(N, 'fc'): N.fc = [mat('fskin', (.10, .09, .09)), mat('fcloth', (.022, .018, .020), 0, .85), mat('fsteel', (.10, .10, .12), 0, .35), mat('fwood', (.03, .02, .016)), battered('fshield', (.17, .012, .010), 'cloth', True, (2.,) * 3, dirt=.5, blood=.2)]; [sunrim(m_, N.SUN, 2.6, G3, .36) for m_ in N.fc]
+    if not hasattr(N, 'fc'): N.fc = [mat('fskin', (.10, .09, .09)), mat('fcloth', (.022, .018, .020), 0, .85), mat('fsteel', (.10, .10, .12), 0, .35), mat('fwood', (.03, .02, .016)), battered('fshield', (.42, .36, .27), 'cloth', True, (2.,) * 3, dirt=.5, blood=.2)]; [sunrim(m_, N.SUN, 2.6, G3, .36) for m_ in N.fc]
     return N.fc
 def place(foe, **k):
     def f(c, cam): N = s_mud(c, cam, foe=foe, raw=True, **k); N.w.foe = foe; return N
     return f
 def foemats(N):
-    if not hasattr(N, 'fmt'): N.fmt = list(N.w.crowd if N.w.foe else foecrowd(N)); N.fmt[1] = battered('fred', (.20, .013, .011), 'cloth', True, (.8, .8, .4), dirt=.5, blood=.1); sunrim(N.fmt[1], N.SUN, 3., G3, .42)
+    if not hasattr(N, 'fmt'): N.fmt = list(N.w.crowd if N.w.foe else foecrowd(N)); N.fmt[1] = battered('fred', (.085, .078, .075), 'cloth', True, (.8, .8, .4), dirt=.5, blood=.1); sunrim(N.fmt[1], N.SUN, 3., G3, .42)
     return N.fmt
 def mesh10(N, foe): M = foemats(N) if foe else [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]; return [join(warrior('run', foe, 3 + i % 4, run=2 * PI * i / 10), ('fr%d' if foe else 'or%d') % i, M) for i in range(10)]
 class Mob:

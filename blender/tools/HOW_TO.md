@@ -537,3 +537,5 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Fire on a far building = many small flames in a row on top of the walls; four big ones look like stickers.
 - Rich against wrecked must read without words: clean, warm gold and red on him, torn, cold blue and mud on the leader.
 - Focus (air focus=) goes behind the hero, never on the camera side of him: blur also eats his outline.
+- CAMERA (Anisagi: "make sure camera angle also looks good"): straight on at eye height is the boring default. Test 3 angles per picture at 360x640 first (`draw(..., cam_=(loc, target, fov))`, about 10 s each). What won: power = from low behind the small man's shoulder, looking UP at the throne; leader = knee height (0.5 m), close (3.2 m), head alone against the sky. Then check: no spear or hand touches a head, nothing bright peeks out from behind a head.
+- Loudness tells where a drop IS, never whether the song fits. Cut 2 parts and let Anisagi listen.

@@ -78,9 +78,9 @@ def s_hall(c, cam):
     for _ in range(60): q = new(ball(), mudp, c, 999); k = r.uniform(.006, .022); q.matrix_world = Matrix.Translation((-.26 + r.gauss(0, .24), r.uniform(-3.4, -.5), .014)) @ Matrix.Diagonal((k, k * 1.3, .002, 1))
     def upd(t):
         up_ = PI / 2; ld.put(P_(lean=2, nk=-9, nth=9, nkn=5, fth=-9, fkn=4, nsh=8, nel=14, fsh=-8, fel=12), (-.30, -.95), up_ - .16, (.10, -.30, .02), t, sword=(.16, -.06, -1.), hand='f' if math.cos(up_ - .16) > 0 and 0 else 'n', nh=(.14, -1.00, .99), fh=(-.74, -.92, 1.00), L=1.40)
-        for (x, y, dy), m in zip(((.78, -.62, .10), (-1.12, -.42, -.12), (1.30, .02 - .35, .16), (-1.72, .0 - .2, -.1)), men):
+        for (x, y, dy), m in zip(((1.02, -.62, .10), (-1.52, -.42, -.12), (1.30, .02 - .35, .16), (-2.15, .0 - .2, -.1)), men):
             m.put(P_(lean=9, nk=5, nth=84, nkn=86, fth=-4, fkn=94), (x, y), up_ + dy, (.06, -.22, .0), t, nh=(x + .10, y + .34, .62), fh=(x + .30, y + .22, .84), spear=(.03, .04, 1))
-        return dict(cam=((-.04, -4.75, 2.35), (.03, 3.2, 2.22), 52))
+        return dict(cam=((-1.32, -3.25, 1.05), (.10, 3.2, 2.50), 50))
     def post(p, t):
         z = np.load(p + '.zf.npy'); hallkit.glow.z = z.copy(); np.save(p + '.zf.npy', z); battleair(p, SUN, t, near=5., reach=30., top=.55, warm=(255, 170, 88), cool=(64, 52, 54), smoke=[(.15, .52, .30, .10, 10, (150, 110, 78), .28), (.9, .45, .30, .10, 10, (150, 110, 78), .28)], rays=.95, bloom=.30, embers=34, seed=12); glow(p, .5)
     return upd, post, dict(focus=9.6, blur=.5, top=.92, sat=1.06, inkz=5.2)

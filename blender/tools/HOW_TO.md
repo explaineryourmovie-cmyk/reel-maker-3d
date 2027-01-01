@@ -282,3 +282,4 @@ Nothing is broken, but everything is too even. Check these before the person has
 ## Guitar (2027-01-01, guitarkit.py)
 `guitar(c, 'old'|'new')` = a taped-up or a shiny acoustic; `hold(pos, neck, front)` places it, `spot(...)` gives the point on it where a hand goes. Example with two beds and a lamp: reels/tomorrow/opening.py.
 Laughing at somebody needs a side view (yaw near -2.6): seen from the front, leaning back disappears. Something that snaps is one clean arc plus a small star at the hit; a loose S curve reads as smoke.
+A painted view behind a window (reels/tomorrow/mountains.py) must only glow (black base colour), else a lamp in the room draws a hard line across it. A man lying down: lean near -79, hips at mattress height, a pillow placed from his head position, else he floats.

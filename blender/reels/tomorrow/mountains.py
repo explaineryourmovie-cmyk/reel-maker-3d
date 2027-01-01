@@ -1,27 +1,28 @@
 """TOMORROW, Anisagi's own picture of the opening (1 Jan): big window, mountains at night, one lies on his bed, one sits and tries to play. python3 mountains.py OUT.png W H spp [nocap]"""
 from opening import *
-def pic_mountains(w=1500, h=1300):
+NIGHT = dict(hi=(9, 16, 48), lo=(81, 114, 185), moon=(250, 246, 226), glow=(.8, .92, 1.1), gk=1., stars=1, far=((196, 212, 240), (62, 84, 140)), near=((140, 162, 206), (36, 54, 102)), mist=(96, 126, 186), pine=((30, 48, 88), (10, 18, 40)), at=(.70, .20), r=74)
+def pic_mountains(w=1500, h=1300, pal=NIGHT, name='mount', e_=1.25):
     """moonlit snow mountains in layers, mist between them, stars, pines in front"""
     import numpy as np
     from PIL import Image, ImageFilter
     q = np.random.default_rng(7); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u = yy / h; A = lambda *c_: np.array(c_, np.float32)
-    im = A(9, 16, 48) * (1 - u[..., None]) + A(74, 104, 168) * u[..., None] * 1.1
-    st = np.zeros((h, w), np.float32); [st.__setitem__((slice(y, y + s), slice(x, x + s)), b) for x, y, s, b in zip(q.integers(0, w - 5, 260), q.integers(0, int(h * .55), 260), q.choice([2, 3, 5], 260, p=[.6, .3, .1]), q.uniform(90, 255, 260))]; im += st[..., None]
-    mx, my, r = w * .70, h * .20, 74; d = np.hypot(xx - mx, yy - my); im += (np.exp(-(d / 300) ** 2) * 62 + np.exp(-(d / 130) ** 2) * 60)[..., None] * A(.8, .92, 1.1); k = np.clip(r - d, 0, 2)[..., None] / 2; im = im * (1 - k) + A(250, 246, 226) * k
+    im = A(*pal['hi']) * (1 - u[..., None]) + A(*pal['lo']) * u[..., None]
+    st = np.zeros((h, w), np.float32); [st.__setitem__((slice(y, y + s), slice(x, x + s)), b) for x, y, s, b in zip(q.integers(0, w - 5, 260), q.integers(0, int(h * .55), 260), q.choice([2, 3, 5], 260, p=[.6, .3, .1]), q.uniform(90, 255, 260))]; im += st[..., None] * pal['stars']
+    mx, my, r = w * pal['at'][0], h * pal['at'][1], pal['r']; d = np.hypot(xx - mx, yy - my); im += (np.exp(-(d / 300) ** 2) * 62 + np.exp(-(d / 130) ** 2) * 60)[..., None] * A(*pal['glow']) * pal['gk']; k = np.clip(r - d, 0, 2)[..., None] / 2; im = im * (1 - k) + A(*pal['moon']) * k
     def fbm(seed, n, rough=.5):
         g = np.random.default_rng(seed); y = np.zeros(w); a = 1.
         for o in range(8): m = int(n * 2 ** o) + 2; y += a * np.interp(np.linspace(0, m - 1, w), np.arange(m), g.uniform(-1, 1, m)); a *= rough
         return y
     def peaks(P, seed, amp): return np.interp(np.arange(w), [p[0] * w for p in P], [p[1] * h for p in P]) + fbm(seed, 7, .55) * amp
-    for P, seed, amp, lit, dark, snow in (([(0, .50), (.14, .40), (.28, .52), (.46, .27), (.60, .46), (.78, .36), (1, .52)], 3, 16, (196, 212, 240), (62, 84, 140), 1.), ([(0, .58), (.10, .62), (.25, .47), (.42, .66), (.62, .60), (.86, .45), (1, .58)], 5, 15, (140, 162, 206), (36, 54, 102), .8)):
+    for P, seed, amp, lit, dark, snow in (([(0, .50), (.14, .40), (.28, .52), (.46, .27), (.60, .46), (.78, .36), (1, .52)], 3, 16, *pal['far'], 1.), ([(0, .58), (.10, .62), (.25, .47), (.42, .66), (.62, .60), (.86, .45), (1, .58)], 5, 15, *pal['near'], .8)):
         top = peaks(P, seed, amp); dep = yy - top[None]; S1, S2, S3 = (fbm(seed + o, 16, .62) for o in (30, 31, 32)); sm = np.convolve(np.pad(top, 30, 'edge'), np.ones(61) / 61, 'valid'); sl = np.gradient(sm); at_ = lambda f, x: np.interp(x, np.arange(w), f)
         edge_ = xx + at_(S3, xx * .3 + dep * 1.4) * 26; right = np.clip(at_(sl, edge_) * 3.5 + .5, 0, 1); rib = right * at_(S1, xx - dep * .55) + (1 - right) * at_(S2, xx + dep * .55); L = np.clip(.16 + right * .52 + rib * .42, 0, 1); L = L * L * (3 - 2 * L)   # the sides turned to the moon are bright snow
-        c_ = A(*dark) + (A(*lit) - A(*dark)) * (L * np.clip(1.15 - dep / (h * .42), .12, 1) * snow)[..., None]; mist = np.clip(dep / (h * .34), 0, 1)[..., None] ** 1.6; c_ = c_ * (1 - mist * .75) + A(96, 126, 186) * mist * .75; m = np.clip(dep, 0, 1.5)[..., None] / 1.5; im = im * (1 - m) + c_ * m
+        c_ = A(*dark) + (A(*lit) - A(*dark)) * (L * np.clip(1.15 - dep / (h * .42), .12, 1) * snow)[..., None]; mist = np.clip(dep / (h * .34), 0, 1)[..., None] ** 1.6; c_ = c_ * (1 - mist * .75) + A(*pal['mist']) * mist * .75; m = np.clip(dep, 0, 1.5)[..., None] / 1.5; im = im * (1 - m) + c_ * m
     pic = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); from PIL import ImageDraw; d = ImageDraw.Draw(pic)
-    for base, col, n, s0 in ((.84, (30, 48, 88), 46, 95), (.95, (10, 18, 40), 30, 190)):
+    for base, col, n, s0 in ((.84, pal['pine'][0], 46, 95), (.95, pal['pine'][1], 30, 190)):
         d.rectangle((0, int(base * h), w, h), fill=col)
         for x in np.linspace(-20, w + 20, n): x += q.uniform(-18, 18); s = s0 * q.uniform(.55, 1.15); b = base * h + 12; [d.polygon([(x, b - s * (1 - .16 * j)), (x - s * (.07 + .052 * j), b - s * (.74 - .17 * j)), (x + s * (.07 + .052 * j), b - s * (.74 - .17 * j))], fill=col) for j in range(5)]
-    m = picture('mount', pic, .9, 1.25); b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; return m   # only glows: lamps of the room drew a hard line across it
+    m = picture(name, pic, .9, e_); b = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; return m   # only glows: lamps of the room drew a hard line across it
 def calmroom(c, X=.12, Z=1.86, Ww=1.56, Hh=1.30):
     paint('wall', (.085, .125, .165), (.12, .13, .14), age=.15); wood('floor', (.15, .078, .042), 1, True, .45, .5, .3, 0); wood('trim', (.20, .115, .062), 2, rough=.45, worn=.4); t = MATS['trim']
     b = Batch(c, 1); b.box((0, 1.65, 2.2), (7, .1, 4.4), MATS['wall'], r=0); b.done(); b = Batch(c, 2); b.box((0, -.5, -.03), (7, 6, .06), MATS['floor'], r=0); b.done(); b = Batch(c); b.box((0, 1.585, .07), (7, .03, .14), t, r=.006); b.done()

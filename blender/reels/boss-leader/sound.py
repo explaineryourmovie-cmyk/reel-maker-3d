@@ -64,7 +64,7 @@ def main(song, vo, packs, out):
     for k in np.arange(1, 16.8, .25): step(B(k) + rn.uniform(-.04, .04), .17, rn.uniform(-.9, .9), 1.)
     for k in np.arange(3, 6, .55): step(B(k), .6, 0, .8)
     sw(B(5.5), .7, 0, 'og:whoosh-4', .9); sw(B(6.9), .9, 0, 'og:whoosh-1', 1.2)
-    for k, f in ((7, flesh), (9, wood), (11, flesh), (12, steel), (13, flesh), (15, flesh)): t = B(k); k not in (12,) and sw(t - .1, .8, 0, 'og:whoosh-1', 1.3); f(t, 1.3); steel(t, .8); weight(t, 1.1); hero(t, .5); body(t + .62, .7, .4)
+    for k, f in ((7, flesh), (8, flesh), (9, wood), (11, flesh), (12, steel), (13, flesh), (14, flesh), (15, flesh)): t = B(k); k not in (12,) and sw(t - .1, .8, 0, 'og:whoosh-1', 1.3); f(t, 1.3); steel(t, .8); weight(t, 1.1); hero(t, .5); body(t + .62, .7, .4)
     for q in range(40): (steel, wood, steel, body)[q % 4](B(6.5) + rn.uniform(0, 10) * BT, rn.uniform(.08, .18), rn.uniform(-.9, .9))
     sw(B(14.75), .9, 0, 'og:whoosh-4', 1.2); [body(B(15) + .5 + .06 * q, .6, .5 * (-1) ** q) for q in range(4)]
     # 22.1 the arrow: everything dies

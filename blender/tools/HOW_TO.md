@@ -11,6 +11,8 @@ what the new reel does better than it in the hook, the drop, the middle and the 
    Answer the "human" questions in plan.json honestly: they are the things no program can judge.
 3. `python3 blender/tools/run_gates.py blender/reels/<name> --stills /tmp/s` = all checks + one small still per place. Pair the stills with the ref, show the person.
 4. Workflow "Blender render" runs the same checks again, stops on any FAIL, renders, then checks the finished video (out/video_check.txt). plan.json "accept" works for that check too ("FLASHES 2": reason); a red run still saves the video in out/.
+5. Smooth (31 Dec): always 30 pictures a second, also behind a phone; captions ease in and move in sub-pixels (`words()` in mirror-year/draft_join.py). Walks: `tools/realmove.py`, real recorded steps, instead of hand-made ones.
+6. Fire: `flame()` in mirror-year/hook.py paints a real-looking flame on the finished picture; the ember is `embr`, smoke is `wisp()`.
 Accept a FAIL on purpose: plan.json `"accept": {"EDGE CUT riv": "he leaves the frame, story beat"}`.
 
 **New fix from the person?** Code it in the kit or as a check, add a line to `fixes.json`, add its case to `test_gates.py`, run `fix_audit.py --md FIXES.md`.
@@ -276,3 +278,7 @@ Nothing is broken, but everything is too even. Check these before the person has
 - FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
 - The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
 - `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.
+
+## Guitar (2027-01-01, guitarkit.py)
+`guitar(c, 'old'|'new')` = a taped-up or a shiny acoustic; `hold(pos, neck, front)` places it, `spot(...)` gives the point on it where a hand goes. Example with two beds and a lamp: reels/tomorrow/opening.py.
+Laughing at somebody needs a side view (yaw near -2.6): seen from the front, leaning back disappears. Something that snaps is one clean arc plus a small star at the hit; a loose S curve reads as smoke.

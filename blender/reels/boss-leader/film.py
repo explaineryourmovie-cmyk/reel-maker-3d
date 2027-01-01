@@ -96,7 +96,7 @@ def drop2(c, cam):
         u = ss(s / (T1 - T0)); d = mix(3.5, 2.5, u) - 1.1 * jm; return dict(cam=((mix(-.55, .18, u), h.y - d, mix(.55, .40, u)), (.0, h.y, mix(1.15, 1.25, u) + 1.05 * jm), mix(50, 58, u)), roll=mix(-3, 2, u), shake=hitk(t, [(B(4), .5), (B(5), .6)], .04, 9, 13) + .010 * math.sin(s * 2 * PI / BT * 2), rain=1.2)
     return upd, N
 from film2 import *
-SHOTS = [(0, 4.02, hall1), (4.02, B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(3), drop1), (B(3), B(6), drop2), *SHOTS2]
+SHOTS = [(0, B(-17), hall1), (B(-17), B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(3), drop1), (B(3), B(6), drop2), *SHOTS2]
 def main():
     A = sys.argv; g = lambda k, d: A[A.index(k) + 1] if k in A else d; T = sorted(float(x) for x in g('--times', '0').split(',')); rs, spp = int(g('--rs', 1)), int(g('--spp', 4)); W, H_ = (int(x) for x in g('--size', '540x960').split('x')); out = g('--out', '/tmp/film'); os.makedirs(out, exist_ok=True)
     for a, b, fn in SHOTS:

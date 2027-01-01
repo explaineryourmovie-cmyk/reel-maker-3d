@@ -57,4 +57,7 @@ def flashp(k):
 def mobskin(N):
     if not hasattr(N, 'msk'): N.msk = battered('mobskin', (.52, .49, .46), 'skin', dirt=1., blood=.15); sunrim(N.msk, N.SUN, 7., G3, .42)
     return N.msk
-def mobmesh(N, n=10): return [join(warrior('run', False, 3 + i % 4, run=2 * PI * i / n), 'rm%d' % i, [mobskin(N), N.w.mtun, N.w.helm, N.w.woodm]) for i in range(n)]
+def mobblue(N):
+    if not hasattr(N, 'mbl'): N.mbl = battered('mobtun', (.040, .085, .33), 'cloth', True, (.8, .8, .4), dirt=.55, blood=.25); sunrim(N.mbl, N.SUN, 4., G3, .42)
+    return N.mbl
+def mobmesh(N, n=10): return [join(warrior('run', False, 3 + i % 4, run=2 * PI * i / n), 'rm%d' % i, [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for i in range(n)]

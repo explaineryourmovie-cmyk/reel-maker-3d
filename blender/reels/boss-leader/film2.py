@@ -51,7 +51,7 @@ def foecrowd(N):
 def place(foe, **k):
     def f(c, cam): N = s_mud(c, cam, foe=foe, raw=True, **k); N.w.foe = foe; return N
     return f
-def mesh10(N, foe): M = N.w.crowd if (foe == N.w.foe) else foecrowd(N) if foe else [mobskin(N), N.w.mtun, N.w.helm, N.w.woodm]; return [join(warrior('run', foe, 3 + i % 4, run=2 * PI * i / 10), ('fr%d' if foe else 'or%d') % i, M) for i in range(10)]
+def mesh10(N, foe): M = (N.w.crowd if N.w.foe else foecrowd(N)) if foe else [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]; return [join(warrior('run', foe, 3 + i % 4, run=2 * PI * i / 10), ('fr%d' if foe else 'or%d') % i, M) for i in range(10)]
 class Mob:
     """runners made of ten meshes; L = [(x, y)], yaw, v = speed"""
     def __init__(s, N, M, L, yaw, v, seed=1): r = random.Random(seed); s.M, s.yaw, s.v = M, yaw, v; s.O = [(obj(M[0], N.c, idx=fid()), x, y, r.random(), r.uniform(.94, 1.06)) for x, y in L]; s.f = (math.cos(yaw), math.sin(yaw))
@@ -107,12 +107,12 @@ KN = P(lean=22, nk=24, nth=88, nkn=92, fth=-6, fkn=96)
 def stuck(N, n=2): return [obj(N.am, N.c, idx=998) for _ in range(n)]
 def pin(A, J, t, hits, yaw):
     """the arrows in him: shoulder and thigh, they move with him"""
-    f = V((math.cos(yaw), math.sin(yaw), 0)); rt = V((f.y, -f.x, 0)); nk, hp = V(J['neck']), V(J['hip']); Q = [(nk.lerp(hp, .22) + rt * .13 + f * .12, f * .40 + V((0, 0, .06)) + rt * .9), (nk.lerp(hp, .60) - rt * .10 + f * .13, f * .85 + V((0, 0, .42)) - rt * .2)]
+    f = V((math.cos(yaw), math.sin(yaw), 0)); rt = V((f.y, -f.x, 0)); nk, hp = V(J['neck']), V(J['hip']); Q = [(nk.lerp(hp, .22) + rt * .13 + f * .12, f * .40 + V((0, 0, .06)) + rt * .9), (nk.lerp(hp, .60) - rt * .10 + f * .13, f * .55 + V((0, 0, .02)) - rt * .75)]
     for o, (q, d), h in zip(A, Q, hits): s = h - t; o.hide_render = s > .26; d = d.normalized(); aim(o, q + d * 24 * max(0, s), d + V((.05 * math.exp(-max(0, -s) * 9) * math.sin(-s * 70) if s < 0 else 0, 0, 0)), 1.0)
 HA = (B(17), B(17) + .30)
 def fall(c, cam):
     """the song dies with the arrow. He sinks to one knee, behind him the whole army stops"""
-    N = place(False, hump=.15, n_men=6)(c, cam); he = Hero(N, False); A = stuck(N); M = mesh10(N, False); st = join(warrior('stand', False, 2), 'stm', [N.w.bskin, N.w.mtun, N.w.helm, N.w.woodm]); T0 = B(17) - .20; by = Boy(N)
+    N = place(False, hump=.15, n_men=6)(c, cam); he = Hero(N, False); A = stuck(N); M = mesh10(N, False); st = join(warrior('stand', False, 2), 'stm', [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]); T0 = B(17) - .20; by = Boy(N)
     def upd(t):
         d = K(t, (B(17), 0), (B(17) + .12, .18, 'o'), (B(17) + .30, .22), (B(17) + .42, .40, 'o'), (23.35, 1, 'i')); hd = K(t, (23.3, 0), (23.45, 1, 'o')); j = hitk(t, [(B(17), 1), (B(17) + .30, .8)], .05, 9, 5); up = P(lean=2 - 240 * j, nk=-12, nth=16, nkn=10, fth=-14, fkn=8); br = .5 + .5 * math.sin((t - 23.4) * 3.6); p = mix(up, KN, d); p['lean'] += 5 * math.sin(PI * hd) + 2.5 * br * hd; p['nk'] += 10 * hd - 14 * K(t, (24.45, 0), (24.7, 1), (25.2, .2)); yaw = DN + .20; X = (0, .05 - .18 * d); g = N.ground(0, 0) * .9; J = lr(he.ld.f.pose(p, X, yaw, breath=0), yaw); h = V(J['hip'].tolist()); pl = V((-.34, -.52, 0)); rk = K(t, (B(17) + .3, 0), (23.2, 1)); rh = (h + V((-.30, -.05, 1.18))).lerp(V((pl.x, pl.y, 1.02)), rk); sw = V((.05, -.1, 1)).lerp(V((.02, -.02, -1)), ss(rk * 1.2))
         he.put(t, yaw, J=J, z=g, rh=rh + V((0, 0, g * .3)), lh=(h + V((.42, .0, .05))).lerp(h + V((.16, -.40, .10)), d), sword=tuple(sw), wind=(.30, .22, .06), head=0.); pin(A, he.J, t, HA, yaw)
@@ -143,30 +143,48 @@ def flood(c, cam):
         for i, F_ in enumerate(N.flags[:2]): x = (1.25, -1.45)[i]; y = Y + (2.2, 3.2)[i] - v * 1.15 * s; F_.put((x, y, .7), (x - .1, y - .6, 3.5), (.3, 1, .05), t, droop=.1, amp=.16)
         u = ss(s / 1.66); return dict(cam=((mix(.7, -.35, u), h.y - mix(2.7, 3.3, u), mix(.45, .62, u)), (.0, h.y + .2, 1.28), mix(52, 62, u)), fire=0, roll=mix(4, -3, u), shake=hitk(t, [(T0, 1.2), (B(31), .6), (B(32), .6)], .05, 7, 13) + .012 * math.sin(s * 2 * PI / BT * 2), rain=1.2)
     return upd, N
+def wave(c, cam):
+    """PAYOFF: from above, two whole armies run into each other on beat 33, lightning hits at that moment, he is the point of the blue wave"""
+    N = place(True, hump=0., n_men=0, host_y=90.)(c, cam); he = Hero(N, False); A = stuck(N); R = RUN(); r = random.Random(21); T0 = B(32); H = B(33); T1 = B(34); Y0 = 1.9
+    def G(sd, n, rows): return [(sd * (i * .78 + abs(j - rows * .32) * (.34 if sd < 0 else .04) + r.uniform(-.2, .2)), Y0 - .9 + .74 * j + r.uniform(-.2, .2)) for i in range(n) for j in range(rows)]
+    V1, V2 = 5.6, 4.6; D1, D2 = V1 * (H - T0) + .3, V2 * (H - T0) + .3; own = Mob(N, mesh10(N, False), [(x - D1 - .9, y) for x, y in G(-1, 15, 19) if abs(y - Y0) > .55 and y > Y0 or x < -1.6], 0., V1); foe = Mob(N, mesh10(N, True), [(x + D2, y) for x, y in G(1, 15, 19) if y > Y0 + .75 or x > 3.6], PI, V2, 2); blue = [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]; hm = [join(warrior('hit', q, 5 + i), 'wv%d%d' % (q, i), N.w.crowd if q else blue) for q in (1, 0) for i in range(2)]; fy = [(obj(hm[0 if i % 5 else 2], c, idx=fid()), r.uniform(.0, .8), r.uniform(Y0 + .6, 11.), r.uniform(0, .25), r.uniform(1., 5.), r.uniform(4.2, 9.5), r.uniform(-3, 3)) for i in range(40)] + [(obj(hm[i % 2], c, idx=fid()), .5 + .42 * i, Y0 + (-.35, .35, .0)[i % 3], .13 * (.5 + .42 * i) - .05, r.uniform(1.5, 4.), r.uniform(3.6, 6.2), r.uniform(-2, 2)) for i in range(8)]; rn_ = [(obj(foe.M[0], c, idx=fid()), q[1], q[2], i * .13) for i, q in enumerate(fy[-8:])]; sky = light('SUN', (-6, -14, 26), (0, 6, 0), 0, (.76, .86, 1.), .03, c)
+    fl_ = [Flag(c, N.flags[0].o.data.materials[0], N.w.woodm, 1.9, 1.3, n=20, k=12) for _ in range(0)]
+    def upd(t):
+        w = warpt(t, [H], .07); s = w - T0; a_, q0 = max(0, w - H), 0
+        for mb, sd in ((own, -1), (foe, 1)):
+            for o, x, y, f, k in mb.O: d = mb.v * k; go = d * min(s, H - T0) + (a_ * 2.6 if sd < 0 else -a_ * 1.9 * math.exp(-abs(x) * .05)); dens = .55 if a_ else 1; xx = x + go if sd < 0 else x - go; pile = ss(a_ / .5) * .30; xx = xx * (1 - pile) + sd * .2 * pile; o.data = mb.M[int((t * 1.9 * k + f) * 10) % 10]; o.location = (xx, y, rise(y, xx) + .05 * abs(math.sin(t * 17 + f * 9)) * (a_ > 0)); o.rotation_euler = (0, 0, mb.yaw + .25 * math.sin(f * 30) * (a_ > 0)); o.scale = (1.03 * k,) * 3
+        for o, x, y, d, vx, vz, sp in fy: q = w - H - d; z = .5 + vz * q - 4.9 * q * q; o.hide_render = q < 0 or z < -.2; o.location = (x + vx * max(0, q), y, z); o.rotation_euler = (sp * max(0, q), -3.4 * max(0, q), PI)
+        for (o, x, y, f), q in zip(rn_, fy[-8:]): go = V2 * (H + q[3] - w); o.hide_render = w >= H + q[3]; o.data = foe.M[int((t * 1.9 + f) * 10) % 10]; o.location = (x + go, y, 0); o.rotation_euler = (0, 0, PI); o.scale = (1.03,) * 3
+        rt_ = s + .1 - .45 * a_; J = R.at(rt_, (-R.speed * (H - T0) - .25, Y0), 0.); h = V(J['hip'].tolist()); jm = math.sin(PI * K(w, (H - .30, 0), (H + .22, 1, 'l'))); u = K(w, (H - .34, 0), (H - .10, 1), (H + .06, 2, 'i'), (H + .20, 2), (H + .36, .9), (H + .48, 2, 'i')); ang = mix(mix(.9, 2.2, min(1, u)), -.3, max(0, u - 1)); he.put(t, 0., J=RM.drunk(J, 0., 10, 0, -8), z=.55 * jm, rh=h + V((mix(.1, -.1, min(1, u)) + .6 * max(0, u - 1), -.24, mix(.75, 1.05, min(1, u)) - .5 * max(0, u - 1) + .55 * jm)), lh=h + V((.30, .30, .35 + .55 * jm)), sword=(math.cos(ang), -.08, math.sin(ang)), wind=(-.95, .05, .38), L=1.25); pin(A, he.J, t, HA, 0.)
+        e = t - H; fl = sum(a * math.exp(-(e - q) * 7) * (e >= q) for q, a in ((0, 1.), (.13, .7), (.40, .5))); sky.data.energy = 9 * fl; imp = hitk(t, [(H, 2.4)], .05, 5, 12); k = K(t, (T0, 0), (H, 1)); k2 = K(t, (H, 0), (T1, 1, 'o')); loc = V((-3.0, -2.6, .75)).lerp(V((-.5, -3.3, .60)), k).lerp(V((.55, -3.8, .50)), k2); tg = V((-2.3, Y0, 1.45)).lerp(V((.15, Y0, 1.60)), k).lerp(V((.9, Y0, 2.05)), k2)
+        mid = [lambda p: bolt(p, (.60, .0), (.50, .46), 9, (225, 235, 255), 1.2)] if 0 <= e < .30 and int(e * 30 + .5) % 4 != 3 else []; aft = [flashp(.75 * (1 - e / .09))] if 0 <= e < .09 else []; aft += [lambda p: sparks(p, (.35, Y0 - .1, 1.3), e, 110, 3, .5, (.3, .9))] if 0 <= e < .5 else []
+        for i in range(5): aft += [lambda p, i=i: globals()['H'].dust(p, V((.3 + .2 * i, Y0 + .7 + 1.3 * i, .2)), e, 1.0, (.1, 0, 1), (.50, .46, .42), T=.9, seed=3 + i)] if 0 <= e < .9 else []
+        return dict(cam=(tuple(loc), tuple(tg), 54 - 7 * math.exp(-max(0, e) * 7) * (e >= 0)), roll=mix(-4, 3, k2), shake=imp, skyflash=min(1., fl), rain=1.3, mid=mid, after=aft)
+    return upd, N
 def crash(c, cam):
-    """two walls of men meet on beat 33"""
-    N = place(True, hump=0., n_men=0, host_y=36.)(c, cam); he = Hero(N, False); A = stuck(N); F = Foes(N, 6, 2); R = RUN(); r = random.Random(8); T0 = B(32.2); H = B(33); H2 = B(34); H3 = B(35); G = lambda sd: [(sd * (1.5 + .62 * i + r.uniform(0, .4)), 2.3 + .62 * j + r.uniform(-.2, .2)) for i in range(11) for j in range(9)]; own = Mob(N, mesh10(N, False), G(-1), 0., 5.); foe = Mob(N, mesh10(N, True), G(1), PI, 4.4, 2); fm = [join(warrior('hit', q, 5 + i), 'hm%d%d' % (q, i), N.w.crowd if q else [N.w.bskin, N.w.mtun, N.w.helm, N.w.woodm]) for q in (True, False) for i in range(2)]; fy = [(obj(fm[i % 3 == 2 and 2 or i % 2], c, idx=fid()), r.uniform(-.3, 1.2), r.uniform(2.2, 5.), r.uniform(0, 1.2), r.uniform(1.5, 4), r.uniform(2.8, 5), r.uniform(-7, 7)) for i in range(26)]
+    """in the middle of it: three blows on beats 35, 36, 37"""
+    N = place(True, hump=0., n_men=0, host_y=36.)(c, cam); he = Hero(N, False); A = stuck(N); F = Foes(N, 6, 2); R = RUN(); r = random.Random(8); T0 = B(34); H = B(35); H2 = B(36); H3 = B(37); G = lambda sd: [(sd * (1.5 + .62 * i + r.uniform(0, .4)), 2.3 + .62 * j + r.uniform(-.2, .2)) for i in range(11) for j in range(9)]; own = Mob(N, mesh10(N, False), G(-1), 0., 5.); foe = Mob(N, mesh10(N, True), G(1), PI, 4.4, 2); fm = [join(warrior('hit', q, 5 + i), 'hm%d%d' % (q, i), N.w.crowd if q else [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for q in (True, False) for i in range(2)]; fy = [(obj(fm[i % 3 == 2 and 2 or i % 2], c, idx=fid()), r.uniform(-.3, 1.2), r.uniform(2.2, 5.), r.uniform(0, 1.2), r.uniform(1.5, 4), r.uniform(2.8, 5), r.uniform(-7, 7)) for i in range(26)]
     own.O, foe.O = [q for q in own.O], [q for q in foe.O]
     def upd(t):
         w = warpt(t, [H, H2, H3]); s = w - T0; xs = lambda x0, v, sd: sd * max(.28 + .18 * abs(x0) * 0, abs(x0) - v * s); 
         for mb, sd in ((own, -1), (foe, 1)):
             for o, x, y, f, k in mb.O: lim = .25 + (abs(x) - 1.5) * .52 - .5 * max(0, w - H) * (sd == 1) * -1 - .9 * max(0, w - H) * (sd == -1); q = max(lim, abs(x) - mb.v * k * s); o.data = mb.M[int((t * (1.9 if q > lim else 1.1) * k + f) * 10) % 10]; o.location = (sd * q, y, .03 * math.sin(t * 20 + f * 9) * (q <= lim)); o.rotation_euler = (0, 0, mb.yaw + .2 * math.sin(f * 30)); o.scale = (1.03 * k,) * 3
         for o, x, y, d, vx, vz, sp in fy: q = w - H - d; o.hide_render = q < 0 or q > 1.1; z = max(.1, .5 + vz * q - 4.9 * q * q); o.location = (x + vx * .6 * q, y, z); o.rotation_euler = (0, -2.2 * min(1, max(0, q) * 1.4), PI + sp * .1)
-        keys = [(T0, 's', -1.9, PG, (-.1, .30, .80), (.2, -.3, .3), (-.3, 0, .95), (1, 0, 0)), (H - .10, 'l', -.55, PW, (-.20, .26, .98), (.2, -.3, .4), (-.75, 0, .7), (1, 0, 0)), (H, 'i', 0., PS, (.54, .10, .40), (-.1, -.34, .3), (.95, 0, .15), (1, 0, 0)), (H + .14, 'o', .06, PF, (.36, .0, -.05), (-.2, -.34, .3), (.6, 0, -.75), (1, 0, 0)), (H2 - .12, 's', .45, PW, (-.34, .24, .10), (.3, -.3, .4), (-.7, .1, -.6), (1, 0, 0)), (H2, 'i', .75, PS, (.48, .10, .70), (-.1, -.34, .3), (.75, 0, .7), (1, 0, 0)), (H2 + .15, 'o', .80, PB, (.14, .05, 1.05), (-.1, -.34, .3), (.0, 0, 1), (1, 0, 0)), (H3 - .12, 's', 1.15, PW, (-.20, .26, 1.0), (.2, -.3, .4), (-.75, 0, .7), (1, 0, 0)), (H3, 'i', 1.5, PS, (.54, .10, .40), (-.1, -.34, .3), (.95, 0, .15), (1, 0, 0)), (B(36.2), 'o', 1.6, PF, (.36, .0, -.05), (-.2, -.34, .3), (.6, 0, -.75), (1, 0, 0))]
+        keys = [(T0, 's', -1.9, PG, (-.1, .30, .80), (.2, -.3, .3), (-.3, 0, .95), (1, 0, 0)), (H - .10, 'l', -.55, PW, (-.20, .26, .98), (.2, -.3, .4), (-.75, 0, .7), (1, 0, 0)), (H, 'i', 0., PS, (.54, .10, .40), (-.1, -.34, .3), (.95, 0, .15), (1, 0, 0)), (H + .14, 'o', .06, PF, (.36, .0, -.05), (-.2, -.34, .3), (.6, 0, -.75), (1, 0, 0)), (H2 - .12, 's', .45, PW, (-.34, .24, .10), (.3, -.3, .4), (-.7, .1, -.6), (1, 0, 0)), (H2, 'i', .75, PS, (.48, .10, .70), (-.1, -.34, .3), (.75, 0, .7), (1, 0, 0)), (H2 + .15, 'o', .80, PB, (.14, .05, 1.05), (-.1, -.34, .3), (.0, 0, 1), (1, 0, 0)), (H3 - .12, 's', 1.15, PW, (-.20, .26, 1.0), (.2, -.3, .4), (-.75, 0, .7), (1, 0, 0)), (H3, 'i', 1.5, PS, (.54, .10, .40), (-.1, -.34, .3), (.95, 0, .15), (1, 0, 0)), (B(38.2), 'o', 1.6, PF, (.36, .0, -.05), (-.2, -.34, .3), (.6, 0, -.75), (1, 0, 0))]
         if w < H - .10: pass
         act(he, w, 0., (-.55, 0), keys); pin(A, he.J, t, HA, 0.)
         for i, (h, x) in enumerate(((H, .42), (H2, 1.15), (H3, 1.9))): F.run(i, w, (x + 3.6 * (h - w), .05), PI) if w < h else F.fly(i, w, h, (x, .05), PI, (3., 1.8, 3.4)[i], (2.4, 4.2, 3.)[i])
         for i, (h, x, y) in enumerate(((H + .04, .7, -.7), (H2 + .03, 1.5, .8), (H3 + .02, 2.3, -.6))): F.run(i + 3, w, (x + 3.6 * (h - w), y), PI) if w < h else F.fly(i + 3, w, h, (x, y), PI, 3.6, 3.2)
         imp = hitk(t, [(H, 2.), (H2, 1.2), (H3, 1.4)], .05, 7, 13); a_ = []
         for h, P_ in ((H, (.3, -.1, 1.3)), (H2, (1.0, -.1, 1.4)), (H3, (1.75, -.1, 1.3))): a_ += [lambda p, h=h, P_=P_: sparks(p, P_, t - h, 80, 3, .42, (.6, .6))] if 0 <= t - h < .42 else []
-        if 0 <= t - H < .07: a_.append(flashp(.5 * (1 - (t - H) / .07)))
-        cx = K(t, (T0, -1.9), (H, .0), (B(36), 1.05)); return dict(cam=((cx - .9, mix(-4.0, -5.0, K(t, (H, 0), (B(36), 1))), .38), (cx, .3, 1.42), 54 - 6 * sum(math.exp(-(t - h) * 8) * (t >= h) for h in (H, H2, H3))), roll=-2, shake=imp, rain=1.2, after=a_)
+        if 0 <= t - H < .07: a_.append(flashp(.25 * (1 - (t - H) / .07)))
+        cx = K(t, (T0, -1.9), (H, .0), (B(38), 1.05)); return dict(cam=((cx - .9, mix(-4.0, -5.0, K(t, (H, 0), (B(38), 1))), .38), (cx, .3, 1.42), 54 - 6 * sum(math.exp(-(t - h) * 8) * (t >= h) for h in (H, H2, H3))), roll=-2, shake=imp, rain=1.2, after=a_)
     return upd, N
 # ------------------------------------------------------------------ the silence
 DEAD = [(-1.5, 1.7, .6, 0), (1.35, 1.1, 2.2, 1), (-.75, 3.0, -1.2, 1), (1.9, 2.9, .2, 0), (.5, 4.2, 2.8, 1), (-2.3, 3.9, 1.6, 0), (2.7, 4.8, -.6, 1), (-1.2, 5.4, .1, 1), (1.3, 6.1, 1.1, 0), (-3.0, 6.0, 2., 1), (3.3, 6.6, .4, 0), (.1, 7.2, -.9, 1), (-2., 8., .7, 0), (2.2, 8.6, 2.5, 1)]
 def graves(N, skip=()):
     """the dead, whole figures lying on their backs, shields and spears beside them"""
-    M = {0: [N.w.bskin, N.w.mtun, N.w.helm, N.w.woodm], 1: foecrowd(N)}; T = [join(warrior('dead', k == 1, 3 + i), 'dd%d%d' % (k, i), M[k]) for k in (0, 1) for i in range(3)]; sh = [shieldmesh(m, N.w.trim, N.w.helm, .36) for m in (N.w.shcl, foecrowd(N)[4])]
+    M = {0: [mobskin(N), mobblue(N), N.w.helm, N.w.woodm], 1: foecrowd(N)}; T = [join(warrior('dead', k == 1, 3 + i), 'dd%d%d' % (k, i), M[k]) for k in (0, 1) for i in range(3)]; sh = [shieldmesh(m, N.w.trim, N.w.helm, .36) for m in (N.w.shcl, foecrowd(N)[4])]
     for i, (x, y, a, k) in enumerate(DEAD):
         if i in skip: continue
         o = obj(T[3 * k + i % 3], N.c, idx=nid()); o.matrix_world = Matrix.Translation((x, y, .17)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-PI / 2 + .12, 4, 'Y') @ Matrix.Translation((.05, 0, -.85)); q = obj(sh[k], N.c, (x + .55, y - .30, .10), 0, 1, nid()); q.rotation_euler = (.35, .2, a)
@@ -185,7 +203,7 @@ class Boss:
         r, l = R_(yaw); q = {r + 'h': rh, l + 'h': lh}; J = s.f.pose(p, xy, yaw, nh=q['nh'], fh=q['fh'], breath=.5); s.cl.put(J, yaw, (.10, .08, .0), t, L=1.42, sc=1.18, open_=112, wide=.30); nk = J['neck']; f = V((math.cos(yaw), math.sin(yaw), 0)); rt = V((f.y, -f.x, 0)); ring = lambda R, z: [nk + (f * math.cos(a) + rt * math.sin(a)) * R + V((0, 0, z - .05 * math.cos(a))) for a in np.linspace(-PI, PI, 9)]; s.fur.put(ring(.17, -.07), .115); s.ch.put(ring(.20, -.23), .026); s.robe.location = (J['hip'].x, J['hip'].y, 0); s.robe.rotation_euler = (0, 0, yaw); head_turn(s.f, yaw + head); on_head(s.cr, J, 1.18, up=.10); return J
 def ending1(c, cam):
     """the boss among the dead, spotless. The leader walks past him and does not even look"""
-    N = place(False, hump=0., n_men=4, host_y=16.)(c, cam); he = Hero(N, False); A = stuck(N); graves(N, (1, 0)); bo = Boss(N); W_ = WALK(); T0 = B(36); ex = light('AREA', (1.9, -2.6, 2.8), (.7, 0, 1.3), 60, (1., .86, .70), 1., c)
+    N = place(False, hump=0., n_men=4, host_y=16.)(c, cam); he = Hero(N, False); A = stuck(N); graves(N, (1, 0)); bo = Boss(N); W_ = WALK(); T0 = B(38); ex = light('AREA', (1.9, -2.6, 2.8), (.7, 0, 1.3), 60, (1., .86, .70), 1., c)
     def upd(t):
         s = t - T0; op = K(t, (T0 + .55, 0), (T0 + 1.05, 1), (T0 + 2.1, 1), (T0 + 2.7, .55)); bx = (.60, .55); bo.put(t, bx, DN - .30, P(lean=-3, nk=-6 * op, nth=7, nkn=3, fth=-7, fkn=3), (bx[0] - mix(.22, .56, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), (bx[0] + mix(.22, .50, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), head=-.55 * K(t, (T0 + 1.6, 0), (T0 + 2.3, 1)))
         J = W_.at(s * .80 + .3, (-.42, 2.55), DN); J = RM.drunk(J, DN, 9, 2, 14); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.34, .10, .02)), lh=h + V((.24, -.20, .28)), sword=(-.10, .50, -.85), wind=(.14, .30, .03), head=0.); pin(A, he.J, t, HA, DN)
@@ -194,10 +212,10 @@ def ending1(c, cam):
     return upd, N
 def clothover(N, m, n=64, k=40):
     """his cape as a sheet: put(z0, u) lays it over the boy, u = 0 in his hands, 1 = down"""
-    me = bpy.data.meshes.new('sheet'); me.from_pydata([(0, 0, 0)] * ((n + 1) * (k + 1)), [], [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)]); me.materials.append(m); me.shade_smooth(); o = obj(me, N.c, idx=fid()); md = o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .012; gu, gk = gridrest(o, 1.9, 1.3, n, k); edgeattr(o, np.minimum(1 - np.abs(gu * 2 - 1), 1 - np.abs(gk * 2 - 1)) if gu.max() <= 1.01 else 1 - gk); return o, n, k
+    me = bpy.data.meshes.new('sheet'); me.from_pydata([(0, 0, 0)] * ((n + 1) * (k + 1)), [], [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)]); me.materials.append(m); me.shade_smooth(); o = obj(me, N.c, idx=fid()); md = o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .012; gu, gk = gridrest(o, 1.9, 1.3, n, k); I_ = np.arange((n + 1) * (k + 1)); u_, v_ = I_ % (n + 1) / n, I_ // (n + 1) / k; edgeattr(o, np.clip(np.minimum(np.minimum(u_, 1 - u_), np.minimum(v_, 1 - v_)) * 9, 0, 1)); return o, n, k
 def ending2(c, cam):
     """he kneels by the youngest, the same one, and lays his own cape over him. Behind them the army goes down on its knees"""
-    N = place(False, hump=0., n_men=6, host_y=200.)(c, cam); he = Hero(N, False); A = stuck(N); graves(N, (0, 1, 2)); by = Boy(N); T0 = 35.05; [setattr(o, 'hide_render', True) for o in N.host.objects if (o.matrix_basis @ V(o.bound_box[0])).y > 80 and len(o.data.vertices) <= 110]; [setattr(o, 'hide_render', True) for F_ in N.flags[2:] for o in (F_.o, F_.p.o, F_.tip)]; sh, n, kk = clothover(N, N.w.cape); vow, sta = [join(warrior(q, False, 2), q + 'm', [N.w.bskin, N.w.mtun, N.w.helm, N.w.woodm]) for q in ('vow', 'stand')]; va, vb = [np.array([v.co[:] for v in q.vertices], np.float32) for q in (sta, vow)]; r = random.Random(3); G = []
+    N = place(False, hump=0., n_men=6, host_y=200.)(c, cam); he = Hero(N, False); A = stuck(N); graves(N, (0, 1, 2)); by = Boy(N); T0 = 35.05 + 2 * BT; [setattr(o, 'hide_render', True) for o in N.host.objects if (o.matrix_basis @ V(o.bound_box[0])).y > 80 and len(o.data.vertices) <= 110]; [setattr(o, 'hide_render', True) for F_ in N.flags[2:] for o in (F_.o, F_.p.o, F_.tip)]; sh, n, kk = clothover(N, battered('sheetm', (.045, .15, .70), 'cloth', True, dirt=.35, blood=.15)); vow, sta = [join(warrior(q, False, 2), q + 'm', [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for q in ('vow', 'stand')]; va, vb = [np.array([v.co[:] for v in q.vertices], np.float32) for q in (sta, vow)]; r = random.Random(3); G = []
     for j in range(16):
         me = sta.copy(); G.append((me, j))
     men = []
@@ -217,5 +235,5 @@ def ending2(c, cam):
         for i, m in enumerate(N.men): x, y = ((-1.25, 1.7), (1.3, 1.6), (-.7, 2.5), (.8, 2.6), (2.1, 2.4), (-2.1, 2.5))[i]; q = ss((t - (T0 + 1.6) - .08 * i) / .6); m.put(P(lean=8 + 12 * q, nk=16 + 14 * q, nth=8 + 76 * q, nkn=6 + 86 * q, fth=-8 + 4 * q, fkn=6 + 90 * q), (x, y), DN, (.1, .1, .0), t, nh=(x - .16, y - .34, .92 - .26 * q), fh=(x + .30, y - .18, 1. - .14 * q), spear=(.04, 0, 1), shield=(-.2, -1, -.2))
         k = ss((t - T0) / 3.6); return dict(cam=((mix(-.55, .05, k), mix(-2.55, -4.3, k), mix(.95, 2.1, k)), (.05, mix(.1, 1.6, k), mix(.62, .62, k)), 50), rain=.7)
     return upd, N
-END = 38.75
-SHOTS2 = [(B(6), B(10), fight1), (B(10), B(13.6), fight2), (B(13.6), B(17) - .034, fight3), (B(17) - .034, 25.3, fall), (25.3, 29.05, scream), (29.05, B(32.2), flood), (B(32.2), B(36), crash), (B(36), 35.05, ending1), (35.05, END, ending2)]
+END = 39.85
+SHOTS2 = [(B(6), B(10), fight1), (B(10), B(13.6), fight2), (B(13.6), B(17) - .034, fight3), (B(17) - .034, 25.3, fall), (25.3, 29.05, scream), (29.05, B(32), flood), (B(32), B(34), wave), (B(34), B(38), crash), (B(38), 35.05 + 2 * BT, ending1), (35.05 + 2 * BT, END, ending2)]

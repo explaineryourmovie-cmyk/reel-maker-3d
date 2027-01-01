@@ -86,9 +86,9 @@ def drop1(c, cam):
 def drop2(c, cam):
     """towards the lens: he in front, his whole army behind him, and on beat 6 he jumps over us"""
     N = s_mud(c, cam, hump=.0, raw=True, n_men=4, host_y=60.); he = Hero(N); R = RUN(); RM_ = mobmesh(N); r = random.Random(12); T0 = B(3); T1 = B(6); v = R.speed; Y0 = 9.0; noarrows(N, -4, 2.5, -2, 10); N.flags[0].o.hide_render = False
-    own = [(obj(RM_[0], c, idx=fid()), x + r.uniform(-.16, .16), 1.9 + .95 * j + r.uniform(-.3, .3), r.random()) for j in range(14) for x in np.arange(-(1.5 + .32 * j), 1.6 + .32 * j, .78)]
+    own = [(obj(RM_[0], c, idx=fid()), x + r.uniform(-.16, .16), 1.9 + .95 * j + r.uniform(-.3, .3), r.random()) for j in range(14) for x in np.arange(-(1.5 + .32 * j), 1.6 + .32 * j, .78)]; lamp = light('AREA', (0, 0, 3), (0, 0, 0), 650, (.90, .95, 1.), 2.6, c)
     def upd(t):
-        s = t - T0; J = R.at(s, (0, Y0), DN); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; w = K(t, (B(4.6), 0), (B(5.35), 1)); jm = math.sin(PI * .5 * K(t, (B(5.2), 0), (B(6.05), 1, 'o'))); rh = h + V((-.44, -.02 - .18 * math.sin(ph), .30)).lerp(V((-.50, -.10, 1.02)), w)
+        s = t - T0; J = R.at(s, (0, Y0), DN); h = V(J['hip'].tolist()); lamp.matrix_world = Matrix.Translation((-1.9, h.y - 4.2, 3.0)) @ (V((0, h.y + .6, 1.2)) - V((-1.9, h.y - 4.2, 3.0))).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); ph = 2 * PI * s / R.T; w = K(t, (B(4.6), 0), (B(5.35), 1)); jm = math.sin(PI * .5 * K(t, (B(5.2), 0), (B(6.05), 1, 'o'))); rh = h + V((-.44, -.02 - .18 * math.sin(ph), .30)).lerp(V((-.50, -.10, 1.02)), w)
         if jm > 0: q = ss(jm * 1.5); Jj = lr(he.ld.f.pose(P(lean=10, nk=-12, nth=82, nkn=96, fth=-34, fkn=70), (0, h.y), DN, breath=0), DN); z_ = h.z - Jj['hip'][2]; J = {k: J[k] * (1 - q) + (Jj[k] + np.array([0, 0, z_])) * q for k in J}
         he.put(t, DN, J=RM.drunk(J, DN, 17 * (1 - jm), 0, -19 * (1 - jm)), z=1.0 * jm, rh=rh + V((0, 0, 1.0 * jm)), lh=h + V((.50 , -.14 + .05 * math.sin(ph), .20 + .80 * jm)), sword=tuple(V((-.5, -.25, .9)).lerp(V((-.30, -.10, .95)), w)), shield=(.85, -.6, .05), wind=(.10 + .08 * math.sin(t * 9), .85, .42), L=1.15)
         for o, x, dy, f in own: q = s / BT + round(f) * .5 + .10 * (f - .5); o.data = RM_[int(q * 10) % 10]; o.location = (x, h.y + dy - .25 * s, .09 * abs(math.sin(2 * PI * q))); o.rotation_euler = (0, .16, DN); o.scale = (1.03,) * 3

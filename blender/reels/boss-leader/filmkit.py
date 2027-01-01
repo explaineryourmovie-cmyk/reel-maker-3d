@@ -91,4 +91,5 @@ def noarrows(N, x0, x1, y0, y1):
     bpy.context.view_layer.update()
     for o in N.c.objects:
         if o.data is N.am and x0 < o.matrix_basis.translation.x < x1 and y0 < o.matrix_basis.translation.y < y1: o.hide_render = True
+        elif o.name.startswith('broken') and x0 < o.location.x < x1 and y0 < o.location.y < y1: o.hide_render = True
         elif o.type == 'MESH' and x0 < o.location.x < x1 and y0 < o.location.y < y1 and o.location.length > .3 and max(o.dimensions) > 1.2 and max(o.dimensions.x, o.dimensions.y) < 2.5: o.hide_render = True

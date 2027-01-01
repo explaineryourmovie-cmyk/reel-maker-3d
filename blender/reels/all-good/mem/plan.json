@@ -1,0 +1,36 @@
+{
+ "dur": 4.5,
+ "max_dur": 50,
+ "hero": "hero",
+ "beats": "beats.json",
+ "sets": [
+  [
+   0.0,
+   1.5,
+   "m1"
+  ],
+  [
+   1.5,
+   3.0,
+   "m2"
+  ],
+  [
+   3.0,
+   4.5,
+   "m3"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [],
+ "swings": [],
+ "hits": [],
+ "closeups": [],
+ "size": [
+  0.1,
+  0.5
+ ],
+ "montage": [],
+ "fx": false,
+ "detail": 0,
+ "human": {}
+}

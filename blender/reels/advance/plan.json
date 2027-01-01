@@ -1,0 +1,29 @@
+{
+ "dur": 51.9,
+ "max_dur": 53,
+ "hero": "hero",
+ "hook_caption": "KNEEL.",
+ "hook_figs": 3,
+ "beats": "beats.json",
+ "sets": [
+  [
+   0,
+   51.9,
+   "field"
+  ]
+ ],
+ "flashes": [],
+ "ramps": [],
+ "swings": [],
+ "hits": [],
+ "closeups": [],
+ "size": [
+  0.12,
+  0.42
+ ],
+ "montage": [],
+ "max_cut": 5,
+ "detail": 0,
+ "fx": false,
+ "human": {}
+}

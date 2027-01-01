@@ -276,3 +276,255 @@ Nothing is broken, but everything is too even. Check these before the person has
 - FLASHBACKS (person rejected framed pictures rushing past: "it's like swiping"): one FULL-SCREEN memory at a time, soft, fades up and comes into focus, a hole burns into it and the next one is already behind the hole. `dad-calling-mind/flash.py` (Flash, burn, fire). At least .45 s per memory, three at most, the pain in the last one (kiss + NO. in one picture). He must stay IN the picture: one slow fall, camera falls with him, limbs trail upwards, sparks shoot up, floor appears, he catches himself and turns that into the punch. Falling out of the frame and standing in the next picture was called a glitch. `Flash.paint` gives him the memory's light and lets the floor melt into it.
 - The biggest hit: ONE picture, everything stops (fire, embers, song, sounds) for .25 s, then the fist goes through it. Never a wall of four pictures. From the other side real glass pieces (shatter.cells -> meshes) still carry the picture, slow motion, then a cut on a beat.
 - `from common import *` overwrites HERE: set it again after the imports. A bloodkit.Cut that is never placed sits at 0,0,0 as a red blob.
+
+## Props that read as something else (2026-12-25, reels/all-good, found on the small stills)
+- Wheels: a plain shiny disc reads as an EYE. Dark rims + five spokes (all-good/props.py `ride`).
+- Scooter on its side: flat on the ground nobody recognises it. Tip it about 54 degrees, front wheel and headlight towards the camera.
+- Fogged mirror: dark blue with white dots reads as a night sky. Light grey fog, few drops, highlights only on big ones (`glass_picture`).
+- Envelopes: a 3D flap makes a box. Flat pocket, V flap drawn on the front, the word under it, banknotes looking out.
+- Blood: drops in a row read as a pattern. One patch, one drop running down.
+- Two people holding hands: both hand targets on ONE point, 5 cm apart, above the plates, or the camera shows a gap.
+- Fingers seen from behind: Grip radius .031, thinner ones look like bones.
+
+## A chat that lives: live_chat.py (2026-12-25, ALL GOOD). Use it for every message on screen; chat_card.py is only for old reels
+- The line that carries the story ("last seen yesterday, 21:47") must be the only sharp thing: camera 'status' at 2.1 plus `look=[(t0, 0), (t1, 1), (t2, 1), (t3, 0)]`: the messages sink into the dark and out of focus, then come back.
+- `CH = Chat(name='Mom', pic=..., show=(t0, t1), old=[...], ev=[...])` once at the top of the set, `caps=[('CHAT', CH, t)]` in upd(). The docstring lists every event. `python3 live_chat.py demo.mp4 [mom.png]` films all of it in about a minute.
+- What makes it real: the pressed key lights up and pops, uneven thumb rhythm, he types the truth, deletes it, sends the lie; the bubble comes out from behind the bar and pushes the list up; clock -> 1 tick -> 2 ticks -> blue.
+- The hush after a lively chat: keyboard goes down (`('keys', t, 0)`), nothing changes any more, `cam` goes in on 'ticks', then on 'status'. Only the slow push stays, so it is quiet but not a frozen picture.
+- Phone in the rain: `wet=.8` and `blood=<second of the send>`. Big drops stay off the words on purpose.
+- Sound: `CH.sounds()` = when, `chat_sound(CH, dur)` = the track (made here, no rights). Keep it under the song, but hear the send.
+- Reading time: what he types can be read while it grows. A bubble that must land needs .6 s after the send, a line of five words 1.2 s.
+
+## A crash that looks real (2026-12-25, ALL GOOD hook)
+- Body: `reels/all-good/fallsim.py` throws a ragdoll (thousands of tries, pick one), `legs()` hangs real legs on it, `Fig.draw(joints, front, side)` draws it. Print thigh and knee angles; they must stay inside real limits.
+- Look at EVERY picture cropped round the limbs at full size. Small sheets hid legs that looked like balloons, the person saw it at once.
+- Blur: `mb=subs(points, t)`; never a fixed number. `onpic(p, cam)` = where a point sits on the picture.
+- Props: `toss()` gives each one its own flight; test the distance to him in numbers and what it covers on the picture.
+- Sound of the hit: a blink of nothing before it, impact + the same impact slowed down + 41 Hz boom + a low brass hit in the song's own notes with overtones for phone speakers, then the world dull until the next event. Keep it about as loud as the drop, not louder.
+
+- CLOSE ENOUGH TO READ (gate CHAT TOO SMALL): the whole phone only for a third of a second, then `cam=[(t, 1.35, 'write')]` = last bubble, message bar and upper keys edge to edge, words about 70 pixels high. A short text ('I fell') bears 1.9 on 'bar', the last bubble 1.5 on 'last', "last seen yesterday" 2.2 on 'status', a missed-calls banner 1.6 on 'note'.
+- He sends a photo: `('pic', t, file, clock)`, 4:3 picture made with the same scene (all-good/pay/scene.py --photo). A ring closes while it goes out. A photo of the thing says more than the message under it.
+- The phone lies in a hand: it gives a little under every key, jolts on send, buzzes when a banner drops in. Comes by itself.
+
+## Real weight: weight.py (2026-12-25, person on the first ALL GOOD clip: "the real physics is still not there")
+- `spring` (a slap on the chest, a parked scooter that rocks), `settle` (knees after a landing, start it with the speed of the fall), `hop` (free flight: a jump of one beat rises 31 cm, not more), `sprint` (the first half second of a run), `Flutter` (banknotes, letters). Times in SECONDS, not beats. Worked example: all-good/scene_pay.py `paid`, `runs`, `bike`.
+- Run from standing: lean 45 degrees into the first step, one foot stays planted until the hip is .4 m past it, first step short, arms against the legs. `legs2` + `foot` in scene_pay.py keep the feet on fixed places.
+- A thing that falls needs a visible hit first (his foot passes it in that frame), then hop() with the landing on the beat, then it topples and rocks.
+- Water: `SPL = Splash()` (wetkit.py), one `SPL.hit(second, place, strength, radius, push)` per landing or step, `SPL.depth` in `pre`, `SPL.paint(path, t, light)` in `post`. Strength 1.7 = jump into a puddle, .9 = running step, push = the way he runs away from. Never balls in 3D: the blur turns them into paper bits.
+- Sitting on a bike or chair: `legs2(hip, yaw, near, far, wide=1)` leans the leg out to its place on the ground, else it cuts through the seat.
+- Hands that go from the belly to above the head must swing out in front, or the elbow flips in one frame (gate POP).
+- Look at the movement BEFORE rendering: `scene.py --frames a b --dump x.json`, then `python3 tools/strip.py x.json strip.jpg` draws every frame as a stick drawing in seconds. That finds bad poses, sliding feet and cut-off bodies for free.
+- Evening sun that looks like gold: sun lamp low from the FRONT left (azimuth 212, 17 degrees), world light cool violet and weak, thin mist, sky colours dark and strong (strength .6): a bright sky turns grey in the grade.
+
+## A quiet ending in one move (2026-12-25, ALL GOOD, all-good/scene_home.py)
+- One camera move without a cut, and every stretch follows something: his back in the door, her photo with the candle, down over her empty chair to her full plate, along dad's arm to his face, down the same arm to his hand, back until both sit there. Nobody says what happened, the empty chair does.
+- The feeling first (two hands, 2 s with nothing else), then the words over the living picture. Nothing new after them.
+- `Grip.hold(p, fwd, root, O, q, thumb, fwd2)`: dad's hand lies under his son's (q = 0), turns its palm up and closes round it (q = 1). The hand on top: `Grip.lay(...)`, lifted .03 while the other one turns. Thumb over the wrist, not up in the air (that reads as a thumbs up). Finger ends short enough that both hands stay visible.
+- The roll itself (palm down to palm up) happens in the air: the hand on top lifts .085, the turning one .03, its fingers curl while they point down, the thumb stays close to the fingers until the palm is up. Without that the fingers go through the plate and the thumb through the other hand. Look at every picture of the turn at full size, not at every third one.
+- A hand with fingers in place of the round one gets the dirt of its arm: `muddy(W, grip)`.
+- `wear.py` and everything drawn ON a figure reads the camera: in upd() work out the camera first, `look(cam, *cm); bpy.context.view_layer.update()`, then the poses and `W.put`. Otherwise the wounds sit where the camera was one frame ago.
+- A wall that is only there for the lens (house front, camera flies through the door): `visible_shadow / diffuse / glossy / transmission = False`, its lamps get `light_linking.receiver_collection` (`linked()`), hide it once the camera is inside. The light in the room stays the same.
+- Things that only appear later (tears, the second hand) lie at the origin until their first pose: hide them, a tear ball filled the doorway.
+- Whoever stops dead: the thing in his hand does not stop. The phone flies on, lands flat, hops twice, goes dark (`comes()`).
+- A phone in 3D needs a picture on its screen (`pic_missed()`), a white one reads as paper.
+- What the camera passes closer than half a metre gets its own fine version: `meal()` has real grains of rice, a smooth roast and round dots, `ring` is one smooth band. The simple food stays for the wide shot.
+- Rain that ends at a door: turn its lamps down over half a beat, never off in one frame, and be done when the door frame leaves the picture. After that the viewer thinks he is inside, even if the lens is still half a metre in front of the wall.
+- Who stays behind while the camera goes on is taken away only when nothing of him is in the picture (gate VANISH). `GO` in `comes()`: he drifts .34 to the side in 1.2 beats, nobody sees it because the camera moves too. Keep him in `figs` until he is gone, or the gates are blind, and set `whip_max=0.` meanwhile, or his drift blurs the whole picture sideways.
+- A hand that comes to comfort: one move that gets slower all the way (`Sp`, .5 s, enters at the edge of the picture, last 5 cm downwards), landing on the beat. Fast in and then waiting in the air looked mechanical.
+- Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
+
+- Rain that ends at a door: turn its lamps down over one beat, never off in one frame.
+- Sound (`sfx_home.py`): the door is the last loud thing. Then only small, near sounds: phone on wood, breath, a clock on the beat of the song that has died, two limping steps, one hand on the other. Rain through the wall needs some 2 kHz, a phone speaker plays nothing at 400 Hz.
+
+## A grind that wrecks him (2026-12-25, ALL GOOD, person: "the grind is the life of the vid, make it look as crazy as possible with him actually getting fucked up")
+- Write a cost list first: beat -> what hits him -> what it takes from him for good. A shot in which nothing hits him or nothing stays is cut. The first doors (three polite handovers) were "so bad".
+- Damage: `reels/all-good/wear.py`, `Wear(h, c)` once, `w.put(level 0..4, yaw, nod, t, wind=, wet=, mud=)` after every pose. Dirt, scrapes and soaked cloth live inside his materials, fixed to the body. Level 4 = everything after the grind.
+- Water: `liquid.py` (`Liquid`, `fan`, `thrown`), read its head first: dark colour, two small lamps, balls stop at his body, the mud is on him in the same picture.
+- Doors: hinge on the side near the camera, bright inside, dark outside; it slams on the beat and takes something (the light, his fingers, his face).
+- The blow in the edit: `FX` in scene_grind.py = snap in, tip 1 to 2 degrees, colours split for 4 frames, on the strongest blows only (.6 to 1); a small punch on every beat of the work; nothing at home, so mom's table stays calm.
+- Anything that turns towards the camera is posed after the camera is set: wrap the shot with `seen()`. It also adds the motion blur by itself where he moves more than 40 points while the shutter is open.
+- Something odd in a still: `dev/pick.py <frame> x,y` names the object under that point. The check BODY PART FLIES (`Fig.stray()`) finds limbs that left the body.
+- Sound: `sfx_grind.py`: slams sit 5 dB over the song, the song ducks a moment before each one and goes dull when he is under water or asleep.
+- Test sheets: a new file name every time (an old picture with the same name fooled us twice), and look at fast shots at full size, cropped round the hands.
+
+## A phone and a mirror are doors (2026-12-25, ALL GOOD opening, all-good/scene_open.py)
+- **Through a phone from one place to the other, no cut:** `over(p)` = the camera straight above a phone that lies on a table, at the distance where its glass is exactly as big as the chat card. There `Chat(rise=False)` opens in place within .13 s; at the end it closes in place and the camera backs out of the OTHER person's phone (`repaint` its screen with `chat_pic`, so the same chat is on it). Phone pictures get no coat (`picture(..., coat=0)`), or lamps burn white blobs into them.
+- **A flame in the dark:** one hand holds the lighter, the other one lies in his lap. A hand round the flame hid flame, cigarette and face together. The lamp of the flame sits 5 cm in front of it, or the cigarette's tip and the thumb burn out. `Spray(hot=True, wide=1.7)` for sparks in a close-up. The smoke he blows out rolls through the flame's light (`Smoke` + `swirl`: ridges of noise that is pushed around by slower noise = threads and eddies; plain stretched noise looked like stripes). It says "he smokes" while the camera already shows the letter.
+- **Bandaged from the first picture:** after `Wear.put(1, ...)` call `clean(w)`, it hides the raw knuckles (they look like pink caps on the wrists).
+- **The picture in a mirror that moves by itself:** render it as its own small scene (scene_kid.py), bake it to `pics/mem`, lay it under the fog, the wipes and the drops of the glass picture. A dark blink of the lamp (4 pictures) lets one memory become the next one, it needs no other trick.
+- **Glass that bursts:** `Shards` = all pieces in ONE mesh (numpy writes the points, 300 pieces cost nothing), each front carries its part of the mirror's picture, edges ground bright and equally wide. Two flat pictures on the beat (`manga2`: first black/white, then black/orange, lamps and pictures off, only edges, fist and sleeve shine), then slow motion in full colour. Five big pieces hang in front of the lens with readable memories; they must be memories of the one who looks into the mirror. The pieces throw no shadow (they darkened the fist).
+- **What lies behind the hole = the first picture of the next scene**, on a card that shines by itself, divided by what `air()` and `finish()` do to every picture (`beyond()`), inside a much wider picture of the same place (scene_beyond.py). The camera stops where the card fills the frame exactly: difference to the next picture 2 of 255, nobody can see the join. Rain that hangs in the air behind the hole gives the flight its depth.
+- **Pictures drawn by many machines:** every machine draws only each 18th picture, so nothing may be painted only "while it changes". Remember the painted state and paint when it differs (the message on his lock screen was missing on every fourth picture).
+- The most important picture needs .7 s before the hit: he stands there, lifts his head, two words, then the fist. With .5 s only the maker understood it.
+- A scene file with its own `main()` must translate `--beats` (`beats_arg()`), or it draws the whole reel in every process.
+
+## Heavy work on a hill, and one delivery that reads (2026-12-25, ALL GOOD, person: "we don't see him delivering anything, it feels rushed", "washing plates isn't a grind, it's more like emotional")
+- Seconds on paper first. 12 shots in 16 s was the real fault: the turning point had 1 s. Now: hand-over 2 s, uphill fight 3 s, the slide he holds 1.7 s, flashes .4 s. A story picture stays at least .6 s clear between two cut effects (a cut effect eats .17 s before and .27 s after).
+- Hand-over (`s_gdeliver`): he runs in, knocks twice on the beat, the door opens with warm light, the LID with the pizza picture is turned to the camera, the customer grabs it on the beat, his open empty hand stays in the air, slam. Other nights are flashes after it, never before it.
+- Hill (`s_gpush`): keep the road flat at z = 0 (rain, puddles, feet, wheels and manga2 need nothing new) and lean the houses, the lamps and the CAMERA by the same angle (`hill()`, `level(cam)`). Water threads running down the road tell the eye it is steep.
+- Pushing a dead bike: hips .45 m behind the saddle, trunk 62 degrees, legs long, one behind the other, both hands on the near half of the bar, else he looks as if he rides it. Steps on half beats, then he slips: knees 19, hand and foot stop the bike 20, he looks up at the phone that says MOM 20.5, gets up 21, shoves 22, the engine catches. The reason to get up is IN the picture.
+- Smoke from a dead engine needs its own painter (`smoke()`, soft puffs with the depth of the pixel): the mist of the set looked like fog, then like nothing.
+- Which side is bandaged: `w.put(..., left='f')` on a vehicle, because the pose is made at yaw 0 and turned afterwards.
+- Joining shots: whip where he runs, zoom into what he looks at, `drop` when something falls on him, a light that grows until it IS the next lamp (`flood()`: headlight into desk lamp). One join, one reason.
+- `Fig.miss` = metres between a hand and what it should hold; the dump carries it, `HAND MISSES` warns.
+- What gets him up is a PICTURE, not a word (2026-12-25): in the mud his phone lights up with a photo of the table, two plates and his own under a bowl with mom's hand on it (`dev/photo.py` draws it with the same set, `pic_photo()` puts it on the screen). Camera into the phone in 6 pictures, .3 s of it, his bandaged hand slams on the bar in the same close-up, then the beat is back.
+- Before a clip is requested: `python3 blender/tools/dry_run.py <scene file> <first> <last>` runs every painter on every picture without drawing (440 pictures = 5 min). One crash on one picture had left a hole of ten and everything after it ran ahead of the song. `out/<name>.missing.txt` next to a clip = holes, draw those numbers again.
+- A blow needs clear pictures AFTER it: a cut effect starts .17 s early, so leave 6 pictures between the blow and the next cut (the door in his face on beat 11 was swallowed by the falling cut).
+- A slide seen from the side does not look like a slide. When the wheel breaks out swing the camera about 45 degrees round to the front, low, and aim at the middle of the tipped body (`M @ (0, 0, .86)`), not at the road under it.
+- "Felt rushed in the middle, it's actually hard to catch up" (person, 2026-12-25): three flashes of .4 to 1.1 s, each with a new place, a new person and a new night number. All three are out. RULE: one new thing to understand per beat (.5 s). In the delivery every beat is now one action: 7 knock, 8 the door opens, 9 other hands on the box, 10 it is torn away, 11 the door slams. On the hill one heavy step per beat instead of two, and .8 s for the photo.
+- A rushed shot needs no new keys, it needs a slower clock: `reels/all-good/grind_clock.py` (film beat, key beat), smooth, never standing still. Poses and camera read the clock, rain, splashes, dust and shakes keep real time (`ag(k)`), the sound file reads the same clock. Two shots became 1 s longer in one step, every blow stayed on its beat.
+- Shiny screens mirror the bike: phone pictures get rough .6 and coat 0. Lamps whose light lies on wet road like yellow sand: `visible_glossy = False`.
+
+## The hit that is the reel (2026-12-25, ALL GOOD mirror, person: "it feels so light ... yeah, he punched, but whatsoever. It doesn't feel like the craziest shit ever")
+One punch and then slow motion is light, however pretty the pieces are. What the heavy hits of "Did you eat?" and "DAD CALLING" had, and what the second version (all-good/scene_open.py, s_kidfilm, s_wipe, s_burst) does:
+1. BUILD-UP: two blows before the big one, on -1 and -.5, in the quiet before the drop. The glass holds, every blow cracks it further (GlassK.cracked: the same pieces as cells(4), so the cracks are the lines along which it bursts later). Then a wind-up with the whole body and a breath of silence.
+2. A VICTIM: somebody has to be hit. He is in the picture with his back to us, his hand is thrown off the glass, he stumbles a step back, on the drop he flies past the camera.
+3. SIZE: on the drop the fist is as wide as half the picture (Grip twice as big as life, 1.4 m before the lens). You see WHO hits: head, shirt and the other fist come through the hole behind it.
+4. THE CAMERA IS HIT TOO: every blow throws it back .2 to .4 m, rolls it a few degrees, opens the lens for a moment; the lamp flickers.
+5. FLAT PICTURES flip: white on black, black on orange, white on black (three in a row on the drop), one more in orange on the second burst.
+6. SPEED FIRST, then slow motion: the middle of the glass passes the lens within .25 s, the ring round it follows with a second blow on beat .5, only then time slows down for the memories (.7 to 1.1).
+7. The picture on which it hits is sharp, the pictures after it are blurred with 7 to 10 copies (5 copies show as five ghost hands).
+Sound: every blow = the recorded impact + a tone that falls (150 to 38 Hz) + a hard snap + glass + the pane booming; the last one twice as long.
+
+## A battle that reads on a phone: warkit.py (2026-12-26, reels/advance, stills only so far)
+- `warkit.py`: horse + rider as ONE mesh (`horse`, `rider`, `join`), `crownmesh`, `helmet`, `Cloak`, `Flag`, `shieldmesh`, `swordmesh`, arrows (`aim`), `field`, `redsky`, `haze` (goes into `pre`). Hundreds of riders are linked copies of 8 meshes; a 1080 still took well under a minute on 4 cores.
+- Two colours tell who is who: blue + gold = ours, black = them. His own men are duller than the king and the boy. The bodies get neutral light, only lens and mirrors see the red sky, else blue and white turn to mud.
+- The army stands on a rising hill (`rise`), so the rows behind stand above the rows in front. Hide the hill in dark smoke until the reveal.
+- No beard on a stickman: it read as fat lips, a ninja mask, then a beak. Fur collar, cloak and crown are enough for a king.
+- The wide shot got better with every man taken out: three dead, one being hit, the boy, the king, the crown in the mud.
+- Sword: flat of the blade to the lens (`hold` in advance/scene.py), thin outline. Small holes in a flag read as smudges. Puddles that mirror half a leg read as nothing.
+- `ground()` and `volley()` hide the spare arrows, so call them BEFORE `hit()`.
+- Cold reader: small pictures without file names that tell the story, "you are a stranger scrolling", one sentence per picture, then what looks odd. It found the sword, the flag hole and the smoke blobs.
+- The song is not in the repo: `new_reel.py advance <song> --from 19.4 --dur 45` cuts audio.wav again (use another folder name and copy it over).
+
+### Round 2: he must look like he lost a battle (2026-12-27, Anisagi on the first stills: "colour, lighting looks cheap, king doesn't look like he fought, his clothes looking like he came from party")
+- `battered(name, colour, kind)` = one material for cloth, steel, mail, skin, fur with mud from the ground up, blood, dents and torn hems. `limbrest()` after every pose keeps the marks on the body, `gridrest` + `edgeattr` for cloaks. Object coordinates are metres: scale 1, a small scale makes the dents invisible.
+- Light: `stormsky()` (cold clouds, one low sun, keep the sun INSIDE the frame, the vignette turns it grey at the edge), sun lamp from behind, cold soft fill in front. `battleair()` in pre (dust hot near the sun and cold away from it, smoke, sun rays, embers), `film()` in post. redsky + haze are the old cheap version.
+- Blood on a head: `headblood()`, painted into the skin. Loose spots read as two eyes, 3D runs as worms.
+- Chainmail = rows of shifted rings; random holes read as punched leather. Shoulder plate and fur get a thin outline (id under 1000), a bold one turns them into a black knot.
+- `litter()` = clods, dead grass, broken spears, dead men far back (20 m and more, nearer they look like beans). Keep a clear radius in front of the lens.
+- Redo ONE picture, show old and new side by side, then the rest.
+
+### Round 3: the war around him (2026-12-27, the six fixes on the crown picture)
+- `warrior(kind, foe)` = a fighting man as one mesh (swing, lunge, guard, hit, run, dead), linked copies fill a battle. Only TWO clear duels near him, the rest far back in the haze; more near men turn into a tangle of legs.
+- Lift the duels with `mound()` (about .9 m), so they stand above the hero's arms as silhouettes against the bright sky. On flat ground only their legs show behind him. No raised sword directly behind his head, it looks stuck in it.
+- `sunrim(material, sun)` paints the burning edge INSIDE the ink outline; a real lamp behind him lights only the centimetres that the outline covers. Weak on cloaks (folds become stray orange stripes), strong on limbs, head, steel. Call `headwound()` before it.
+- `headwound()` = one torn wound and one stream. A round wound with a dark middle reads as an eye; thin side streams read as insect legs.
+- `churn()` + `wetmud()` = hoof pits and lumps with water only in the pits, colour nearly black: the sun makes it much lighter. A wide glossy sheet is a beach.
+- `wreck(crownmesh())`: keep the ring round, break one point. A bent ring stops reading as a crown.
+- `battleair(fires=...)`: small flames (.7 m); a flame bigger than the flag hides the flag.
+- `Tabard`, `kneecop`: long shredded cloth and leg armour instead of the short skirt.
+- Tender touch (first try read as a punch, 2026-12-27): never a round fist at a head. `Grip.lay`, one open hand on EACH side, elbows hanging, heads close together (about .4 m), camera close, `air` focus/blur puts the war out of focus. The forearm must not cross the other one's face: hand on the front corner of the helmet, wrist in front of and below it. Turn the small one about .6 towards the camera and give his face its own small light.
+- Head wound seen from the side: turn the head up (nk down to -14), a stream along the chin reads as a mouth.
+- `wornflag(flagpic())` + emission .4: muddy, sooty, frayed. A clean flag looks pasted on. Two small flames at its torn end, so the flag stays visible.
+- `clearof(cam, head, r)` in advance/scene.py removes flying arrows that seem to touch a head from the camera.
+- Nothing pointed (sword, spear) may end behind a hero's head: move that background man for this picture.
+- Huge army against a handful (KNEEL. picture): one enemy ALONE on a knoll (`mound`, h 2.5, r 5.4) with his head inside the sun disc, he is found at once at phone size. Horde behind him on the rising hill with `sunrim` about 1.5, so every rider gets a thin gold edge; haze starts at 14 m and is slow (reach 62), or the horde drowns. Our men's cloth much darker and muddier than the king's, else he is one of six.
+- Smoke in front of a dark slope: strength about .3; at .7 it looks like camouflage paint.
+- Which way does a man without a face look? From behind he needs a BACK: `helmet(..., mail=...)` (ring curtain over the back of the head) and a short torn cape. White head + helmet alone reads as facing the camera.
+- Shot by an arrow: the arrow lies ACROSS the picture (shaft in the picture plane), tip out of the back, white feathers on the other side, body arched, arms up, his cape hidden. Pointing at the lens it is only a dot.
+- Horses in an army only read turned to the side, two of them beside the leader on his knoll. From the front they are poles.
+- Dots in the crown on the flag = smiley. Taken out of `flagpic`.
+
+### Round 4: a colour journey, one sharp hero (ADVANCE, the boy stands up)
+- Four pictures in the same orange stop being looked at, however good each one is. Every story part gets its own light: burning orange, cold grey, white dust, dark red, blue dusk. `ashen(k)` puts the sun behind smoke (0 = sunset, 1 = cold grey, between = the smoke closing); give `battleair` grey `warm`/`cool` and `embers=0` with it.
+- A hidden sun must be DIM and yellowish in a light grey sky. White disc + dark sky = a moon, and the scene reads as night.
+- Painted sun edges (`sunrim`) must go down with the sun, else whole legs glow white.
+- One sharp hero: `blur_ = dict(focus=just behind him, blur=2.4)`, everybody else blurred or in the haze, few arrows on the ground.
+- "He stands, they kneel" needs the camera at his chest (1.1 m). From the ground, kneeling men in front are as tall as he is.
+- A dead man reads when head, arm, trunk and the arrow in him are all inside the frame, lying diagonally away from us.
+- ORDER OF WORK (Anisagi, 27 Dec: "re rendering twice eats credits"): rough picture (rs 1, 2 samples, about 15 s) -> go through the fault list -> somebody else criticises the rough -> fix everything in one go -> ONE full picture. Never the full one first.
+- A round dome with a rim is a kitchen bowl. `helmet(nose=True)` has a comb, a crossing band and a nose guard. A crown carried on the belt is small, upright, points up; hung flat it is a horseshoe.
+- Defiant = feet planted apart, leaning slightly back, chin up, both hands on the pole. Leaning forward with one foot ahead = just walking.
+- Running = back leg straight with the toe on the ground, front thigh level, body leaning 30 degrees, mud thrown up behind (`clod`). Both knees bent = kneeling; lifted off the ground = floating.
+- A dead man: head, then the arm on the FAR side stretched out with an open hand, so no arm covers the head. Lay him towards us at about 35 degrees.
+- Black figures on white: `ashen(1, dust=1)`, world node FILL .035, front lamp 5, and `light_linking` so one lamp lights only the flag. Three figures with white between them; capes short (`kcl.put(L=.84)`), else they melt together.
+- `streaks()` gives arrows their speed. Unused arrows in `fly` must be hidden by hand if `volley` isn't called, else they stand at the origin.
+
+### Round 5: the dad moment and the cut (ADVANCE)
+- One colour belongs to the heroes only. King, boy and their flag are blue, nobody else, not even their own men (dark grey): two test viewers lost track of who is who when everybody wore blue.
+- `inback(J, side, k)`: arrows in a back fan out so each one can be counted. Every other arrow in the picture goes dark, else it reads as feathers.
+- A hand that lifts a helmet: helmet almost level, open hand at the FRONT rim, elbow bent. Helmet tipped far back + long straight arm = a bucket being put on.
+- A brutal moment without gore: `bolt()` (lightning) + `slash()` (path of the blade) + everybody black (FILL .02, front lamp 3). Nothing round may stay between the shoulders, else the head seems still on; wide shoulders + stump = a cowboy hat. The head flies in its own empty piece of sky, ahead of the blade, crown on top, a bit of neck below.
+
+### Round 6: the hook moves (ADVANCE 0-5 s, two roughs + stills torn apart by a muted stranger)
+- NEVER a black picture in the first seconds, not even two frames: "looks like a glitch", they swipe. Mud on the lens stays round the edge (`mudlens(edge=True)`), a hidden join sits in a whip of the camera (`whip`) with the same object at the same place before and after (`RC`).
+- After the first hit the danger must go on: no new threat for a second = they leave at 3 s. Every spoken line gets an action that shows it ("stay behind me" = he cuts the arrow, then puts the boy behind him).
+- The last second of a hook opens the next question: their king rides up over the crest into the sun. New things ride, rise or walk in, they never pop.
+- A blow nobody saw coming reads as something else (a parry read as "a sword stabs the king's head"). Show the threat 0.4 s on its way against bright sky, coming from the side, hit it, then show the proof in slow motion (`halfarrow`, two spinning pieces). An arrow flying at the lens is only a dark dot.
+- Hand and blade well clear of every head, sky between two heads, one hand on the helmet. Two round heads that overlap are a headbutt.
+- A falling crown spins like a top, points up. End over end it is only a hoop.
+- A boy in a long tunic is a girl in a dress: short tunic, tight belt, wide trousers. Blood on a round head = a small cut with thin runs, a big patch reads as a printed logo.
+- Fear shows as trembling (`tr`): two mixed fast sines on body, knees, hands and helmet. Without it a still stretch freezes.
+- Song on the beat: `HB(k)`, start the song so that a beat falls on the first hit, not the other way round. It ducks 0.1 s BEFORE a blow. sfx.py prints how loud the sounds are against the song.
+- The enemy may never appear (Anisagi on the hook: "feels like appearing from the earth"): army and king stand in the world from the first picture of the shot, soft and smoky, and are revealed by focus (`blur_`) and thinning smoke only. This replaces "rides up over the crest" above. Big far things that come later get `visible_shadow = False`, else their shadow darkens the front.
+- `horse(walk=0..1)` = a real slow four-beat walk, hooves never slide: phase = way / (WALK * scale). 32 meshes are built once, `foe.data` is swapped per picture (`ride(way)`).
+
+### Round 7: a fight on the beat (reels/advance/charge.py, 10 to 25 s)
+- `tau(t)`: inside each beat slow right after the hit, fast into the next one. Contacts then sit exactly on the beat and every blow has weight without extra keys.
+- `fallen(...)`: a blow = bend round it first, real gravity, land on the back, one bounce. Throw him UP and out of the hero's way: a victim thrown forward at the hero's running speed floats beside him like a hug.
+- One key pose may not stand still: a scream needs a punch in on every word (closer, tilted, shake), a held breath needs steps (the ring closes on 3 beats, camera with it, up to the face), then WIDE for the blow so all bodies stay in the picture.
+- Spoken line: in the quiet part before the drop, song only turned down, no riser, no muffling (Anisagi: every word clear). The drop is the action, not the line. Word times live in one dict (`VOX`), picture, captions and sounds all read it.
+- Captions on the dark mud (y .815), never across the raised sword.
+- Dust as one puff looks like a ball: several puffs side by side, started .13 s in. Dark dust in a bright sky must be gone after .4 s.
+- Runner next to a tracking camera: no `figs`, else the street streaks smear all heads.
+- A crowd really runs with ten meshes of `warrior('run', run=phase)` swapped per picture.
+
+### Round 8: a fight that is FELT on the beat (27 Dec 2026, ADVANCE)
+Hits that only sit on the beat were not noticed ("beat sync you haven't added, right?"). Each big hit now gets all of these, on one beat number (`charge.py`: `KICK`, `warp`):
+- `warp(t)`: slower before the contact, a leap into it, two pictures standing still on it, then it catches up. The contact itself never leaves the beat.
+- the camera goes a little wide before the blow, is thrown in on it, swings out (roll). How hard = `KICK`, growing towards the last hit.
+- the song is cut dead half a beat before the 3 or 4 biggest ones, then comes back with a deep blow under it (`sfx.py`, `g`).
+- `hitfx.ink` = black blood (sheet, threads, drops, patches on the ground); keep it off the hero's head, black dots there read as eyes. `hitfx.inklens` = drops on the glass, only round the border. `hitfx.flip` = ONE picture black and white turned round, only on the 2 to 4 hardest.
+- slow motion belongs under the shout, the picture stands still with a foot in the air in the last breath before the drop.
+- the song may run faster from the drop on: `FAST` in charge.py, every time after the drop follows it.
+- a small rough of a fight must have all 30 pictures a second, every second one hides the freezes and flips. Draw it on the free machines (clip_request.txt, rs 1, 3 samples).
+
+Sound that carries on a phone: bass hits vanish on a phone speaker. Every hero hit also needs a crack at 1 to 5 kHz (`HERO` + `bite()` in advance/sfx.py: metal, wet, wood), the song ducks for about .13 s under it, and the script prints how far the sounds stick out of the song in 1 to 4 kHz (aim for +6 dB or more).
+
+Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, tip in the ground), head bowed 80 degrees. A bowed head turns a run of blood into a smile: turn the wound away with `head_turn`. A crowd only reads as kneeling from the side (`warrior('vow')`, all turned left or right, not to the middle), with free space round the hero.
+
+### Round 9: a story that has a cause for everything (27 Dec 2026, ADVANCE from the middle to the end)
+- For every person in every shot: how did they get there? Show what he SEES, then the way he goes, then the arrival. A planted flag is a landmark that keeps a chase readable.
+- A win needs its cause on screen: the lines meet, the hero loses alone, their king falls, THEN they run (`clash`, `flee` in advance/charge.py).
+- A volley is one blow in one frame (`nine`), not one arrow per beat.
+- Light and weather follow the story: `dusk(o, k)` turns white dust into red inside a shot, `ashfall` from the death on. Never jump from one sky to another without it.
+- Map the repeats of a song BEFORE planning a reel longer than one drop: a loud loop plays once. After that use the quiet middle, the build, only kick + bass, and the real outro with its last note.
+- A helper object made for one picture sits as a unit ball at the origin in all the others: hide it at birth and give it to `charge.EXTRA`.
+
+### ADVANCE, round 9: what strangers stumbled over (v5 rough)
+- A death needs BOTH people whole in the frame until the last picture: the dead one gets heavy (hand slips, head falls on the other's shoulder), the living one shakes him, nothing answers, only cloth and flag still move. Then ease back.
+- The one who matters never touches the frame edge or hides behind dust. Dust goes beside or behind a fallen body, never on it.
+- Dark is at most .4 s, and what ends it is SEEN: `glow()` in ending.py lights the clash (warm core, wide halo, gone in a moment).
+- Before a cut (blade), show the victim whole with air round his crown for half a second; hide the swinging blade until the swing (a fast blade with motion blur turns into a striped fan).
+- A horse behind its rider's body makes one black lump: set it well to the side, or leave it out.
+- Tears: thin wet lines (.0064), hardly any glow. Glowing ones read as bars.
+- Arrow meshes: `aim(o, tip, d)`, d points to where it CAME FROM.
+- A caption never lies over a crown or an arrow: check the last frame of the caption as well.
+
+## Sounds and song (ADVANCE v7, Anisagi's notes on v6)
+- Sounds made by code (sine rings for metal, "ringing ears", drops, heartbeats) are heard as AI at once. Use recordings: `reels/advance/sfx_real.py` takes them from npm packages (reachable from the cloud, CC0): `game-sound-effects`, `@nice2dev/assets-audio`, `media-cut-workbench-sounds-sfx` (its sounds.json says recorded or synthesized). Look at the spectrum: one or two straight lines = made by a machine, leave it out.
+- After the biggest blow: almost nothing. Breath, cloth, one dull fall.
+- A song cut out of order, at another speed or with stops sounds like three songs. One speed, one key, its own order, two joins at most, each on a phrase line (16 beats): `reels/advance/song_one.py`. Under a line only turn it down.
+- A wounded man never sprints: start him near, upright, a few heavy strides. In a charge every hand holds a weapon, and after a few metres the armies are already in blows.
+- Fight: one event every second beat, not on every beat; more is felt as rushed.
+
+### ADVANCE v7, second half (sky, handover, kneel)
+- `skyfx.py`: `cruelsky` (torn storm sky, opens and closes with the story) + `air` (ash, rain, wind). Ash flakes must stay small and faint (.0050 of the width): bigger ones read as grey blobs. Too much domain warp makes a sky look like marble.
+- An army that kneels ALL AT ONCE: warkit kinds `stand` and `vow` have the same topology, so one shape morph moves thousands. Standing and kneeling men look alike from the front: camera low while they stand (a wall in front of the light), then rise as they go down.
+- One crown, one journey: kid holds it up to dad, dad wears it, kid lifts it off his dead father. In a side view put the prop above the head in the PICTURE (screen), or it hides the face.
+- A crown over a kid's forehead with dark points reads as a skull: keep it above the eyes.
+- Every helper object that has a `put` must be placed or hidden in every scene, or it shows up as a big ball at the origin.
+- Rain that changes its lean must be a SECOND rain that fades in (charge.py `soft`), a lean that turns in the middle makes every drop jump. `SOFT = 0` switches the rain of the last scene off.
+- A small figure can only reach .35 m: check hand to prop with the numbers of the pose (`B['ns']`, `ch_`). To crown his father the kid needs the father to bow deep, not to kneel (he kneels only at the end).
+- Nobody stands exactly between two people who touch each other: leave an aisle in the crowd behind them.
+- Before the kill: open the clouds behind the place where the head will fly, a black head needs the brightest patch of the sky.
+
+### ADVANCE v8 lessons (27 Dec): room, reasons, words
+- A volley needs its reason in pictures first: (1) the enemy points AT the child, (2) all bows swing round to him with him small in the same frame, (3) the father sees it and freezes, (4) arrows fly OVER the father while he runs (a race), (5) the child looks up and the father comes in between, (6) one blow. Arrows without this read as "why is he walking there?".
+- Few events held long give goosebumps, not more events: about one emotional beat per 5-7 s.
+- One gesture told three times (helmet pushed up, helmet drops because the hand is gone, crown set right at the end) carries a relationship better than any line.
+- Render WITHOUT words (scene.py draws none unless WORDS=1) and lay them on at the join (words.py, Cinzel, one style): a new style costs a minute instead of a render.
+- A blade in the wind-up must not pass through its victim; nobody may stand between two people who belong together; a dark sword must not cross a dark horse, hold it against the sky.
+- Arrows seen head-on look like insects: let them come in diagonally (y part in their direction) and make them 1.4-1.9x.
+- The mud field ends at about 3.5 m to the side (a floating child, a mirror edge): keep people within +-3 m of the middle.

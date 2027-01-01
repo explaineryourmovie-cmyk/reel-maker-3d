@@ -1,5 +1,5 @@
 """Captions, live WhatsApp-style chat, mirror fog, rain and the final bloom + vignette (2026-12-22, lifted from MARRY ME?). Pillow only, no bpy.
-caps items: ("TEXT", (x centre, y top) 0-1, scale) | ("WA", {...wa_card keys...}, 1) | ("FOG", {...}, k) | ("RAIN", seconds, 1) | ("PHONE", {name, sub}, size): everything drawn before it is seen on a phone screen.
+caps items: ("TEXT", (x centre, y top) 0-1, scale) | ("WA", {...wa_card keys...}, 1) | ("CHAT", live_chat.Chat, seconds) | ("FOG", {...}, k) | ("RAIN", seconds, 1) | ("PHONE", {name, sub}, size): everything drawn before it is seen on a phone screen.
 Text always shrinks to fit the frame and never leaves the safe area. Drawn after the render, so it is never blurred or ghosted."""
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,6 +16,7 @@ def capbox(caps):
     out = []
     for txt, pos, k in caps:
         if txt in ('RAIN', 'FOG', 'PHONE'): continue
+        if txt == 'CHAT': out += pos.box(k); continue
         if txt == 'WA':
             y0 = pos.get('y', 88) + pos.get('dy', 0); m = [q[0] for q in pos['msgs']] or ['typing']
             if y0 < -150: continue
@@ -73,6 +74,7 @@ def finish(d, caps):
             im.paste((185, 200, 235), (0, 0), ov.point(lambda v: int(v * .6))); continue
         if txt == 'PHONE': im = phone_view(im, pos, k); continue
         if txt == 'WA': wa_card(im, pos, u); continue
+        if txt == 'CHAT': im = pos.paint(im, k); continue   # live_chat.py: the phone held up, k = seconds
         if txt == 'FOG': fog(im, pos, k); continue
         f, x, y, w = place(txt, pos, k, W, H); dr = ImageDraw.Draw(im)
         dr.text((x, y), txt, font=f, fill=(255, 255, 255), stroke_width=int(7 * u), stroke_fill=(10, 10, 16))

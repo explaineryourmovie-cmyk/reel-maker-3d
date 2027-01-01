@@ -2,7 +2,7 @@
 
 Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 
-## Built into the kit (43)
+## Built into the kit (55)
 
 - Straight limbs with round joints, no noodle bends _(marry-me)_
 - Far arm and leg are grey so the pose reads _(marry-me)_
@@ -47,8 +47,20 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Arms, legs and fingers are one skin with rounded bends: no seam at knees and elbows _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
 - Rain is painted after the camera blur; blurred sideways the streaks become little boxes _(dad-calling, 2026-12-23)_
 - A planted sole lies flat, a standing leg is nearly straight, only a foot that lifts tilts _(dad-calling, 2026-12-23 20:05 ("his legs are glitched"))_
+- A chat is a phone that lives: keys light up under the thumb, letters appear and are deleted, bubbles bounce in and push the list up, dots, ticks 1 -> 2 -> blue, last seen, missed calls, own sounds _(all-good, 2026-12-25 ("the chat must look very realistic, without animation it felt like a still"))_
+- The captions draw the living phone and the gates can read its messages _(all-good, 2026-12-25)_
+- Motion blur of a crash shows one clear shape with soft ends: enough sub-pictures for the fastest thing (subs()), the middle ones count most. Equal copies looked like a row of balloons _(all-good, 2026-12-25 ("his legs when he falls glitched and look like ballon that overlapped"))_
+- Water that sprays up is paler than the lamp that lights it, drops and mist; warm mist looked like fire _(all-good, 2026-12-25)_
+- Things and bodies have weight: exact springs after a hit, jumps with real gravity, a runner who starts from a push, paper that flutters _(all-good, 2026-12-25 ("the real physics is still not there"))_
+- A foot or a thing that lands in a puddle throws up strands and drops of water and rings run out: Splash() in wetkit.py paints them after the blur. Drops made of 3D balls turn into little white boxes in the motion blur and look like bits of paper _(all-good, 2026-12-25 (own check of the landing))_
+- The one line on a phone that carries the story is the only thing in focus while it must be read (Chat look=), the rest sinks into the dark _(all-good, 2026-12-25 (last seen yesterday, when the song dies))_
+- Two people hold hands so that it reads up close: one hand lies on the other, the lower one turns its palm up and closes round it, thumb over the wrist: Grip.hold() in handkit.py, one Grip.lay() for the hand on top _(all-good, 2026-12-25 (dad and son at the table, no words))_
+- A lot of water at once is one body of balls that melt together, on real throws, dark, with two small lamps that show in it: liquid.py _(all-good, 2026-12-25 (painted tongues looked like bones, sheets like glass, a pale colour like sand))_
+- Nobody is taken out of the scene while an arm or the head is still in the picture: the camera passes them, they drift to the side, and only then they go _(all-good, 2026-12-25 (the son's arm filled a third of the picture and was gone in the next one))_
+- A crashed machine leaves no silent hole: the clip keeps its length and says which pictures are missing _(all-good, 2026-12-25 (430 of 440 pictures, everything after the hole ran ahead of the song))_
+- Every painter runs on every picture once before a clip is requested _(all-good, 2026-12-25 (the hit on beat 19 had no place yet on one single picture))_
 
-## Checked before every render (41)
+## Checked before every render (44)
 
 - Every arm ends in a round hand _(marry-me)_
 - Elbows hang down, never poke up _(marry-me)_
@@ -90,6 +102,9 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - A reel without its plan cannot be rendered _(marry-me)_
 - A transition effect sits only where something on screen already moves that way _(marry-me v4, 2026-12-22 21:25)_
 - A phone is a dark body with a lit screen, its lower half inside the fist, never a white stick next to the hand _(did-you-eat, 2026-12-23 02:31)_
+- Words in a chat are at least 62 pixels high while they are read: whole phone for a third of a second, then close on the last bubble and the message bar _(all-good, 2026-12-25 (fall clip: small text on a big dark screen))_
+- Every sleeve, shoe, hand and limb lies on the body in every frame: Fig.stray() measures it, the dump carries it, the check stops the render _(all-good, 2026-12-25 (an orange ball beside his hand in the bike slide was his torn sleeve, posed in world points while his skins hung on the bike's matrix; two wrong guesses came first))_
+- A hand really ends on the thing it holds: Fig.pose() measures the gap (Fig.miss), the dump carries it, the check warns _(all-good, 2026-12-25 (his hands closed on air beside the grips, arms too short for sitting upright))_
 - What the hook promises is asked by second 5, paid at once at the turn (2.4 of the next 4 s), fills at least 15 % of the reel and is paid again in the last 3 s _(advance, 2026-12-27 ("we promised a crazy fight, but we didn't show"))_
 
 ## Checked on the picture and the finished video (10)
@@ -105,7 +120,7 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Max one flash in the finished video _(dad-shoes)_
 - 1080x1920, and files small enough to play and post from the phone _(crowd-cliff)_
 
-## Only a person can judge (the plan must answer it) (29)
+## Only a person can judge (the plan must answer it) (65)
 
 - Someone who knows nothing about it: what do they say happens, scene by scene? _(marry-me)_
 - Why does the first second stop a stranger from scrolling? _(dad-shoes)_
@@ -135,4 +150,40 @@ Made by `fix_audit.py --md` from `fixes.json`, do not edit by hand.
 - Before the rescue: is the rescuer nowhere in the picture, not even in the background? _(dad-calling v1, 2026-12-24 ("a 3rd person is already there"))_
 - Night or show scene: is every glow made by a lamp in the picture, and is black still black? _(dad-calling v1, 2026-12-24 ("glowing without reason"))_
 - Does beat_drift.py show the same offset in every row, from the first to the last beat? _(dad-calling v3, 2026-12-24)_
+- Was every picture of the fall looked at full size, cropped round the legs and hands, and do they read as legs in each one? _(all-good, 2026-12-25 (same message))_
+- For every flying thing: how close does it come to him (numbers), and what does it cover on the picture? _(all-good, 2026-12-25)_
+- In every shot from behind: does a hand or prop sit on top of a head? _(all-good, 2026-12-25)_
+- For each hit, fall and landing: which body part or thing takes the force, and in how many frames does it come to rest? _(all-good, 2026-12-25 ("him falling from the bike doesn't feel like that"))_
+- For every seat, bike, table and wall: does an arm, a leg or a thing go through it in any frame? Look at the stills at full size. _(all-good, 2026-12-25 (his near leg cut through the scooter))_
+- For every phone, letter, sign and screen in the picture: what is on it, and does it still read as that thing at 60 pixels wide? _(all-good, 2026-12-25 (his phone in the doorway))_
+- When a body part is swapped for a close-up: same dirt, wounds, ring and light as the arm it hangs on? _(all-good, 2026-12-25 (a clean hand on a filthy arm looked like a brown ball at the wrist))_
+- Which things fill more than a quarter of the picture at any moment? Render those frames at full size: do you see corners, flat patches or edges of triangles? _(all-good, 2026-12-25 (mom's plate looked like toy blocks when the camera went past it))_
+- For every crouch and every bend with something in his hands: look at each frame of it at full size, not at every third one. _(all-good, 2026-12-25 (a black square on the pay envelope, frame 859 = the outline of his shoulder))_
+- Is there anything in a still that you cannot name? Run dev/pick.py on it. _(all-good, 2026-12-25 (the orange ball was called a mirror for an hour))_
+- For each hit in the grind: what does it take from him, and is it still there in the next shot? _(all-good, 2026-12-25 ("with him actually getting fucked up"))_
+- Every door: can you tell from one still whether it is open or shut, and does he lose something when it slams? _(all-good, 2026-12-25 ("the door part looks so bad": three polite handovers, seen straight from the front))_
+- Does anything in the pose read the camera? Then set the camera first and pose again. _(all-good, 2026-12-25)_
+- Bandage ends, tapes, a card on its box: do they share one ink number, and is one a centimetre behind the other? _(all-good, 2026-12-25)_
+- On every way from outside to inside: is there one picture with rain, snow or wind in which you can't see the door or window any more? _(all-good, 2026-12-25 (it rained over the dinner table for half a second))_
+- Do you see flame, cigarette and face at the same time, and is no white burnt spot on the hand? _(all-good, 2026-12-25 (a hand round the flame hid the flame, the cigarette and his face))_
+- Between the lying phone and the open chat: does anything jump, slide or shine white? _(all-good, 2026-12-25 (the card slid down over the scene, white blobs on the screen))_
+- For every memory picture: was he there? _(all-good, 2026-12-25 (mom with blood on the cloth was on a piece of HIS mirror, but he must never know that she is sick))_
+- In the first picture of the hit: do you see the fist at once, small on a phone? _(all-good, 2026-12-25 (the lit mirror turned half of the picture white, the fist was lost in it))_
+- Lay the last picture over the first one of the next scene: does the camera or the light jump? _(all-good, 2026-12-25)_
+- Add up the seconds of every shot: does each story moment have 1.5 s or more, and the turning point the most? _(all-good, 2026-12-25 ("the delivery scene isn't clear enough, it feels rushed": 12 shots in 16 s, the turning point had 1 s))_
+- Hand-over: do you see what it is, who gives it, who takes it, and his empty hand? _(all-good, 2026-12-25 ("we don't see him delivering anything"))_
+- Each grind shot: what heavy thing is his body fighting, and does it nearly win? _(all-good, 2026-12-25 ("washing plates isn't a grind, it's more like emotional"))_
+- Can you see daylight between him and the saddle, and do both feet stand behind the back wheel? _(all-good, 2026-12-25 (the first uphill push looked as if he sat on the scooter))_
+- Every blow: are there 6 clear pictures after it before the next cut begins to blur? _(all-good, 2026-12-25 (the door in his face was swallowed by the falling cut))_
+- What makes him get up: can you see it with the sound off and without reading? _(all-good, 2026-12-25 (his phone shows the table with his covered plate))_
+- Does the big hit have a build-up of at least two smaller ones, each leaving more damage? _(all-good, 2026-12-25 (person: 'it feels so light if we compare it to our last video'))_
+- Look at the three pictures after the hit: who is thrown back by it? _(all-good, 2026-12-25 (mirror, second version))_
+- Do pieces pass the camera before the slow motion starts? _(all-good, 2026-12-25 (the first version froze two pictures after the hit))_
+- Go through the montage beat by beat: does every beat show one single new thing, and is there no flash with a new place and new people at once? _(all-good, 2026-12-25 (person: "this one felt rushed in the middle, it is actually hard to catch up"))_
+- Did a fresh reader who knows nothing tell the story back from the first pictures alone? _(all-good insights, 2026-12-26 (person: "Hook is the main shit of any vid"))_
+- Fill in: he saw ___, so he cannot stay the same _(all-good, 2026-12-26 (person: "there was not a motivation to do hardwork"))_
+- How many different pictures are in the first 4 s, and when is the first caption? _(all-good against our two hits, 2026-12-26)_
+- Does every weapon read at 330 px and point away from friends? _(advance stills, 2026-12-26 (cold reader: a stick hitting his own soldier))_
+- Does he look like the story already happened to him, in the first picture? _(advance, 2026-12-27 (Anisagi: "king does not look like he fought, clothes like he came from a party"))_
+- Where is the light source in each picture, and where is the cold side? _(advance, 2026-12-27 (Anisagi: "colour, lighting looks cheap"))_
 - Feeling per beat from -5 to 5 on paper: is the last beat the highest, and is the scene after the biggest hit as strong as the hit? _(advance, 2026-12-27)_

@@ -82,6 +82,13 @@ def glide(d, r, keys, loc, tgt, fov):
     if w <= 0: return d
     l0, t0, f0 = d['cam']; f = math.exp(mix(math.log(f0), math.log(fov), w)); k = (f0 - f) / (f0 - fov) if abs(f0 - fov) > .5 else w
     d['cam'] = (mix(tuple(l0), tuple(loc), k), mix(tuple(t0), tuple(tgt), k), f); d['travel'] = 1; return d
+def onpic(p, cam):
+    """where point p sits in the picture of cam = (loc, target, fov): x, y from 0 (left, top) to 1, distance; None behind the camera"""
+    from mathutils import Vector as V
+    l, t = V(cam[0]), V(cam[1]); f = (t - l).normalized(); r = f.cross(V((0, 0, 1))).normalized(); u = r.cross(f); d = V(p) - l; z = d.dot(f); h = 2 * math.tan(cam[2] * D / 2); return (.5 + d.dot(r) / z / h * 16 / 9, .5 - d.dot(u) / z / h, z) if z > .15 else None
+def subs(pts, t, step=7., top=16, open_=.5):
+    """how many sub-pictures (mb) a picture needs: pts(t) = places on the picture (onpic) of everything that moves. The fastest one may jump `step` pixels between two copies, then they melt together; still pictures get 0 and cost nothing extra"""
+    a, b = pts(max(0, t - open_ / 2 / FPS)), pts(t + open_ / 2 / FPS); m = max([math.hypot((p[0] - q[0]) * 1080, (p[1] - q[1]) * 1920) for p, q in zip(a, b) if p and q and any(-.05 < o[0] < 1.05 and -.05 < o[1] < 1.05 for o in (p, q))], default=0); n = math.ceil(m / step) + 1; return 0 if m < 5 else max(3, min(top, n))
 def camblur(path, c0, c1, y=-.3, shutter=.5):
     """shutter blur of a travelling camera, from the camera of the frame before (c0) and of this one (c1). y = depth of what we look at"""
     import numpy as np
@@ -155,11 +162,23 @@ class Reel:
             for f in figs.values(): f.sm = None
         sh = r.get('shake', 0); d = V((sh * .5, 0, sh)); look(s.cam, V(loc) + d, V(tgt) + d, fov, r.get('roll', 0))
         if draw:
-            whip = 0
+            whip = 0; big = None
+            if r.get('soft') and rs > 1: R_ = stickfig.bpy.context.scene; big = (R_['W'], R_['H']); R_['W'], R_['H'] = 540, 960; R_.render.resolution_x, R_.render.resolution_y = 540, 960; rs = 1   # soft=True: this picture lies blurred behind a phone, a small render looks the same and costs a fifth
             if 'hero' in figs and 'hero' in J0 and dc.length > .02: whip = (dc.x - (figs['hero'].J['hip'].x - J0['hero']['hip'].x)) * 1080 / (2 * abs(loc[1] - tgt[1]) * math.tan(fov * D / 2) * .5625)
             m_ = r.get('whip_max', 1e4); whip = max(-m_, min(m_, whip))   # a runner the camera keeps up with: the street streaks, he stays sharp
-            shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t); finish(draw, r.get('caps', []))
+            s.blur(draw, t, r['mb'], 9 if rs > 1 else 5) if r.get('mb', 0) > 1 else shoot(draw, ink=9 if rs > 1 else 5, inkz=9); [q(draw) for q in r.get('pre', [])]; air(draw, **{**r.get('air', {}), 'whip': whip, 'flash': r.get('flash', r.get('air', {}).get('flash', 0))}); r.get('travel') and tp < t and camblur(draw, c0, r['cam']); [q(draw) for q in r.get('post', [])]; s.keep(draw, t); s.fx.apply(draw, t)
+            if big: from PIL import Image; Image.open(draw).convert('RGB').resize(big, Image.LANCZOS).save(draw); R_['W'], R_['H'] = big; R_.render.resolution_x, R_.render.resolution_y = big
+            finish(draw, r.get('caps', []))
         return i, r
+    def blur(s, draw, t, n, ink, open_=.5):
+        """mb=n: real motion blur for a crash: n pictures inside the time the shutter is open (half a frame), added up as light. Together they take the samples of one picture and a little more.
+        The middle ones count most, so there is one clear shape with soft ends, not a stack of equal copies (they looked like a row of balloons). Take n from subs(): too few and the copies show"""
+        import numpy as np
+        from PIL import Image
+        S_ = stickfig.bpy.context.scene; keep = S_.cycles.samples; S_.cycles.samples = max(2, round(keep * 1.4 / n)); L = 0; wt = lambda u: .35 + .65 * math.cos(math.pi * u * FPS / open_) ** 2; tot = sum(wt((k / (n - 1) - .5) * open_ / FPS) for k in range(n))
+        for u in sorted([(k / (n - 1) - .5) * open_ / FPS for k in range(n)], key=lambda q: -abs(q)):   # the middle one last: its depth and its poses stay
+            q = s.upd(max(0, t + u)); look(s.cam, *q['cam'], q.get('roll', 0)); shoot(draw, ink=ink, inkz=9); L = L + (np.asarray(Image.open(draw).convert('RGB'), np.float32) / 255) ** 2.2 * (wt(u) / tot)
+        S_.cycles.samples = keep; Image.fromarray((np.clip(L, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)).save(draw)
     def keep(s, draw, t):   # CARRY="1291:hug.jpg,.." saves these pictures for carry(), before the edit look and the captions
         for q in filter(None, os.environ.get('CARRY', '').split(',')):
             f, n = q.split(':')
@@ -168,7 +187,7 @@ class Reel:
         out = []
         for f in frames:
             t = f / FPS; i, r = s.frame(t, 1, 1); loc, tgt, fov = r['cam']
-            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], sub=r.get('sub', 0), caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])]))
+            out.append(dict(t=t, cam=list(loc), tgt=list(tgt), lens=12 / math.tan(fov * D / 2), set=s.sets[i][2], sub=r.get('sub', 0), caps=capbox(r.get('caps', [])), flash=r.get('flash', r.get('air', {}).get('flash', 0)), figs={k: {j: list(v) for j, v in g.J.items()} for k, g in r['figs'].items()}, held=[[a, b, c, list(p)] for a, b, c, p in r.get('held', [])], stray=[[k + ' ' + n, d] for k, g in r['figs'].items() if hasattr(g, 'stray') for n, d in g.stray()], miss=[[k, h, round(d, 3)] for k, g in r['figs'].items() for h, d in getattr(g, 'miss', {}).items() if d > .05]))
         return out
     def main(s):
         av = sys.argv; arg = lambda k, d=None: av[av.index(k) + 1] if k in av else d; N = int(round(s.dur * FPS))

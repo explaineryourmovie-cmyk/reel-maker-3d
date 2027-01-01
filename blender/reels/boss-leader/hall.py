@@ -48,7 +48,7 @@ def s_hall(c, cam):
     for _ in range(620):      # coins that rolled down the steps
         i = r.randrange(-3, n); x = r.choice((-1, 1)) * r.uniform(.5, 2.0) ; y = .15 + i * .36 + r.uniform(.03, .33) if i >= 0 else r.uniform(-2.2, .1); P.append((V((x, y, .22 * (i + 1) + .010 if i >= 0 else .010)), (0, 0, 1), .05))
     coins(c, coin, P, 9)
-    lamps = [candles(c, (-.98, 2.95, DZ), gold, waxm, 1.55, 5, .30, 30, 1), candles(c, (1.02, 2.95, DZ), gold, waxm, 1.55, 5, .30, 30, 2), candles(c, (-1.45, .62, .44), gold, waxm, 1.25, 5, .28, 16, 3), candles(c, (1.48, .62, .44), gold, waxm, 1.25, 5, .28, 16, 4), chandelier(c, (0, 1.1, 5.6), goldd, waxm, .95, 14, 90, 10.3)]
+    lamps = [candles(c, (-.98, 2.95, DZ), gold, waxm, 1.55, 5, .30, 30, 1), candles(c, (1.02, 2.95, DZ), gold, waxm, 1.55, 5, .30, 30, 2), candles(c, (-1.45, .62, .44), gold, waxm, 1.25, 5, .28, 16, 3), candles(c, (2.25, .62, .44), gold, waxm, 1.25, 5, .28, 16, 4), chandelier(c, (0, 1.1, 5.6), goldd, waxm, .95, 14, 90, 10.3)]
     bm = picture('bannerp', flagpic(False, 620, 1400, (16, 38, 120), (214, 158, 40)), .9, .03)
     for s in (-1, 1): hang(c, (s * 2.05, 4.35, 5.70), .95, 2.3, bm, s * -.25, s); along(new(tube(), goldd, c, nid()), (s * 2.05 - .56, 4.33 + s * .14, 5.72), (s * 2.05 + .56, 4.33 - s * .14, 5.72), .03)
     [light('AREA', (x_ * .55, 1.3, 4.3), (x_, 3.2, DZ + .6), 75, (1., .78, .46), .5, c) for x_ in (-1.75, 1.8)]; sun = light('SUN', V(SUN) * 30, (0, 0, 0), 4.5, (1, .66, .34), .010, c); key = light('AREA', (-1.9, .2, 4.6), (0, 3.4, DZ + 1.2), 85, (1, .80, .58), .9, c); cool = light('AREA', (1.6, -4.8, 3.4), (0, 0, 1.), 120, (.52, .66, 1.), 2.4, c)
@@ -78,9 +78,9 @@ def s_hall(c, cam):
     for _ in range(60): q = new(ball(), mudp, c, 999); k = r.uniform(.006, .022); q.matrix_world = Matrix.Translation((-.26 + r.gauss(0, .24), r.uniform(-3.4, -.5), .014)) @ Matrix.Diagonal((k, k * 1.3, .002, 1))
     def upd(t):
         up_ = PI / 2; ld.put(P_(lean=2, nk=-9, nth=9, nkn=5, fth=-9, fkn=4, nsh=8, nel=14, fsh=-8, fel=12), (-.30, -.95), up_ - .16, (.10, -.30, .02), t, sword=(.16, -.06, -1.), hand='f' if math.cos(up_ - .16) > 0 and 0 else 'n', nh=(.14, -1.00, .99), fh=(-.74, -.92, 1.00), L=1.40)
-        for (x, y, dy), m in zip(((1.02, -.62, .10), (-1.52, -.42, -.12), (1.30, .02 - .35, .16), (-2.15, .0 - .2, -.1)), men):
+        for (x, y, dy), m in zip(((1.02, -.62, .10), (-1.45, -.42, -.12), (1.30, .02 - .35, .16), (-2.15, .0 - .2, -.1)), men):
             m.put(P_(lean=9, nk=5, nth=84, nkn=86, fth=-4, fkn=94), (x, y), up_ + dy, (.06, -.22, .0), t, nh=(x + .10, y + .34, .62), fh=(x + .30, y + .22, .84), spear=(.03, .04, 1))
-        return dict(cam=((-1.32, -3.25, 1.05), (.10, 3.2, 2.50), 50))
+        return dict(cam=((-1.32, -3.25, 1.05), (.30, 3.2, 2.50), 50))
     def post(p, t):
         z = np.load(p + '.zf.npy'); hallkit.glow.z = z.copy(); np.save(p + '.zf.npy', z); battleair(p, SUN, t, near=5., reach=30., top=.55, warm=(255, 170, 88), cool=(64, 52, 54), smoke=[(.15, .52, .30, .10, 10, (150, 110, 78), .28), (.9, .45, .30, .10, 10, (150, 110, 78), .28)], rays=.95, bloom=.30, embers=34, seed=12); glow(p, .5)
     return upd, post, dict(focus=9.6, blur=.5, top=.92, sat=1.06, inkz=5.2)

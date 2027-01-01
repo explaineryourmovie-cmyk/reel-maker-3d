@@ -15,8 +15,33 @@ class Cycle:
         n = math.floor(t / s.T); u = t / s.T - n; J = s.m.at(s.a + u * s.T * s.k, (0, 0), 0)[0]; w = max(0., (u - .72) / .28); w = w * w * (3 - 2 * w)
         if w > 0: Q = s.m.at(s.a - (1 - u) * s.T * s.k, (0, 0), 0)[0]; J = {q: J[q] * (1 - w) + (Q[q] + np.array([s.D, 0, 0])) * w for q in J}
         c, z = math.cos(yaw), math.sin(yaw); R = np.array([[c, -z, 0], [z, c, 0], [0, 0, 1]]); O = np.array([s.o[0] - n * s.D, s.o[1], 0]); return {q: R @ (v - O) + np.array([P0[0], P0[1], 0]) for q, v in J.items()}
-    speed = property(lambda s: s.D / s.T)
-WALK = lambda: Cycle('walk', .2, 1.2, 2 * BT); RUN = lambda: Cycle('run', .33, 1.08, 1.10 * BT)
+    speed = property(lambda s: s.D / s.T * s.amp)
+    amp = 1.
+def sprint(s, amp=1.38, lift=1.45, bob=1.7):
+    """turns a recorded run into a hard sprint: longer strides (the standing foot still does not slide), higher knees, more bounce"""
+    at0 = s.at; s.amp = amp; U = np.linspace(0, s.T, 24, endpoint=False); hz = float(np.mean([at0(u, (0, 0), 0)['hip'][2] for u in U])); fl = {q: min(float(at0(u, (0, 0), 0)[q][2]) for u in U) for q in ('lf', 'rf', 'lt', 'rt')}
+    def at(t, P0, yaw):
+        J = at0(t, (0, 0), 0); hip = np.array(J['hip'], float); adv = hip[0]; d = (hip[2] - hz) * (bob - 1) - .035; O = {}
+        for q, v in J.items():
+            v = np.array(v, float)
+            if q in fl: O[q] = np.array([adv * amp + (v[0] - adv) * amp, v[1], fl[q] + (v[2] - fl[q]) * lift])
+            else: O[q] = np.array([adv * amp + v[0] - adv, v[1], v[2] + d])
+        for l in 'lr':
+            p, k_, f = J[l + 'p'], J[l + 'k'], J[l + 'f']; a, b = np.linalg.norm(k_ - p), np.linalg.norm(f - k_); P, F = O[l + 'p'], O[l + 'f']; w = F - P; L = np.linalg.norm(w); m = (a + b) * .995
+            if L > m: F2 = P + w * m / L; O[l + 't'] = O[l + 't'] + F2 - F; F = O[l + 'f'] = F2; w = F - P; L = m
+            u = w / L; x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0., a * a - x * x)); n = np.array([1., 0, .15]); n = n - u * (n @ u); n /= np.linalg.norm(n); O[l + 'k'] = P + u * x + n * h
+        for q in J:
+            if len(q) == 2 and q[1] == 'b' and q[0] in 'lr' : pass
+        c, z = math.cos(yaw), math.sin(yaw); R = np.array([[c, -z, 0], [z, c, 0], [0, 0, 1]]); return {q: R @ v + np.array([P0[0], P0[1], 0]) for q, v in O.items()}
+    s.at = at; return s
+def splashes(R, t, t0, P0, yaw, v=1., every=.5, k=1.):
+    """mud that jumps up under every step"""
+    a = []; n = int(math.floor((t - t0) / (BT * every)))
+    for i in range(max(0, n - 2), n + 1):
+        tk = t0 + i * BT * every; age = t - tk
+        if 0 <= age < .42: h = R.at((tk - t0) * v, P0, yaw)['hip']; a.append(lambda p, h=h, age=age, i=i: H.drops(p, V((h[0] + .25 * math.cos(yaw), h[1] + .25 * math.sin(yaw), .05)), age, .9 * k, (-.5 * math.cos(yaw), -.5 * math.sin(yaw), 1.2), (46, 38, 32), .45, 5 + i))
+    return a
+WALK = lambda: Cycle('walk', .2, 1.2, 2 * BT); RUN = lambda: sprint(Cycle('run', .33, 1.08, BT))
 R_ = lambda yaw: ('n', 'f') if math.cos(yaw) >= -1e-9 else ('f', 'n')      # (right, left) in the kit's near / far
 def lr(J, yaw): r, l = R_(yaw); m = {r: 'r', l: 'l'}; return {(k if len(k) > 2 else m[k[0]] + k[1]): np.array(v) for k, v in J.items() if k in ('hip', 'neck', 'head') or k[1] in 'pkfteshs' and len(k) == 2 and k[1] != 'b'}
 def shift(J, d): d = np.array(d, float); return {k: v + d for k, v in J.items()}
@@ -61,3 +86,9 @@ def mobblue(N):
     if not hasattr(N, 'mbl'): N.mbl = battered('mobtun', (.040, .085, .33), 'cloth', True, (.8, .8, .4), dirt=.55, blood=.25); sunrim(N.mbl, N.SUN, 4., G3, .42)
     return N.mbl
 def mobmesh(N, n=10): return [join(warrior('run', False, 3 + i % 4, run=2 * PI * i / n), 'rm%d' % i, [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for i in range(n)]
+def noarrows(N, x0, x1, y0, y1):
+    """no arrow in the mud where the camera flies"""
+    bpy.context.view_layer.update()
+    for o in N.c.objects:
+        if o.data is N.am and x0 < o.matrix_basis.translation.x < x1 and y0 < o.matrix_basis.translation.y < y1: o.hide_render = True
+        elif o.type == 'MESH' and x0 < o.location.x < x1 and y0 < o.location.y < y1 and o.location.length > .3 and max(o.dimensions) > 1.2 and max(o.dimensions.x, o.dimensions.y) < 2.5: o.hide_render = True

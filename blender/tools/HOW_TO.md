@@ -539,3 +539,11 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Focus (air focus=) goes behind the hero, never on the camera side of him: blur also eats his outline.
 - CAMERA (Anisagi: "make sure camera angle also looks good"): straight on at eye height is the boring default. Test 3 angles per picture at 360x640 first (`draw(..., cam_=(loc, target, fov))`, about 10 s each). What won: power = from low behind the small man's shoulder, looking UP at the throne; leader = knee height (0.5 m), close (3.2 m), head alone against the sky. Then check: no spear or hand touches a head, nothing bright peeks out from behind a head.
 - Loudness tells where a drop IS, never whether the song fits. Cut 2 parts and let Anisagi listen.
+
+## A whole moving film in one morning (boss vs leader, 1 Jan 2027)
+- `reels/boss-leader/filmkit.py`: `Cycle` (a recorded stride that loops for ever), `Hero.put` (kit pose or recorded joints, sword always in the right hand), `act()` in film2.py (key poses with hands measured from the hips), `Foes.run / .fly`, `Mob` (ten meshes per army). One shot = one builder that returns `upd(t) -> cam, shake, after`.
+- Test like this: 12-20 pictures at 270x480 spread over 4 processes (30 s), side by side in one sheet. Only then ask GitHub for the clip. 1196 pictures at rs 1 take ~13 min there because every machine builds all shots.
+- Two armies need two COLOURS (ours blue, theirs red) on the crowd meshes too, otherwise the clash is a grey heap. Thrown bodies must fly against the sky: camera low.
+- Every soldier that a set makes must be put or not made (`n_men=0`), else a giant head stands at the origin.
+- A cut is only smooth if he holds the same things: the shield falls off his arm in the picture instead of being gone after the cut.
+- `battered()` cloth gets muddy by its height above the ground: a cape laid on the ground needs a plain material.

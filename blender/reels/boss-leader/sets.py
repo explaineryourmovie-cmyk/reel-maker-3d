@@ -76,6 +76,7 @@ def s_mud(c, cam, foe=False, hump=None, n_men=6, raw=False, host_y=None):
         if math.hypot(x, y) > .8 and not clear_(x, y) and not (abs(x) < .6 and y < 0): aim(obj(am, c, idx=999), (x, y, -.08), AR + V([ra.uniform(-.2, .2) for _ in range(3)]), 1.05)
     lh = obj(shieldmesh(w.shcl, w.trim, w.helm, .36), c, (-.66, -.62, .25), 0, .80, 998); lh.rotation_euler = (.42, -.25, .4); lh['dirt'] = -.35; lh.hide_render = raw
     sheen = light('AREA', (.4, 4.6, 4.2), (0, -2., 0), 420, (.74, .86, 1.), 3.2, c); warm_ = light('AREA', (-2.4, 3.2, 2.6), (-.4, -1.6, 0), 130, (1., .62, .30), 1.4, c)
+    if raw: light('SUN', (-5, -11, 7), (0, 0, 1), 1.1, (.74, .84, 1.), .25, c)      # everybody readable on a phone
     pane = light('AREA', (0, 17., 8.5), (0, -2, 0), 1900, (.74, .85, 1.), 10., c)      # the open sky over the army, for the water and every wet edge
     face = light('AREA', (-1.5, -3.2, 2.2), (0, 0, 1.6), 34, (.80, .88, 1.), .7, c)
     ground = lambda x, y: HUMP * math.exp(-((x / .95) ** 2 + ((y - .05) / .75) ** 2) ** 2) + .012

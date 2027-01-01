@@ -4,7 +4,7 @@ import os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../advance'))
 import numpy as np
 import song_one as O
-SR = O.SR; BT = 8.585 / 16; rn = np.random.default_rng(4); DROP = 13.0; END = 39.85; S0 = 90.1
+SR = O.SR; BT = 8.585 / 16; rn = np.random.default_rng(4); DROP = 13.0; END = 43.9; S0 = 90.1
 B = lambda k: DROP + k * BT
 def lp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (q / f) ** 6)[:, None], len(x), axis=0).astype(np.float32)
 def hp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (f / np.maximum(q, 1)) ** 6)[:, None], len(x), axis=0).astype(np.float32)
@@ -18,7 +18,7 @@ def main(song, vo, packs, out):
         x = raw(n)[int(a * SR):None if b is None else int(b * SR)]
         if rate != 1: q = np.arange(0, len(x) - 1, rate); x = np.stack([np.interp(q, np.arange(len(x)), x[:, c]) for c in (0, 1)], -1).astype(np.float32)
         x = x.copy(); x = lp(x, low) if low else x; x = hp(x, high) if high else x; m = min(len(x), int(fo * SR)); x[-m:] *= np.linspace(1, 0, m)[:, None]; m = min(len(x), 96); x[:m] *= np.linspace(0, 1, m)[:, None]; return x / max(1e-4, abs(x).max())
-    y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(38) - .01, B(38) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
+    y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(42) - .01, B(42) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
     v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 1.9; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
     fx = np.zeros((N, 2), np.float32); dk = np.ones(N)
     def at(x, t, v=1., p=0.):
@@ -59,10 +59,10 @@ def main(song, vo, packs, out):
     at(s('fo:belt-handle-1', .8), 12.05, .4)
     # 13 the drop
     at(s('cu:146-thunder', 1.05), 12.98, 1.0); peak(s('cu:033-explosion', .8, low=1200), 13.0, .8); weight(13., 2.); at(s('ho:33', 1., b=1.5, fo=.6), 13., .45); at(s('ho:39', 1., b=1.5, fo=.6), 13., .3)
-    for k in range(6): step(13.05 + k * .55 * BT, .8, .1 * (-1) ** k, .8)
+    for k in range(6): step(B(k * .5), .9, .1 * (-1) ** k, .8)
     bed('og:crowd-1', B(1), B(17), .30, .05, .05, rate=.82, low=3200); at(s('ho:33', 1., b=1.5, fo=.6), B(1), .4); weight(B(1), 1.2)
     for k in np.arange(1, 16.8, .25): step(B(k) + rn.uniform(-.04, .04), .17, rn.uniform(-.9, .9), 1.)
-    for k in np.arange(3, 6, .55): step(B(k), .6, 0, .8)
+    for k in np.arange(3, 5.5, .5): step(B(k), .6, 0, .8)
     sw(B(5.5), .7, 0, 'og:whoosh-4', .9); sw(B(6.9), .9, 0, 'og:whoosh-1', 1.2)
     for k, f in ((7, flesh), (8, flesh), (9, wood), (11, flesh), (12, steel), (13, flesh), (14, flesh), (15, flesh)): t = B(k); k not in (12,) and sw(t - .1, .8, 0, 'og:whoosh-1', 1.3); f(t, 1.3); steel(t, .8); weight(t, 1.1); hero(t, .5); body(t + .62, .7, .4)
     for q in range(40): (steel, wood, steel, body)[q % 4](B(6.5) + rn.uniform(0, 10) * BT, rn.uniform(.08, .18), rn.uniform(-.9, .9))
@@ -75,17 +75,21 @@ def main(song, vo, packs, out):
     at(s('fo:handle-small-leather', .55), 25.5, .7); at(s('fo:sword-slide-3', .5), 25.75, .5); at(s('fo:sword-slide-1', .55), 26.2, .5); step(26.4, .8, 0, .75); sw(27.18, .6)
     for q in range(5): steel(28.02 + .05 * q, .14, rn.uniform(-.8, .8), .9)
     # 29 all of them
-    t = 29.05; weight(t, 2.); at(s('ho:33', 1., b=1.5, fo=.7), t, .5); at(s('ho:43', 1., b=1.5, fo=.7), t, .35); at(s('cu:146-thunder', .85), t - .05, .8); bed('og:crowd-1', t, B(38), .48, .04, .02, rate=.85, low=3800)
-    for k in np.arange(0, 8, .125): step(t + k * BT, .22, rn.uniform(-.9, .9), 1.)
-    for k, f in ((33, wood), (33.95, flesh), (35, steel), (36, flesh), (37, flesh)): t = B(k); sw(t - .1, .8); f(t, 1.4); steel(t, 1.); weight(t, 1.5); hero(t, .5)
-    peak(s('cu:033-explosion', .75, low=900), B(33), 1.3); at(s('cu:146-thunder', 1.05), B(33) - .02, 1.); weight(B(33), 1.5); at(s('ho:39', 1., b=1.5, fo=.7), B(33), .45)
-    for q in range(60): (steel, wood, steel, body)[q % 4](B(33) + rn.uniform(0, 4.9) * BT, rn.uniform(.15, .35), rn.uniform(-.9, .9))
+    t = 29.05; weight(t, 2.); at(s('ho:33', 1., b=1.5, fo=.7), t, .5); at(s('ho:43', 1., b=1.5, fo=.7), t, .35); at(s('cu:146-thunder', .85), t - .05, .8); bed('og:crowd-1', t, B(42), .48, .04, .02, rate=.85, low=3800)
+    for k in np.arange(0, 12, .125): step(t + k * BT, .22, rn.uniform(-.9, .9), 1.)
+    for k, f in ((35, wood), (36, flesh), (37, steel), (38, flesh), (39, flesh)): t = B(k); sw(t - .1, .8); f(t, 1.4); steel(t, 1.); weight(t, 1.5); hero(t, .5)
+    peak(s('cu:033-explosion', .75, low=900), B(35), 1.3); at(s('cu:146-thunder', 1.05), B(35) - .02, 1.); weight(B(35), 1.5); at(s('ho:39', 1., b=1.5, fo=.7), B(35), .45)
+    for q in range(60): (steel, wood, steel, body)[q % 4](B(35) + rn.uniform(0, 4.6) * BT, rn.uniform(.15, .35), rn.uniform(-.9, .9))
+    sw(B(32) + .05, .6, 0, 'og:whoosh-3', .7); at(s('ho:33', 1., b=1.5, fo=.7), B(32), .5); weight(B(32), 1.6); weight(B(33), 1.2)      # from the sky
+    for k in np.arange(30, 35, .5): weight(B(k), .55)      # the whole army steps on the beat
+    at(s('fo:cloth-2', .6), B(40.3), .6); sw(B(41.8), .8, 0, 'og:whoosh-1', .9); t = B(42); wood(t, 1.6); weight(t, 2.2); peak(s('cu:020-hit-low', .6, low=500), t, 1.2); body(t, .9); at(s('fo:cloth-4', .6), t + .1, .7); [at(s('fo:cloth-%d' % (1 + n % 4), .55), t + .35 + .3 * n, .35) for n in range(4)]      # the flag
+    for q in range(6): steel(t + .08 + .03 * q, .10, rn.uniform(-.8, .8), .9)
     # 32.3 silence
-    for q in range(5): step(B(38) + .35 + q * .67, .55, -.1, .7); at(s('im:plate-light-2', .75), B(38) + .37 + q * .67, .16)
-    at(s('fo:sword-slide-2', .45), B(38) + .3, .25); at(s('fo:cloth-2', .8), B(38) + .7, .3, .4); at(s('og:thunder-1', .8), B(38) + .5, .3)
-    at(s('fo:cloth-3', .6), 36.22, .5); body(36.92, .8); at(s('fo:cloth-1', .6), 37.37, .7); at(s('og:breath-3', .68, .1, .75, high=200), 38.07, .5)
-    for q in range(16): body(37.97 + .085 * q, .10 + .012 * q, rn.uniform(-.9, .9))
+    for q in range(5): step(36.75 + .35 + q * .67, .55, -.1, .7); at(s('im:plate-light-2', .75), 36.75 + .37 + q * .67, .16)
+    at(s('fo:sword-slide-2', .45), 36.75 + .3, .25); at(s('fo:cloth-2', .8), 36.75 + .7, .3, .4); at(s('og:thunder-1', .8), 36.75 + .5, .3)
+    at(s('fo:cloth-3', .6), 39.40 , .5); body(40.10 , .8); at(s('fo:cloth-1', .6), 40.55 , .7); at(s('og:breath-3', .68, .1, .75, high=200), 41.25 , .5)
+    for q in range(16): body(41.15  + .085 * q, .10 + .012 * q, rn.uniform(-.9, .9))
     mix = song_ * .72 * dk[:, None] + voice * .80 + fx * .55; mix = np.tanh(mix * 1.05) * .97; mix[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
-    d = lambda a, b: 20 * np.log10(np.sqrt((mix[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); print(' '.join('%d:%.0f' % (t, d(t, t + 1)) for t in range(38)))
+    d = lambda a, b: 20 * np.log10(np.sqrt((mix[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); print(' '.join('%d:%.0f' % (t, d(t, t + 1)) for t in range(43)))
 if __name__ == '__main__': main(*sys.argv[1:5])

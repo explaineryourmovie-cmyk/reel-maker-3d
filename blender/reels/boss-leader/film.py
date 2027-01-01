@@ -75,25 +75,26 @@ def drop1(c, cam):
     for i in range(46): sd = r.choice((-1, 1)); mob.append((obj(RM_[0], c, idx=fid()), sd * r.uniform(.75, 1.0 + .09 * i), -3.4 - .17 * i - r.uniform(0, .6), r.uniform(6.4, 7.6), r.random()))
     key0 = N.key.data.energy; sky = light('SUN', (3, 30, 30), (0, 10, 0), 0, (.74, .84, 1.), .02, c); skyf = light('SUN', (-4, -20, 30), (0, 10, 0), 0, (.74, .84, 1.), .05, c)
     def upd(t):
-        s = t - DROP; y = -1.05 + .1; J = R.at(s + .15, (-.05, y), UP); h = V(J['hip'].tolist()); ph = 2 * PI * (s + .15) / R.T; g = V((0, 0, N.ground(h.x, h.y))); he.put(t, UP, J=RM.drunk(J, UP, 8, 0, -10), z=g.z, rh=h + V((.42, .05 + .16 * math.sin(ph), .34)), lh=h + V((-.36, .26, .36)), sword=(.35, .10, .9), shield=(-.55, .9, .1), wind=(.10, -.75, .34), L=1.2)
+        s = t - DROP; y = -1.05 + .1; J = R.at(s, (-.05, y), UP); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; g = V((0, 0, N.ground(h.x, h.y))); he.put(t, UP, J=RM.drunk(J, UP, 16, 0, -18), z=g.z, rh=h + V((.42, .05 + .16 * math.sin(ph), .34)), lh=h + V((-.36, .26, .36)), sword=(.35, .10, .9), shield=(-.55, .9, .1), wind=(.10, -.75, .34), L=1.2)
         fl = sum(a * math.exp(-(s - q) * 7) * (s >= q) for q, a in ((0, 1.), (.13, .8), (BT * 2, .7), (BT * 2 + .1, .5))); sky.data.energy = 14 * fl; skyf.data.energy = 5 * fl; i_ = 0
-        for o, x, y0, v, f in mob: yy = y0 + v * max(0, s - .36) + .2; o.hide_render = s < .36; o.data = RM_[int((t * 2.0 + f) * 10) % 10]; o.location = (x, yy, .0); o.rotation_euler = (0, 0, UP); o.scale = (1.03,) * 3
-        k = K(t, (DROP, 0), (DROP + 1.62, 1, 'l')); cy = -3.0 + 2.4 * k * k + .5 * k; aft = [flashp(.85 * max(0, 1 - s / .10))] if s < .10 else []
+        for o, x, y0, v, f in mob: yy = y0 + v * max(0, s - .36) + .2; o.hide_render = s < .36; q = s / BT + round(f) * .5 + .10 * (f - .5); o.data = RM_[int(q * 10) % 10]; o.location = (x, yy, .09 * abs(math.sin(2 * PI * q))); o.rotation_euler = (0, .16, UP); o.scale = (1.03,) * 3
+        k = K(t, (DROP, 0), (DROP + 1.62, 1, 'l')); cy = -3.0 + 3.6 * k * k + .5 * k; aft = [flashp(.85 * max(0, 1 - s / .10))] if s < .10 else []
+        aft += splashes(R, t, DROP, (-.05, y), UP)
         mid = [lambda p: bolt(p, (.74, .0), (.86, .50), 5, (225, 235, 255), 1.)] if s < .30 and int(s * 30 + .5) % 4 != 3 else []
         return dict(cam=((.22 - .1 * k, cy, .48 + .25 * k), (.0, 12, mix(1.9, 2.2, k)), mix(44, 54, K(t, (DROP, 0), (DROP + .25, 1, 'o')))), roll=-2.5 * math.exp(-s * 2), shake=hitk(t, [(DROP, 1.3), (B(1), .9), (B(2), .6)], .05, 6, 13), skyflash=min(1., fl), rain=1.2, after=aft, mid=mid)
     return upd, N
 def drop2(c, cam):
     """towards the lens: he in front, his whole army behind him, and on beat 6 he jumps over us"""
-    N = s_mud(c, cam, hump=.0, raw=True, n_men=4, host_y=60.); he = Hero(N); R = RUN(); RM_ = mobmesh(N); r = random.Random(12); T0 = B(3); T1 = B(6); v = R.speed; Y0 = 6.6; N.flags[0].o.hide_render = False
+    N = s_mud(c, cam, hump=.0, raw=True, n_men=4, host_y=60.); he = Hero(N); R = RUN(); RM_ = mobmesh(N); r = random.Random(12); T0 = B(3); T1 = B(6); v = R.speed; Y0 = 9.0; noarrows(N, -4, 2.5, -2, 10); N.flags[0].o.hide_render = False
     own = [(obj(RM_[0], c, idx=fid()), x + r.uniform(-.16, .16), 1.9 + .95 * j + r.uniform(-.3, .3), r.random()) for j in range(14) for x in np.arange(-(1.5 + .32 * j), 1.6 + .32 * j, .78)]
     def upd(t):
         s = t - T0; J = R.at(s, (0, Y0), DN); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; w = K(t, (B(4.6), 0), (B(5.35), 1)); jm = math.sin(PI * .5 * K(t, (B(5.2), 0), (B(6.05), 1, 'o'))); rh = h + V((-.44, -.02 - .18 * math.sin(ph), .30)).lerp(V((-.50, -.10, 1.02)), w)
         if jm > 0: q = ss(jm * 1.5); Jj = lr(he.ld.f.pose(P(lean=10, nk=-12, nth=82, nkn=96, fth=-34, fkn=70), (0, h.y), DN, breath=0), DN); z_ = h.z - Jj['hip'][2]; J = {k: J[k] * (1 - q) + (Jj[k] + np.array([0, 0, z_])) * q for k in J}
-        he.put(t, DN, J=RM.drunk(J, DN, 8, 0, -8), z=1.0 * jm, rh=rh + V((0, 0, 1.0 * jm)), lh=h + V((.50 , -.14 + .05 * math.sin(ph), .20 + .80 * jm)), sword=tuple(V((-.5, -.25, .9)).lerp(V((-.30, -.10, .95)), w)), shield=(.85, -.6, .05), wind=(.10 + .08 * math.sin(t * 9), .85, .42), L=1.15)
-        for o, x, dy, f in own: o.data = RM_[int((t * 1.9 + f) * 10) % 10]; o.location = (x, h.y + dy - .25 * s, 0); o.rotation_euler = (0, 0, DN); o.scale = (1.03,) * 3
-        for i, m in enumerate(N.men): x = (-.95, .98, -1.55, 1.62)[i]; q = R.at(t * .985 + i * .23, (0, 0), DN); q = shift(q, (x - q['hip'][0], h.y + (1.0, 1.25, 1.9, 2.1)[i] - q['hip'][1], 0)); m.put(P(), None, DN, (.1, .6, .25), t, joints=RM.fig(q, DN, m.sc), spear=(.1, -.55, .8), shield=(.2, -1, .1))
+        he.put(t, DN, J=RM.drunk(J, DN, 17 * (1 - jm), 0, -19 * (1 - jm)), z=1.0 * jm, rh=rh + V((0, 0, 1.0 * jm)), lh=h + V((.50 , -.14 + .05 * math.sin(ph), .20 + .80 * jm)), sword=tuple(V((-.5, -.25, .9)).lerp(V((-.30, -.10, .95)), w)), shield=(.85, -.6, .05), wind=(.10 + .08 * math.sin(t * 9), .85, .42), L=1.15)
+        for o, x, dy, f in own: q = s / BT + round(f) * .5 + .10 * (f - .5); o.data = RM_[int(q * 10) % 10]; o.location = (x, h.y + dy - .25 * s, .09 * abs(math.sin(2 * PI * q))); o.rotation_euler = (0, .16, DN); o.scale = (1.03,) * 3
+        for i, m in enumerate(N.men): x = (-.95, .98, -1.55, 1.62)[i]; q = R.at(s + 4 * BT + (i % 2) * .5 * BT + .03 * i, (0, 0), DN); q = shift(q, (x - q['hip'][0], h.y + (1.0, 1.25, 1.9, 2.1)[i] - q['hip'][1], 0)); m.put(P(), None, DN, (.1, .6, .25), t, joints=RM.fig(q, DN, m.sc), spear=(.1, -.55, .8), shield=(.2, -1, .1))
         for i, F_ in enumerate(N.flags[:2]): x = (1.35, -1.9)[i]; y = h.y + (2.6, 4.)[i]; F_.put((x, y, .6), (x - .1, y - .5, 3.6), (.3, 1, .05), t, droop=.1, amp=.16)
-        u = ss(s / (T1 - T0)); d = mix(3.5, 2.5, u) - 1.1 * jm; return dict(cam=((mix(-.55, .18, u), h.y - d, mix(.55, .40, u)), (.0, h.y, mix(1.15, 1.25, u) + 1.05 * jm), mix(50, 58, u)), roll=mix(-3, 2, u), shake=hitk(t, [(B(4), .5), (B(5), .6)], .04, 9, 13) + .010 * math.sin(s * 2 * PI / BT * 2), rain=1.2)
+        u = ss(s / (T1 - T0)); d = mix(3.5, 2.5, u) - 1.1 * jm; return dict(cam=((mix(-2.5, -1.1, u) * (1 - jm) + .10 * jm, h.y - d + .35 * (1 - u), mix(.50, .36, u)), (.0, h.y, mix(1.15, 1.25, u) + 1.05 * jm), mix(50, 58, u)), roll=mix(-3, 2, u), shake=hitk(t, [(B(4), .5), (B(5), .6)], .04, 9, 13) + .020 * abs(math.sin(s * 2 * PI / BT)), rain=1.2, after=splashes(R, t, T0, (0, Y0), DN) if jm <= 0 else [])
     return upd, N
 from film2 import *
 SHOTS = [(0, B(-17), hall1), (B(-17), B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(3), drop1), (B(3), B(6), drop2), *SHOTS2]

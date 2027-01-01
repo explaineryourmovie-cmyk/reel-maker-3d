@@ -23,7 +23,7 @@ def ermine(c, white, black, P, r=.062, seed=1, n=1300, spots=16):
     f = Fur(c, white, n=n, seed=seed, r=r, l=r * .85); P = [V(p) for p in P]; f.put(P); f.o.pass_index = f.core.o.pass_index = 999; q = random.Random(seed); k = len(P) - 1
     for i in range(spots): t = (i + .5) / spots * k; j = int(t); p = P[j].lerp(P[min(k, j + 1)], t - j); a = q.uniform(-.6, .6); d = V((math.sin(a) * .6, -1, .45)).normalized(); at_ = p + d * r * 1.05; e = Limb(2, black, c, 999); e.put([at_, at_ + V((.0, -.004, -r * .55))], r * .16)
     return f
-def s_hall(c, cam):
+def s_hall(c, cam, raw=False):
     FL.clear(); SUN = stormsky((.0, 1., .385), e=1.25, fill=(.30, .36, .52), fe=.16); w = Wardrobe(SUN, .8, (1., .55, .20)); col_ = (1., .60, .24)
     st, sc_, sf = stone('hallst', (.105, .090, .085)), stone('colst', (.135, .115, .105), blocks=False), stone('stepst', (.17, .145, .125), 1.3, .22, .55); gold = goldm('goldA'); goldd = goldm('goldB', (.80, .42, .08), .30, .8); coin = goldm('coinm', (1., .60, .14), .17, .25); red = velvet('redv', (.115, .002, .005), .35); dark = velvet('throv', (.20, .004, .012), .6); carpet = velvet('carpet', (.15, .005, .008), .4, .9); gems = [jewel_('ruby', (.70, .006, .02)), jewel_('saph', (.02, .07, .70)), jewel_('emer', (.01, .42, .12))]; waxm = mat('waxm', (.86, .76, .56), .10); flo = marble('floorm')
     box((0, 1, -.05), (16, 26, .1), flo, c, idx=1)
@@ -57,11 +57,15 @@ def s_hall(c, cam):
     for q in bo.slv.values(): q.o.data.materials[0] = red
     far_ = [bo.arm['f'], bo.leg['f']]; [q.o.data.materials.__setitem__(0, wht) for q in far_]; bo.hand['f'].data.materials[0] = wht; bo.hand['f'].pass_index = bo.arm['f'].o.pass_index; [setattr(q, 'hide_render', True) for q in bo.strp.values()]
     hip = (0., TH[1] + .46); yaw = -PI / 2 + .10; Z_ = zs + .10; tgt = V((.86, TH[1] - .34, Z_ + .56)); cup = V((-.66, TH[1] - .06, DZ + .98))
-    J = bo.pose(P_(lean=-10, nk=4, nth=84, nkn=78, fth=86, fkn=70), hip, yaw, rz=Z_, nh=cup, fh=tgt, bulk=1.55, breath=0); [bo.slv[k].put([J[k + 's'], J[k + 'e'], J[k + 'e'].lerp(J[k + 'h'], .45)][:2], .125) for k in 'nf']
-    for k in 'nf': s2 = Limb(3, red, c, bo.slv[k].o.pass_index); s2.put([J[k + 's'], J[k + 'e'], J[k + 'e'].lerp(J[k + 'h'], .50)], .118); e_ = J[k + 'e'].lerp(J[k + 'h'], .55); ermine(c, mat('erm', (.90, .87, .80), .10), mat('ermb', (.02, .015, .015)), [e_ + d for d in ring(J[k + 'h'] - J[k + 'e'], .100)], .045, 5, 420, 0)
-    fd = (J['fh'] - J['fe']).normalized(); fg = Limb(3, wht, c, bo.arm['f'].o.pass_index); fg.put([J['fh'] + fd * .05, J['fh'] + fd * .14, J['fh'] + fd * .30 + V((0, 0, -.01))], .036); th_ = Limb(2, wht, c, bo.arm['f'].o.pass_index); th_.put([J['fh'] + V((0, -.02, .05)), J['fh'] + fd * .07 + V((0, -.02, .11))], .028)
-    cr = obj(crownmesh(gold, 8, .158, .115, .125, jewel=gems[0], name='bosscrown'), c, idx=nid()); on_head(cr, J, 1.25, up=.066, k=1.02, tilt=(0, .0)); cap = new(ball(), red, c, cr.pass_index); hu = (J['head'] - J['neck']).normalized(); cap.matrix_world = Matrix.Translation(J['head'] + hu * .15) @ Matrix.Diagonal((.165, .165, .15, 1))
-    gb = obj(join([(*q, 0) for q in goblet(1.25)], 'cup', [gold]), c, idx=fid()); gb.matrix_world = Matrix.Translation(J['nh'] + V((-.01, -.06, -.02)))
+    ermw, ermk = mat('erm', (.90, .87, .80), .10), mat('ermb', (.02, .015, .015)); SP = P_(lean=-10, nk=4, nth=84, nkn=78, fth=86, fkn=70); L2_ = {k: Limb(3, red, c, bo.slv[k].o.pass_index) for k in 'nf'}; CF = {k: ermine(c, ermw, ermk, [V((0, 0, .1 * i)) for i in range(9)], .045, 5, 420, 0) for k in 'nf'}; fg = Limb(3, wht, c, bo.arm['f'].o.pass_index); th_ = Limb(2, wht, c, bo.arm['f'].o.pass_index)
+    cr = obj(crownmesh(gold, 8, .158, .115, .125, jewel=gems[0], name='bosscrown'), c, idx=nid()); cap = new(ball(), red, c, cr.pass_index); gb = obj(join([(*q, 0) for q in goblet(1.25)], 'cup', [gold]), c, idx=fid())
+    def boss(nh=cup, fh=tgt, nod=0., point=1., tip=0.):
+        """nh / fh = his hands (cup, pointing hand), nod = head (degrees), point = finger out 0-1, tip = the cup tilts to his mouth (radians)"""
+        sp = dict(SP); sp['nk'] += nod; J = bo.pose(sp, hip, yaw, rz=Z_, nh=nh, fh=fh, bulk=1.55, breath=.3); [bo.slv[k].put([J[k + 's'], J[k + 'e'], J[k + 'e'].lerp(J[k + 'h'], .45)][:2], .125) for k in 'nf']
+        for k in 'nf': L2_[k].put([J[k + 's'], J[k + 'e'], J[k + 'e'].lerp(J[k + 'h'], .50)], .118); e_ = J[k + 'e'].lerp(J[k + 'h'], .55); CF[k].put([e_ + d for d in ring(J[k + 'h'] - J[k + 'e'], .100)])
+        fd = (J['fh'] - J['fe']).normalized(); l = .10 + .20 * point; fg.put([J['fh'] + fd * .05, J['fh'] + fd * (.05 + l * .4), J['fh'] + fd * l + V((0, 0, -.01))], .036); th_.put([J['fh'] + V((0, -.02, .05)), J['fh'] + fd * .07 + V((0, -.02, .05 + .06 * point))], .028)
+        on_head(cr, J, 1.25, up=.066, k=1.02, tilt=(0, .0)); hu = (J['head'] - J['neck']).normalized(); cap.matrix_world = Matrix.Translation(J['head'] + hu * .15) @ Matrix.Diagonal((.165, .165, .15, 1)); gb.matrix_world = Matrix.Translation(J['nh'] + V((-.01, -.06, -.02))) @ Matrix.Rotation(-tip, 4, 'X'); return J
+    J = boss()
     kn = (J['nk'] + J['fk']) / 2; hp = J['hip']; ft = (J['nf'] + J['ff']) / 2; tubecloth(c, red, [(hp.x, hp.y + .05, hp.z + .16, .30), (hp.x, hp.y - .10, hp.z + .06, .31), (kn.x, kn.y + .10, kn.z + .05, .29), (kn.x, kn.y - .08, kn.z - .10, .29), (ft.x, ft.y - .05, ft.z + .20, .31), (ft.x, ft.y - .08, DZ + .07, .36)], 8, .15, 2, squash=.78, grow=.75, hem=(goldd, 3), band=2)
     erm, ermb = MATS['erm'], MATS['ermb']; ermine(c, erm, ermb, [(ft.x + .375 * math.cos(a), ft.y - .08 + .30 * math.sin(a), DZ + .055) for a in np.linspace(0, 2 * PI, 17)], .055, 7, 1500, 18)
     nk = J['neck']; belt = Limb(13, gold, c, fid()); belt.put([hp + V((.245 * math.cos(a), .03 - .20 * math.sin(a), .20)) for a in np.linspace(0, 2 * PI, 13)], .030); bk = new(ball(), gems[0], c, fid()); bk.matrix_world = Matrix.Translation(hp + V((.02, -.21, .20))) @ Matrix.Diagonal((.055, .03, .045, 1))
@@ -83,6 +87,7 @@ def s_hall(c, cam):
         return dict(cam=((-1.32, -3.25, 1.05), (.30, 3.2, 2.50), 50))
     def post(p, t):
         z = np.load(p + '.zf.npy'); hallkit.glow.z = z.copy(); np.save(p + '.zf.npy', z); battleair(p, SUN, t, near=5., reach=30., top=.55, warm=(255, 170, 88), cool=(64, 52, 54), smoke=[(.15, .52, .30, .10, 10, (150, 110, 78), .28), (.9, .45, .30, .10, 10, (150, 110, 78), .28)], rays=.95, bloom=.30, embers=34, seed=12); glow(p, .5)
+    if raw: import types; return types.SimpleNamespace(c=c, w=w, ld=ld, men=men, boss=boss, cup=cup, tgt=tgt, DZ=DZ, TH=TH, post=post, mudp=mudp, air=dict(focus=9.6, blur=.5, top=.92, sat=1.06), inkz=5.2)
     return upd, post, dict(focus=9.6, blur=.5, top=.92, sat=1.06, inkz=5.2)
 def hang(c, p, w, h, m, yaw, seed):
     """a banner that hangs in soft folds from its pole"""

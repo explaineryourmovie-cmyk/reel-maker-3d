@@ -4,7 +4,7 @@ import os, sys
 os.environ['INK_OVER'] = '1'
 KIT = os.environ.get('KIT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'); sys.path.insert(0, KIT); sys.path.insert(0, os.path.join(KIT, '../reels/advance'))
 from warcast import *
-import stickfig, skyfx
+import stickfig, skyfx, types
 from stick_stage import *
 PI = math.pi
 def rain(path, z, t, k=1., lean=.20, col=(214, 224, 236), seed=21):
@@ -40,6 +40,14 @@ def deadtree(c, m, x, y, h, seed=1):
     br(V((0, 0, -.2)), V((.05, 0, 1)), h, h * .032, 3); return obj(join(P, 'tree', [m]), c, (x, y, rise(y, x)), 0, 1, 999)
 CL = 8.      # the castle stands this much higher, so a low camera still sees it over the army
 HUMP = .34; PUD = ((.50, -1.75, .85, .46, .10), (-.62, -2.25, .55, .30, .09), (.35, -2.75, .5, .16, .08), (-1.35, -.45, .45, .25, .08), (1.35, -.55, .45, .26, .08))
+# the sky tells the story, like ADVANCE: (time, sun colour, cloud colour, right of the middle, above the horizon, size, dark, shut, red, grey, brightness of the sun lamp)
+MOODS = [(0, (255, 156, 74), (98, 82, 102), .10, .22, .27, .36, 0., 0., .05, 1.15), (9.1, (255, 146, 66), (98, 80, 96), .10, .24, .27, .36, 0., 0., .05, 1.15), (11.8, (236, 120, 62), (70, 64, 88), .10, .24, .22, .34, .15, 0., .2, 1.),
+    (12.99, (236, 120, 62), (70, 64, 88), .10, .22, .15, .36, .2, 0., .2, 1.), (13.0, (255, 236, 196), (158, 168, 180), .02, .18, .26, .38, 0., 0., .55, 1.15), (21.9, (255, 226, 176), (158, 164, 172), .02, .22, .27, .38, 0., 0., .5, 1.15),
+    (22.15, (255, 96, 46), (128, 30, 26), .04, .26, .28, .36, 0., .8, 0., 1.05), (28.9, (255, 92, 44), (132, 28, 24), .04, .30, .30, .36, 0., .9, 0., 1.1), (29.06, (255, 168, 84), (146, 82, 84), .05, .22, .31, .36, 0., .1, 0., 1.3), (33.9, (255, 158, 76), (150, 80, 80), .05, .24, .32, .36, 0., .15, 0., 1.3),
+    (33.93, (255, 92, 44), (136, 26, 22), .05, .26, .30, .40, 0., .95, 0., 1.2), (36.605, (255, 92, 44), (136, 26, 22), .05, .26, .30, .40, 0., .95, 0., 1.2), (36.61, (255, 196, 112), (168, 124, 116), .04, .24, .31, .40, 0., 0., 0., 1.3), (37.7, (255, 190, 110), (166, 122, 116), .04, .24, .31, .40, 0., 0., 0., 1.3), (39.4, (255, 150, 92), (92, 78, 108), .04, .20, .26, .36, 0., 0., .15, 1.1), (60, (255, 150, 92), (92, 78, 108), .04, .20, .26, .36, 0., 0., .15, 1.1)]
+def mood(t):
+    i = max(0, min(len(MOODS) - 2, sum(t >= m[0] for m in MOODS) - 1)); a, b = MOODS[i], MOODS[i + 1]; u = max(0., min(1., (t - a[0]) / (b[0] - a[0]))); m = lambda x, y: tuple(p + (q - p) * u for p, q in zip(x, y)) if isinstance(x, tuple) else x + (y - x) * u
+    return types.SimpleNamespace(**{k: m(x, y) for k, x, y in zip(('warm', 'cool', 'x', 'y', 'size', 'dark', 'close', 'red', 'grey', 'sun'), a[1:], b[1:])})
 def s_mud(c, cam, foe=False, hump=None, n_men=6, raw=False, host_y=None):
     """foe = the same field seen the other way: their black army under red flags instead of ours and the castle. raw = the place without acting, for film.py"""
     HUMP = globals()['HUMP'] if hump is None else hump
@@ -76,7 +84,7 @@ def s_mud(c, cam, foe=False, hump=None, n_men=6, raw=False, host_y=None):
         if math.hypot(x, y) > .8 and not clear_(x, y) and not (abs(x) < .6 and y < 0): aim(obj(am, c, idx=999), (x, y, -.08), AR + V([ra.uniform(-.2, .2) for _ in range(3)]), 1.05)
     lh = obj(shieldmesh(w.shcl, w.trim, w.helm, .36), c, (-.66, -.62, .25), 0, .80, 998); lh.rotation_euler = (.42, -.25, .4); lh['dirt'] = -.35; lh.hide_render = raw
     sheen = light('AREA', (.4, 4.6, 4.2), (0, -2., 0), 420, (.74, .86, 1.), 3.2, c); warm_ = light('AREA', (-2.4, 3.2, 2.6), (-.4, -1.6, 0), 130, (1., .62, .30), 1.4, c)
-    if raw: light('SUN', (-5, -11, 7), (0, 0, 1), 1.1, (.74, .84, 1.), .25, c)      # everybody readable on a phone
+    if raw: light('SUN', (-5, -11, 7), (0, 0, 1), 1.9, (.84, .88, 1.), .25, c)      # everybody readable on a phone
     pane = light('AREA', (0, 17., 8.5), (0, -2, 0), 1900, (.74, .85, 1.), 10., c)      # the open sky over the army, for the water and every wet edge
     face = light('AREA', (-1.5, -3.2, 2.2), (0, 0, 1.6), 34, (.80, .88, 1.), .7, c)
     ground = lambda x, y: HUMP * math.exp(-((x / .95) ** 2 + ((y - .05) / .75) ** 2) ** 2) + .012
@@ -88,17 +96,20 @@ def s_mud(c, cam, foe=False, hump=None, n_men=6, raw=False, host_y=None):
             s_ = (-1) ** i; m.put(P(lean=10 + 2 * (i % 3), nk=-4 + 3 * (i % 2), nth=20 * s_, nkn=8 if s_ > 0 else 18, fth=-20 * s_, fkn=18 if s_ > 0 else 8), (x, y), -PI / 2 + .10 * ((i * 7) % 5 - 2), (.30, .22, .08), t, nh=(x - .12, y - .36, 1.06), fh=(x + .34, y - .18, 1.05), spear=(.05 * s_, -.10, 1), shield=(-.25, -1, .12))
         return dict(cam=((-.35, -3.25, .50), (.06, 3., 2.05), 54))
     def post(p, t, rk=1., flash=0., fire=1):
-        z = np.load(p + '.zf.npy'); np.save(p + '.zf.npy', np.where((z > 70) & (z < 900) , 25., z)); wa, co = (255, 204, 146), (70, 96, 120)
+        z = np.load(p + '.zf.npy'); z = np.where(z > N_.skyfrom, 1e4, z) if getattr(N_, 'skyfrom', 0) else z; np.save(p + '.zf.npy', np.where((z > 70) & (z < 900) , 25., z)); M_ = mood(t); wa, co = M_.warm, M_.cool
         q_ = rise(97.) + CL; rf = random.Random(6); FIRE = [((x + rf.uniform(-.3, .3), 90., q_ + b + rf.uniform(-.3, .2)), rf.uniform(1.5, 3.3), rf.uniform(.8, 1.3)) for x0, x1, b, n_ in ((-16.6, -13.6, 10.2, 5), (-13.2, -11.8, 9.6, 3), (-8.4, -6.0, 7.4, 5), (-5.6, -3.4, 9.2, 4)) for x in np.linspace(x0, x1, n_)]
         C_ = S.camera.matrix_world.translation.copy(); FI_ = [] if foe or not fire else [(tuple(C_ + (V(q) - C_) * (24. / (V(q) - C_).length)), h * 24. / (V(q) - C_).length, w_ * 24. / (V(q) - C_).length) for q, h, w_ in FIRE]
-        def ba(F_): battleair(p, SUN, t, near=7., reach=52., top=.84, warm=wa, cool=co, smoke=[(-.05, .47, .30, .05, 12, (104, 116, 130), .55), (1.02, .50, .30, .05, 16, (120, 124, 130), .55), (.36, .20, .13, .17, 22, (50, 52, 60), .85), (.24, .12, .16, .14, 22, (46, 50, 60), .7)], rays=.42, bloom=.20, embers=16, fires=F_)
+        def ba(F_): battleair(p, SUN, t, near=7., reach=52., top=.84, warm=wa, cool=co, smoke=[(x_, y_, w_, h_, d_, tuple(.55 * a_ + .45 * b_ * .9 for a_, b_ in zip(c_, co)), k_) for x_, y_, w_, h_, d_, c_, k_ in [(-.05, .47, .30, .05, 12, (104, 116, 130), .55), (1.02, .50, .30, .05, 16, (120, 124, 130), .55), (.36, .20, .13, .17, 22, (50, 52, 60), .85), (.24, .12, .16, .14, 22, (46, 50, 60), .7)]], rays=.50, bloom=.26, embers=30, fires=F_)
         if FI_:      # the glow of a fire never lies on a man who stands in front of it
             from PIL import Image; import shutil
             zf_ = np.load(p + '.zf.npy'); shutil.copy(p, p + '.a'); ba([]); im0 = np.asarray(Image.open(p).convert('RGB'), np.float32); shutil.copy(p + '.a', p); os.remove(p + '.a'); np.save(p + '.zf.npy', zf_); ba(FI_); im1 = np.asarray(Image.open(p).convert('RGB'), np.float32); m_ = np.asarray(Image.fromarray(((z < 16) * 255).astype(np.uint8)).resize(im0.shape[1::-1], Image.BILINEAR), np.float32)[..., None] / 255; Image.fromarray((im1 * (1 - m_) + im0 * m_).astype(np.uint8)).save(p)
         else: ba([])
-        skyfx.cruelsky(p, z, t + 3, (226, 190, 150), co, k=1., wound=(.03, .22), size=.115, dark=.60, close=.10, flash=flash); skyfx.air(p, z, t, .6, ash=(170, 176, 182), smoke=(96, 106, 118), k=.45, embers=.3)
+        skyfx.cruelsky(p, z, t + 3, wa, co, k=1., wound=(M_.x, M_.y), size=M_.size, dark=M_.dark, close=M_.close, flash=flash); skyfx.air(p, z, t, .8, ash=tuple(int(.5 * a_ + 90) for a_ in wa), smoke=tuple(.8 * b_ + 12 for b_ in co), k=.6, embers=.3 if M_.grey > .3 else 1.)
         rain(p, z, t, rk)
-    if raw: import types; return types.SimpleNamespace(c=c, w=w, ld=ld, men=men, flags=F, post=post, am=am, ground=ground, key=key, host=host, SUN=SUN, front=front, air=dict(focus=9., blur=.9, top=.92, sat=1.10), fx=dict(rain=1., flash=0.))
+    def tune(t):
+        M_ = mood(t); lin = lambda c: tuple((v / 255) ** 1.6 for v in c); w_ = lin(M_.warm); ashen(M_.grey, red=M_.red); key.data.color = w_; key.data.energy = 8.5 * M_.sun; warm_.data.color = w_; kick.data.color = w_; kick.data.energy = 150; c_ = lin(tuple(.35 * v + 165 for v in M_.cool)); pane.data.color = tuple(.5 * a + .5 * b for a, b in zip(w_, c_)); sheen.data.color = c_; pane.data.energy = 2300 * M_.sun
+    N_ = types.SimpleNamespace()
+    if raw: N_.__dict__.update(c=c, w=w, ld=ld, men=men, flags=F, post=post, tune=tune, am=am, ground=ground, key=key, host=host, SUN=SUN, front=front, air=dict(focus=9., blur=.9, top=.92, sat=1.10), fx=dict(rain=1., flash=0.)); return N_
     return upd, post, dict(focus=6.7, blur=.9, top=.92, sat=1.10)
 SETS = dict(mud=s_mud)
 try: from hall import s_hall; SETS["hall"] = s_hall

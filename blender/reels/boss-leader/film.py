@@ -97,7 +97,8 @@ def drop2(c, cam):
         u = ss(s / (T1 - T0)); d = mix(3.5, 2.5, u) - 1.1 * jm; return dict(cam=((mix(-2.5, -1.1, u) * (1 - jm) + .10 * jm, h.y - d + .35 * (1 - u), mix(.50, .36, u)), (.0, h.y, mix(1.15, 1.25, u) + 1.05 * jm), mix(50, 58, u)), roll=mix(-3, 2, u), shake=hitk(t, [(B(4), .5), (B(5), .6)], .04, 9, 13) + .020 * abs(math.sin(s * 2 * PI / BT)), rain=1.2, after=splashes(R, t, T0, (0, Y0), DN) if jm <= 0 else [])
     return upd, N
 from film2 import *
-SHOTS = [(0, B(-17), hall1), (B(-17), B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(3), drop1), (B(3), B(6), drop2), *SHOTS2]
+from film3 import *
+SHOTS = [(0, B(-17), hall1), (B(-17), B(-13), walk1), (B(-13), B(-9.05), walk2), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
 def main():
     A = sys.argv; g = lambda k, d: A[A.index(k) + 1] if k in A else d; T = sorted(float(x) for x in g('--times', '0').split(',')); rs, spp = int(g('--rs', 1)), int(g('--spp', 4)); W, H_ = (int(x) for x in g('--size', '540x960').split('x')); out = g('--out', '/tmp/film'); os.makedirs(out, exist_ok=True)
     for a, b, fn in SHOTS:
@@ -107,7 +108,7 @@ def main():
         for co_ in (bpy.data.meshes, bpy.data.materials, bpy.data.images, bpy.data.collections, bpy.data.lights): [co_.remove(x) for x in list(co_)]
         stickfig._id[0], stickfig._fid[0] = 100, 1000; cam = setup(W, H_, rs, spp); S.render.use_persistent_data = True; c = coll('b'); upd, N = fn(c, cam)
         for t in ts:
-            NOW['t'] = t; r = upd(t); (lx, ly, lz), tg, fov = r['cam']; q = r.get('shake', 0.); look(cam, (lx + q * .5, ly, max(.16, lz + q)), (tg[0] + q * .8, tg[1], tg[2] - q), fov, r.get('roll', 0) + q * 22); bpy.context.view_layer.update(); p = '%s/f%05d.png' % (out, round(t * 30)); shoot(p, ink=9 if rs > 1 else 5, inkz=getattr(N, 'inkz', 9))
+            NOW['t'] = t; hasattr(N, 'tune') and N.tune(t); r = upd(t); (lx, ly, lz), tg, fov = r['cam']; q = r.get('shake', 0.); look(cam, (lx + q * .5, ly, max(.16, lz + q)), (tg[0] + q * .8, tg[1], tg[2] - q), fov, r.get('roll', 0) + q * 22); bpy.context.view_layer.update(); p = '%s/f%05d.png' % (out, round(t * 30)); shoot(p, ink=9 if rs > 1 else 5, inkz=getattr(N, 'inkz', 9))
             Z_ = np.load(p + '.zf.npy')
             if fn is hall1: N.post(p, t)
             else: N.post(p, t, r.get('rain', 1.), r.get('skyflash', 0.), r.get('fire', 1))

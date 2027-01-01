@@ -4,7 +4,7 @@ import os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../advance'))
 import numpy as np
 import song_one as O
-SR = O.SR; BT = 8.585 / 16; rn = np.random.default_rng(4); DROP = 13.0; END = 43.9; S0 = 90.1
+SR = O.SR; BT = 8.585 / 16; rn = np.random.default_rng(4); DROP = 13.0; END = 43.666; S0 = 90.1
 B = lambda k: DROP + k * BT
 def lp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (q / f) ** 6)[:, None], len(x), axis=0).astype(np.float32)
 def hp(x, f): X = np.fft.rfft(x, axis=0); q = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (f / np.maximum(q, 1)) ** 6)[:, None], len(x), axis=0).astype(np.float32)
@@ -62,34 +62,43 @@ def main(song, vo, packs, out):
     for k in range(6): step(B(k * .5), .9, .1 * (-1) ** k, .8)
     bed('og:crowd-1', B(1), B(17), .30, .05, .05, rate=.82, low=3200); at(s('ho:33', 1., b=1.5, fo=.6), B(1), .4); weight(B(1), 1.2)
     for k in np.arange(1, 16.8, .25): step(B(k) + rn.uniform(-.04, .04), .17, rn.uniform(-.9, .9), 1.)
-    for k in np.arange(3, 5.5, .5): step(B(k), .6, 0, .8)
-    sw(B(5.5), .7, 0, 'og:whoosh-4', .9); sw(B(6.9), .9, 0, 'og:whoosh-1', 1.2)
-    for k, f in ((7, flesh), (8, flesh), (9, wood), (11, flesh), (12, steel), (13, flesh), (14, flesh), (15, flesh)): t = B(k); k not in (12,) and sw(t - .1, .8, 0, 'og:whoosh-1', 1.3); f(t, 1.3); steel(t, .8); weight(t, 1.1); hero(t, .5); body(t + .62, .7, .4)
-    for q in range(40): (steel, wood, steel, body)[q % 4](B(6.5) + rn.uniform(0, 10) * BT, rn.uniform(.08, .18), rn.uniform(-.9, .9))
-    sw(B(14.75), .9, 0, 'og:whoosh-4', 1.2); [body(B(15) + .5 + .06 * q, .6, .5 * (-1) ** q) for q in range(4)]
+    for k in np.arange(2, 3.5, .5): step(B(k), .6, 0, .8)
+    sw(B(3.3), .8, 0, 'og:whoosh-4', .9); sw(B(4.9), .9, 0, 'og:whoosh-1', 1.2)
+    for k, f in ((5, flesh), (6, flesh), (7, wood), (9, flesh), (10, steel), (11, flesh), (12, wood), (13, flesh), (14, flesh), (15, flesh)): t = B(k); k not in (10,) and sw(t - .1, .8, 0, 'og:whoosh-1', 1.3); f(t, 1.3); steel(t, .8); weight(t, 1.6); hero(t, .5); body(t + .62, .7, .4)
+    for q in range(40): (steel, wood, steel, body)[q % 4](B(4.5) + rn.uniform(0, 12) * BT, rn.uniform(.08, .18), rn.uniform(-.9, .9))
+    body(B(13) + .17, 1.6); weight(B(13) + .17, 1.6); sw(B(14.75), .9, 0, 'og:whoosh-4', 1.2); [body(B(15) + .5 + .06 * q, .6, .5 * (-1) ** q) for q in range(4)]
     # 22.1 the arrow: everything dies
-    for t, v in ((B(17), 1.7), (B(17) + .30, 1.3)): arrow(t, v); flesh(t, v * .9); weight(t, v)
-    at(s('og:breath-3', .72, .1, .75, high=200), 22.35, .8); body(23.35, 1.3); weight(23.35, .9); at(s('fo:sword-slide-2', .6), 23.1, .6); peak(s('fo:hit-helmet-3', .6, low=1500), 23.2, .4)
-    for q in range(6): at(s('fo:handle-small-leather', .8), 22.5 + .15 * q, .14, rn.uniform(-.8, .8))
-    for t, v in ((23.7, .5), (25.35, .5), (26.0, .45)): at(s('og:breath-3', .72, 1.28, 1.8, high=200), t, v)
+    for t, v in ((B(17), 1.7), (B(17.5), 1.5), (B(17.75), 1.3)): arrow(t, v); flesh(t, v * .9); weight(t, v)
+    for q in range(14): arrow(B(17) + rn.uniform(-.05, 1.0), rn.uniform(.15, .35), rn.uniform(-.9, .9))
+    t = B(18); sw(t - .09, 1.5, 0, 'og:whoosh-4', .7); peak(s('cu:033-explosion', .8, low=1500), t, 1.5); wood(t, 2.); flesh(t, 1.8); steel(t, 1., 0, .7); weight(t, 2.6); arrow(t, 1.6); at(s('og:wind-4', 1., b=1.0, fo=.3), t + .1, .5); at(s('fo:cloth-4', .6), t + .25, .6)      # the giant one; then only air
+    at(s('og:breath-1', .8, high=250), t + .12, .8); peak(s('im:plank-medium-2', .6), t + .95, .8, .5)
+    t = B(20); weight(t, 2.8); body(t, 2.2); peak(s('cu:033-explosion', .6, low=500), t, 1.1); peak(s('fo:hit-helmet-3', .6, low=1500), t + .02, .7); at(s('im:plate-light-2', .6), t + .1, .5); at(s('cu:020-hit-low', .7, low=700), t + .22, .7)
+    at(s('og:breath-3', .68, .1, .75, high=200), 24.16, 1.); at(s('fo:handle-small-leather', .6), 24.25, .6); body(B(20.75) + .62, .9); at(s('fo:sword-slide-2', .5), 24.85, .6)
+    for t, v in ((24.6, .6), (25.35, .5), (26.0, .45)): at(s('og:breath-3', .72, 1.28, 1.8, high=200), t, v)
     at(s('fo:handle-small-leather', .55), 25.5, .7); at(s('fo:sword-slide-3', .5), 25.75, .5); at(s('fo:sword-slide-1', .55), 26.2, .5); step(26.4, .8, 0, .75); sw(27.18, .6)
     for q in range(5): steel(28.02 + .05 * q, .14, rn.uniform(-.8, .8), .9)
     # 29 all of them
-    t = 29.05; weight(t, 2.); at(s('ho:33', 1., b=1.5, fo=.7), t, .5); at(s('ho:43', 1., b=1.5, fo=.7), t, .35); at(s('cu:146-thunder', .85), t - .05, .8); bed('og:crowd-1', t, B(42), .48, .04, .02, rate=.85, low=3800)
+    t = 29.05; weight(t, 2.); at(s('ho:33', 1., b=1.5, fo=.7), t, .5); at(s('ho:43', 1., b=1.5, fo=.7), t, .35); at(s('cu:146-thunder', .85), t - .05, .8); bed('og:crowd-1', t, B(42) - .02, .48, .04, .02, rate=.85, low=3800)
     for k in np.arange(0, 12, .125): step(t + k * BT, .22, rn.uniform(-.9, .9), 1.)
-    for k, f in ((35, wood), (36, flesh), (37, steel), (38, flesh), (39, flesh)): t = B(k); sw(t - .1, .8); f(t, 1.4); steel(t, 1.); weight(t, 1.5); hero(t, .5)
+    for k, f in ((35, wood), (36, flesh), (37, steel), (38, flesh)): t = B(k); sw(t - .1, .8); f(t, 1.4); steel(t, 1.); weight(t, 1.5); hero(t, .5)
     peak(s('cu:033-explosion', .75, low=900), B(35), 1.3); at(s('cu:146-thunder', 1.05), B(35) - .02, 1.); weight(B(35), 1.5); at(s('ho:39', 1., b=1.5, fo=.7), B(35), .45)
-    for q in range(60): (steel, wood, steel, body)[q % 4](B(35) + rn.uniform(0, 4.6) * BT, rn.uniform(.15, .35), rn.uniform(-.9, .9))
+    for q in range(60): (steel, wood, steel, body)[q % 4](B(35) + rn.uniform(0, 6.4) * BT, rn.uniform(.15, .35), rn.uniform(-.9, .9))
     sw(B(32) + .05, .6, 0, 'og:whoosh-3', .7); at(s('ho:33', 1., b=1.5, fo=.7), B(32), .5); weight(B(32), 1.6); weight(B(33), 1.2)      # from the sky
     for k in np.arange(30, 35, .5): weight(B(k), .55)      # the whole army steps on the beat
-    at(s('fo:cloth-2', .6), B(40.3), .6); sw(B(41.8), .8, 0, 'og:whoosh-1', .9); t = B(42); wood(t, 1.6); weight(t, 2.2); peak(s('cu:020-hit-low', .6, low=500), t, 1.2); body(t, .9); at(s('fo:cloth-4', .6), t + .1, .7); [at(s('fo:cloth-%d' % (1 + n % 4), .55), t + .35 + .3 * n, .35) for n in range(4)]      # the flag
-    for q in range(6): steel(t + .08 + .03 * q, .10, rn.uniform(-.8, .8), .9)
-    # 32.3 silence
-    for q in range(5): step(36.75 + .35 + q * .67, .55, -.1, .7); at(s('im:plate-light-2', .75), 36.75 + .37 + q * .67, .16)
-    at(s('fo:sword-slide-2', .45), 36.75 + .3, .25); at(s('fo:cloth-2', .8), 36.75 + .7, .3, .4); at(s('og:thunder-1', .8), 36.75 + .5, .3)
-    at(s('fo:cloth-3', .6), 39.40 , .5); body(40.10 , .8); at(s('fo:cloth-1', .6), 40.55 , .7); at(s('og:breath-3', .68, .1, .75, high=200), 41.25 , .5)
-    for q in range(16): body(41.15  + .085 * q, .10 + .012 * q, rn.uniform(-.9, .9))
-    for k in (7, 8, 9, 11, 12, 13, 14, 15, 35, 37, 38, 39, 42): t = B(k) - .016; L_ = .22 if k == 35 else .11; gp = np.interp(R, [t - L_ - .012, t - L_, t - .004, t], [1, .10, .10, 1]); dk *= gp; fx *= (.35 + .65 * gp)[:, None]      # a breath without music before every blow, so each one lands on its beat
+    # 33.9 the boy
+    at(s('ho:33', .8, b=1.2, fo=.5), B(39), .5); weight(B(39), 1.1); at(s('fo:sword-slide-1', .7), B(39.1), .8, .4); [step(B(39.2) + .13 * q, .5, -.3, 1.2) for q in range(3)]; sw(B(39.9), 1.2, .2, 'og:whoosh-4', .8)
+    t = B(40); flesh(t, 2.2); wood(t, 1.6); steel(t, 1., 0, .8); weight(t, 2.4); hero(t, .7); at(s('og:breath-1', 1.25, high=350), t + .06, .9); body(t + .55, .8, -.4); peak(s('fo:hit-helmet-1', .9), t + .50, .6, -.5)
+    sw(B(41.5), 1.3, 0, 'og:whoosh-4', .65); at(s('im:plate-light-2', .7), B(41.3), .5); [step(B(41) + .13 * q, .7, -.3, .8) for q in range(3)]; sw(B(41.93), 1.2, 0, 'og:whoosh-1', 1.2)
+    t = B(42); flesh(t, 2.6); steel(t, 1.6, 0, .8); steel(t + .01, 1.2, 0, 1.25); weight(t, 2.8); peak(s('cu:033-explosion', .7, low=700), t, 1.4); at(s('fo:sword-slide-3', .5), t + .05, .9, .3); at(s('og:wind-4', .6, b=1.1, fo=.4), t + .1, .55)      # the song dies with him
+    t = B(42) + .84; peak(s('fo:hit-helmet-1', .55), t, 1.6); peak(s('fo:hit-helmet-3', .5), t + .01, 1.2); weight(t, 1.8); body(t + .10, 1.4)
+    at(s('fo:cloth-2', .6), B(44), .7); sw(B(44.85), .9, 0, 'og:whoosh-1', .9); t = B(45); wood(t, 1.8); weight(t, 2.6); peak(s('cu:020-hit-low', .6, low=500), t, 1.4); body(t, 1.); at(s('ho:33', .8, b=1.5, fo=.9), t, .55); at(s('fo:cloth-4', .6), t + .1, .8); at(s('fo:cloth-1', .55), t + .4, .4); [steel(t + .08 + .03 * q, .14, rn.uniform(-.8, .8), .9) for q in range(6)]      # the flag
+    # 37.8 silence
+    E0 = B(46.25); C0 = E0 + 2.1
+    for q in range(4): step(E0 + .15 + q * .67, .6, -.1, .7); at(s('im:plate-light-2', .75), E0 + .17 + q * .67, .18)
+    at(s('fo:cloth-2', .8), E0 + .25, .35, .4); at(s('og:thunder-1', .8), E0 + .2, .35)
+    at(s('fo:cloth-3', .6), C0 + .10, .6); body(C0 + .80, .8); at(s('fo:cloth-1', .6), C0 + 1.25, .8); at(s('og:breath-3', .68, .1, .75, high=200), C0 + 1.9, .6)
+    for q in range(16): body(C0 + 1.85 + .085 * q, .12 + .014 * q, rn.uniform(-.9, .9))
+    for k in (5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 35, 37, 38, 40, 42): t = B(k) - .016; L_ = .22 if k in (35, 42) else .11; gp = np.interp(R, [t - L_ - .012, t - L_, t - .004, t], [1, .10, .10, 1]); dk *= gp; fx *= (.35 + .65 * gp)[:, None]      # a breath without music before every blow, so each one lands on its beat
     mix = song_ * .72 * dk[:, None] + voice * .80 + fx * .55; mix = np.tanh(mix * 1.05) * .97; mix[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', out], input=mix.astype(np.float32).tobytes(), check=True)
     d = lambda a, b: 20 * np.log10(np.sqrt((mix[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6); print(' '.join('%d:%.0f' % (t, d(t, t + 1)) for t in range(43)))

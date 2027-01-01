@@ -1,0 +1,159 @@
+"""Anisagi's notes of 1 Jan 14:03: the real fall, the boy who throws himself before the blade, the head cut, runs that go slow and then fast, blows with weight"""
+from film2 import *
+from film2 import EA
+RED = (150, 8, 12); MUD = (52, 42, 34); D_ = -2 * BT      # the first half of the fight comes two beats sooner than film2 says
+def burst(P_, e, d, k=1.6, col=RED, T=.55, seed=5): return [lambda p: H.drops(p, V(P_), e, k, d, col, T, seed)] if 0 <= e < T else []
+def zoomblur(k, n=7):
+    """the picture rushes at us: for the fast half of a run and for the moment of a blow"""
+    def f(p):
+        from PIL import Image
+        im = Image.open(p).convert('RGB'); W, H_ = im.size; a = np.zeros((H_, W, 3), np.float32)
+        for i in range(n): z = 1 + k * i / (n - 1); w, h = W / z, H_ / z; x, y = (W - w) * .5, (H_ - h) * .45; a += np.asarray(im.transform((W, H_), Image.EXTENT, (x, y, x + w, y + h), Image.BILINEAR), np.float32)
+        Y, X = np.mgrid[0:H_, 0:W].astype(np.float32); m = np.clip(np.hypot((X / W - .5), (Y / H_ - .45) * H_ / W) * 2.4 - .42, 0, 1)[..., None]; o = np.asarray(im, np.float32); Image.fromarray(np.clip(o * (1 - m) + a / n * m, 0, 255).astype(np.uint8)).save(p)
+    return f
+def negative(p):
+    """one picture of ink and light on the blow that ends it"""
+    from PIL import Image, ImageOps
+    im = Image.open(p).convert('L'); im = ImageOps.autocontrast(im, 2); a = np.asarray(im, np.float32) / 255; a = 1 - np.clip((a - .12) * 2.2, 0, 1); Image.fromarray(np.clip(np.stack([a * 255, a * 236 , a * 226], -1), 0, 255).astype(np.uint8)).save(p)
+def ramp(fn, t0, t1, n=2, lo=.42, blur=.10):
+    """the edit trick: inside every n beats the run first hangs in the air, then shoots off. It starts and ends on the beat, so the steps stay on the song"""
+    def g(c, cam):
+        upd, N = fn(c, cam); per = n * BT
+        def warp(t):
+            if t >= t1 - 1e-6: return t, 1.
+            q = (t - t0) / per; i = math.floor(q); u = q - i; a = .55; hi = (1 - lo * a) / (1 - a); e = .12; v = mix(lo, hi, ss((u - a + e) / (2 * e))); I = lo * u if u < a - e else None
+            if I is None: m = np.linspace(a - e, u, 24); I = lo * (a - e) + float(np.trapezoid([mix(lo, hi, ss((x - a + e) / (2 * e))) for x in m], m))
+            return t0 + (i + I) * per, v
+        def h(t):
+            w, v = warp(t); r = upd(w); k = blur * max(0., v - 1.05); r = dict(r)
+            if k > .005: r['after'] = list(r.get('after', [])) + [zoomblur(k)]
+            return r
+        return h, N
+    return g
+def late(fn, d):
+    def g(c, cam): upd, N = fn(c, cam); return (lambda t: upd(t - d)), N
+    return g
+def weight(fn, hits, k=1.):
+    """a blow pushes the picture: the lens jumps in and the edges rush for three pictures"""
+    def g(c, cam):
+        upd, N = fn(c, cam)
+        def h(t):
+            r = dict(upd(t)); e = [t - q for q in hits if 0 <= t - q + 1e-4 < .5]
+            if e:
+                e = max(0, min(e)); x = math.exp(-e * 9) * k; (a, b, f) = r['cam']; r['cam'] = (a, b, f - 5.5 * x); r['shake'] = r.get('shake', 0) * 1.35 + .035 * x * math.cos(e * 78); r['roll'] = r.get('roll', 0) + 2.4 * x * math.cos(e * 30)
+                if e < .10: r['after'] = list(r.get('after', [])) + [zoomblur(.16 * (1 - e / .10) * k)]
+            return r
+        return h, N
+    return g
+# ------------------------------------------------------------------ the fall
+F1, F2, F3, F4 = B(17), B(17.5), B(18), B(20)      # arrow, arrow, the bolt, the ground
+FA_END = B(20.75)
+def watchers(N, t, t0, dx=0.):
+    for i, ((x, y), m) in enumerate(zip(((-1.35, 2.9), (1.45, 2.8), (-.62, 3.6), (.75, 3.8), (2.3, 3.3), (-2.3, 3.4)), N.men)): s = K(t, (t0 + .07 * i, 0), (t0 + .6 + .07 * i, 1)); m.put(P(lean=mix(22, 2, s), nk=mix(-6, 6, s), nth=mix(40, 12, s), nkn=mix(36, 10, s), fth=mix(-28, -12, s), fkn=mix(28, 10, s)), (x + dx, y), DN + (-.2 if x > 0 else .2), (.25, .25, .06), t, nh=(x + dx - .12, y - .34, 1.06), fh=(x + dx + .34, y - .18, 1.04), spear=(.04, -.2 * (1 - s) - .05, 1), shield=(-.2, -1, .1))
+def fallA(c, cam):
+    """from the side: two arrows nail him, he still stands, then a bolt as long as a man takes him off his feet. Half a second in the air without any sound, then the ground"""
+    N = place(False, hump=0., n_men=6, host_y=6.)(c, cam); he = Hero(N); A = stuck(N); big = obj(N.am, c, idx=998); extra = [obj(N.am, c, idx=998) for _ in range(14)]; r = random.Random(3); XS = [(r.uniform(-1.4, 3.4), r.choice((r.uniform(-.9, -.35), r.uniform(.5, 2.4))), B(17) + r.uniform(-.05, 1.0)) for _ in extra]; XS = [(x if y > 0 or abs(x - 1.9) > .75 and abs(x + .9) > 1. else x + (1.6 if x > 1 else 1.7), y, h) for x, y, h in XS]; noarrows(N, -4, 4.5, -2.2, .6); fr = light('AREA', (.7, -3.4, 2.4), (.5, 0, .9), 200, (1., .80, .70), 1.6, c)
+    def upd(t):
+        q = K(t, (F3, 0), (F3 + .13, .13, 'o'), (F3 + .75, .46, 'l'), (F4, .80, 'i'), (FA_END, 1.25, 'l')); fl = t >= F3; X0 = 2.05; yaw = 0.
+        if not fl:
+            j1 = math.exp(-max(0, t - F1) * 5) * (t >= F1); j2 = math.exp(-max(0, t - F2) * 5) * (t >= F2); bk = .16 * ss((t - F1) / .12) + .20 * ss((t - F2) / .12); p = P(lean=8 - 34 * j1 + 30 * j2 * .2 - 24 * j2 + 10 * (t > F2), nk=-8 + 26 * j1 - 20 * j2, nth=20 + 10 * j2, nkn=12 + 26 * (t > F2), fth=-24, fkn=14 + 8 * j1, nsh=-10 - 50 * j1, nel=30, fsh=60 + 40 * j1, fel=50); X = (X0 - bk, 0); J = lr(he.ld.f.pose(p, X, yaw, breath=0), yaw); h = V(J['hip'].tolist()); z = 0; rh = h + V((.10 - .1 * j2, -.34, .55 - .2 * ss((t - F1) / .4))); lh = h + V((.34 - .15 * j1, .22, .40)); sw = V((.6, -.1, .8 - .9 * ss((t - F1) / .4)))
+        else:
+            vz = 3.5; z0 = .92; T = .80; s_ = min(q, T); g_ = (vz * T + z0 - .20) * 2 / T ** 2; a_ = max(0, q - T); z = z0 + vz * s_ - g_ / 2 * s_ * s_ if q < T else .20 + max(0, .9 * a_ - 4.9 * a_ * a_); u = s_ / T; x = X0 - .36 - 2.7 * u - .55 * (1 - math.exp(-a_ * 7)); nr = math.exp(-(q / .09) ** 2); bd = math.sin(PI * min(1, u * 1.05)) ** .7 if u < .95 else 0
+            p = P(lean=-20 - 72 * ss(u * 1.1) + 26 * nr, nk=40 * bd - 8 + 22 * math.exp(-a_ * 9) * (a_ > 0), nth=mix(20, 84, ss(u * 1.6)) + 26 * bd + 40 * math.exp(-a_ * 8) * (a_ > 0), nkn=20 + 44 * bd + 26 * min(1, a_ * 4), fth=mix(-20, 84, ss(u * 1.3)) + 26 * math.exp(-a_ * 8) * (a_ > 0), fkn=10 + 46 * bd, nsh=70 * bd + 150 * ss((u - .5) / .5), nel=16 + 14 * bd, fsh=88 * bd + 120 * ss((u - .5) / .5), fel=14 + 20 * bd); J = lr(he.ld.f.pose(p, (x, 0), yaw, rz=z, breath=0), yaw); rh = lh = None; sw = None
+        fsw = ss((t - F3) / .05); he.put(t, yaw, J=J, rh=rh, lh=lh, sword=tuple(sw) if sw else None, shield=(1, -.25, .1) if not fl else None, wind=(-.25, .1, .1) if not fl else (.95 * (1 - min(1, q / .8) * .7), .1, .5), L=1.2); pin(A, he.J, t, HA, yaw)
+        sh0 = V((X0 + .02, .10, 1.28)); s = max(0, q)
+        if fl: he.sh.hide_render = False; he.sh.matrix_world = Matrix.Translation((sh0.x - .9 * s, sh0.y - 1.1 * s, max(.10, sh0.z + 3.6 * s - 4.9 * s * s))) @ Matrix.Rotation(7 * min(s, .95), 4, V((.3, 1, .4)).normalized()) @ Matrix.Rotation(PI / 2, 4, 'Y')      # torn off his arm
+        d = V((1, -.10, .16)).normalized(); ch = V(he.J['neck']).lerp(V(he.J['hip']), .42); big.hide_render = t < F3 - .16; ax = (V(he.J['neck']) - V(he.J['hip'])).normalized(); tip = ch + d * 30 * max(0, F3 - t); aim(big, tip - d * .10, d if not fl else (V((ax.z, 0, -ax.x)) + V((0, -.1, .25))).normalized(), 1.75)
+        for o, (x, y, h) in zip(extra, XS): dd = V((.62, -.05, .78)).normalized(); o.hide_render = h - t > .3; aim(o, V((x, y, -.06)) + dd * 26 * max(0, h - t), dd, 1.05)
+        watchers(N, t, F1 + .1, .6); aft = burst(tuple(ch + V((.1, -.1, .1))), t - F1, (.9, -.5, .6), 1.5) + burst(tuple(ch + V((.1, -.12, -.1))), t - F2, (.9, -.5, .5), 1.5, seed=8) + burst(tuple(ch), t - F3, (1., -.4, .5), 2.6, T=.7, seed=11)
+        aft += burst((-1.35, -.2, .08), t - F4, (-.3, -.4, 1.2), 2.6, MUD, .6, 4) + burst((-.8, -.3, .08), t - F4, (.6, -.5, 1.), 2.2, MUD, .6, 9) + burst((-1.2, -.2, .2), t - F4, (-.2, -.5, 1.), 1.6, RED, .5, 12)
+        for hh, pp in ((F1, .0), (F2, .0)): aft += [zoomblur(.14 * (1 - (t - hh) / .1))] if 0 <= t - hh < .1 else []
+        if 0 <= t - F3 < .034: aft.append(negative)
+        elif 0 <= t - F3 < .16: aft.append(zoomblur(.22 * (1 - (t - F3) / .16)))
+        if 0 <= t - F4 < .12: aft.append(zoomblur(.24 * (1 - (t - F4) / .12)))
+        hx = float(J['hip'][0]); k = K(t, (F3, 0), (F4, 1)); ka = K(t, (F3, 0), (F3 + .30, 1)); dn = K(t, (F4 - .15, 0), (FA_END, 1, 'o')); im = hitk(t, [(F1, 1.1), (F2, 1.1), (F3, 2.4), (F4, 3.0)], .05, 7, 12); return dict(cam=((mix(1.55, hx + .35, ka), mix(-3.5, -3.9, k) + .75 * dn, mix(.70, .34, k)), (mix(1.75, hx - .30, ka), 0, mix(1.25, mix(1.5, .62, K(t, (F3 + .3, 0), (F4, 1))), K(t, (F3, 0), (F3 + .3, 1)))), mix(52, 50, k)), roll=mix(0, -7, k) + 5 * dn, shake=im, rain=.9, after=aft, fire=0)
+    return upd, N
+def fallB(c, cam):
+    """low in the mud, close: he is finished. He gets one hand under him, slips, and pulls himself up on the sword"""
+    N = place(False, hump=.15, n_men=6)(c, cam); he = Hero(N, False); A = stuck(N); T0 = FA_END; S1 = T0 + .42; S2 = T0 + .62; by = Boy(N); noarrows(N, -1.4, 1.4, -3, .6)
+    fr = light('AREA', (.9, -2.2, 1.6), (0, -.2, .7), 60, (1., .84, .76), 1., c); DOWN = P(lean=82, nk=26, nth=96, nkn=112, fth=40, fkn=100)
+    def upd(t):
+        u = K(t, (T0, .0), (S1, .34), (S2, .10, 'i'), (25.28, 1)); p = mix(DOWN, KN, u); tr = .012 * math.sin(t * 66); p['lean'] += tr * 220; p['nk'] += -18 * K(t, (T0 + .1, 0), (S1, 1), (S2, .0)) ; yaw = DN + .20; yaw = mix(DN + .5, DN + .20, u); X = (0, mix(.28, -.13, u)); g = N.ground(0, 0) * .9; J = lr(he.ld.f.pose(p, X, yaw, breath=0), yaw); h = V(J['hip'].tolist()); pl = V((-.34, -.52, 1.02)); rh = V((-.30, -.50, mix(.62, .62, u))).lerp(pl, ss((u - .3) / .6)); lh = V((.34, -.42, .07)).lerp(h + V((.16, -.40, .10)), ss((u - .35) / .6)); he.put(t, yaw, J=J, z=g, rh=rh + V((tr, 0, g * .3)), lh=lh, sword=(.02, -.02, -1), wind=(.30, .22, .05), head=0.); pin(A, he.J, t, HA, yaw); N.ld.sword.matrix_world = Matrix.Translation(V((0, 0, (pl.z - rh.z)))) @ N.ld.sword.matrix_world if hasattr(N.ld, 'sword') else None
+        watchers(N, t, T0 - 1.5); by.put(t, DN + .1, (.72, 1.55), P(lean=10, nk=14, nth=10, nkn=10, fth=-8, fkn=8), rh=(.54, 1.24, .84), lh=(.88, 1.28, .80), spear=(.05, 0, 1)); hd = V(he.J['head']); aft = []
+        for i in range(5): q = T0 + .1 + .24 * i; aft += burst(tuple(hd + V((-.02, -.14, -.12))), t - q, (.1, -.2, -1), .35, RED, .4, 20 + i)
+        aft += burst((.32, -.45, .05), t - S2, (.3, -.5, 1), 1.3, MUD, .45, 31); k = K(t, (T0, 0), (25.3, 1)); return dict(cam=((mix(-.75, -.30, k), mix(-2.6, -2.45, k), mix(.30, .55, k)), (mix(.30, .05, k), .1, mix(.66, 1.02, k)), mix(50, 48, k)), roll=mix(6, 0, k), shake=hitk(t, [(S2, .9)], .05, 9, 9), rain=.8, after=aft)
+    return upd, N
+# ------------------------------------------------------------------ the boy, the blade, the head
+class Lord:
+    """their commander: a head taller than anybody, horns, red cape, a blade as long as a man"""
+    def __init__(s, N):
+        c = N.c; F = Foes(N, 0); w = copy.copy(N.w); st = battered('lst', (.17, .165, .18), 'steel', True, (.6,) * 3, dirt=.3, blood=.4); w.mtun = battered('ltun', (.13, .014, .014), 'cloth', True, (.8, .8, .4), dirt=.4, blood=.3); w.mcape = battered('lcape', (.26, .012, .012), rag=.7, glow=.3, dirt=.4, blood=.1); w.bskin = mat('lskin', (.10, .09, .095), 0, .7); w.bhead = mat('lhead', (.11, .10, .105), 0, .6); w.helm = st; w.mail = w.bskin
+        for m, k in ((w.mtun, 4.), (w.mcape, 3.), (w.bskin, 7.), (w.bhead, 8.), (st, 8.)): sunrim(m, N.SUN, k, G3, .42)
+        s.m = Soldier(c, w, 'lord', sc=1.36, spear=False, shield=False, seed=3, mail=False); s.sw = obj(swordmesh(N.w.helm, N.w.trim, N.w.leath, 1.55), c, idx=fid()); bone = battered('horn', (.50, .42, .30), 'skin', dirt=.6, blood=.2); s.hn = obj(join([(*sweep([(0, sd * .155, .10, .050), (0, sd * .26, .13, .044), (0, sd * .34, .22, .032), (0, sd * .35, .36, .006)], n=4, seg=10), 0) for sd in (-1, 1)], 'horns', [bone]), c, idx=fid()); s.N = N
+    def put(s, t, p, xy, yaw, rh, lh, blade, wind=(.5, .1, .15), rz=None, head=None):
+        r, l = R_(yaw); q = {r + 'h': rh, l + 'h': lh}; J = s.m.put(p, xy, yaw, wind, t, nh=q['nh'], fh=q['fh'], rz=rz); hold(s.sw, J[r + 'h'], blade); M = s.m.h.matrix_world.copy(); s.hn.matrix_world = M @ Matrix.Scale(1.0, 4); return J
+    def cuthead(s, M):
+        """the head and the helmet leave the body: M = where they are now (moves them from where the neck holds them)"""
+        for o in (s.m.f.head, s.m.h, s.hn): o.matrix_world = M @ o.matrix_world
+def melee(N, n=7, y0=3., seed=4):
+    r = random.Random(seed); own = Mob(N, mesh10(N, False), [(-.9 - .62 * i + r.uniform(-.2, .2), y0 + .8 * j + r.uniform(-.2, .2)) for i in range(-1, n) for j in range(6)], 0., .5); foe = Mob(N, mesh10(N, True), [(.9 + .62 * i + r.uniform(-.2, .2), y0 + .8 * j + r.uniform(-.2, .2)) for i in range(-1, n) for j in range(6)], PI, .5, 2)
+    def put(t, s):
+        for mb in (own, foe):
+            for o, x, y, f, k in mb.O: o.data = mb.M[int((t * 1.3 * k + f) * 10) % 10]; o.location = (x + mb.f[0] * .25 * math.sin(t * 7 + f * 9), y, .03 * abs(math.sin(t * 11 + f * 9))); o.rotation_euler = (0, .1, mb.yaw + .3 * math.sin(f * 30)); o.scale = (1.03 * k,) * 3
+    return put
+G0, GH, G1 = B(39), B(40), B(41); CUT = B(42); K1 = B(44)
+def guard(c, cam):
+    """behind his back the commander lifts the blade. The boy, who could not hold his spear at the start, throws himself in between"""
+    N = place(True, hump=0., n_men=0, host_y=40.)(c, cam); he = Hero(N, False); A = stuck(N); lo = Lord(N); by = Boy(N); F = Foes(N, 1, 5); bg = melee(N); R = RUN(); noarrows(N, -3, 3, -2.4, 1.4); fr = light('AREA', (-.4, -3.6, 2.6), (.3, 0, 1.1), 190, (1., .82, .72), 1.6, c)
+    def upd(t):
+        w = warpt(t, [GH], .09); bg(t, t - G0); up = K(w, (G0, .35), (GH - .24, 1)); dn = K(w, (GH - .15, 0), (GH, 1, 'i')); e = w - GH
+        tn = K(w, (GH + .10, 0), (GH + .36, 1)); ya = PI if tn < .5 else 0.; p = mix(P(lean=30, nk=-6, nth=50, nkn=54, fth=-32, fkn=16), P(lean=14, nk=10, nth=34, nkn=40, fth=-26, fkn=26), tn); J = lr(he.ld.f.pose(p, (-.72, .10), ya, breath=.8), ya); h = V(J['hip'].tolist()); sd = -1 if ya else 1; he.put(t, ya, J=J, rh=h + V((.42 * sd, .16 * (1 if ya else -1), mix(.30, .05, tn))), lh=h + V((.05 * sd + .3 * tn, -.28 * (1 if ya else -1), .25)), sword=(.9 * sd, 0, mix(-.1, -.5, tn)), wind=(.6 * (1 - 2 * tn), .1, .25), L=1.2); pin(A, he.J, t, HA, ya)
+        F.fly(0, w, G0 - .02, (-1.35, .05), 0., 3.2, 2.4)
+        X = (1.42 - .30 * dn, .12); pl = mix(P(lean=-10, nk=6, nth=26, nkn=20, fth=-24, fkn=12), P(lean=32, nk=-8, nth=50, nkn=52, fth=-34, fkn=12), dn); hz = 1.28; ang = mix(mix(1.2, 2.05 - .9, up), 3.45, dn); hh = V((X[0], X[1], hz)); hand = (hh + V((.12, -.16, 1.02))).lerp(hh + V((-.62, -.16, .18)), dn); bl = V((.55, -.05, .85)).lerp(V((-.05, -.05, 1)), up * .3).normalized() if dn <= 0 else V((math.cos(mix(1.05, 3.6, dn)), -.08, math.sin(mix(1.05, 3.6, dn)))); lo.put(t, pl, X, PI, tuple(hand), tuple(hand + V((.04, .16, -.16))), tuple(bl))
+        jn = K(w, (G0 + .10, 0), (GH - .03, 1, 'o'))
+        if e < 0:      # he comes from the front left, arms wide
+            bx, byy = mix(-1.6, .22, jn), mix(-1.5, -.22, jn); q = R.at(w - G0, (0, 0), .45); q = shift(q, (bx - q['hip'][0], byy - q['hip'][1], 0)); pz = P(lean=mix(26, -4, ss(jn * 2 - 1)), nk=-10, nth=mix(50, 26, jn), nkn=mix(60, 20, jn), fth=mix(-36, -30, jn), fkn=mix(60, 12, jn)) if int((w - G0) / .134) % 2 else P(lean=mix(26, -4, ss(jn * 2 - 1)), nk=-10, nth=mix(-36, 26, jn), nkn=mix(60, 20, jn), fth=mix(50, -30, jn), fkn=mix(60, 12, jn)); a = ss(jn * 1.6 - .5); by.put(t, 0., (bx, byy), pz, rh=(bx + .34, byy - .22, mix(.9, 1.20, a)), lh=(bx + .30, byy + .34, mix(.8, 1.16, a)), spear=(.15, 1, .05) if a > .4 else (.9, .2, .3), wind=(-.5, .1, .2), z=.10 * math.sin(PI * jn))
+        else:
+            s_ = e; T = .62; u = min(1, s_ / T); z = .66 + 2.3 * min(s_, T) - (2.3 * T + .66 - .17) / T ** 2 * min(s_, T) ** 2; x = .22 - 1.15 * u; y = -.22 - .75 * u; bd = math.sin(PI * min(1, u * 1.05)) if u < .95 else 0; p = P(lean=-88 * ss(u * 1.2), nk=36 * bd - 6, nth=mix(20, 87, ss(u * 1.5)) + 16 * bd, nkn=12 + 40 * bd, fth=mix(-20, 84, ss(u * 1.3)), fkn=8 + 40 * bd, nsh=60 * bd + 120 * ss((u - .4) / .6), nel=14, fsh=90 * bd + 110 * ss((u - .4) / .6), fel=14); by.s.put(p, (x, y), 0., (.3, .1, .3 * (1 - u)), t, rz=z); M = by.s.h.matrix_world; by.s.h.matrix_world = Matrix.Translation((-.9 * s_, -.6 * s_, .9 * s_ if s_ < .5 else .45)) @ M @ Matrix.Rotation(-5 * min(s_, .6), 4, 'Y') @ Matrix.Scale(1.22, 4); by.sh.hide_render = True; by.sp.hide_render = False; by.sp.matrix_world = Matrix.Translation((.5 + 1.6 * s_, -.2 + .5 * s_, max(.1, 1.2 + 2 * s_ - 4.9 * s_ * s_))) @ Matrix.Rotation(9 * min(s_, .7), 4, 'Y')
+        P_ = (.34, -.30, 1.05); aft = burst(P_, e, (-.9, -.6, .8), 2.6, T=.7, seed=3) + burst(P_, e, (.5, -.8, .9), 1.8, T=.6, seed=7); aft += [lambda p: H.ink(p, V(P_), e, (-.8, -.3, .7), 1., 2, None, (126, 6, 9))] if 0 <= e < .42 else []; aft += [lambda p: sparks(p, P_, e, 60, 5, .35, (-.5, .6))] if 0 <= e < .35 else []; aft += [flashp(.35 * (1 - e / .07))] if 0 <= e < .07 else []
+        k = K(t, (G0, 0), (GH, 1)); k2 = K(t, (GH + .08, 0), (G1, 1)); return dict(cam=((mix(.20, .30, k) - .75 * k2, mix(-4.9, -4.35, k) + .55 * k2, mix(.62, .50, k)), (mix(.42, .34, k) - .85 * k2, 0, mix(1.62, 1.45, k) - .42 * k2), mix(56, 54, k)), roll=mix(-3, 3, k) - 5 * k2, shake=hitk(t, [(GH, 2.4)], .05, 7, 12), rain=1., after=aft, fire=0)
+    return upd, N
+def kill(c, cam):
+    """under the red sun: the commander swings, he goes under the blade, and on the beat the song dies the head comes off. It lands in front of us"""
+    N = place(True, hump=0., n_men=0, host_y=30.)(c, cam); he = Hero(N, False); A = stuck(N); lo = Lord(N); noarrows(N, -5, 5, -4, 3); R = RUN(); fr = light('AREA', (-1.2, -3.6, 2.2), (.4, 0, 1.2), 70, (1., .74, .60), 1.4, c); r = random.Random(2)
+    def upd(t):
+        e = t - CUT; SL = lambda e: K(e, (0, 0), (.10, .012, 'l'), (.46, .15, 'l'), (.84, .70, 'i'), (1.08, .86, 'l')); q = SL(e) if e > 0 else e      # the world hangs after the cut, then falls
+        w = t if e < 0 else CUT + q; sl = K(w, (G1 + .10, 0), (B(41.55), 1)); rs = K(w, (B(41.72), 0), (CUT, 1, 'i')); x = K(w, (G1, -1.65), (B(41.5), -.30, 'l'), (CUT, 1.18, 'l'), (CUT + .1, 1.60, 'o'), (CUT + .9, 1.85, 'o'))
+        RN = R.at(w - G1, (0, 0), 0.); RN = shift(RN, (x - RN['hip'][0], -.34, 0)); SLD = P(lean=-24, nk=26, nth=96, nkn=58, fth=34, fkn=122); CU = P(lean=20, nk=-14, nth=52, nkn=40, fth=-40, fkn=12); p = mix(SLD, CU, rs); Jp = lr(he.ld.f.pose(p, (x, -.34), 0., breath=0), 0.); bl = ss(sl * 1.3); J = {k: RN[k] * (1 - bl) + np.array(Jp[k]) * bl for k in RN if k in Jp}; h = V(J['hip'].tolist())
+        ca = mix(-2.5, .50, rs); ho = V((math.cos(ca) * .5 - .05, -.22, .42 + .5 * math.sin(ca))).lerp(V((.46, -.20, .88)), rs); he.put(t, 0., J=J, rh=h + ho, lh=h + V((-.10 - .2 * rs, .30, .20 + .2 * (1 - rs))), sword=(math.cos(mix(-2.6, .62, rs)), -.06, math.sin(mix(-2.6, .62, rs))), wind=(-.95, .1, .30 + .15 * rs), L=1.25); pin(A, he.J, t, HA, 0.)
+        sw = K(w, (G1 + .12, 0), (B(41.55), 1), (B(41.7), 1)); X = (.72, .06); fa = K(e, (.50, 0), (.98, 1, 'i')) if e > 0 else 0; pl = mix(P(lean=-8, nk=4, nth=28, nkn=22, fth=-26, fkn=14), P(lean=34, nk=-4, nth=46, nkn=46, fth=-36, fkn=12), sw); pl = mix(pl, P(lean=30, nk=0, nth=70, nkn=124, fth=40, fkn=126), fa); hz = V((X[0], X[1], 1.26 - .62 * fa)); an = mix(.6, 3.3, sw); hand = hz + V((math.cos(mix(1., 3.1, sw)) * .60, -.18, mix(.95, .62, sw) - .7 * fa)); J2 = lo.put(t, pl, X, PI, tuple(hand), tuple(hand + V((.06, .16, -.10))), (math.cos(an), -.35 * math.sin(PI * sw) - .05, .12 + .5 * (1 - sw) - .9 * fa), wind=(.55, .1, .2))
+        nk = V(J2['neck']); aft = []; M = None
+        if e >= 0:
+            hd = V(J2['head']); zz = hd.z + 3.3 * q - 8.9 * q * q; f = min(1, q / .70); tx = V((mix(hd.x, .78, f), mix(hd.y, -2.2, f), max(.17, zz if f < 1 else .17))); M = Matrix.Translation(tx) @ Matrix.Rotation(-6.4 * f, 4, V((.25, 1, .15)).normalized()) @ Matrix.Translation(-hd); lo.cuthead(M)
+            aft += burst(tuple(nk + V((0, -.05, .06))), q * 2.2, (.3, -.2, 1.), 2.8, T=1.1, seed=3) + burst(tuple(nk), q * 2.2, (.9, -.3, .7), 2.4, T=1., seed=6) + burst(tuple(tx), q * 1.6, (-.2, 0, -.6), 1.2, T=1.1, seed=9)
+            aft += [lambda p: H.ink(p, nk, q * 1.9, (.35, -.1, 1.), 1.25, 4, None, (126, 6, 9))] if e < .62 else []; aft += [lambda p: cut(p, (.70, -.30, 1.45), .75, 1.6, -60, 60, .9 * (1 - e / .32), 1.1, (255, 226, 214))] if e < .32 else []
+            if e < .034: aft.append(negative)
+            elif e < .17: aft.append(zoomblur(.25 * (1 - e / .17)))
+        ln = CUT + .84; aft += burst((.78, -2.2, .06), t - ln, (0, -.4, 1), 2., MUD, .4, 14)
+        if B(41.35) < t < B(41.75): aft.append(lambda p: cut(p, (.9, -.1, 1.75), .9, 1.95, 180 + 150 * (1 - sw), 180, .55 * math.sin(PI * (t - B(41.35)) / (.4 * BT)), .0, (255, 190, 170)))
+        k = K(t, (G1, 0), (CUT, 1)); k2 = K(e, (0, 0), (1.05, 1)) if e > 0 else 0; return dict(cam=((mix(-.35, .95, k) + .05 * k2, mix(-5.0, -4.5, k) - .1 * k2, mix(.62, .42, k) - .06 * k2), (mix(-.35, .98, k) + .05 * k2, 0, mix(1.5, 1.66, k) - .22 * k2), mix(56, 52, k)), roll=mix(-5, 4, k) - 4 * k2, shake=hitk(t, [(CUT, 2.6), (ln, 1.6)], .05, 7, 12), rain=.8, after=aft, fire=0)
+    return upd, N
+DU0, DH1, DH2, DU1 = B(11.6), B(12), B(13), B(13.6)
+def duel(c, cam):
+    """one man, seen clearly: the shield breaks his guard on beat 12, he reels, and on beat 13 the blade drives him into the mud"""
+    N = place(True, hump=0., n_men=0, host_y=30.)(c, cam); he = Hero(N); F = Foes(N, 2, 3); m = F.m[1]; bg = melee(N, 6, 3.6, 9); noarrows(N, -3, 3, -3, 1.4); fr = light('AREA', (1.4, -3.4, 2.2), (.4, 0, 1.2), 150, (.86, .92, 1.), 1.4, c)
+    keys = [(DU0, 's', -.95, PG, (-.25, .34, .25), (.30, -.20, .45), (-.5, .2, -.8), (1, -.2, .1)), (DH1 - .07, 's', -.35, PG, (-.30, .36, .30), (.16, -.20, .46), (-.6, .2, -.7), (1, -.1, .1)), (DH1, 'i', .02, PS, (-.28, .36, .35), (.60, -.10, .62), (-.6, .2, -.6), (1, 0, .2)), (DH1 + .16, 'o', .08, PB, (-.26, .28, .80), (.42, -.30, .50), (-.7, .1, .6), (.8, -.5, .2)), (DH2 - .13, 's', .16, PW, (-.16, .22, 1.10), (.10, -.38, .36), (-.72, 0, .75), (.5, -.9, .1)), (DH2, 'i', .46, PS, (.56, .06, .34), (-.16, -.38, .30), (.90, 0, -.10), (.3, -1, .1)), (DH2 + .12, 'o', .52, PF, (.44, .02, -.22), (-.2, -.38, .28), (.66, 0, -.78), (.3, -1, .1)), (DU1 + .1, 's', .56, PF, (.42, .02, -.20), (-.2, -.38, .28), (.66, 0, -.76), (.3, -1, .1))]
+    def upd(t):
+        w = warpt(t, [DH1, DH2], .08); bg(t, 0); act(he, w, 0., (-.1, 0), keys, wind=(-.7, .1, .25)); e1, e2 = w - DH1, w - DH2; yaw = PI; F.hide(0)
+        if e1 < 0: F.run(1, w, (.62 + 3.4 * -e1, .02), PI)
+        elif e2 < 0:
+            r1 = math.exp(-e1 * 4.5); bk = .34 * (1 - math.exp(-e1 * 6)); wob = math.sin(e1 * 11); X = (.66 + bk, .02); p = P(lean=-6 - 34 * r1 + 5 * wob, nk=-26 * r1 + 14 * (1 - r1), nth=30 - 10 * wob, nkn=22 + 20 * r1, fth=-22 + 8 * wob, fkn=24); hh = V((X[0], X[1], .95)); J = m.put(p, X, PI, (.4, .1, .3 * r1), t, nh=tuple(hh + V((.20 * r1 - .25, .40, .25 + .75 * r1))), fh=tuple(hh + V((.25 * r1 - .2, -.40, .1 + .95 * r1))), shield=(-.3, -.6, 1), spear=(.3, .3, 1)); F.arm_(1, J, R_(PI)[0], (.5, .2, .8))
+        else:      # straight down into the mud
+            u = min(1, e2 / .17); q = u ** 1.7; bo = .07 * math.sin(PI * max(0, min(1, (e2 - .17) / .16))); p = P(lean=mix(-4, -86, q), nk=mix(20, -8, q), nth=mix(40, 84, q) + 30 * math.exp(-max(0, e2 - .17) * 9) * (u >= 1), nkn=mix(40, 20, q), fth=mix(-10, 82, q) + 20 * math.exp(-max(0, e2 - .17) * 9) * (u >= 1), fkn=mix(40, 14, q), nsh=mix(30, 150, q), nel=20, fsh=mix(20, 170, q), fel=20); J = m.put(p, (1.0 + .22 * q, -.04), PI, (.2, .1, .2), t, rz=mix(.86, .19, q) + bo, shield=(0, -.2, 1), spear=(.4, .2, .1)); F.arm_(1, J, R_(PI)[0], (.9, .3, .05))
+        P1, P2 = (.50, -.28, 1.35), (1.0, -.25, .95); aft = [lambda p: sparks(p, P1, e_1, 90, 5, .42, (.5, .5))] if 0 <= (e_1 := t - DH1) < .42 else []; aft += burst(P2, t - DH2, (.7, -.5, .9), 2.2, T=.6, seed=3) + burst((1.25, -.25, .06), t - DH2 - .17, (.2, -.5, 1.2), 2.8, MUD, .5, 6) + burst((1.7, -.2, .06), t - DH2 - .17, (.9, -.4, 1.), 2., MUD, .5, 8); aft += [lambda p: cut(p, (.45, -.2, 1.35), .8, 1.45, 100, -20, .8 * (1 - (t - DH2) / .18), .0)] if 0 <= t - DH2 < 0 else []
+        if 0 <= t - DH2 < .034: aft.append(flashp(.35))
+        k = K(t, (DU0, 0), (DH1, 1)); k2 = K(t, (DH2 - .15, 0), (DH2 + .1, 1)); return dict(cam=((mix(.35, .75, k) + .1 * k2, mix(-4.1, -3.3, k) + .1 * k2, mix(.75, .62, k) - .22 * k2), (mix(.0, .48, k) + .12 * k2, 0, mix(1.4, 1.34, k) - .26 * k2), 54), roll=mix(5, -2, k) - 4 * k2, shake=hitk(t, [(DH1, 1.7), (DH2, 1.5), (DH2 + .17, 1.6)], .05, 8, 13), rain=1.1, after=aft, fire=0)
+    return upd, N
+FL0, FL1, BO1 = K1, B(46.25), B(46.25) + 2.1; DF, DB, DC = FL0 - B(41), FL1 - 37.1, BO1 - 39.3      # flag, boss, cape: when they come, against film2
+END = BO1 + 3.75
+SHOTS2 = [(B(4), B(8), weight(late(fight1, D_), (B(5), B(6), B(7)))), (B(8), DU0, weight(late(fight2, D_), (B(9), B(10), B(11)))), (DU0, DU1, weight(duel, (DH1, DH2))), (B(13.6), B(17) - .034, weight(fight3, (B(14), B(15)))), (B(17) - .034, FA_END, fallA), (FA_END, 25.3, fallB), (25.3, 29.05, scream), (29.05, B(32), ramp(flood, 29.05, B(32), 1, .5)), (B(32), B(34), wedge), (B(34), B(36), weight(wave, (B(35),))), (B(36), B(39), weight(crash, (B(37), B(38)))), (G0, G1, guard), (G1, K1, kill), (FL0, FL1, weight(late(banner, DF), (B(45),))), (FL1, BO1, late(ending1, DB)), (BO1, END, late(ending2, DC))]

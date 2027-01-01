@@ -9,6 +9,11 @@ def pic_mountains(w=1500, h=1300, pal=NIGHT, name='mount', e_=1.25):
     im = A(*pal['hi']) * (1 - u[..., None]) + A(*pal['lo']) * u[..., None]
     st = np.zeros((h, w), np.float32); [st.__setitem__((slice(y, y + s), slice(x, x + s)), b) for x, y, s, b in zip(q.integers(0, w - 5, 260), q.integers(0, int(h * .55), 260), q.choice([2, 3, 5], 260, p=[.6, .3, .1]), q.uniform(90, 255, 260))]; im += st[..., None] * pal['stars']
     mx, my, r = w * pal['at'][0], h * pal['at'][1], pal['r']; d = np.hypot(xx - mx, yy - my); im += (np.exp(-(d / 300) ** 2) * 62 + np.exp(-(d / 130) ** 2) * 60)[..., None] * A(*pal['glow']) * pal['gk']; k = np.clip(r - d, 0, 2)[..., None] / 2; im = im * (1 - k) + A(*pal['moon']) * k
+    if pal.get('clouds'):   # heaped summer clouds: white tops, blue-pink bellies
+        g = np.random.default_rng(pal['clouds']); al = np.zeros((h, w), np.float32); sh = np.zeros((h, w), np.float32)
+        for cx, cy, sz in ((.10, .40, 120), (.34, .49, 90), (.92, .38, 125), (.72, .47, 95), (.53, .50, 70)):
+            for _ in range(95): x, y, r_ = cx * w + g.normal(0, sz * .85), cy * h - abs(g.normal(0, sz * .42)) + sz * .4, sz * g.uniform(.10, .30); k_ = np.clip((r_ - np.hypot(xx - x, yy - y)) / 5, 0, 1); lt = np.clip(.62 - ((xx - x) * -.35 + (yy - y)) / (r_ * 2.1), 0, 1); sh = sh * (1 - k_) + lt * k_; al = np.maximum(al, k_)
+        al *= np.clip((h * .62 - yy) / (h * .12), 0, 1); cc = A(150, 184, 236) + (A(255, 253, 250) - A(150, 184, 236)) * np.clip(sh * 1.5, 0, 1)[..., None]; im = im * (1 - al[..., None] * .96) + cc * al[..., None] * .96
     def fbm(seed, n, rough=.5):
         g = np.random.default_rng(seed); y = np.zeros(w); a = 1.
         for o in range(8): m = int(n * 2 ** o) + 2; y += a * np.interp(np.linspace(0, m - 1, w), np.arange(m), g.uniform(-1, 1, m)); a *= rough

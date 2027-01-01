@@ -283,3 +283,6 @@ Nothing is broken, but everything is too even. Check these before the person has
 `guitar(c, 'old'|'new')` = a taped-up or a shiny acoustic; `hold(pos, neck, front)` places it, `spot(...)` gives the point on it where a hand goes. Example with two beds and a lamp: reels/tomorrow/opening.py.
 Laughing at somebody needs a side view (yaw near -2.6): seen from the front, leaning back disappears. Something that snaps is one clean arc plus a small star at the hit; a loose S curve reads as smoke.
 A painted view behind a window (reels/tomorrow/mountains.py) must only glow (black base colour), else a lamp in the room draws a hard line across it. A man lying down: lean near -79, hips at mattress height, a pillow placed from his head position, else he floats.
+
+## Trees and blossom (2027-01-01, reels/tomorrow/blossom.py)
+Drawn-looking blossom = real five-petal flowers in clumps, coloured by where each sits in its clump (white on top towards the sun, deep red underneath), main limbs placed by hand so they arch over him, sky gaps left open, the same trees paler into the haze behind, still water in front. 1080x1920 at 16 samples: 73 s a picture on 4 cores. tree.py = the same idea for all four seasons, rougher. Compare with the reference in one picture after every change.

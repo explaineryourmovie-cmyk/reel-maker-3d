@@ -178,7 +178,7 @@ def wave(c, cam):
     return upd, N
 def crash(c, cam):
     """in the middle of it: three blows on beats 35, 36, 37"""
-    N = place(True, hump=0., n_men=0, host_y=36.)(c, cam); he = Hero(N, False); A = stuck(N); F = Foes(N, 6, 2); R = RUN(); r = random.Random(8); T0 = B(36); H = B(37); H2 = B(38); H3 = B(39); G = lambda sd: [(sd * (1.5 + .62 * i + r.uniform(0, .4)), 2.3 + .62 * j + r.uniform(-.2, .2)) for i in range(11) for j in range(9)]; own = Mob(N, mesh10(N, False), G(-1), 0., 5.); foe = Mob(N, mesh10(N, True), G(1), PI, 4.4, 2); fm = [join(warrior('hit', q, 5 + i), 'hm%d%d' % (q, i), foemats(N) if q else [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for q in (True, False) for i in range(2)]; fy = [(obj(fm[i % 3 == 2 and 2 or i % 2], c, idx=fid()), r.uniform(-.3, 1.2), r.uniform(2.2, 5.), r.uniform(0, 1.2), r.uniform(1.5, 4), r.uniform(2.8, 5), r.uniform(-7, 7)) for i in range(26)]
+    N = place(True, hump=0., n_men=0, host_y=36.)(c, cam); he = Hero(N, False); A = stuck(N); F = Foes(N, 6, 2); R = RUN(); r = random.Random(8); T0 = B(36); H = B(37); H2 = B(38); H3 = B(39); G = lambda sd: [(sd * (1.5 + .62 * i + r.uniform(0, .4)), 2.9 + .66 * j + r.uniform(-.2, .2)) for i in range(11) for j in range(9)]; own = Mob(N, mesh10(N, False), G(-1), 0., 5.); foe = Mob(N, mesh10(N, True), G(1), PI, 4.4, 2); fm = [join(warrior('hit', q, 5 + i), 'hm%d%d' % (q, i), foemats(N) if q else [mobskin(N), mobblue(N), N.w.helm, N.w.woodm]) for q in (True, False) for i in range(2)]; fy = [(obj(fm[i % 3 == 2 and 2 or i % 2], c, idx=fid()), r.uniform(-.3, 1.2), r.uniform(2.2, 5.), r.uniform(0, 1.2), r.uniform(1.5, 4), r.uniform(2.8, 5), r.uniform(-7, 7)) for i in range(26)]
     own.O, foe.O = [q for q in own.O], [q for q in foe.O]
     def upd(t):
         w = warpt(t, [H, H2, H3]); s = w - T0; xs = lambda x0, v, sd: sd * max(.28 + .18 * abs(x0) * 0, abs(x0) - v * s); 
@@ -193,7 +193,7 @@ def crash(c, cam):
         imp = hitk(t, [(H, 2.), (H2, 1.2), (H3, 1.4)], .05, 7, 13); a_ = []
         for h, P_ in ((H, (.3, -.1, 1.3)), (H2, (1.0, -.1, 1.4)), (H3, (1.75, -.1, 1.3))): a_ += [lambda p, h=h, P_=P_: sparks(p, P_, t - h, 80, 3, .42, (.6, .6))] if 0 <= t - h < .42 else []
         if 0 <= t - H < .07: a_.append(flashp(.25 * (1 - (t - H) / .07)))
-        cx = K(t, (T0, -1.9), (H, .0), (B(40), 1.05)); return dict(cam=((cx - .9, mix(-4.0, -5.0, K(t, (H, 0), (B(40), 1))), .38), (cx, .3, 1.42), 54 - 6 * sum(math.exp(-(t - h) * 8) * (t >= h) for h in (H, H2, H3))), roll=-2, shake=imp, rain=1.2, after=a_)
+        cx = K(t, (T0, -1.9), (H, .0), (B(40), 1.05)); return dict(cam=((cx - .9, mix(-3.5, -3.1, K(t, (H, 0), (B(40), 1))), .42), (cx, .3, 1.30), 54 - 6 * sum(math.exp(-(t - h) * 8) * (t >= h) for h in (H, H2, H3))), roll=-2, shake=imp, rain=1.2, after=a_)
     return upd, N
 # ------------------------------------------------------------------ the silence
 DEAD = [(-1.5, 1.7, .6, 0), (1.35, 1.1, 2.2, 1), (-.75, 3.0, -1.2, 1), (1.9, 2.9, .2, 0), (.5, 4.2, 2.8, 1), (-2.3, 3.9, 1.6, 0), (2.7, 4.8, -.6, 1), (-1.2, 5.4, .1, 1), (1.3, 6.1, 1.1, 0), (-3.0, 6.0, 2., 1), (3.3, 6.6, .4, 0), (.1, 7.2, -.9, 1), (-2., 8., .7, 0), (2.2, 8.6, 2.5, 1)]

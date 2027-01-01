@@ -1,4 +1,4 @@
-"""full.mp4 + fix clips at their picture numbers -> one silent film (near lossless)"""
+"""clips in out/ at their picture numbers -> one silent film. Last sound step: -af "volume=-1.5dB,aresample=192000,alimiter=limit=0.80:level=false:attack=2:release=60,volume=-2.7dB,aresample=48000" (keeps the peak under -1 dB)"""
 import subprocess, os, sys
 O='/home/user/reel-maker-3d/blender/reels/boss-leader/out/'
 F=[(n+'.mp4',a,b) for n,a,b in (('main_a',0,84),('fix_walk',85,212),('main_b',213,244),('fix_sky1',245,389),('fix_run',390,454),('fix_run2',390,421),('main_c',455,661),('fix_rise',662,871),('fix_scream',792,871),('fix_sky2',872,1001),('main_d',1002,1098),('fix_end2',1099,1309))]

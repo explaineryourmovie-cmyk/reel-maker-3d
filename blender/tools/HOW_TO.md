@@ -571,3 +571,11 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - Every part has its own sky colour (sets.MOODS): gold, violet, silver, fire, blood, green tempest, gold on navy, cold rain. Two parts in a row in the same brown look like one place. Clouds race (cruelsky wind=3.2).
 - Rain that matters: rain(k=1.7-2.3) has splashes on the ground. Silence at the end feels dead: the song stays, low-passed and quiet.
 - Voices: ElevenLabs v4 on the free plan starts one take at a time. Its own transcript only repeats the prompt, so check the loudness picture and the cut by yourself. sound.py say() lays a line on its first loud moment, adds weight (a lower copy) and the echo of the place; the rest goes down 7 dB under it.
+
+### Boss vs leader: last lessons before the final
+- A run away from the lens is dead when the camera stands still: chase low behind him, swing from one side to the other, own men close beside him, the enemy line runs at us. Never an enemy row that only watches.
+- After replacing pictures, count the cut in pictures: a cut at 422.2 means picture 422 is still the OLD shot. One leftover picture flashes. Look at 3 pictures on each side of every join.
+- Clips over 100 MB never reach the branch: cut the run's pictures with blender/tools/cut_request.txt (workflow clip-cut).
+- A deep command is not made by shifting the pitch (sounds like a robot): cut the word out of a full spoken line and play it a little slower.
+- join.py puts the clips of out/ at their picture numbers (no words, no sound); then words.py adds words and sound. Song and hits can move there without a new render.
+

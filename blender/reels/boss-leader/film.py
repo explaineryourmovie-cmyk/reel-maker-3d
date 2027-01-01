@@ -84,17 +84,26 @@ def arrows(c, cam):
     return upd, N
 # ------------------------------------------------------------------ 13 the drop
 def drop1(c, cam):
-    N = s_mud(c, cam, foe=True, hump=.25, raw=True, n_men=0, host_y=9.5); he = Hero(N); R = RUN(); RM_ = mobmesh(N); r = random.Random(11); mob = []
-    for i in range(46): sd = r.choice((-1, 1)); mob.append((obj(RM_[0], c, idx=fid()), sd * r.uniform(.75, 1.0 + .09 * i), -3.4 - .17 * i - r.uniform(0, .6), r.uniform(6.4, 7.6), r.random()))
-    key0 = N.key.data.energy; sky = light('SUN', (3, 30, 30), (0, 10, 0), 0, (.74, .84, 1.), .02, c); skyf = light('SUN', (-4, -20, 30), (0, 10, 0), 0, (.74, .84, 1.), .05, c)
+    """two armies run at each other and he is the first: the lens hunts him low through the mud, swings round him, and their whole line comes at us"""
+    from film2 import Foes, Mob, mesh10; from film3 import zoomblur, burst, MUD
+    N = s_mud(c, cam, foe=True, hump=.0, raw=True, n_men=2, host_y=40.); N.w.foe = True; he = Hero(N); R = RUN(); r = random.Random(11); v = R.speed; noarrows(N, -.9, .9, -4, 12)
+    F = Foes(N, 6, 3); FX = ((-.95, 14.0), (1.05, 13.6), (-2.1, 14.5), (2.2, 14.3), (.15, 15.4), (-3.2, 15.0)); L = [(x + r.uniform(-.25, .25), 16.2 + 1.15 * k_ + r.uniform(-.4, .4)) for k_ in range(15) for x in np.arange(-(3.4 + .55 * k_), 3.5 + .55 * k_, .95)]; foe = Mob(N, mesh10(N, True), L, DN, 6.0)
+    OW = [(sd * (1.35 + .62 * k_ + r.uniform(0, .25)), -.7 - .75 * k_ + r.uniform(-.3, .3)) for sd in (-1, 1) for k_ in range(7)]; own = Mob(N, mobmesh(N), OW, UP, v)
+    hs = [(o, V(o.location)) for o in N.host.objects if o.type == 'MESH' and o.data.name.startswith('tr')]; AR = [(obj(N.am, c, idx=999), r.uniform(-3.2, 3.2), r.uniform(12, 34), r.uniform(.5, 2.6), r.uniform(20, 27)) for _ in range(46)]
+    sky = light('SUN', (3, 30, 30), (0, 10, 0), 0, (.74, .84, 1.), .02, c); skyf = light('SUN', (-4, -20, 30), (0, 10, 0), 0, (.74, .84, 1.), .05, c); lamp = light('AREA', (0, 0, 3), (0, 0, 0), 420, (.86, .93, 1.), 2.4, c)
     def upd(t):
-        s = t - DROP; y = -1.05 + .1; J = R.at(s, (-.05, y), UP); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; g = V((0, 0, N.ground(h.x, h.y))); he.put(t, UP, J=RM.drunk(J, UP, 16, 0, -18), z=g.z, rh=h + V((.42, .05 + .16 * math.sin(ph), .34)), lh=h + V((-.36, .26, .36)), sword=(.35, .10, .9), shield=(-.55, .9, .1), wind=(.10, -.75, .34), L=1.2)
-        fl = sum(a * math.exp(-(s - q) * 7) * (s >= q) for q, a in ((0, 1.), (.13, .8), (BT * 2, .7), (BT * 2 + .1, .5))); sky.data.energy = 14 * fl; skyf.data.energy = 5 * fl; i_ = 0
-        for o, x, y0, v, f in mob: yy = y0 + v * max(0, s - .36) + .2; o.hide_render = s < .36; q = s / BT + round(f) * .5 + .10 * (f - .5); o.data = RM_[int(q * 10) % 10]; o.location = (x, yy, .09 * abs(math.sin(2 * PI * q))); o.rotation_euler = (0, .16, UP); o.scale = (1.03,) * 3
-        k = K(t, (DROP, 0), (DROP + 1.62, 1, 'l')); cy = -3.0 + 3.6 * k * k + .5 * k; aft = [flashp(.85 * max(0, 1 - s / .10))] if s < .10 else []
-        aft += splashes(R, t, DROP, (-.05, y), UP)
+        s = t - DROP; J = R.at(s, (0, 0), UP); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; he.put(t, UP, J=RM.drunk(J, UP, 24, 0, -24), z=0, rh=h + V((.46, -.06 + .26 * math.sin(ph), .36 + .10 * math.cos(ph))), lh=h + V((-.34, .34 - .08 * math.sin(ph), .46)), sword=(.45, -.30, .85), shield=(-.45, .9, .15), wind=(.14 * math.sin(t * 13), -1.05, .55 + .12 * math.sin(t * 19)), L=1.25)
+        for i, (x, y) in enumerate(FX): F.run(i, t, (x * (1 - .12 * s), y - 6.2 * s), DN, .5 + .5 * ss((s - .5) / .4))
+        foe.put(t, s); own.put(t, s)
+        for o, p in hs: o.location = (p.x, p.y - 5. * s, p.z + .10 * abs(math.sin(t * 11 + p.x * 3 + p.y)))
+        for i, m in enumerate(N.men): x = (-1.02, 1.12)[i]; q = R.at(s + 4 * BT + (.5 * BT, .1)[i], (0, 0), UP); q = shift(q, (x - q['hip'][0], h.y + (-.15, .25)[i] - q['hip'][1], 0)); m.put(P(), None, UP, (.1, -.7, .3), t, joints=RM.fig(q, UP, m.sc), spear=(.0, .85, .35), shield=(-.2, 1, .1))
+        for o, x, y0, z, va in AR: y = y0 - va * s; o.hide_render = not (h.y - 3.4 < y) or abs(x) < .34 and y < h.y + 1; aim(o, V((x, y, z + .5 * s - 1.6 * s * s)), V((0, 1, .05 + .12 * s)), 1.15)
+        fl = sum(a * math.exp(-(s - q) * 7) * (s >= q) for q, a in ((0, 1.), (.13, .8), (BT, .8), (BT + .1, .5))); sky.data.energy = 14 * fl; skyf.data.energy = 1.2 + 5 * fl; lamp.matrix_world = Matrix.Translation((2.2, h.y - 2.6, 3.0)) @ (V((0, h.y + .3, 1.)) - V((2.2, h.y - 2.6, 3.0))).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+        k = s / (2 * BT); k2 = ss(k); d = 1.7 + 1.25 * ss(s / .34) - .35 * ss((s - .62) / .45); an = mix(-.44, .40, k2); cx, cy = math.sin(an) * d, h.y - math.cos(an) * d; aft = [flashp(.85 * max(0, 1 - s / .10))] if s < .10 else []
+        bt = (s / BT) % .5 * BT; aft += [zoomblur(.016 + .060 * math.exp(-bt * 11))]
+        for i_ in range(max(0, int(s / BT * 2) - 1), int(s / BT * 2) + 1): tk = i_ * BT / 2; q = R.at(tk, (0, 0), UP)['hip']; aft += burst((float(q[0]) + .14 * (-1) ** i_, float(q[1]) + .2, .05), s - tk, (.25 * (-1) ** i_, -.9, 1.), 2.6, MUD, .8, 40 + i_)
         mid = [lambda p: bolt(p, (.74, .0), (.86, .50), 5, (225, 235, 255), 1.)] if s < .30 and int(s * 30 + .5) % 4 != 3 else []
-        return dict(cam=((.22 - .1 * k, cy, .48 + .25 * k), (.0, 12, mix(1.9, 2.2, k)), mix(44, 54, K(t, (DROP, 0), (DROP + .25, 1, 'o')))), roll=-2.5 * math.exp(-s * 2), shake=hitk(t, [(DROP, 1.3), (B(1), .9), (B(2), .6)], .05, 6, 13), skyflash=min(1., fl), rain=1.2, after=aft, mid=mid)
+        return dict(cam=((cx, cy, mix(.34, .52, k2)), (cx * -.25, h.y + 2.2, mix(1.32, 1.18, k2)), mix(56, 66, ss(s / .3))), roll=mix(-7, 6, k2), shake=hitk(t, [(DROP, 1.3), (B(.5), .6), (B(1), 1.), (B(1.5), .7), (B(2), .6)], .05, 9, 14), skyflash=min(1., fl), rain=1.5, after=aft, mid=mid)
     return upd, N
 def drop2(c, cam):
     """towards the lens: he in front, his whole army behind him, and on beat 6 he jumps over us"""

@@ -17,24 +17,36 @@ def hall1(c, cam):
         q = K(t, (0, 0), (2.9, 1)); z = K(t, (GO - .05, 0), (GO + .08, 1, 'o'), (GO + .9, 0)); A, Z_ = V((-.62, -.55, 2.15)), V((-1.32, -3.25, 1.05)); loc = A.lerp(Z_, q); tg = V((.02, 3.4, 2.72)).lerp(V((.30, 3.2, 2.50)), q); return dict(cam=(tuple(loc), tuple(tg), mix(37, 50, q) - 1.6 * z), shake=hitk(t, [(GO, .35)]))
     return upd, N
 # ------------------------------------------------------------------ 4 - 8 he walks through them, to the front
-def walk1(c, cam):
-    N = s_mud(c, cam, hump=.0, raw=True); he = Hero(N, False); W_ = WALK(); T0 = 4.0; SP = ((-1.02, 3.55), (1.06, 3.05), (-1.10, 1.95), (1.14, 1.35), (-1.16, .35), (1.24, -.2)); v = W_.speed; Y0 = 4.5; TC = [B(q) - T0 for q in range(-17, -11)]      # his feet land on the beat
+SP = ((-1.02, 3.55), (1.06, 3.05), (-1.10, 1.95), (1.14, 1.35), (-1.16, .35), (1.24, -.2)); Y0 = 4.5; TW = 4.0; TC = [B(q) - TW for q in range(-17, -11)]      # his feet land on the beat
+def crowd_(N, t, hy, hx=0., wk=1.):
+    for i, ((x, y), m) in enumerate(zip(SP, N.men)):
+        x *= wk; sd = -1 if x < 0 else 1; pas = ss((y + .9 - hy) / .9 + .5); look_ = math.atan2(hy - y, hx - x); yw = DN + sd * -.30; d = (look_ - yw + PI) % (2 * PI) - PI; d = max(-1.25, min(1.25, d)); m.put(P(lean=14 - 11 * pas, nk=16 - 18 * pas, nth=10, nkn=14 - 8 * pas, fth=-12, fkn=8), (x + sd * .10 * pas, y), yw, (.25, .25, .06), t, nh=(x - .10 - .05 * sd + sd * .10 * pas, y - .34, .98 + .10 * pas), fh=(x + .32 + sd * .10 * pas, y - .12, 1.02 + .05 * pas), spear=(.03 * sd, -.05, 1), shield=(-.20, -1, .10), head=d * .85)
+def backs(c, cam):
+    """behind him: the torn cape, his own men left and right turn their heads to him, far ahead the black army waits"""
+    N = s_mud(c, cam, foe=True, hump=.0, raw=True, host_y=17.); he = Hero(N, False); W_ = WALK(); v = W_.speed; YS = -2.2; SB = ((-.86, -1.5), (.90, -1.1), (-.92, -.1), (.95, .35), (-.98, 1.35), (1.0, 1.9))
     def upd(t):
-        s = t - T0; J, wt = heavy(W_.at(s + .108, (.02, Y0), DN), DN, (.02, 0)); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.34, .02 + .12 * wt, -.03)), lh=h + V((.34, -.02 - .20 * wt, -.05)), sword=(-.26, .22, -1.), wind=(.16, .52, .10), head=0., k=1.)
-        for i, ((x, y), m) in enumerate(zip(SP, N.men)):
-            sd = -1 if x < 0 else 1; pas = ss((y + .9 - h.y) / .9 + .5); look = math.atan2(h.y - y, h.x - x); yw = DN + sd * -.30; d = (look - yw + PI) % (2 * PI) - PI; d = max(-1.25, min(1.25, d)); m.put(P(lean=14 - 11 * pas, nk=16 - 18 * pas, nth=10, nkn=14 - 8 * pas, fth=-12, fkn=8), (x, y), yw, (.25, .25, .06), t, nh=(x - .10 - .05 * sd, y - .34, .98 + .10 * pas), fh=(x + .32, y - .12, 1.02 + .05 * pas), spear=(.03 * sd, -.05, 1), shield=(-.20, -1, .10), head=d * .85)
-        cy = h.y - 3.05 + .25 * ss(s / 2); return dict(cam=((-.42 + .30 * s / 2.1, cy, .62), (.04, h.y + 3, 1.95), 53), shake=hitk(s, [(q, .22) for q in TC], .05, 10, 14), after=[lambda p, i=i, q=q: H.drops(p, V(((-.15, .18)[i % 2], Y0 - v * q - .32, .04)), s - q, .55, (0, -.5, 1.1), (46, 38, 32), .4, 5 + i) for i, q in enumerate(TC) if 0 <= s - q < .4])
+        s = t - TW; J, wt = heavy(W_.at(s + .108, (.0, YS), UP), UP, (.0, 0), wide=.085, lean=7., roll=1.4, drop=.03, head=6.); h = V(J['hip'].tolist()); he.put(t, UP, J=J, rh=h + V((.38, .02 + .10 * wt, .0)), lh=h + V((-.34, -.02 + .16 * wt, -.03)), sword=(.34, .30, -1.), wind=(-.34, -.50, .16), L=1.5)
+        for i_, ((x, y), m) in enumerate(zip(SB, N.men)):
+            sd = -1 if x < 0 else 1; pas = ss((h.y - y + .7) / .9 + .2); yw = UP + sd * .12; look_ = math.atan2(h.y + .2 - y, h.x - x); d = (look_ - yw + PI) % (2 * PI) - PI; d = max(-1.3, min(1.3, d)); m.put(P(lean=8 - 6 * pas, nk=12 - 14 * pas, nth=10, nkn=12 - 6 * pas, fth=-12, fkn=8), (x + sd * .07 * pas, y), yw, (-.28, -.22, .07), t, nh=(x + .22 + sd * .07 * pas, y + .30, 1.02), fh=(x - .24 + sd * .07 * pas, y + .18, 1.0), spear=(.03 * sd, .05, 1), shield=(-.1, 1, .1), head=d * .8 * pas)
+        k = K(s, (TC[0], 0), (TC[2], 1, 'l')); cy = h.y - mix(2.35, 2.75, k); return dict(cam=((mix(.46, .24, k), cy, 1.02), (.0, cy + 2.6, 1.02 + 2.6 * math.tan(math.radians(9))), 50), roll=mix(-2., 0, k), shake=hitk(s, [(q, .30) for q in TC], .05, 10, 14))
+    return upd, N
+def walk1(c, cam):
+    """from the waist up: the camera glides back in front of him, every man turns his head and steps aside"""
+    N = s_mud(c, cam, hump=.0, raw=True); he = Hero(N, False); W_ = WALK()
+    def upd(t):
+        s = t - TW; J, wt = heavy(W_.at(s + .108, (.02, Y0), DN), DN, (.02, 0), wide=.085, lean=8., roll=1.4, drop=.03, head=10.); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.34, .02 + .12 * wt, -.03)), lh=h + V((.34, -.02 - .20 * wt, -.05)), sword=(-.26, .22, -1.), wind=(.30, .62, .22)); crowd_(N, t, h.y, wk=.74)
+        cy = Y0 - W_.speed * s - 2.55 + .12 * (s - TC[2]); return dict(cam=((-.20 + .12 * (s - TC[2]), cy, 1.02), (.02, cy + 2., 1.02 + 2 * math.tan(math.radians(17))), 46), shake=hitk(s, [(q, .30) for q in TC], .05, 10, 14))
     return upd, N
 def walk2(c, cam):
     N = s_mud(c, cam, hump=.0, raw=True, n_men=4); he = Hero(N, False); by = Boy(N); W_ = WALK(); T1 = B(-11) ; v = W_.speed * 1.0; ST = (-.36, .30); YA = DN + .10
     def upd(t):
         s = T1 - t; go = K(t, (T1 - .30, 0), (T1 + .12, 1)); calm = K(t, (T1 + .15, 0), (T1 + .75, 1)); p = P(lean=4, nk=6, nth=10, nkn=6, fth=-8, fkn=4); J = lr(he.ld.f.pose(p, ST, YA, breath=.5), YA)
         wt = 0.
-        if go < 1: Jw, wt = heavy(W_.at(t - T1 + 4 * BT, (ST[0], ST[1] + W_.speed * 4 * BT + .06), DN), DN, (ST[0], 0), t - T1 + 4 * BT); J = {q: J[q] * go + Jw[q] * (1 - go) for q in J}
+        if go < 1: Jw, wt = heavy(W_.at(t - T1 + 4 * BT, (ST[0], ST[1] + W_.speed * 4 * BT + .06), DN), DN, (ST[0], 0), wide=.085, lean=7., roll=1.4, head=8.); J = {q: J[q] * go + Jw[q] * (1 - go) for q in J}
         h = V(J['hip'].tolist()); q = 1 - calm; sh = (.011 * math.sin(t * 58) + .007 * math.sin(t * 83)) * q; bx = (.30 + sh, -.08); pb = P(lean=10 - 7 * calm + sh * 120, nk=20 - 24 * calm, nth=14 + sh * 200, nkn=22 - 14 * calm, fth=-8, fkn=18 - 12 * calm)
         Jb = by.put(t, DN + .05, bx, pb, rh=(bx[0] - .20 + sh * 2, -.34, .90 + .05 * calm), lh=(bx[0] + .20 + sh, -.34, .78), spear=(.05 + sh * 3, -.02, 1), shield=(.15, -1, .1), head=-.55 * K(t, (T1 + .05, 0), (T1 + .4, 1), (T1 + 1., .55)), tilt=.10 * (1 - calm), drop=.02 * (1 - calm)); rc = K(t, (T1 - .18, 0), (T1 + .14, 1)); tg = V(Jb['neck']) + V((-.10, .0, .03)); he.put(t, YA if go > .5 else DN, J=J, rh=h + V((-.34, .02 + .12 * wt * (1 - go), -.03)), lh=(h + V((.34, -.02 - .20 * wt * (1 - go), -.05))).lerp(tg, rc), sword=(-.22, .18, -1.), wind=(.22, .30, .06), head=.55 * K(t, (T1 - .3, 0), (T1 + .2, 1), (T1 + 1.0, 1), (T1 + 1.35, -.1)))
         for i, ((x, y), m) in enumerate(zip(((-1.35, 1.5), (1.25, 1.3), (-.9, 3.0), (2.1, 2.5)), N.men)): m.put(P(lean=10, nk=6, nth=10, nkn=12, fth=-12, fkn=8), (x, y), DN, (.25, .2, .06), t, nh=(x - .12, y - .36, 1.0), fh=(x + .32, y - .15, 1.03), spear=(.02, -.05, 1), shield=(-.2, -1, .1))
-        k = K(t, (B(-13), 0), (B(-9.3), 1)); return dict(cam=((mix(.40, .02, k), mix(-2.5, -2.15, k), mix(.92, 1.02, k)), (mix(.10, -.05, k), .2, mix(1.25, 1.36, k)), 50), shake=hitk(t, [(T1, .10)]))
+        k = K(t, (B(-13), 0), (B(-9.3), 1)); return dict(cam=((mix(.20, .06, k), mix(-2.6, -2.4, k), .92), (mix(.06, .0, k), 0, .92 + 2.5 * math.tan(math.radians(18.5))), 45), shake=hitk(t, [(T1, .10)]))
     return upd, N
 # ------------------------------------------------------------------ 8 - 13 the arrows
 def sky1(c, cam):
@@ -99,7 +111,7 @@ def drop2(c, cam):
     return upd, N
 from film2 import *
 from film3 import *
-SHOTS = [(0, B(-19), late(hall1, D_)), (B(-19), B(-15), late(walk1, D_)), (B(-15), Q0, late(walk2, D_)), (Q0, Q1, foe1), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
+SHOTS = [(0, B(-19), late(hall1, D_)), (B(-19), B(-17), late(backs, D_)), (B(-17), B(-15), late(walk1, D_)), (B(-15), Q0, late(walk2, D_)), (Q0, Q1, foe1), (B(-9.05), B(-7.15), sky1), (B(-7.15), DROP, arrows), (DROP, B(2), drop1), (B(2), B(4), late(ramp(drop2, B(4), B(5), 1, .5), -2 * BT)), *SHOTS2]
 BOLTS = [(B(5), (.84, 0), (.74, .44), 3), (B(7), (.20, 0), (.10, .40), 8), (B(9), (.62, 0), (.80, .42), 5), (B(11), (.16, 0), (.30, .40), 9), (B(13), (.78, 0), (.60, .42), 4), (B(15), (.24, 0), (.12, .44), 7), (27.20, (.16, 0), (.06, .46), 12), (27.79, (.88, 0), (.96, .44), 13), (28.07, (.30, 0), (.12, .48), 14), (B(37), (.80, 0), (.66, .44), 6), (B(40), (.30, 0), (.16, .40), 2), (B(45), (.90, 0), (.80, .40), 11)]      # the sky strikes with him, on the blow, flickering for a fifth of a second
 def main():
     A = sys.argv; g = lambda k, d: A[A.index(k) + 1] if k in A else d; T = sorted(float(x) for x in g('--times', '0').split(',')); rs, spp = int(g('--rs', 1)), int(g('--spp', 4)); W, H_ = (int(x) for x in g('--size', '540x960').split('x')); out = g('--out', '/tmp/film'); os.makedirs(out, exist_ok=True)

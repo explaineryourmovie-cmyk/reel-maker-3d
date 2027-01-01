@@ -19,7 +19,7 @@ def main(song, vo, packs, out):
         if rate != 1: q = np.arange(0, len(x) - 1, rate); x = np.stack([np.interp(q, np.arange(len(x)), x[:, c]) for c in (0, 1)], -1).astype(np.float32)
         x = x.copy(); x = lp(x, low) if low else x; x = hp(x, high) if high else x; m = min(len(x), int(fo * SR)); x[-m:] *= np.linspace(1, 0, m)[:, None]; m = min(len(x), 96); x[:m] *= np.linspace(0, 1, m)[:, None]; return x / max(1e-4, abs(x).max())
     y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(38) - .01, B(38) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
-    v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(24.35 * SR); voice[i:i + len(v)] += v * 1.9
+    v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 1.9; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
     fx = np.zeros((N, 2), np.float32); dk = np.ones(N)
     def at(x, t, v=1., p=0.):
         i = int(t * SR); x = x[max(0, -i):]; i = max(0, i); x = x[:max(0, N - i)]; fx[i:i + len(x)] += x * np.array([min(1, 1 - p), min(1, 1 + p)], np.float32) * v
@@ -56,7 +56,7 @@ def main(song, vo, packs, out):
     for q in range(34): t = B(-7) + rn.uniform(-.1, 2.5); peak(s('og:wood_chop-%d' % rn.integers(2, 6), rn.uniform(.8, 1.2), low=2400), t, rn.uniform(.08, .2), rn.uniform(-.9, .9)); peak(s('cu:003-whoosh-fast', 1.3), t - .08, .08, rn.uniform(-.9, .9))
     for h in (-6, -4, -3): flesh(B(h) + .01, .35, .5); body(B(h) + .6, .5, .5)
     t = B(-2.15); arrow(t, 1.6); wood(t, 1.5); weight(t, 1.6); peak(s('fo:hit-helmet-1', .6), t, .5)      # the last one. then nothing
-    at(s('og:breath-3', .72, .1, .75, high=200), 12.0, .42); at(s('fo:belt-handle-1', .8), 12.05, .4); at(s('og:breath-3', .8, 1.28, 1.8, high=250), 12.62, .3)
+    at(s('fo:belt-handle-1', .8), 12.05, .4)
     # 13 the drop
     at(s('cu:146-thunder', 1.05), 12.98, 1.0); peak(s('cu:033-explosion', .8, low=1200), 13.0, .8); weight(13., 2.); at(s('ho:33', 1., b=1.5, fo=.6), 13., .45); at(s('ho:39', 1., b=1.5, fo=.6), 13., .3)
     for k in range(6): step(13.05 + k * .55 * BT, .8, .1 * (-1) ** k, .8)

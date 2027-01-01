@@ -50,7 +50,7 @@ def sky1(c, cam):
     return upd, N
 def arrows(c, cam):
     N = s_mud(c, cam, hump=.34, raw=True); he = Hero(N); by = Boy(N); AR_ = V((.10, -.72, .66)).normalized(); r = random.Random(7); HIT = [B(-7), B(-6), B(-5.5), B(-5), B(-4), B(-3.5), B(-3), B(-2.15)]; on = [(obj(N.am, c, idx=998), HIT[i], r.uniform(-.25, .25), r.uniform(-.25, .25)) for i in range(8)]; gr = []
-    while len(gr) < 90:
+    while len(gr) < 150:
         x, y = r.uniform(-3.2, 3.2), r.uniform(-1.6, 6.5)
         if abs(x) < .85 and -3 < y < 1.0: continue
         gr.append((obj(N.am, c, idx=999), V((x, y, N.ground(x, y) - .05)), B(-7) + r.uniform(-.1, 2.55), AR_ + V((r.uniform(-.12, .12), r.uniform(-.1, .1), 0))))
@@ -59,15 +59,15 @@ def arrows(c, cam):
         low = K(t, (B(-1.75), 0), (B(-.55), 1)); hs = [(h, 1.3 if i == 7 else .8) for i, h in enumerate(HIT)]; jolt = hitk(t, hs, .055, 11, 4); g = N.ground(0, 0); crouch = P(lean=26 + jolt * 120, nk=8, nth=52, nkn=58, fth=-22, fkn=34); stand = P(lean=7, nk=-9, nth=24, nkn=16, fth=-20, fkn=8); p = mix(crouch, stand, low); yaw = DN + .22; X = (-.16, .05)
         J = lr(he.ld.f.pose(p, X, yaw, breath=.9), yaw); nk = V(J['neck'].tolist()); n = V((.05, -.80, .58)).lerp(V((.55, -.85, .12)), low); lh = (V((.08, -.46, 1.36 + jolt)) ).lerp(V((.44, -.22, .78)), low); he.put(t, yaw, J=J, z=g, rh=V((-.60, .0, .95)).lerp(V((-.56, -.16, 1.02)), low) + V((0, 0, g * .6)), lh=lh + V((0, 0, g)), sword=(-.45, -.10, -.9 + .2 * low), shield=tuple(n), wind=(.34, .26, .10), head=-.10 * low)
         M = he.sh.matrix_world
-        for o, h, a, b in on: s = h - t; o.hide_render = s > .30; d = (M.to_3x3() @ V((0, 0, 1))).lerp(AR_, .6).normalized(); T_ = M @ V((a, b, .02)); w = .05 * math.exp(-max(0, -s) * 9) * math.sin(max(0, -s) * 70); aim(o, T_ + AR_ * 26 * max(0, s), d + V((w, 0, w)) if s <= 0 else AR_, 1.15)
-        for o, q, h, d in gr: s = h - t; o.hide_render = s > .28; w = .09 * math.exp(-max(0, -s) * 8) * math.sin(max(0, -s) * 60); aim(o, q + AR_ * 24 * max(0, s), d + V((w, 0, 0)), 1.15)
+        for o, h, a, b in on: s = h - t; o.hide_render = s > .30; d = (M.to_3x3() @ V((0, 0, 1))).lerp(AR_, .6).normalized(); T_ = M @ V((a, b, .02)); w = .05 * math.exp(-max(0, -s) * 9) * math.sin(max(0, -s) * 70); aim(o, T_ + AR_ * 22 * max(0, s), d + V((w, 0, w)) if s <= 0 else AR_, 1.15)
+        for o, q, h, d in gr: s = h - t; o.hide_render = s > .40; w = .09 * math.exp(-max(0, -s) * 8) * math.sin(max(0, -s) * 60); aim(o, q + AR_ * 20 * max(0, s), d + V((w, 0, 0)), 1.15 + 1.6 * ss(s / .25))
         q = .008 * math.sin(t * 61) * (1 - low); by.put(t, DN - .25, (.34 + q, -.02), P(lean=34 - 22 * low + q * 90, nk=30 - 34 * low, nth=70 - 44 * low, nkn=92 - 62 * low, fth=8 - 16 * low, fkn=60 - 44 * low), rh=(.20, -.34, .62 + .2 * low), lh=(.46, -.34, .62 + .2 * low), head=-.75 * low, z=g * .8, wind=(.2, .1, .05))
         for i, ((x, y), m) in enumerate(zip(XY, N.men)):
             h = FALL.get(i)
             if h is None or t < h: m.put(P(lean=20, nk=20, nth=30, nkn=36, fth=-16, fkn=20), (x, y), DN, (.25, .2, .06), t, nh=(x + .0, y - .42, 1.25 + hitk(t, [(HIT[(i * 2) % 7] + .07, 1)], .05, 9, 5)), fh=(x + .32, y - .15, 1.0), spear=(.1, .05, 1), shield=(0, -.85, .5))
             else: s = t - h; u = min(1, s / .55); m.put(P(lean=12 - 96 * u * u, nk=-20 - 10 * u, nth=30 + 30 * u, nkn=30, fth=10 + 30 * u, fkn=24, nsh=40 + 110 * u, nel=30, fsh=20 + 130 * u, fel=20), (x, y + .5 * u), DN, (.1, .2, .05), t, rz=.84 - .66 * u ** 2.2 + .05 * math.sin(PI * min(1, max(0, s - .55) / .18)) * (s < .73), spear=(.9 * u, .3, 1 - .85 * u), shield=(.6 * u, -.6, .4 + u))
         for o, (i, h) in zip(fa, FALL.items()): s = h - t; x, y = XY[i]; u = min(1, max(0, -s) / .55); o.hide_render = s > .3 or u >= 1; aim(o, V((x, y - .1 + .4 * u, 1.25 - .9 * u * u)) + AR_ * 26 * max(0, s), AR_.lerp(V((0, -.2, 1)), u), 1.15)
-        k = K(t, (B(-7.2), 0), (B(-2), 1)); m2 = K(t, (B(-2.1), 0), (B(-.05), 1)); loc = V((-.42, -3.35, .55)).lerp(V((-.28, -3.0, .62)), k).lerp(V((-.38, -1.95, 1.18)), m2); tg = V((.08, .3, 1.32)).lerp(V((.06, .3, 1.36)), k).lerp(V((-.04, .3, 1.80)), m2); return dict(cam=(tuple(loc), tuple(tg), mix(52, 46, m2)), shake=hitk(t, hs, .030, 10, 15), rain=mix(1., .7, low))
+        k = K(t, (B(-7.2), 0), (B(-2), 1)); m2 = K(t, (B(-2.1), 0), (B(-.05), 1)); k3 = K(t, (B(-5.2), 0), (B(-4), 1)); loc = V((1.15, -3.3, .50)).lerp(V((.75, -2.55, .58)), k).lerp(V((.62, -2.10, .78)), k3).lerp(V((-.28, -2.6, .70)), K(t, (B(-3), 0), (B(-1.9), 1))).lerp(V((-.38, -1.95, 1.18)), m2); tg = V((.08, .3, 1.32)).lerp(V((.06, .3, 1.36)), k).lerp(V((-.04, .3, 1.80)), m2); return dict(cam=(tuple(loc), tuple(tg), mix(52, 46, m2) - 3 * sum(math.exp(-(t - h) * 9) * (t >= h) for h, _ in hs)), roll=3 * math.sin(t * 1.3) * (1 - low), shake=hitk(t, hs, .040, 10, 15), rain=mix(1., .7, low))
     return upd, N
 # ------------------------------------------------------------------ 13 the drop
 def drop1(c, cam):
@@ -87,9 +87,9 @@ def drop2(c, cam):
     N = s_mud(c, cam, hump=.0, raw=True, n_men=4, host_y=60.); he = Hero(N); R = RUN(); RM_ = mobmesh(N); r = random.Random(12); T0 = B(3); T1 = B(6); v = R.speed; Y0 = 6.6; N.flags[0].o.hide_render = False
     own = [(obj(RM_[0], c, idx=fid()), x + r.uniform(-.16, .16), 1.9 + .95 * j + r.uniform(-.3, .3), r.random()) for j in range(14) for x in np.arange(-(1.5 + .32 * j), 1.6 + .32 * j, .78)]
     def upd(t):
-        s = t - T0; J = R.at(s, (0, Y0), DN); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; w = K(t, (B(4.6), 0), (B(5.35), 1)); jm = math.sin(PI * .5 * K(t, (B(5.2), 0), (B(6.05), 1, 'o'))); rh = h + V((-.44, -.02 - .18 * math.sin(ph), .30)).lerp(V((-.34, .16, 1.02)), w)
+        s = t - T0; J = R.at(s, (0, Y0), DN); h = V(J['hip'].tolist()); ph = 2 * PI * s / R.T; w = K(t, (B(4.6), 0), (B(5.35), 1)); jm = math.sin(PI * .5 * K(t, (B(5.2), 0), (B(6.05), 1, 'o'))); rh = h + V((-.44, -.02 - .18 * math.sin(ph), .30)).lerp(V((-.50, -.10, 1.02)), w)
         if jm > 0: q = ss(jm * 1.5); Jj = lr(he.ld.f.pose(P(lean=10, nk=-12, nth=82, nkn=96, fth=-34, fkn=70), (0, h.y), DN, breath=0), DN); z_ = h.z - Jj['hip'][2]; J = {k: J[k] * (1 - q) + (Jj[k] + np.array([0, 0, z_])) * q for k in J}
-        he.put(t, DN, J=RM.drunk(J, DN, 8, 0, -8), z=1.0 * jm, rh=rh + V((0, 0, 1.0 * jm)), lh=h + V((.42, -.26, .38 + 1.0 * jm)), sword=tuple(V((-.5, -.25, .9)).lerp(V((.15, .75, .75)), w)), shield=(.45, -.9, .15), wind=(.10 + .08 * math.sin(t * 9), .85, .42), L=1.15)
+        he.put(t, DN, J=RM.drunk(J, DN, 8, 0, -8), z=1.0 * jm, rh=rh + V((0, 0, 1.0 * jm)), lh=h + V((.50 , -.14 + .05 * math.sin(ph), .20 + .80 * jm)), sword=tuple(V((-.5, -.25, .9)).lerp(V((-.30, -.10, .95)), w)), shield=(.85, -.6, .05), wind=(.10 + .08 * math.sin(t * 9), .85, .42), L=1.15)
         for o, x, dy, f in own: o.data = RM_[int((t * 1.9 + f) * 10) % 10]; o.location = (x, h.y + dy - .25 * s, 0); o.rotation_euler = (0, 0, DN); o.scale = (1.03,) * 3
         for i, m in enumerate(N.men): x = (-.95, .98, -1.55, 1.62)[i]; q = R.at(t * .985 + i * .23, (0, 0), DN); q = shift(q, (x - q['hip'][0], h.y + (1.0, 1.25, 1.9, 2.1)[i] - q['hip'][1], 0)); m.put(P(), None, DN, (.1, .6, .25), t, joints=RM.fig(q, DN, m.sc), spear=(.1, -.55, .8), shield=(.2, -1, .1))
         for i, F_ in enumerate(N.flags[:2]): x = (1.35, -1.9)[i]; y = h.y + (2.6, 4.)[i]; F_.put((x, y, .6), (x - .1, y - .5, 3.6), (.3, 1, .05), t, droop=.1, amp=.16)

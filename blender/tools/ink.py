@@ -16,10 +16,12 @@ def lone(x, tol):   # one pixel that fits none of its 8 neighbours while those a
 bad, mi = lone(idx, 0); idx = np.where(bad, mi, idx); bz, mz = lone(z, .025); z = np.where((bz | bad) & (mz < 1e3), mz, z).astype(np.float32)
 if '--zout' in sys.argv: np.save(sys.argv[sys.argv.index('--zout') + 1], z[::4, ::4])
 if '--zout' in sys.argv and __import__('os').environ.get('ZFULL'): np.save(sys.argv[sys.argv.index('--zout') + 1].replace('.z.npy', '.zf.npy'), z)   # fogfx.py needs every pixel: from the quarter-size file the mist made stairs round every figure
-ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
+OVER = __import__('os').environ.get('INK_OVER'); ink = np.zeros(idx.shape, bool); NOINK = 999   # pass index 999 = never outlined (confetti, flames, gems, letters)
 for ax in (0, 1):
     b = np.roll(idx, 1, ax); zb = np.roll(z, 1, ax)
     any_ = ((idx > 0) | (b > 0)) & (idx != NOINK) & (b != NOINK)
+    if OVER: any_ |= ((idx >= 1000) & (b == NOINK) & (z < zb * .85)) | ((b >= 1000) & (idx == NOINK) & (zb < z * .85))   # a person clearly in front of an unlined thing (gold, far crowd) keeps his whole outline, or it breaks into dashes
+    if OVER: any_ &= ~(((idx == 997) & (b < 1000)) | ((b == 997) & (idx < 1000)))   # 997 = ground: only people get a line against it, its own lumps never do
     e = any_ & ((idx != b) | (np.abs(z - zb) > 0.03 * np.minimum(z, zb)))
     e[(slice(None),) * ax + (0,)] = False   # np.roll compares the first row/column with the LAST one: it drew a false black line along the picture edge
     na = z <= zb

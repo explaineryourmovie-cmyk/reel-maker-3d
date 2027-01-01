@@ -528,3 +528,12 @@ Dead on his feet and a kneeling crowd: weight on the planted sword (hand low, ti
 - A blade in the wind-up must not pass through its victim; nobody may stand between two people who belong together; a dark sword must not cross a dark horse, hold it against the sky.
 - Arrows seen head-on look like insects: let them come in diagonally (y part in their direction) and make them 1.4-1.9x.
 - The mud field ends at about 3.5 m to the side (a floating child, a mirror edge): keep people within +-3 m of the middle.
+
+### Boss vs leader: a rich hall and a wet battlefield (1 Jan 2027)
+- Run: `cd blender/reels/boss-leader; python3 sets.py hall|mud OUT.png 540 960 2 16` (about 1-1.5 min each at 1080x1920; rough: `1 8`, about 12 s). Song and state: project memory, boss-leader-reel.
+- `tools/hallkit.py` = palace parts (throne, gold heaps, chests, coins, candles, stained windows, columns, vault). `tools/warcast.py` = Leader, Soldier, Wardrobe, trooper: dress nobody by hand again.
+- Broken, dashed outlines: a person in front of something with pass index 999 loses his line there. Set INK_OVER=1 (sets.py does): people keep the line over 999 things behind them; ground gets 997 (people are lined against it, its own lumps never).
+- The leader only beat the army behind him when the camera went LOWER (1.1 m) and CLOSER (4.5 m) and his head stood against the sky. From 1.5 m high he was one of many.
+- Fire on a far building = many small flames in a row on top of the walls; four big ones look like stickers.
+- Rich against wrecked must read without words: clean, warm gold and red on him, torn, cold blue and mud on the leader.
+- Focus (air focus=) goes behind the hero, never on the camera side of him: blur also eats his outline.

@@ -20,17 +20,18 @@ def main(song, vo, packs, out):
         x = x.copy(); x = lp(x, low) if low else x; x = hp(x, high) if high else x; m = min(len(x), int(fo * SR)); x[-m:] *= np.linspace(1, 0, m)[:, None]; m = min(len(x), 96); x[:m] *= np.linspace(0, 1, m)[:, None]; return x / max(1e-4, abs(x).max())
     y = O.load(song)[int(S0 * SR):int((S0 + END) * SR)]; N = len(y); R = np.arange(N) / SR; g = np.interp(R, [0, .05, 11.80, 11.86, 12.985, 12.99, B(17) - .01, B(17) + .05, 29.03, 29.04, B(42) - .01, B(42) + .06, END], [0, 1, 1, 0, 0, 1.18, 1.18, 0, 0, 1.25, 1.25, 0, 0]); song_ = y * g[:, None]; voice = np.zeros((N, 2), np.float32)
     v = O.load(vo + '/king_P1.mp3')[:int(4.75 * SR)]; i = int(26.35 * SR); q = v[int(2.0 * SR):]; voice[i:i + len(q)] += q * 2.5; i = int(11.93 * SR); q = v[:int(1.12 * SR)]; voice[i:i + len(q)] += q * 3.4      # quiet "Advance." before the drop, "I SAID ADVANCE, GOD DAMMIT!" after the fall
-    def say(n, t, v, a=0., b=None, low=0., rate=.5):      # a line from ElevenLabs; its first loud moment lands on t; low = how much of an octave below is mixed under it
-        x = s('el:' + n, 1., a, b, high=70, fo=.06); e = abs(x).max(1); x = x[max(0, int(np.argmax(e > .25)) - int(.02 * SR)):]
+    def say(n, t, v, a=0., b=None, low=0., clean=False, rate=1., lift=False):      # a line from ElevenLabs; its first loud moment lands on t; low = how much of an octave below is mixed under it
+        x = s('el:' + n, rate, a, b, high=70, fo=.06); e = abs(x).max(1); x = x[max(0, int(np.argmax(e > .25)) - int(.02 * SR)):]
+        if lift: x = x + lp(x, 260) * .5; x = x / abs(x).max(); x = np.tanh(x * 1.9) / np.tanh(1.9)      # chest and body, close to the ear
         if low: d = s_pitch(x); m = min(len(d), len(x)); x = x.copy(); x[:m] += lp(d[:m], 900) * low
         w = np.zeros((len(x) + int(.5 * SR), 2), np.float32); w[:len(x)] = x
         for d_, g_ in ((.031, .22), (.057, .16), (.093, .12), (.15, .08), (.24, .05)): k_ = int(d_ * SR); w[k_:k_ + len(x)] += x * g_      # the place answers
-        w = np.tanh(w / max(1e-4, abs(w).max()) * 1.6) * v; i = int(t * SR); w = w[:N - i]; voice[i:i + len(w)] += w
+        w = w / max(1e-4, abs(w).max()); w = (w * .95 if clean else np.tanh(w * 1.6)) * v; i = int(t * SR); w = w[:N - i]; voice[i:i + len(w)] += w
     def s_pitch(x, f=.72):      # the same words, same length, lower: short overlapping grains played slower
         L_ = int(.06 * SR); h = L_ // 2; o = np.zeros_like(x); w_ = np.hanning(L_)[:, None].astype(np.float32); pos = np.arange(L_) * f
         for i in range(0, len(x) - L_, h): g_ = x[i:i + L_]; o[i:i + L_] += np.stack([np.interp(pos, np.arange(L_), g_[:, c]) for c in (0, 1)], -1) * w_
         return o.astype(np.float32)
-    say('boss_go_hard_1', B(-22) - .01, 1.75, low=.9)
+    go = os.environ.get('GO', '3'); n_, a_, b_, r_ = {'1': ('boss_go_iwon_1', 0, .95, .94), '2': ('boss_go_iwon_2', 0, .95, .94), '3': ('boss_go_A', 2.96, None, .87)}[go]; say(n_, B(-22) - .01, 2.1, a_, b_, clean=True, rate=r_, lift=True)      # cut out of a whole spoken line; deeper only by playing it slower, never by grains: those sound like a robot
     say('foe_attack_1', B(-11) + .08, 1.55, 2.45, 3.85, low=.5)
     say('boy_nooo', B(39.25), 1.4)
     say('boss_go_iwon_2', 38.12, .95, 2.45, 3.5, low=.35)

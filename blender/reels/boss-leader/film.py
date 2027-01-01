@@ -18,20 +18,21 @@ def hall1(c, cam):
     return upd, N
 # ------------------------------------------------------------------ 4 - 8 he walks through them, to the front
 def walk1(c, cam):
-    N = s_mud(c, cam, hump=.0, raw=True); he = Hero(N, False); W_ = WALK(); T0 = 4.0; SP = ((-1.02, 3.55), (1.06, 3.05), (-1.10, 1.95), (1.14, 1.35), (-1.16, .35), (1.24, -.2)); v = W_.speed; Y0 = 4.5
+    N = s_mud(c, cam, hump=.0, raw=True); he = Hero(N, False); W_ = WALK(); T0 = 4.0; SP = ((-1.02, 3.55), (1.06, 3.05), (-1.10, 1.95), (1.14, 1.35), (-1.16, .35), (1.24, -.2)); v = W_.speed; Y0 = 4.5; TC = [B(q) - T0 for q in range(-17, -11)]      # his feet land on the beat
     def upd(t):
-        s = t - T0; J = W_.at(s + .25, (.02, Y0), DN); h = V(J['hip'].tolist()); rt = V((-1, 0, 0)); he.put(t, DN, J=J, rh=h + V((-.40, .02 + .10 * math.sin(2 * PI * s / (2 * BT)), .12)), sword=(-.26, .22, -1.), wind=(.16, .52, .10), head=.10 * math.sin(s * 1.6), k=.9)
+        s = t - T0; J, wt = heavy(W_.at(s + .108, (.02, Y0), DN), DN, (.02, 0)); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.34, .02 + .12 * wt, -.03)), lh=h + V((.34, -.02 - .20 * wt, -.05)), sword=(-.26, .22, -1.), wind=(.16, .52, .10), head=0., k=1.)
         for i, ((x, y), m) in enumerate(zip(SP, N.men)):
             sd = -1 if x < 0 else 1; pas = ss((y + .9 - h.y) / .9 + .5); look = math.atan2(h.y - y, h.x - x); yw = DN + sd * -.30; d = (look - yw + PI) % (2 * PI) - PI; d = max(-1.25, min(1.25, d)); m.put(P(lean=14 - 11 * pas, nk=16 - 18 * pas, nth=10, nkn=14 - 8 * pas, fth=-12, fkn=8), (x, y), yw, (.25, .25, .06), t, nh=(x - .10 - .05 * sd, y - .34, .98 + .10 * pas), fh=(x + .32, y - .12, 1.02 + .05 * pas), spear=(.03 * sd, -.05, 1), shield=(-.20, -1, .10), head=d * .85)
-        cy = h.y - 3.05 + .25 * ss(s / 2); return dict(cam=((-.42 + .30 * s / 2.1, cy, .62), (.04, h.y + 3, 1.95), 53), shake=.004 * math.sin(s * 2 * PI / BT))
+        cy = h.y - 3.05 + .25 * ss(s / 2); return dict(cam=((-.42 + .30 * s / 2.1, cy, .62), (.04, h.y + 3, 1.95), 53), shake=hitk(s, [(q, .22) for q in TC], .05, 10, 14), after=[lambda p, i=i, q=q: H.drops(p, V(((-.15, .18)[i % 2], Y0 - v * q - .32, .04)), s - q, .55, (0, -.5, 1.1), (46, 38, 32), .4, 5 + i) for i, q in enumerate(TC) if 0 <= s - q < .4])
     return upd, N
 def walk2(c, cam):
     N = s_mud(c, cam, hump=.0, raw=True, n_men=4); he = Hero(N, False); by = Boy(N); W_ = WALK(); T1 = B(-11) ; v = W_.speed * 1.0; ST = (-.36, .30); YA = DN + .10
     def upd(t):
         s = T1 - t; go = K(t, (T1 - .30, 0), (T1 + .12, 1)); calm = K(t, (T1 + .15, 0), (T1 + .75, 1)); p = P(lean=4, nk=6, nth=10, nkn=6, fth=-8, fkn=4); J = lr(he.ld.f.pose(p, ST, YA, breath=.5), YA)
-        if go < 1: Jw = W_.at(t - T1 + 4 * BT, (ST[0], ST[1] + W_.speed * 4 * BT + .06), DN); J = {q: J[q] * go + Jw[q] * (1 - go) for q in J}
+        wt = 0.
+        if go < 1: Jw, wt = heavy(W_.at(t - T1 + 4 * BT, (ST[0], ST[1] + W_.speed * 4 * BT + .06), DN), DN, (ST[0], 0), t - T1 + 4 * BT); J = {q: J[q] * go + Jw[q] * (1 - go) for q in J}
         h = V(J['hip'].tolist()); q = 1 - calm; sh = (.011 * math.sin(t * 58) + .007 * math.sin(t * 83)) * q; bx = (.30 + sh, -.08); pb = P(lean=10 - 7 * calm + sh * 120, nk=20 - 24 * calm, nth=14 + sh * 200, nkn=22 - 14 * calm, fth=-8, fkn=18 - 12 * calm)
-        Jb = by.put(t, DN + .05, bx, pb, rh=(bx[0] - .20 + sh * 2, -.34, .90 + .05 * calm), lh=(bx[0] + .20 + sh, -.34, .78), spear=(.05 + sh * 3, -.02, 1), shield=(.15, -1, .1), head=-.55 * K(t, (T1 + .05, 0), (T1 + .4, 1), (T1 + 1., .55)), tilt=.10 * (1 - calm), drop=.02 * (1 - calm)); rc = K(t, (T1 - .18, 0), (T1 + .14, 1)); tg = V(Jb['neck']) + V((-.10, .0, .03)); he.put(t, YA if go > .5 else DN, J=J, rh=h + V((-.40, .05, .12)), lh=(h + V((.42, .02, .10))).lerp(tg, rc), sword=(-.22, .18, -1.), wind=(.22, .30, .06), head=.55 * K(t, (T1 - .3, 0), (T1 + .2, 1), (T1 + 1.0, 1), (T1 + 1.35, -.1)))
+        Jb = by.put(t, DN + .05, bx, pb, rh=(bx[0] - .20 + sh * 2, -.34, .90 + .05 * calm), lh=(bx[0] + .20 + sh, -.34, .78), spear=(.05 + sh * 3, -.02, 1), shield=(.15, -1, .1), head=-.55 * K(t, (T1 + .05, 0), (T1 + .4, 1), (T1 + 1., .55)), tilt=.10 * (1 - calm), drop=.02 * (1 - calm)); rc = K(t, (T1 - .18, 0), (T1 + .14, 1)); tg = V(Jb['neck']) + V((-.10, .0, .03)); he.put(t, YA if go > .5 else DN, J=J, rh=h + V((-.34, .02 + .12 * wt * (1 - go), -.03)), lh=(h + V((.34, -.02 - .20 * wt * (1 - go), -.05))).lerp(tg, rc), sword=(-.22, .18, -1.), wind=(.22, .30, .06), head=.55 * K(t, (T1 - .3, 0), (T1 + .2, 1), (T1 + 1.0, 1), (T1 + 1.35, -.1)))
         for i, ((x, y), m) in enumerate(zip(((-1.35, 1.5), (1.25, 1.3), (-.9, 3.0), (2.1, 2.5)), N.men)): m.put(P(lean=10, nk=6, nth=10, nkn=12, fth=-12, fkn=8), (x, y), DN, (.25, .2, .06), t, nh=(x - .12, y - .36, 1.0), fh=(x + .32, y - .15, 1.03), spear=(.02, -.05, 1), shield=(-.2, -1, .1))
         k = K(t, (B(-13), 0), (B(-9.3), 1)); return dict(cam=((mix(.40, .02, k), mix(-2.5, -2.15, k), mix(.92, 1.02, k)), (mix(.10, -.05, k), .2, mix(1.25, 1.36, k)), 50), shake=hitk(t, [(T1, .10)]))
     return upd, N

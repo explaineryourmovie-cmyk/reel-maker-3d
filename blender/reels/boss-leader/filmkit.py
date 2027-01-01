@@ -24,12 +24,12 @@ def sprint(s, amp=1.38, lift=1.45, bob=1.7):
         J = at0(t, (0, 0), 0); hip = np.array(J['hip'], float); adv = hip[0]; d = (hip[2] - hz) * (bob - 1) - .035; O = {}
         for q, v in J.items():
             v = np.array(v, float)
-            if q in fl: O[q] = np.array([adv * amp + (v[0] - adv) * amp, v[1], fl[q] + (v[2] - fl[q]) * lift])
+            if q in fl: O[q] = np.array([adv * amp + (v[0] - adv) * amp, (1 if q[0] == 'l' else -1) * (.115 if q[1] == 'f' else .14) + .25 * v[1], fl[q] + (v[2] - fl[q]) * lift])
             else: O[q] = np.array([adv * amp + v[0] - adv, v[1], v[2] + d])
         for l in 'lr':
             p, k_, f = J[l + 'p'], J[l + 'k'], J[l + 'f']; a, b = np.linalg.norm(k_ - p), np.linalg.norm(f - k_); P, F = O[l + 'p'], O[l + 'f']; w = F - P; L = np.linalg.norm(w); m = (a + b) * .995
             if L > m: F2 = P + w * m / L; O[l + 't'] = O[l + 't'] + F2 - F; F = O[l + 'f'] = F2; w = F - P; L = m
-            u = w / L; x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0., a * a - x * x)); n = np.array([1., 0, .15]); n = n - u * (n @ u); n /= np.linalg.norm(n); O[l + 'k'] = P + u * x + n * h
+            u = w / L; x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0., a * a - x * x)); n = np.array([1., 0, .15]); n = n - u * (n @ u); n /= np.linalg.norm(n); O[l + 'k'] = P + u * x + n * h; O[l + 'k'][1] = (1 if l == 'l' else -1) * .13 + .25 * O[l + 'k'][1]
         for q in J:
             if len(q) == 2 and q[1] == 'b' and q[0] in 'lr' : pass
         c, z = math.cos(yaw), math.sin(yaw); R = np.array([[c, -z, 0], [z, c, 0], [0, 0, 1]]); return {q: R @ v + np.array([P0[0], P0[1], 0]) for q, v in O.items()}
@@ -60,6 +60,15 @@ class Hero:
             if shield is not None: n = V(shield).normalized(); s.sh.matrix_world = Matrix.Translation(s.J[l + 'h'] + n * .08) @ n.to_track_quat('Z', 'Y').to_matrix().to_4x4()
         return s.J
     def _go(s, J, t, yaw, wind, sword, r, head, L, view): return s.ld.put(P(), (0, 0), yaw, wind, t, joints=RM.fig(J, yaw, 1.10), sword=sword, hand=r, head=head, L=L, view=view)
+def heavy(J, yaw, cx, t=0., wide=.155, lean=9., drop=.035, roll=3.5, head=6.):
+    """a man of weight, not a model: feet and knees apart on their own two tracks (never in front of each other), hips that don't sway, shoulders that lean into every step, a small drop when the foot takes the load. cx = the middle line of his way (sideways)"""
+    f = np.array([math.cos(yaw), math.sin(yaw), 0]); l = np.array([-f[1], f[0], 0]); J = {q: np.array(v, float) for q, v in J.items()}; c0 = float(np.array([cx[0], cx[1], 0]) @ l); hl = float(J['hip'] @ l) - c0; mv = lambda q, lat: J.__setitem__(q, J[q] + l * (lat + c0 - float(J[q] @ l)))
+    for q in J:
+        if q in RM.UPPER or q == 'hip' or q[1] == 'p': J[q] = J[q] - l * hl * .85
+    gap = float((J['lf'] - J['rf']) @ f); wt = max(-1., min(1., gap / .45)); dip = drop * (.5 + .5 * abs(wt))      # lowest with both feet on the floor
+    for sd, q in ((1, 'l'), (-1, 'r')): mv(q + 'f', sd * wide); mv(q + 't', sd * (wide + .035)); mv(q + 'k', sd * (wide * 1.02))
+    for q in RM.UPPER + ('hip', 'lp', 'rp'): J[q] = J[q] - np.array([0, 0, dip])
+    J = RM.drunk(J, yaw, lean, roll * wt, head); w = J['ls'] - J['rs']; w = w / max(1e-6, np.linalg.norm(w)); J['ls'] = J['ls'] + w * .02; J['rs'] = J['rs'] - w * .02; return J, wt
 def scaled(J, k):      # a recorded body of height 1 -> a smaller or bigger man, feet stay on the floor
     return {q: np.array([v[0], v[1], v[2]]) * 1. if 0 else v for q, v in J.items()}
 class Boy:

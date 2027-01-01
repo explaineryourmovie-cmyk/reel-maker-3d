@@ -45,7 +45,7 @@ def main(song, vo, packs, out):
     for q in range(3): step(2.05 + q * .36, .55 + .1 * q, .3, .8); at(s(pick('im:plate-light', 5), .8), 2.06 + q * .36, .2, .3)
     # 2.8 the field
     bed('og:rain-2', 2.8, N / SR, .15, .1, .6, low=7000); bed('og:wind-4', 2.8, N / SR, .15, .2, .8); bed('og:crowd-1', 2.8, 8.1, .035, .3, .4, rate=.75, low=900); at(s('cu:146-thunder', .7), 2.9, .28)
-    for q in range(4): step(2.98 + q * BT, .5 + .04 * q, .15 * (-1) ** q, .78); at(s(pick('im:plate-light', 5), .85), 3.0 + q * BT, .15)
+    for q in range(6): step(B(q - 18), .75 - .05 * abs(q - 2), .15 * (-1) ** q, .68); weight(B(q - 18), .28); at(s(pick('im:plate-light', 5), .8), B(q - 18) + .02, .2)      # heavy, on the beat
     for q in range(4): at(s('fo:handle-small-leather', 1.1), 3.3 + .36 * q, .12, .6 * (-1) ** q)
     for q in range(8): at(s('im:plate-light-2', 1.25), 5.1 + .11 * q, .05, .3)      # the boy shakes
     at(s('og:breath-1', 1.2, high=350), 5.2, .35, .2); at(s('og:breath-1', 1.25, high=350), 5.65, .3, .2); body(B(-13) + .1, .5); at(s('og:breath-3', .95, .1, .75, high=250), 6.4, .35)
@@ -98,7 +98,7 @@ def main(song, vo, packs, out):
     for q, v in ((5, .5), (7, .35), (9, .5), (11, .35), (13, .55), (15, .5), ((27.2 - DROP) / BT, .35), ((28.07 - DROP) / BT, .6), (37, .5), (40, .9), (45, .6)): at(s('cu:146-thunder', rn.uniform(.85, 1.15), b=1.6, fo=.8), B(q) - .01, v, rn.uniform(-.4, .4))      # the lightning of film.py, BOLTS
     # 37.8 silence
     E0 = B(46.25); C0 = E0 + 2.1
-    for q in range(4): step(E0 + .15 + q * .67, .6, -.1, .7); at(s('im:plate-light-2', .75), E0 + .17 + q * .67, .18)
+    for q in range(3): step(E0 + .60 + q * .67, .65, -.1, .66); at(s('im:plate-light-2', .75), E0 + .62 + q * .67, .18)
     at(s('fo:cloth-2', .8), E0 + .25, .35, .4); at(s('og:thunder-1', .8), E0 + .2, .35)
     at(s('fo:cloth-3', .6), C0 + .10, .6); body(C0 + .80, .8); at(s('fo:cloth-1', .6), C0 + 1.25, .8); at(s('og:breath-3', .68, .1, .75, high=200), C0 + 1.9, .6)
     for q in range(16): body(C0 + 1.85 + .085 * q, .12 + .014 * q, rn.uniform(-.9, .9))

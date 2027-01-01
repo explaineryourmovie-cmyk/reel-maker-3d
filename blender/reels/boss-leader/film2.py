@@ -236,7 +236,7 @@ def ending1(c, cam):
     N = place(False, hump=0., n_men=4, host_y=16.)(c, cam); he = Hero(N, False); A = stuck(N); graves(N, (1, 0)); bo = Boss(N); W_ = WALK(); T0 = 36.75; ex = light('AREA', (1.9, -2.6, 2.8), (.7, 0, 1.3), 60, (1., .86, .70), 1., c)
     def upd(t):
         s = t - T0; op = K(t, (T0 + .55, 0), (T0 + 1.05, 1), (T0 + 2.1, 1), (T0 + 2.7, .55)); bx = (.60, .55); bo.put(t, bx, DN - .30, P(lean=-3, nk=-6 * op, nth=7, nkn=3, fth=-7, fkn=3), (bx[0] - mix(.22, .56, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), (bx[0] + mix(.22, .50, op), bx[1] - mix(.34, .36, op), 1.12 + .22 * op), head=-.55 * K(t, (T0 + 1.6, 0), (T0 + 2.3, 1)))
-        J = W_.at(s * .80 + .3, (-.42, 2.55), DN); J = RM.drunk(J, DN, 9, 2, 14); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.34, .10, .02)), lh=h + V((.24, -.20, .28)), sword=(-.10, .50, -.85), wind=(.14, .30, .03), head=0.); pin(A, he.J, t, HA, DN)
+        J, _ = heavy(W_.at(s * .80 + .3, (-.42, 2.55), DN), DN, (-.42, 0), s * .80 + .3, lean=12., head=14.); h = V(J['hip'].tolist()); he.put(t, DN, J=J, rh=h + V((-.33, .06, -.03)), lh=h + V((.27, -.20, .26)), sword=(-.10, .50, -.85), wind=(.14, .30, .03), head=0.); pin(A, he.J, t, HA, DN)
         for i, m in enumerate(N.men): x, y = ((-1.5, 5.), (1.6, 5.2), (-.5, 6.), (2.6, 6.4))[i]; m.put(P(lean=10, nk=18, nth=8, nkn=6, fth=-8, fkn=6), (x, y), DN, (.2, .2, .03), t, nh=(x - .12, y - .3, .9), fh=(x + .34, y - .15, 1.), spear=(.05, 0, 1), shield=(-.2, -1, -.3))
         k = s / 2.75; return dict(cam=((mix(.05, -.08, k), mix(-2.95, -2.7, k), .72), (mix(.16, .08, k), .6, 1.26), 50), rain=.8)
     return upd, N

@@ -97,9 +97,14 @@ from title3d import stone
 TITLE = [('I SAID', .105, .5, .085, SY[0]), ('ADVANCE,', .155, .5, .175, SY[2]), ('GOD', .108, .225, .268, SY[3]), ('DAMMIT!', .108, .665, .268, SY[4])]
 def scream(c, cam):
     """everybody in one picture: in front the black enemies from behind, in the middle he alone, behind him his whole army up to the burning castle. The camera comes down from above and runs at him"""
-    OY = 3.0; N = place(False, hump=0., n_men=6, host_y=7.6)(c, cam); he = Hero(N, False); A = stuck(N); by = Boy(N); noarrows(N, -3, 3, -6, OY + .6); rn = random.Random(12); fm = foemats(N); mk = [join(trooper(40 + i, (1, -1, .5, -.6)[i % 4], True, rn.uniform(1.5, 1.8)), 'en%d' % i, fm) for i in range(6)]
-    L = [(-.90, .30), (.96, .15), (-1.28, .95), (1.34, .85), (-1.62, .35), (1.72, .3), (-1.75, 1.5), (1.8, 1.4)]; en = [(obj(rn.choice(mk), c, (x, y, 0), UP + rn.uniform(-.1, .1), 1.02, nid()), x, y, rn.random()) for x, y in L]
-    light('AREA', (-1.9, OY - 3.0, 3.4), (0, OY, 1.2), 1250, (1., .86, .76), 1.2, c); light('AREA', (0, OY - 1., 7.), (0, OY + 7, .8), 900, (1., .66, .46), 5., c); hs = [(o, o.location.z, o.location.x, o.location.y) for o in N.host.objects if o.type == 'MESH' and o.data.name.startswith('tr') and o.location.y < 34]
+    OY = 3.0; N = place(False, hump=0., n_men=6, host_y=7.6)(c, cam); he = Hero(N, False); A = stuck(N); by = Boy(N); noarrows(N, -3, 3, -6, OY + .6); rn = random.Random(12); F = Foes(N, 6, 5)
+    [setattr(F.m[q].sh, 'hide_render', True) for q in range(4)]; L = [(-.74, 1.30), (.92, 1.20), (-.98, .05), (1.14, -.05), (-1.30, 1.75), (1.50, 1.65)]; en = [(x, y, rn.random()) for x, y in L]
+    kl = light('AREA', (-1.9, OY - 3.0, 3.4), (0, OY, 1.2), 1250, (1., .86, .76), 1.2, c); dark_ = bpy.data.collections.new('nolight'); kl.light_linking.receiver_collection = dark_      # his light does not touch them: they stay black in front of him
+    for m, a_ in zip(F.m, F.ax):
+        for o in allof(m) + ([a_] if a_ else []):
+            if o.name not in dark_.objects: dark_.objects.link(o)
+    for q in dark_.collection_objects: q.light_linking.link_state = 'EXCLUDE'
+    light('AREA', (0, OY - 1., 7.), (0, OY + 7, .8), 900, (1., .66, .46), 5., c); hs = [(o, o.location.z, o.location.x, o.location.y) for o in N.host.objects if o.type == 'MESH' and o.data.name.startswith('tr') and o.location.y < 34]
     def upd(t):
         ex = K(t, (26.42, 0), (27.05, .2), (27.24, 1, 'i')); sh = sum(a * math.exp(-(t - q) * 5) * (t >= q) for q, a in zip(SY, (.4, .5, 1., .8, 1.))); tr = .010 * math.sin(t * 64) * (.5 + .6 * sh); p = P(lean=12 - 14 * ss((t - 26.5) / .6) - 12 * sh, nk=-4 - 14 * sh, nth=26, nkn=16, fth=-26, fkn=10); p['lean'] += tr * 100; yaw = DN - .22; X = (0, OY); J = lr(he.ld.f.pose(p, X, yaw, breath=0), yaw); h = V(J['hip'].tolist()); rh = V((-.34, OY - .42, 1.0)).lerp(h + V((-.30, -.26, 1.02)), ex); sw = V((.02, -.02, -1)).lerp(V((-.16, -.34, .93)), ex)
         he.put(t, yaw, J=J, rh=rh + V((tr, 0, 0)), lh=h + V((.42, -.04 - .1 * sh, .10 + .12 * sh)), sword=tuple(sw), wind=(.62, .34, .22 + .2 * sh), head=0., L=1.4); pin(A, he.J, t, HA, yaw)
@@ -107,7 +112,8 @@ def scream(c, cam):
             sd = -1 if x < 0 else 1; u = K(t, (27.20 + .05 * i, 0), (27.5 + .05 * i, 1)); rs_ = K(t, (28.0 + .05 * i, 0), (28.3 + .05 * i, 1)); m.put(P(lean=10 + 8 * rs_, nk=16 - 26 * u, nth=12 + 18 * rs_, nkn=10 + 20 * rs_, fth=-12 - 8 * rs_, fkn=10), (x, y + OY), DN - sd * .12, (.25, .25, .06 + .1 * rs_), t, nh=(x - .12, y + OY - .34, .84 + .30 * u), fh=(x + .34, y + OY - .18 - .1 * rs_, 1.0 + .55 * rs_), spear=(.29 * sd * (1 - u), -.05 - .5 * rs_, 1), shield=(-.2, -1, -.4 + .5 * u))
         by.put(t, DN + .1, (.58, 1.45 + OY), P(lean=6, nk=6 - 14 * K(t, (27.2, 0), (27.5, 1)), nth=10, nkn=10, fth=-8, fkn=8), rh=(.40, 1.14 + OY, .84 + .3 * K(t, (28, 0), (28.3, 1))), lh=(.74, 1.18 + OY, .80), spear=(.05, 0, 1))
         for o, z0, x, y in hs: u = ss((t - 27.24 - .016 * (y - 7)) / .25); o.location.z = z0 + u * (.05 + .09 * abs(math.sin((t - 27.2) * 2 * PI / BT + x * 1.7 + y)))      # the whole army wakes up, row by row
-        for o, x, y, f in en: q = ss((t - 27.26 - .10 * f) / .16); o.location = (x + .05 * math.copysign(1, x) * q, y - .16 * q, 0); o.rotation_euler = (0, -.07 * q + .012 * math.sin(t * 3 + 6 * f), o.rotation_euler[2])      # they step back
+        for i, (x, y, f) in enumerate(en):      # the enemies nearest to us, black, from behind: they stand ready, and at the word they step back
+            sd = -1 if x < 0 else 1; q = ss((t - 27.26 - .10 * f) / .16); m = F.m[i]; yw = UP + sd * .16; bx, by_ = x + .07 * sd * q, y - .20 * q; J = m.put(P(lean=14 - 26 * q, nk=14 - 20 * q, nth=18, nkn=18, fth=-16 - 10 * q, fkn=14), (bx, by_), yw, (.10, -.14, .05 + .12 * q), t + f, nh=(bx + .34, by_ + .16, 1.0 + .18 * q), fh=(bx - .30, by_ + .30, 1.02 + .2 * q), spear=(.10 * sd, .06 - .10 * q, 1), shield=(-.25, 1, .1)); F.arm_(i, J, 'n', (.25, .25 - .2 * q, 1))
         k = K(t, (RI, 0), (27.25, .80, 'o'), (29.05, 1, 'l')); z_ = sum(.10 * i_ * ss((t - s_) / .09) for i_, s_ in zip((.3, .3, 1.6, .9, 1.5), SY)); loc = V((mix(.80, .10, k), mix(-5.7, -4.75, k), mix(3.6, 1.15, k))); tg = V((0, mix(OY + 1.2, OY, k), mix(1.5, 2.32, k))); loc = loc + (tg - loc) * z_ * .17; return dict(cam=(tuple(loc), tuple(tg), mix(40, 37, k)), title=[lambda p: stone(p, t, TITLE, out=28.86)], fire=1, roll=mix(5, -2, k), shake=.022 * sh * math.sin(t * 75) + hitk(t, [(SY[2], .9), (SY[3], .6), (SY[4], 1.2)], .05, 9, 15), rain=1.5)
     return upd, N
 def fallB(c, cam):

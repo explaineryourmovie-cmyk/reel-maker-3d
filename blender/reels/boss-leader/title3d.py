@@ -39,7 +39,7 @@ def stone(path, t, L, out=None, depth=30., glow=(255, 120, 44)):
                 if qx < W and qy < H and qx + pc.width > 0 and qy + pc.height > 0: lay.alpha_composite(pc, (max(0, qx), max(0, qy)), (max(0, -qx), max(0, -qy)))
         R = np.asarray(lay, np.float32) / 255; a = R[..., 3] * a_; col = col * (1 - a[..., None]) + R[..., :3] * a[..., None]; al = al * (1 - a) + a
     o = np.asarray(im, np.float32) / 255; sm = Image.fromarray((np.clip(al, 0, 1) * 255).astype(np.uint8)).resize((W // 4, H // 4)); bl = lambda q: np.asarray(sm.filter(ImageFilter.GaussianBlur(W / 4 * q)).resize((W, H), Image.BICUBIC), np.float32) / 255
-    gl = np.array(glow, np.float32) / 255; sh = bl(.012); o = o * (1 - .62 * np.clip(bl(.035) * 1.2, 0, 1) * free)[..., None]      # the sky gets dark behind them, so they read
+    gl = np.array(glow, np.float32) / 255; sh = bl(.012); o = o * ((1 - .66 * np.clip(bl(.035) * 1.2, 0, 1) * free) * (1 - .80 * np.clip(sh * 2.0, 0, 1) * free))[..., None]      # the sky gets dark behind them, so they read
     # rays out of the letters
     c0 = (.5 * W / 4, .30 * H / 4); ry = np.zeros((H // 4, W // 4), np.float32); n = 14
     for i in range(n): z_ = 1 + .05 * i; ww, hh = W // 4 / z_, H // 4 / z_; x0, y0 = c0[0] * (1 - 1 / z_), c0[1] * (1 - 1 / z_); ry += np.asarray(sm.transform(sm.size, Image.EXTENT, (x0, y0, x0 + ww, y0 + hh), Image.BILINEAR), np.float32) / 255 * (1 - i / n)
